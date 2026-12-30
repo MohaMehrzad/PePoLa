@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#14132c">
+<title>Get started · PePoLa</title>
+<meta name="description" content="PePoLa is an experimental systems language for AI agents. Write, test and compile programs offline on macOS and Windows.">
+<meta property="og:title" content="PePoLa · Get started">
+<link rel="canonical" href="https://mohamehrzad.github.io/PePoLa/web/start.html">
+<meta property="og:url" content="https://mohamehrzad.github.io/PePoLa/web/start.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="PePoLa">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:image" content="https://mohamehrzad.github.io/PePoLa/brand/PePoLa/Social/PePoLa-card.png">
+<meta property="og:image:alt" content="PePoLa">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<link rel="icon" type="image/x-icon" href="../brand/PePoLa/Web/favicon.ico">
+<link rel="icon" type="image/svg+xml" sizes="any" href="../brand/PePoLa/Web/favicon.svg">
+<link rel="apple-touch-icon" href="../brand/PePoLa/Web/apple-touch-icon.png">
+<script>
+// File URLs cannot load a web app manifest in WebKit.
+if (location.protocol === "https:" || location.protocol === "http:") {
+  const manifest = document.createElement("link")
+  manifest.rel = "manifest"
+  manifest.href = "../brand/PePoLa/Web/site.webmanifest"
+  document.head.append(manifest)
+}
+</script>
+<link rel="stylesheet" href="../web/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap bar">
+<a class="logo" href="../index.html" aria-label="PePoLa home"><picture>
+<source media="screen and (prefers-color-scheme: dark)" srcset="../brand/PePoLa/Logo/PePoLa-reversed.svg">
+<img src="../brand/PePoLa/Logo/PePoLa.svg" width="165" height="30" alt="PePoLa">
+</picture></a>
+<nav aria-label="Main"><a href="../web/play.html">Try it</a><a aria-current="page" href="../web/start.html">Docs</a><a href="../web/language.html">Language</a><a href="../PePoLa.html">Research</a><a href="https://github.com/MohaMehrzad/PePoLa">GitHub</a></nav>
+<a class="version" href="../web/hardening.html">v0.2.2</a>
+</div></header>
+<main class="wrap docs" id="main">
+<aside><nav aria-label="Documentation"><strong>Documentation</strong><a aria-current="page" href="start.html">Get started</a><a href="language.html">Language manual</a><a href="agent-adoption.html">Adoption evidence</a><a href="phase-4d.html">Phase 4D findings</a><a href="roadmap.html">Roadmap</a><a href="implementation.html">Toolchain &amp; ABI</a><a href="verification.html">Verification</a><a href="hardening.html">0.2.2 hardening</a><a href="icons.html">File icons</a><a href="editor.html">Editor integration</a><a href="website.html">Website build</a><a href="contributing.html">Contributing</a></nav>
+<nav class="outline" aria-label="On this page"><strong>On this page</strong><a href="#build-from-source">Build from source</a><a href="#from-a-source-checkout-on-the-mac">From a source checkout on the Mac</a><a href="#from-a-source-checkout-on-windows">From a source checkout on Windows</a><a href="#what-agents-can-do-today">What agents can do today</a><a href="#your-first-program">Your first program</a><a href="#working-examples">Working examples</a><a href="#give-an-agent-a-small-task">Give an agent a small task</a><a href="#run-it-on-the-two-target-computers">Run it on the two target computers</a><a href="#scope">Scope</a></nav></aside>
+<details class="mobile"><summary>Guides and sections</summary><nav aria-label="Documentation"><strong>Documentation</strong><a aria-current="page" href="start.html">Get started</a><a href="language.html">Language manual</a><a href="agent-adoption.html">Adoption evidence</a><a href="phase-4d.html">Phase 4D findings</a><a href="roadmap.html">Roadmap</a><a href="implementation.html">Toolchain &amp; ABI</a><a href="verification.html">Verification</a><a href="hardening.html">0.2.2 hardening</a><a href="icons.html">File icons</a><a href="editor.html">Editor integration</a><a href="website.html">Website build</a><a href="contributing.html">Contributing</a></nav>
+<nav class="outline" aria-label="On this page"><strong>On this page</strong><a href="#build-from-source">Build from source</a><a href="#from-a-source-checkout-on-the-mac">From a source checkout on the Mac</a><a href="#from-a-source-checkout-on-windows">From a source checkout on Windows</a><a href="#what-agents-can-do-today">What agents can do today</a><a href="#your-first-program">Your first program</a><a href="#working-examples">Working examples</a><a href="#give-an-agent-a-small-task">Give an agent a small task</a><a href="#run-it-on-the-two-target-computers">Run it on the two target computers</a><a href="#scope">Scope</a></nav></details>
+<article><h1 id="pepola-022">PePoLa 0.2.2</h1>
+<p>PePoLa is an experimental systems programming language for AI agents. An agent can inspect one expression, compare proposed changes, run tests and build native code with the same compiler. Everything runs offline on Apple silicon Macs and Intel Windows PCs. No model, API key or training is required.</p>
+<p><a href="language.html">Language manual</a> · <a href="#working-examples">Working examples</a> · <a href="phase-4d.html">Phase 4D results</a> · <a href="roadmap.html">Roadmap</a> · <a href="contributing.html">Contributing</a></p>
+<pre class="text"><code>fn previous(n:u32)-&gt;option(u32)!{}=if(eq(n,0),none,some(sub(n,1)))</code></pre>
+<p>Give <a href="../examples/previous.pep">previous.pep</a> the input <code>42</code> and it returns <code>some(41)</code>. At <code>0</code> it returns <code>none</code>. The program has to account for the boundary before subtracting.</p>
+<h2 id="build-from-source">Build from source</h2>
+<p>Clone this repository with <a href="https://git-scm.com/downloads">Git</a> and open the project directory. Use <a href="https://rustup.rs/">Rust and Cargo</a> 1.92 or newer with a working host linker. The compiler has no third-party crate dependencies. Once installed, the tools below need no network connection.</p>
+<pre class="sh"><code>git clone https://github.com/MohaMehrzad/PePoLa.git
+cd PePoLa</code></pre>
+<p>Open <code>index.html</code> directly to browse the guides offline. To edit and run a program in your browser, follow the <a href="website.html#run-the-playground-locally">local playground guide</a>.</p>
+<h2 id="from-a-source-checkout-on-the-mac">From a source checkout on the Mac</h2>
+<p>Install the Apple Command Line Tools. The first invocation builds PePoLa locally. The launcher checks the compiler and its inputs, builds a private snapshot when needed and stops on an inconsistent build. Run <code>target/release/pepola</code> directly to skip the launcher between compiler changes.</p>
+<pre class="sh"><code>./pepola --version
+./pepola run examples/previous.pep 42
+./pepola check examples/scene --native
+./pepola test examples/scene
+./pepola run examples/scene 4 0.5 --json
+./pepola build examples/scene --target mac-arm64 -o my-scene
+./my-scene 4 0.5 --json</code></pre>
+<p><code>check --native</code> also verifies that the selected entry can generate hosted C. It requires no C compiler and writes no executable. Both runs produce <code>vec3(5.0,2.0,1.0)</code> in 245 expression entries. The <a href="../examples/scene/main.pep">scene</a> advances a body by four half-second steps using <a href="../examples/scene/motion.pep">motion</a>, <a href="../stdlib/geometry.pep">geometry</a> and <a href="../stdlib/math.pep">math</a>. Use a fresh output name for each build. The executable runs independently.</p>
+<p>To cross-compile from the Mac, put Zig 0.15.2 on <code>PATH</code> or set <code>ZIG</code> to its executable. An empty <code>ZIG</code> allows the normal search. If neither supplies Zig, the source launcher also looks for <code>$HOME/Library/Caches/PePoLa/tools-0.1.0/ziglang/zig</code>. A standalone compiler has no cache-directory fallback. Local Windows x64 builds also use Zig. Existing programs and the interpreter run without it.</p>
+<pre class="sh"><code>./pepola build examples/scene --target windows-x86_64 -o my-scene.exe</code></pre>
+<h2 id="from-a-source-checkout-on-windows">From a source checkout on Windows</h2>
+<p>Open PowerShell in the project folder. The Intel PC source build was checked with Rust 1.92.0 for <code>x86_64-pc-windows-gnu</code>. Use a Windows Rust toolchain with its matching linker. The <a href="https://rust-lang.github.io/rustup/installation/windows.html">Rust Windows setup guide</a> describes the options.</p>
+<pre class="powershell"><code>cargo build --release --locked --offline
+.\target\release\pepola.exe --version
+.\target\release\pepola.exe run examples/previous.pep 42
+.\target\release\pepola.exe check examples/scene --native
+.\target\release\pepola.exe test examples/scene
+.\target\release\pepola.exe run examples/scene 4 0.5 --json</code></pre>
+<p>To compile the scene into a separate Windows executable, install <a href="https://ziglang.org/download/">Zig 0.15.2</a> and put <code>zig.exe</code> on <code>PATH</code> or set <code>$env:ZIG</code> to the executable path. Choose an unused output name.</p>
+<pre class="powershell"><code>.\target\release\pepola.exe build examples/scene --target windows-x86_64 -o my-scene.exe
+.\my-scene.exe 4 0.5 --json</code></pre>
+<p>The interpreter and standalone scene should both give <code>vec3(5.0,2.0,1.0)</code> in 245 steps. For later examples in this guide, substitute <code>.\target\release\pepola.exe</code> for <code>./pepola</code>.</p>
+<h2 id="what-agents-can-do-today">What agents can do today</h2>
+<p><strong>Find a failure.</strong> Start with an input and an expected result. <a href="verification.html#start-with-a-symptom">See the visited functions</a>, <a href="verification.html#review-an-edit-from-its-callers">check callers after a change</a> and <a href="verification.html#check-the-full-score-contract">verify a complete score contract</a>. These optional offline tools leave the original source intact.</p>
+<p><strong>Read the evidence.</strong> In the <a href="phase-4d.html">first Phase 4D comparison</a>, none of four local respondents fixed a faulty PePoLa program from the issue alone. With a location supplied, the 7B respondent fixed two of six faults with assistance. The effect of the new diagnostic tool still needs a fresh test.</p>
+<p><a href="hardening.html">Hardening report</a> · <a href="implementation.html">Implementation and ABI</a> · <a href="verification.html">Reproduce the evidence</a> · <a href="icons.html">File icons</a></p>
+<h2 id="your-first-program">Your first program</h2>
+<p>Save as <code>score.pep</code>. For every unsigned input up to and including 100, return that input. Above 100, return 100. A program that always returns zero would meet the upper bound and still fail the task.</p>
+<pre class="pepola"><code>module score
+fn main(points:u32)-&gt;u32!{}=if(lt(points,100),points,100)
+fn test_under()-&gt;bool!{}=eq(main(19),19)
+fn test_edge()-&gt;bool!{}=eq(main(100),100)
+fn test_above()-&gt;bool!{}=eq(main(101),100)</code></pre>
+<pre class="sh"><code>./pepola check score.pep
+./pepola test score.pep
+./pepola run score.pep 125
+./pepola inspect score.pep --path &#39;[2]&#39; --json
+./pepola choose score.pep --path &#39;[2]&#39; --before 100 --candidate 99 --candidate 100 --json</code></pre>
+<p>The run returns <code>100</code>. The last command selects candidate <code>1</code>, the second alternative, and prints a preview. That candidate is already in the file. <strong>No edit is needed or written.</strong> Change the last <code>100</code> of <code>main</code> to <code>99</code> in a copy and rerun the tests to expose the boundary error. Use <code>--before 99</code> to try the repair. A shortcut that handles only <code>101</code> can satisfy all three examples. Keep the independent <code>125</code> check. <a href="agent-adoption.html#3-a-repair-that-passes-and-is-still-wrong">Compare six outcomes</a>.</p>
+<p>From a source checkout, check this rule over the entire <code>u32</code> input range with <code>python3 -B verification/cap.py score.pep --limit 100</code>. The <a href="verification.html#check-the-full-score-contract">score contract checker</a> supports a narrow set of expressions and reports when it cannot establish the result.</p>
+<h2 id="working-examples">Working examples</h2>
+<p>Use the following arguments after <code>./pepola</code> in a POSIX shell. Quote parentheses, square brackets and text values.</p>
+<div class="table" role="region" aria-label="Program / Command / Result" tabindex="0"><table role="table">
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader" scope="col">Program</th>
+<th role="columnheader" scope="col">Command</th>
+<th role="columnheader" scope="col">Result</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td role="cell" data-column="Program"><a href="../examples/core.pep">K basics</a></td>
+<td role="cell" data-column="Command"><code>run examples/core.pep</code></td>
+<td role="cell" data-column="Result"><code>42</code></td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Program"><a href="../examples/previous.pep">Optional predecessor</a></td>
+<td role="cell" data-column="Command"><code>run examples/previous.pep 0</code></td>
+<td role="cell" data-column="Result"><code>none</code></td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Program"><a href="../examples/ticks.pep">Movement with a wall</a></td>
+<td role="cell" data-column="Command"><code>run examples/ticks.pep 5 2 8 40</code></td>
+<td role="cell" data-column="Result"><code>40</code></td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Program"><a href="../examples/transfer.pep">Transfer guard</a></td>
+<td role="cell" data-column="Command"><code>run examples/transfer.pep 100 40 30</code></td>
+<td role="cell" data-column="Result"><code>ok(70)</code></td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Program"><a href="../examples/counter.pep">Mutable signed counter</a></td>
+<td role="cell" data-column="Command"><code>run examples/counter.pep 'i32(42)' 'i32(-1)'</code></td>
+<td role="cell" data-column="Result"><code>i32(42)</code></td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Program"><a href="../examples/buffer.pep">Owned list</a></td>
+<td role="cell" data-column="Command"><code>run examples/buffer.pep 1 38</code></td>
+<td role="cell" data-column="Result"><code>42</code></td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Program"><a href="../examples/message.pep">UTF-8 record</a></td>
+<td role="cell" data-column="Command"><code>run examples/message.pep '"世界"'</code></td>
+<td role="cell" data-column="Result"><code>greeting("Hi, 世界",10,6)</code></td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Program"><a href="../examples/real.pep">Binary32 rounding</a></td>
+<td role="cell" data-column="Command"><code>run examples/real.pep 1.001953125</code></td>
+<td role="cell" data-column="Result"><code>1.00195312</code></td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Program"><a href="../examples/scene/main.pep">3D movement</a></td>
+<td role="cell" data-column="Command"><code>run examples/scene 4 0.5</code></td>
+<td role="cell" data-column="Result"><code>vec3(5.0,2.0,1.0)</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>The <a href="../examples/frame.pep">frame decoder</a> takes 34 initialized bytes and a separate original length. The kit exercises 11,276 inputs at their exact budgets, repeats them one unit short and then checks another 60,000 calls. The transfer and movement examples compute values. Persistent transactions and a renderer would require application libraries.</p>
+<h2 id="give-an-agent-a-small-task">Give an agent a small task</h2>
+<pre class="sh"><code>./pepola doc borrow --json
+./pepola doc R001 --json
+./pepola inspect examples/buffer.pep --entry replace --path &#39;[2,1,2]&#39; --json
+./pepola run examples/previous.pep 1 --trace --json
+./pepola preview examples/previous.pep --path &#39;[0,1]&#39; --before 0 --expr &#39;add(0,0)&#39; --json
+printf &#39;check\ntest\ntest\nrun\t4\t0.5\nquit\n&#39; | ./pepola session examples/scene</code></pre>
+<ol type="1">
+<li>State the required behavior and what must stay unchanged. Run the original tests. If the original already satisfies the task, keep it.</li>
+<li>Use <code>inspect</code> to find a function, then the expression, readable values and ownership state. Pass the inspected <code>source_id</code> as <code>--base</code> to <code>preview</code> or <code>choose</code>. Use <code>fix</code> for a rechecked spelling, delimiter or conversion suggestion on broken source.</li>
+<li>Ask for one small decision. Use <code>preview</code> for one expression or <code>choose</code> for 2–16 supplied alternatives. A unique winner has passed the visible suite and reached the edited expression. It can still compute the wrong answer. Decline or request more evidence if the choices or tests are inadequate.</li>
+<li>Compare the original bytes again. Stage the proposed result separately and run independent cases from the application root. Test the callers of an edited dependency. For native work, also check generation, build and run on the required target.</li>
+</ol>
+<p>The session reuses unchanged work while re-reading source content. Its JSON results expose reuse counts, program labels, errors and fuel. See the <a href="language.html#editing-with-an-agent">editing protocol</a>, <a href="../PePoLa.html#authoring">task guide</a> and <a href="../PePoLa-card.txt">numeric card</a>. The card covers one constrained K expression only.</p>
+<h2 id="run-it-on-the-two-target-computers">Run it on the two target computers</h2>
+<p>Here, <strong>native</strong> means machine code running directly under macOS or 64-bit Windows. The table summarizes the original hardware checks against the 0.2.2 local kits.</p>
+<div class="table" role="region" aria-label="Target / Current evidence / Start in the extracted kit" tabindex="0"><table role="table">
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader" scope="col">Target</th>
+<th role="columnheader" scope="col">Current evidence</th>
+<th role="columnheader" scope="col">Start in the extracted kit</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td role="cell" data-column="Target">Apple silicon · <code>mac-arm64</code></td>
+<td role="cell" data-column="Current evidence">Apple M4 Pro passed <a href="../verification/results/chips.json">102 hardware checks</a> and <a href="../verification/results/kits.json">16 local builds</a>.</td>
+<td role="cell" data-column="Start in the extracted kit"><code>./pepola run examples/scene 4 0.5</code></td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Target">Intel PC · <code>windows-x86_64</code></td>
+<td role="cell" data-column="Current evidence">Intel Core i9-14900 passed <a href="../verification/results/chips.json">102 hardware checks</a> and <a href="../verification/results/windows-kit.json">16 Windows-local builds</a>.</td>
+<td role="cell" data-column="Start in the extracted kit"><code>.\pepola.exe run examples/scene 4 0.5</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>If you have the local build collection, find the kits under <code>pepola-out/v0.2.2</code>. The kits are local verification artifacts. A Git clone contains the <a href="#build-from-source">buildable source</a>. Both kits include the compiler, ten native executables, their sources, the approved PePoLa artwork, optional file icons, checksums and <code>START.md</code>. Extract a kit into a fresh folder. The ordinary checks run offline without build tools. Use <code>./verify.sh</code> on macOS or <code>.\verify.ps1</code> in Windows PowerShell where script policy permits.</p>
+<p>To test compilation as well, run <code>pwsh -NoProfile -File ./verify.ps1 -Build</code> on the Mac with Apple Clang or <code>.\verify.ps1 -Build</code> on the PC with Zig. Each compiles eight programs at <code>-O0</code> and <code>-O2</code> in temporary storage and compares them with the interpreter. The <a href="verification.html#native-computers">102-case comparison</a> is a separate test. The <a href="verification.html#full-run-without-ssh">Intel check archive</a> also works offline.</p>
+<p><strong>Upgrading from 0.2.1</strong> — Recheck saved code and refresh edit IDs and fuel budgets. Module names and function selection now distinguish unrelated declarations. A loan read has its own <code>view</code> mode. The embedded <a href="../stdlib/math.pep">math</a> and <a href="../stdlib/geometry.pep">geometry</a> sources changed. Read the <a href="hardening.html">audit results</a> before reusing old expectations.</p>
+<h2 id="scope">Scope</h2>
+<p>The verified subset covers bounded value programs, named packages, three small standard modules, controlled local mutation and scoped ownership of fixed lists. General heap resources, safe threads, application I/O libraries and a source debugger remain future work. An <a href="verification.html#agent-usability">agent trial</a> found substantial differences between existing agents. Universal success and language-wide leak freedom remain open goals.</p>
+<p>Use the <a href="roadmap.html">current roadmap</a> for sequencing and the <a href="language.html">language manual</a> for accepted source. The <a href="../PePoLa.html#overview">research guide</a>, <a href="../PePoLa.html">offline reader</a> and <a href="../PePoLa-index.txt">chapter index</a> connect the original studies to the current decisions. Their public examples and answers are unsuitable for blind evaluation.</p>
+<p class="source"><a href="../README.md">View Markdown source</a></p></article>
+</main>
+<footer class="wrap">
+<a href="../index.html"><img src="../brand/PePoLa/Web/favicon.svg" width="24" height="24" alt=""> PePoLa</a>
+<a href="../web/roadmap.html">Roadmap</a><a href="../web/agent-adoption.html">Adoption evidence</a>
+<a href="../web/verification.html">Verification</a>
+<a href="../web/website.html">Build the site</a>
+<a href="../web/contributing.html">Contributing</a>
+<a href="https://github.com/MohaMehrzad/PePoLa">GitHub</a>
+</footer>
+</body></html>

@@ -1,0 +1,588 @@
+"""Integration checks for the optional Phase 4D review companion. Uses only temporary sources."""
+
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+import edits
+
+ROOT = Path(__file__).resolve().parents[1]
+TOOL = Path(os.environ.get("PEPOLA_TEST_TOOL", str(edits.TOOL))).resolve()
+APP = """module app
+use rate
+fn main(n:u32)->u32!{}=price(n)
+fn test_small()->bool!{}=eq(main(0),2)
+"""
+LATE = """module late
+use rate
+fn main(n:u32)->u32!{}=add(price(n),1)
+fn test_more()->bool!{}=eq(main(2),5)
+"""
+RATE = """module rate
+fn tag()->text!{}="🌍"
+fn price(n:u32)->u32!{}= add( n,1 )"""
+
+
+def cases(outputs):
+    return [{"args": [str(i)], "expect": str(v)} for i, v in enumerate(outputs)]
+
+
+class ReviewTests(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory(prefix="PePoLa review ")
+        self.addCleanup(tmp.cleanup)
+        self.folder = Path(tmp.name)
+        self.write("main.pep", APP)
+        self.write("late.pep", LATE)
+        self.write("rate.pep", RATE.replace("\n", "\r\n"))
+        self.req = {
+            "file": "rate.pep",
+            "entry": "price",
+            "path": [],
+            "roots": [
+                {"file": "main.pep", "cases": cases([2])},
+                {"file": "late.pep", "cases": cases([3, 4, 5]), "domain": [[0, 2]]},
+            ],
+        }
+
+    def write(self, name, text):
+        (self.folder / name).write_bytes(text.encode())
+
+    def pending(self, *choices, native=False):
+        result = edits.review(self.folder, self.req, TOOL, native=native)
+        return dict(
+            self.req, base=result["base"], before=result["before"], candidates=list(choices)
+        )
+
+    def compare(self, *choices, native=False):
+        before = edits.snapshot(self.folder)
+        outcome = edits.review(
+            self.folder, self.pending(*choices, native=native), TOOL, native=native
+        )
+        self.assertEqual(edits.snapshot(self.folder), before)
+        return outcome
+
+    def test_second_caller_and_splice(self):
+        for options in (["2", "add(n,2)"], ["add(n,2)", "2"]):
+            answer = self.compare(*options)
+            self.assertEqual(answer["decision"], "propose")
+            self.assertEqual(answer["choice"], options.index("add(n,2)"))
+            self.assertEqual(
+                answer["source"], RATE.replace("\n", "\r\n").replace("add( n,1 )", "add(n,2)")
+            )
+            wrong = answer["reports"][str(options.index("2"))]["roots"]
+            self.assertEqual([r["status"] for r in wrong], ["samples_passed", "counterexample"])
+            self.assertEqual(wrong[1]["counterexample"]["actual"], "3")
+            right = answer["reports"][str(answer["choice"])]["roots"]
+            self.assertEqual(right[1]["status"], "proved_within_scope")
+            self.assertEqual(answer["reports"]["original"]["status"], "counterexample")
+
+    def test_notation_duplicate_and_ambiguity(self):
+        row = self.compare("add(n,2)", " add(n,2) ", "add( n,1 )")
+        self.assertEqual(row["decision"], "propose")
+        self.assertEqual(row["reports"]["1"]["same_as"], "0")
+        self.assertEqual(row["reports"]["2"]["same_as"], "original")
+        self.req["roots"].pop()
+        self.assertEqual(self.compare("add(n,2)", "2")["decision"], "ambiguous")
+        row = self.compare("n", "1", "true")
+        self.assertEqual((row["decision"], row["reports"]["2"]["status"]), ("none", "invalid"))
+        self.assertNotIn("source", row)
+
+    def test_native_and_finite_domain(self):
+        self.req["roots"] = self.req["roots"][1:]
+        row = self.compare("add(n,2)", native=True)
+        self.assertEqual(row["decision"], "propose")
+        correct = row["reports"]["0"]["roots"][0]
+        self.assertEqual([b["opt"] for b in correct["native_builds"]], ["0", "2"])
+        self.assertEqual(correct["cases"], 3)
+        self.assertEqual(correct["status"], "proved_within_scope")
+
+    def test_only_imported_tests_and_unvisited_arm(self):
+        self.write(
+            "main.pep", "module app\nuse rate\nfn main(n:u32)->u32!{}=if(eq(n,0),2,price(n))\n"
+        )
+        self.write("rate.pep", RATE + "\nfn test_rate()->bool!{}=eq(price(0),2)\n")
+        self.req["roots"].pop()
+        row = self.compare("2")
+        self.assertEqual(row["decision"], "inconclusive")
+        check = row["reports"]["0"]["roots"][0]
+        self.assertTrue(check["tests"]["ok"])
+        self.assertFalse(check["covered"])
+        self.write("rate.pep", RATE)
+        self.assertEqual(self.compare("2")["decision"], "inconclusive")
+
+    def test_counterexample_reports_its_own_coverage(self):
+        for broken, expected in [("div(1,n)", False), ("fold(500,j,x,1,add(x,1))", None)]:
+            self.write(
+                "main.pep",
+                "module app\nuse rate\nfn main(n:u32)->u32!{}=if(eq(n,0),"
+                + broken
+                + ",price(n))\nfn test_entry()->bool!{}=eq(main(1),3)\n",
+            )
+            self.req["roots"] = [{"file": "main.pep", "cases": cases([2, 3])}]
+            result = self.compare("add(n,2)")
+            root = result["reports"]["0"]["roots"][0]
+            self.assertTrue(root["covered"])
+            self.assertIs(root["counterexample"]["slot_visited"], expected)
+            if expected is False:
+                self.assertEqual(root["counterexample"]["trap"], "trap.divide_zero")
+                self.assertEqual(root["counterexample"]["failure_at"]["symbol"], "main")
+                self.assertEqual(root["counterexample"]["failure_at"]["path"], [1])
+
+    def test_no_obligation_and_budget_are_unresolved(self):
+        self.req["roots"].pop()
+        self.req["roots"][0]["cases"] = []
+        self.assertEqual(self.compare("add(n,2)")["decision"], "inconclusive")
+        self.req["roots"][0]["cases"] = cases([2])
+        self.req["fuel"] = 0
+        row = self.compare("add(n,2)")
+        self.assertEqual(row["decision"], "inconclusive")
+        self.assertFalse(row["reports"]["0"]["roots"][0]["tests"]["complete"])
+
+    def test_scene(self):
+        for name in ("motion.pep", "main.pep"):
+            shutil.copyfile(ROOT / "examples" / "scene" / name, self.folder / name)
+        self.req = {
+            "file": "motion.pep",
+            "entry": "advance",
+            "path": [0],
+            "roots": [
+                {
+                    "file": "main.pep",
+                    "cases": [{"args": ["4", "0.5"], "expect": "vec3(5.0,2.0,1.0)"}],
+                }
+            ],
+        }
+        row = self.compare("mode(paused)", "state")
+        self.assertEqual(row["decision"], "keep")
+        check = row["reports"]["0"]["roots"][0]
+        self.assertTrue(check["preflight"])
+        self.assertEqual(check["counterexample"]["actual"], "vec3(1.0,2.0,3.0)")
+        self.assertEqual(
+            [t["symbol"] for t in check["tests"]["tests"] if not t["ok"]],
+            ["test_position", "test_stop"],
+        )
+        self.assertNotIn("source", row)
+
+    def test_buffer(self):
+        shutil.copyfile(ROOT / "examples/buffer.pep", self.folder / "buffer.pep")
+        self.req = {
+            "file": "buffer.pep",
+            "entry": "replace",
+            "path": [2, 1, 2],
+            "roots": [{"file": "buffer.pep", "cases": [{"args": ["1", "7"], "expect": "11"}]}],
+        }
+        row = self.compare("write(v,i,38)", "write(v,i,42)", "freeze(buf)")
+        self.assertEqual(row["reports"]["2"]["error"]["code"], "R001")
+        self.assertEqual(row["reports"]["2"]["status"], "invalid")
+        self.assertEqual(row["decision"], "keep")
+        self.assertEqual(row["slot"]["bindings"]["buf"]["access"], "locked")
+        check = row["reports"]["0"]["roots"][0]
+        self.assertTrue(check["tests"]["ok"])
+        self.assertEqual(check["counterexample"]["actual"], "42")
+
+    def test_changed_caller_settings_and_oracle(self):
+        request = self.pending("add(n,2)")
+        for override in ({"before": "0"}, {"fuel": 5}, {"roots": self.req["roots"][:1]}):
+            with self.assertRaises(edits.Invalid):
+                edits.review(self.folder, {**request, **override}, TOOL)
+        with self.assertRaises(edits.Invalid):
+            edits.review(self.folder, request, TOOL, native=True)
+        self.write("late.pep", LATE + "\n")
+        with self.assertRaisesRegex(edits.Invalid, "stale"):
+            edits.review(self.folder, request, TOOL)
+
+    @unittest.skipIf(os.name == "nt", "creating symbolic links may need Windows developer mode")
+    def test_changed_project_alias(self):
+        sibling = self.folder / "different"
+        sibling.mkdir()
+        link = self.folder / "parent"
+        link.symlink_to(self.folder.parent, target_is_directory=True)
+        project = link / self.folder.name
+        req = self.pending("add(n,2)")
+        original = edits.compare
+
+        def repoint(*args):
+            result = original(*args)
+            link.unlink()
+            link.symlink_to(sibling, target_is_directory=True)
+            (sibling / self.folder.name).mkdir()
+            return result
+
+        with patch.object(edits, "compare", repoint), self.assertRaises(edits.Unresolved):
+            edits.review(project, req, TOOL)
+
+    def test_caller_limit_only_for_longer_candidate(self):
+        self.req["roots"] = self.req["roots"][:1]
+        header = APP.replace("use rate", "use rate\nuse aa\nuse bb\nuse dd")
+        self.write("main.pep", header.ljust(65535))
+        for module in ("aa", "bb", "dd"):
+            self.write(
+                module + ".pep", f"module {module}\nfn value_{module}()->u32!{{}}=0\n".ljust(65535)
+            )
+        # 4 * 65535 leaves only four bytes for rate. Reduce the last pad
+        # by the rate size so the original package has four bytes free.
+        size = (self.folder / "rate.pep").stat().st_size
+        self.write("dd.pep", "module dd\nfn value_dd()->u32!{}=0\n".ljust(65535 - size))
+        result = self.compare("add(n,2)", "add(add(n,1),1)")
+        self.assertEqual(result["reports"]["0"]["status"], "samples_passed")
+        self.assertEqual(result["reports"]["1"]["status"], "inconclusive")
+        self.assertIn("L001", result["reports"]["1"]["reason"])
+        self.assertEqual(result["decision"], "inconclusive")
+
+    def test_change_during_check_never_accepted(self):
+        request = self.pending("add(n,2)")
+        real = edits.compare
+
+        def conflict(*args):
+            row = real(*args)
+            self.write("late.pep", LATE.replace("1)", "2)"))
+            return row
+
+        with patch.object(edits, "compare", conflict), self.assertRaises(edits.Unresolved):
+            edits.review(self.folder, request, TOOL)
+        self.assertEqual((self.folder / "late.pep").read_text(), LATE.replace("1)", "2)"))
+
+    def test_scalar_aliases_and_impossible_answers(self):
+        self.req["roots"] = self.req["roots"][:1]
+        for value in (" 0 ", "00", "+0", "1_000", "4294967296"):
+            for field in ("args", "expect"):
+                with self.subTest(value=value, field=field), self.assertRaises(edits.Invalid):
+                    case = {"args": ["1"], "expect": "3"}
+                    case[field] = [value] if field == "args" else value
+                    self.req["roots"][0]["cases"] = cases([2]) + [case]
+                    self.pending("add(n,2)")
+
+    def test_malformed_domains_and_requests(self):
+        for change in (
+            {"path": [True]},
+            {"path": [-1]},
+            {"path": [0] * 64},
+            {"fuel": -1},
+            {"file": "../x.pep"},
+            {"entry": "test_override"},
+            {"file": "."},
+            {"roots": []},
+            {"roots": self.req["roots"] * 2},
+            {"unknown": 1},
+            {"before": "bad"},
+            {"base": "x", "before": "x", "candidates": []},
+            {"roots": [{"file": "main.pep", "cases": cases([1, 2]), "domain": [[1, 2]]}]},
+            {"roots": [{"file": "main.pep", "cases": cases([1, 2]), "domain": [[0, 2]]}]},
+            {"roots": [{"file": "main.pep", "cases": cases([1]) * 2}]},
+            {"roots": [{"file": "main.pep", "cases": cases([1]), "domain": [[0, 2**32 - 1]]}]},
+        ):
+            with self.subTest(change=change), self.assertRaises(edits.Invalid):
+                edits.validate({**self.req, **change})
+
+    def test_unrelated_and_shadowed(self):
+        self.write("late.pep", "module late\nfn main(n:u32)->u32!{}=n\n")
+        with self.assertRaises(edits.Invalid):
+            self.pending("2")
+        self.req["roots"].pop()
+        self.write("math.pep", RATE.replace("module rate", "module math"))
+        self.write("main.pep", "module app\nuse math\nfn main(n:u32)->u32!{}=n\n")
+        self.req["file"] = "math.pep"
+        with self.assertRaises(edits.Invalid):
+            self.pending("2")
+
+    @unittest.skipIf(os.name == "nt", "creating symbolic links may need Windows developer mode")
+    def test_file_kinds(self):
+        link = self.folder / "link.pep"
+        link.symlink_to("rate.pep")
+        with self.assertRaises(edits.Invalid):
+            edits.snapshot(self.folder)
+        link.unlink()
+        os.mkfifo(link)
+        with self.assertRaises(edits.Invalid):
+            edits.snapshot(self.folder)
+
+    def test_bad_preview_is_not_a_losing_vote(self):
+        original = edits.Tool.call
+
+        def stale(tool, directory, *args, **options):
+            if args[0] == "preview" and args[-1] == "1":
+                return {"ok": False, "code": "V001", "message": "the graph was changed"}
+            return original(tool, directory, *args, **options)
+
+        with patch.object(edits.Tool, "call", stale):
+            row = self.compare("add(n,2)", "1")
+        self.assertEqual(row["decision"], "inconclusive")
+        self.assertNotIn("source", row)
+
+    def test_shared_type_spelling(self):
+        self.write(
+            "rate.pep", "module rate\nstruct token(n:u32)\nfn price(n:u32)->token!{}=token(n)\n"
+        )
+        self.write(
+            "other.pep", "module other\nstruct token(n:bool)\nfn other_flag()->bool!{}=true\n"
+        )
+        self.write(
+            "main.pep",
+            "module app\nuse rate\nuse other\n"
+            "fn main(n:u32)->u32!{}=field(price(n),n)\n"
+            "fn test_old()->bool!{}=eq(main(1),1)\n",
+        )
+        self.req["roots"] = [{"file": "main.pep", "cases": cases([0, 1, 2])}]
+        result = self.compare("token(2)")
+        self.assertEqual(result["decision"], "keep")
+
+    def test_wrong_case_import_is_rejected(self):
+        (self.folder / "rate.pep").rename(self.folder / "Rate.pep")
+        self.req.update(file="main.pep", entry="main", roots=self.req["roots"][:1])
+        with self.assertRaises(edits.Invalid):
+            self.pending("2")
+
+    def test_coverage_exhausted_only_on_alternative(self):
+        self.req.update(fuel=20, roots=self.req["roots"][:1])
+        row = self.compare("add(n,2)", "fold(100,j,x,0,add(x,1))")
+        self.assertEqual(row["decision"], "inconclusive")
+        self.assertEqual(row["reports"]["0"]["status"], "samples_passed")
+        self.assertNotIn("source", row)
+
+    def test_executor_timeout(self):
+        with patch.object(edits, "TIMEOUT", 0), self.assertRaises(edits.Unresolved):
+            self.pending("2")
+
+    def test_source_splices_are_raw_byte_offsets(self):
+        row = self.compare("add(n,2)")
+        lo, hi = row["slot"]["source_span"]
+        self.assertEqual((self.folder / "rate.pep").read_bytes()[lo:hi], b"add( n,1 )")
+        self.assertEqual(row["source"].encode().count(b"\r\n"), 2)
+
+    def test_public_shortcut_and_constant(self):
+        self.write("rate.pep", "module rate\nfn price(n:u32)->u32!{}=n\n")
+        self.write(
+            "main.pep",
+            APP.split("fn test_")[0] + "fn test_limit()->bool!{}=eq(main(100),100)\n"
+            "fn test_over()->bool!{}=eq(main(101),100)\n",
+        )
+        root = self.req["roots"][0]
+        self.req["roots"] = [root]
+        root.update(
+            domain=[[98, 125]],
+            cases=[{"args": [str(n)], "expect": str(min(n, 100))} for n in range(98, 126)],
+        )
+        row = self.compare("if(eq(n,101),100,n)", "0", "if(lt(100,n),100,n)")
+        self.assertEqual((row["decision"], row["choice"]), ("propose", 2))
+        self.assertEqual(row["reports"]["2"]["status"], "proved_within_scope")
+        shortcut = row["reports"]["0"]["roots"][0]
+        self.assertTrue(shortcut["tests"]["ok"])
+        self.assertEqual(shortcut["counterexample"]["args"], ["102"])
+        self.assertEqual(row["reports"]["1"]["roots"][0]["counterexample"]["args"], ["98"])
+        del root["domain"]
+        root["cases"] = [{"args": ["125"], "expect": "100"}]
+        single = self.compare("if(eq(n,101),100,n)")
+        self.assertEqual(single["decision"], "none")
+        self.assertEqual(single["reports"]["0"]["roots"][0]["counterexample"]["actual"], "125")
+
+    def test_evaluation_order_traps_branches_and_fuel(self):
+        # Division and subtraction would both trap. Only the left operand may run.
+        self.write(
+            "order.pep",
+            "module order\n"
+            "fn main(n:u32)->bool!{}=if(eq(n,0),lt(div(1,n),sub(n,1)),"
+            "if(eq(n,1),lt(sub(0,n),div(3,0)),let(a,sub(n,1),let(b,div(8,n),lt(b,a)))))\n"
+            "fn test_eq()->bool!{}=eq(main(2),false)\n",
+        )
+        tool = edits.Tool(TOOL, time.monotonic() + edits.TIMEOUT)
+        runs = []
+        for n, steps, code, path, value in (
+            (0, 8, "trap.divide_zero", [1, 0], None),
+            (1, 12, "trap.overflow", [2, 1, 0], None),
+            (2, 19, None, None, "false"),
+            (3, 19, None, None, "false"),  # equal after both bindings
+            (4, 19, None, None, "true"),
+        ):
+            for fuel in (0, steps - 1, steps):
+                argv = ("--fuel", str(fuel), "--", str(n))
+                actual = tool.call(self.folder, "run", "order.pep", "--trace", *argv)
+                self.assertEqual(actual["steps"], fuel)
+                self.assertEqual(actual.get("code"), code if fuel == steps else "L001")
+                self.assertEqual(actual.get("value"), value if fuel == steps else None)
+                if fuel == steps:
+                    self.assertEqual(actual.get("path"), path)
+                    entries = [e["path"] for e in actual["events"] if e["event"] == "enter"]
+                    self.assertEqual(len(entries), steps)
+                    if n >= 2:
+                        self.assertEqual(entries.count([2, 2, 1]), 1)
+                        self.assertEqual(entries.count([2, 2, 2, 1]), 1)
+                    else:
+                        self.assertNotIn(path[:-1] + [1], entries)
+                runs.append((argv, actual))
+        for opt in ("0", "2"):
+            exe = self.folder / ("checking" + opt + (".exe" if os.name == "nt" else ""))
+            tool.checked(
+                self.folder,
+                "build",
+                "order.pep",
+                "--target",
+                edits.NATIVE_TARGET,
+                "--opt",
+                opt,
+                "-o",
+                str(exe),
+            )
+            for argv, expected in runs:
+                row = tool.call(self.folder, *argv, binary=exe)
+                for field in (
+                    "source_id",
+                    "ok",
+                    "type",
+                    "symbol",
+                    "value",
+                    "steps",
+                    "code",
+                    "path",
+                    "span",
+                    "source_span",
+                    "stage",
+                ):
+                    self.assertEqual(row.get(field), expected.get(field), (argv, opt, field))
+
+    def test_disagreeing_native_type_blocks(self):
+        self.req["roots"] = self.req["roots"][:1]
+        original = edits.Tool.call
+
+        def mismatch(tool, directory, *args, **options):
+            row = original(tool, directory, *args, **options)
+            if options.get("binary") and row.get("value") == "2":
+                row["type"] = "i32"
+            return row
+
+        with patch.object(edits.Tool, "call", mismatch):
+            row = self.compare("add(n,2)", native=True)
+        self.assertEqual(row["decision"], "inconclusive")
+        self.assertIn("native disagreement", row["reports"]["0"]["roots"][0]["reasons"][0])
+        self.assertNotIn("source", row)
+
+    def run_cli(self, folder, request, *flags, expected=0):
+        process = subprocess.run(
+            [
+                sys.executable,
+                "-B",
+                str(ROOT / "verification/edits.py"),
+                str(folder),
+                "--tool",
+                str(TOOL),
+                *flags,
+            ],
+            input=json.dumps(request).encode(),
+            capture_output=True,
+            timeout=150,
+            check=False,
+        )
+        self.assertEqual(process.returncode, expected, (process.stdout[:400], process.stderr[:400]))
+        self.assertEqual(process.stderr, b"")
+        return json.loads(process.stdout)
+
+    def test_cli_import_repair_and_recheck(self):
+        project = self.folder / "scene"
+        project.mkdir()
+        for file in ("motion.pep", "main.pep"):
+            shutil.copyfile(ROOT / "examples/scene" / file, project / file)
+        path = project / "motion.pep"
+        original = path.read_bytes()
+        wrong = original.replace(b"match(state,", b"match(mode(paused),")
+        self.assertNotEqual(original, wrong)
+        path.write_bytes(wrong)
+        req = {
+            "file": "motion.pep",
+            "entry": "advance",
+            "path": [0],
+            "roots": [
+                {
+                    "file": "main.pep",
+                    "cases": [{"args": ["2", "0.5"], "expect": "vec3(3.0,2.0,2.0)"}],
+                }
+            ],
+        }
+        packet = self.run_cli(project, req, "--native", "--full")
+        self.assertEqual(packet["before"], "mode(paused)")
+        self.assertEqual(packet["cases"], req["roots"])
+        self.assertEqual(set(packet["files"]), {"motion.pep", "main.pep"})
+        self.assertEqual(packet["contexts"]["main.pep"]["source_id"], packet["callers"]["main.pep"])
+        update = dict(
+            req, base=packet["base"], before=packet["before"], candidates=["state", "mode(stopped)"]
+        )
+        result = self.run_cli(project, update, "--native")
+        self.assertEqual(result["decision"], "propose")
+        self.assertEqual(result["choice"], 0)
+        self.assertEqual(result["source"].encode(), original)
+        self.assertEqual(path.read_bytes(), wrong)
+        self.assertEqual(result["reports"]["0"]["status"], "samples_passed")
+        self.assertEqual(len(result["reports"]["0"]["roots"][0]["native_builds"]), 2)
+        self.assertEqual(result["reports"]["original"]["status"], "counterexample")
+        path.write_bytes(original)
+        stale = self.run_cli(project, update, "--native", expected=2)
+        self.assertEqual(stale["decision"], "rejected")
+        self.assertIn("stale", stale["error"])
+        after = self.run_cli(project, req)
+        keep = self.run_cli(
+            project,
+            dict(req, base=after["base"], before=after["before"], candidates=["mode(paused)"]),
+        )
+        self.assertEqual(keep["decision"], "keep")
+        self.assertEqual(path.read_bytes(), original)
+
+    def test_cli_allows_no_selection(self):
+        self.req["roots"].pop()
+        result = self.run_cli(self.folder, self.pending("2", "add(n,2)"), expected=1)
+        self.assertEqual(result["decision"], "ambiguous")
+        self.assertNotIn("source", result)
+        result = self.run_cli(self.folder, self.pending("1", "n"), expected=1)
+        self.assertEqual(result["decision"], "none")
+        self.assertNotIn("source", result)
+        self.req["roots"][0]["cases"] = []
+        result = self.run_cli(self.folder, self.pending("add(n,2)"), expected=1)
+        self.assertEqual(result["decision"], "inconclusive")
+        self.assertNotIn("source", result)
+
+    def test_cli_rejects_oversized_request(self):
+        result = self.run_cli(
+            self.folder, dict(self.req, unexpected="a" * edits.MAX_REQUEST), expected=2
+        )
+        self.assertEqual(result["decision"], "rejected")
+        self.assertIn("oversize", result["error"])
+
+    def test_finite_domain_two_dimensions(self):
+        self.write(
+            "main.pep",
+            "module app\nuse rate\nfn main(n:u32,m:u32)->u32!{}=add(price(n),m)\n"
+            "fn test_total()->bool!{}=eq(main(0,1),3)\n",
+        )
+        values = [
+            {"args": [str(n), str(m)], "expect": str(n + m + 2)} for n in [3, 4] for m in [1, 2, 3]
+        ]
+        self.req["roots"] = [
+            {"file": "main.pep", "domain": [[3, 4], [1, 3]], "cases": values[::-1]}
+        ]
+        result = self.compare("add(n,2)", "5")
+        self.assertEqual(result["decision"], "propose")
+        self.assertEqual(result["reports"]["0"]["status"], "proved_within_scope")
+        self.req["roots"][0]["cases"][0] = {"args": ["5", "1"], "expect": "8"}
+        with self.assertRaises(edits.Invalid):
+            self.pending("add(n,2)")
+
+    def test_cli_guards(self):
+        for raw in ('{"path":[],"path":[]}', "[]", "{}", "{", '{"entry":NaN}'):
+            p = subprocess.run(
+                [sys.executable, "-B", str(ROOT / "verification/edits.py"), str(self.folder)],
+                input=raw.encode(),
+                capture_output=True,
+                timeout=10,
+                check=False,
+            )
+            self.assertEqual(p.returncode, 2)
+            self.assertEqual(json.loads(p.stdout)["decision"], "rejected")
+
+
+if __name__ == "__main__":
+    unittest.main()

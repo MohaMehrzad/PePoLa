@@ -1,0 +1,1 @@
+fn frame(data:array(u8,34),n:u32)->u32!{}=if(lt(n,2),2,if(lt(34,n),2,opt(at(data,0),2,b,let(k,widen(b),if(eq(n,add(k,2)),let(sum,fold(k,i,a,0,opt(at(data,add(i,1)),a,u,add(a,widen(u)))),opt(at(data,add(k,1)),2,c,if(eq(rem(sum,256),widen(c)),0,1))),2)))))

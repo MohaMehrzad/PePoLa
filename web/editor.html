@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#14132c">
+<title>Editor integration · PePoLa</title>
+<meta name="description" content="PePoLa is an experimental systems language for AI agents. Write, test and compile programs offline on macOS and Windows.">
+<meta property="og:title" content="PePoLa · Editor integration">
+<link rel="canonical" href="https://mohamehrzad.github.io/PePoLa/web/editor.html">
+<meta property="og:url" content="https://mohamehrzad.github.io/PePoLa/web/editor.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="PePoLa">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:image" content="https://mohamehrzad.github.io/PePoLa/brand/PePoLa/Social/PePoLa-card.png">
+<meta property="og:image:alt" content="PePoLa">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<link rel="icon" type="image/x-icon" href="../brand/PePoLa/Web/favicon.ico">
+<link rel="icon" type="image/svg+xml" sizes="any" href="../brand/PePoLa/Web/favicon.svg">
+<link rel="apple-touch-icon" href="../brand/PePoLa/Web/apple-touch-icon.png">
+<script>
+// File URLs cannot load a web app manifest in WebKit.
+if (location.protocol === "https:" || location.protocol === "http:") {
+  const manifest = document.createElement("link")
+  manifest.rel = "manifest"
+  manifest.href = "../brand/PePoLa/Web/site.webmanifest"
+  document.head.append(manifest)
+}
+</script>
+<link rel="stylesheet" href="../web/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap bar">
+<a class="logo" href="../index.html" aria-label="PePoLa home"><picture>
+<source media="screen and (prefers-color-scheme: dark)" srcset="../brand/PePoLa/Logo/PePoLa-reversed.svg">
+<img src="../brand/PePoLa/Logo/PePoLa.svg" width="165" height="30" alt="PePoLa">
+</picture></a>
+<nav aria-label="Main"><a href="../web/play.html">Try it</a><a href="../web/start.html">Docs</a><a href="../web/language.html">Language</a><a href="../PePoLa.html">Research</a><a href="https://github.com/MohaMehrzad/PePoLa">GitHub</a></nav>
+<a class="version" href="../web/hardening.html">v0.2.2</a>
+</div></header>
+<main class="wrap docs" id="main">
+<aside><nav aria-label="Documentation"><strong>Documentation</strong><a href="start.html">Get started</a><a href="language.html">Language manual</a><a href="agent-adoption.html">Adoption evidence</a><a href="phase-4d.html">Phase 4D findings</a><a href="roadmap.html">Roadmap</a><a href="implementation.html">Toolchain &amp; ABI</a><a href="verification.html">Verification</a><a href="hardening.html">0.2.2 hardening</a><a href="icons.html">File icons</a><a aria-current="page" href="editor.html">Editor integration</a><a href="website.html">Website build</a><a href="contributing.html">Contributing</a></nav>
+<nav class="outline" aria-label="On this page"><strong>On this page</strong><a href="#vs-code-and-antigravity-ide">VS Code and Antigravity IDE</a><a href="#windows-explorer">Windows Explorer</a><a href="#rebuild-from-the-source-checkout">Rebuild from the source checkout</a></nav></aside>
+<details class="mobile"><summary>Guides and sections</summary><nav aria-label="Documentation"><strong>Documentation</strong><a href="start.html">Get started</a><a href="language.html">Language manual</a><a href="agent-adoption.html">Adoption evidence</a><a href="phase-4d.html">Phase 4D findings</a><a href="roadmap.html">Roadmap</a><a href="implementation.html">Toolchain &amp; ABI</a><a href="verification.html">Verification</a><a href="hardening.html">0.2.2 hardening</a><a href="icons.html">File icons</a><a aria-current="page" href="editor.html">Editor integration</a><a href="website.html">Website build</a><a href="contributing.html">Contributing</a></nav>
+<nav class="outline" aria-label="On this page"><strong>On this page</strong><a href="#vs-code-and-antigravity-ide">VS Code and Antigravity IDE</a><a href="#windows-explorer">Windows Explorer</a><a href="#rebuild-from-the-source-checkout">Rebuild from the source checkout</a></nav></details>
+<article><h1 id="pepola-source-file-icons">PePoLa source file icons</h1>
+<p>The extension identifies <code>.pep</code> files. Use the <a href="language.html#editing-with-an-agent">0.2.2 compiler</a> for type information, diagnostics, previews and candidate checks. <a href="phase-4d.html">Phase 4D</a> studies how much help an agent needs. The extension has no model, editing service or background checker.</p>
+<h2 id="vs-code-and-antigravity-ide">VS Code and Antigravity IDE</h2>
+<p>Choose <strong>Extensions → Install from VSIX…</strong> and select <a href="../integrations/editor/pepola-file-icons.vsix">pepola-file-icons.vsix</a>. Reload the editor and open <a href="../examples/core.pep">core.pep</a>. Look for the Agent document icon in Explorer and <strong>PePoLa</strong> in the language selector.</p>
+<p>The extension declares a language and an icon for both light and dark appearances. It runs no code and preserves your current theme. A theme can <a href="https://code.visualstudio.com/api/extension-guides/file-icon-theme#language-default-icons">override or hide language icons</a>. The built-in Symbols and Seti themes allow this icon. Uninstall <strong>PePoLa File Icons</strong> to remove the editor integration.</p>
+<h2 id="windows-explorer">Windows Explorer</h2>
+<p>Keep <a href="../integrations/windows/file_icon.py">file_icon.py</a> and <a href="../integrations/windows/pep.ico">pep.ico</a> together in a stable folder. With Python 3 on Windows, run the following commands from that folder.</p>
+<pre class="powershell"><code>py -3 file_icon.py status
+py -3 file_icon.py install</code></pre>
+<p>Refresh Explorer and check an existing and a new <code>.pep</code> file. The command registers a <a href="https://learn.microsoft.com/en-us/windows/win32/shell/how-to-assign-a-custom-icon-to-a-file-type">file type icon</a> for the current user. It leaves your editor and open command unchanged and preserves any different per-user icon. Run <code>py -3 file_icon.py remove</code> before moving or deleting the folder. Removal clears only the icon value that points to this copy.</p>
+<h2 id="rebuild-from-the-source-checkout">Rebuild from the source checkout</h2>
+<p>From the project root, run <code>python3 -B integrations/editor/build.py</code> for the VSIX. Add <code>--windows</code> to regenerate the ten Windows sizes from the <a href="../brand/PePoLa/Editor/pep.svg">approved document artwork</a>. That option requires <code>rsvg-convert</code>. Add <code>--check</code> to compare generated bytes without writing files. The included Windows icon was built with librsvg 2.63.4.</p>
+<p class="source"><a href="../integrations/editor/README.md">View Markdown source</a></p></article>
+</main>
+<footer class="wrap">
+<a href="../index.html"><img src="../brand/PePoLa/Web/favicon.svg" width="24" height="24" alt=""> PePoLa</a>
+<a href="../web/roadmap.html">Roadmap</a><a href="../web/agent-adoption.html">Adoption evidence</a>
+<a href="../web/verification.html">Verification</a>
+<a href="../web/website.html">Build the site</a>
+<a href="../web/contributing.html">Contributing</a>
+<a href="https://github.com/MohaMehrzad/PePoLa">GitHub</a>
+</footer>
+</body></html>

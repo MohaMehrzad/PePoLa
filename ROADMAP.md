@@ -1,0 +1,56 @@
+<a href="index.html"><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="brand/PePoLa/Logo/PePoLa-reversed.svg">
+  <img src="brand/PePoLa/Logo/PePoLa.svg" width="216" alt="PePoLa">
+</picture></a>
+
+# PePoLa roadmap for the two target computers
+
+[Run the language](README.md) · [Manual](LANGUAGE.md) · [Evidence](verification/README.md)
+
+**Phase 4D · Review before general resources.** The [0.2.2 baseline](HARDENING.md) covers Phases 4A–4C. The [adoption assessment](docs/agent-adoption.md) led to the [caller review companion](verification/README.md#review-an-edit-from-its-callers) and a focused comparison. Phase 5 has not started.
+
+PePoLa is a systems programming language for AI agents, from those that can make one constrained choice to those that can design a system. Keep one meaning for ordinary `.pep` source, adapt assistance to demonstrated ability and judge the result by correct changes that preserve behavior. Compilation, checking and execution stay independent of any model, training process or service.
+
+The native targets are Apple silicon macOS and Intel x86-64 Windows. Both operating systems provide startup and services. The [research roadmap](docs/roadmap.md) maps the original milestones to this sequence. The old board proposal has been retired.
+
+## Phase 4 · Version 0.2.2
+
+**The verified baseline covers 4A–4C.** The [hardening report](HARDENING.md) accounts for the 43 findings against 0.2.1 and identifies the limits of the current subset. Hardware results, language checks and agent usability each answer a different question.
+
+| Work | Working result | Acceptance status |
+|---|---|---|
+| 4A · Native execution | Verify the compiler and standalone programs on both CPUs, including typed input, Unicode, floats, traps, exact budgets and repeated frame processing. | **102/102 on each computer.** The Intel PC repeated the same 38-file payload. Each extracted kit also compiled and ran 16 programs locally. [Hardware](verification/results/chips.json) · [Local comparison](verification/results/kits.json) |
+| 4B · Language and libraries | Isolated module declarations, direct imports, mutable locals, owned fixed lists, text, signed integers, binary32, records and enums. | **Implemented.** Large and tiny vectors and interpolation endpoints now have [regression cases](verification/boundaries.pep). Native capacity limits remain explicit. |
+| 4C · Agent tools | Offline guide, inspected expressions, repair suggestions, candidate selection, session reuse and `check --native`. | **Implemented for the current subset.** The compiler distinguished the intended choice across 48 orderings of eight authored menus. The following comparison measures independent repair separately. |
+
+### Repeat the verified 4A run on the Intel PC
+
+1. Use the configured connection for the intended Intel PC. Verify the saved host key and processor identification. Keep the SSH destination private. The [offline verification archive](verification/README.md#full-run-without-ssh) can also collect the PC observations locally.
+2. Compare the [same suite](verification/README.md#verify-the-authorized-pc) on the Mac and the PC. Reuse the exact Windows payload associated with this Mac run or build both again. Include the Windows compiler itself and programs at both optimization levels. Require exact case counts, semantic agreement and named CPU and OS evidence.
+3. Confirm that the transferred files match the local hashes and that the remote scratch directory is gone. Check both the PowerShell inventory and the native decoder's CPUID result. A cross-build, a local PowerShell rehearsal or a different computer cannot satisfy this test.
+4. Keep the first divergent record, input and flags on failure. Build kits only from the matched files. Run each kit’s optional `-Build` check on its own CPU, including Windows-local compilation. Compare the two receipts before updating the [source manifest](verification/README.md#archive-checks).
+
+## Phase 4D · AI-native language validation
+
+**First comparison.** All four local respondents failed to repair an unfamiliar PePoLa fault from the issue alone. The [decision record](docs/phase-4d.md) separates actual repairs, correct decisions to keep working programs and selections from a menu. Assisted Rust also produced no issue-only repairs. The [adoption assessment](docs/agent-adoption.md) documents the earlier public counterexamples.
+
+| Order | Question | Evidence for the decision |
+|---|---|---|
+| P0 · Meaning | Where do agents misread direction or equality? | Predict results, then write the rule. Vary comparison vocabulary and rendering independently. Preserve operand order, first trap and exact work limits. |
+| P0 · Behavior | Can the tool distinguish intent from a shortcut? | Independently specified obligations, failing witnesses and separate outcomes for proof, samples and unresolved checks. Include a correct unchanged program. |
+| P0 · Callers | Does a change in a dependency preserve its users? | Bind the edit and validation root to the exact inputs. Reject stale changes and rerun caller checks in an isolated project. |
+| P1 · Assistance | Which facts and how much help are worth their cost? | Compare compact context with full files. Measure discovery, retries, missing facts, escalation and a second agent’s follow-up. |
+| P1 · Adoption | Does PePoLa improve verified work? | Compare plain and assisted PePoLa with plain and equally assisted alternatives. Add a deterministic host without a model. Report failures and cost for each capability group and skill. |
+
+**Review before Phase 5.** Keep the [caller checks](verification/README.md#review-an-edit-from-its-callers) and the [bounded score proof](verification/README.md#check-the-full-score-contract). Revise how agents discover the relevant code. The [new diagnostic path](verification/README.md#start-with-a-symptom) works without a guessed location. Test its effect on fresh tasks. Defer grammar changes and any adoption recommendation. Review these [decisions and limits](docs/phase-4d.md#evidence-required-to-move-on) before starting general resources.
+
+## What comes next
+
+| Stage | Deliverable | Evidence required before expanding scope |
+|---|---|---|
+| 5 · Resources | Extend [local ownership](LANGUAGE.md#variables-and-owned-lists) to bounded allocation, explicit cleanup failures and safe interfaces to OS resources. Start with one file handle and one owned buffer. | Test ordinary return, early error, trap, exhaustion, failed acquisition, failed cleanup, moves, invalid reuse and cancellation. Account for every resource and reject lifetime violations before execution. |
+| 6 · Parallel programs | Add [scoped workers](docs/parallel.md), disjoint data partitions, joins, bounded communication and explicit cancellation. | Demonstrate real simultaneous progress and deterministic ownership transfer on the two CPUs. Force a blocked send, receiver failure, cancellation and competing shutdown. Identify the waiting operation and its wakeup condition. |
+| 7 · Application paths | Build small end-to-end applications on the [workload specifications](docs/workloads.md). Add package versioning, platform libraries, a source debugger and incremental native compilation where measurements justify it. | Show persisted application state, concurrent backend requests, reversible infrastructure changes, a rendered scene and a playable loop. A calculation alone cannot establish an application result. |
+| 8 · Edition and usability | Stabilize syntax, libraries, diagnostics and artifact formats. Repeat the Phase 4D comparisons on the expanded language and realistic projects. | Confirm with fresh, independent tasks, matched help, calibrated capability groups, regression limits, maintenance effort and compatibility checks. Keep each claim within its tested scope. |
+
+Phase 4D brings agent usability into language design before the larger features. Repeat its checks as resources, threads and applications arrive. Today’s canonical source uses named calls. Additional relation names such as `gt` and `ge` and [compact infix](docs/notation.md) remain experimental. No new command, grammar or safety guarantee follows from this roadmap.

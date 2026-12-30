@@ -1,0 +1,23 @@
+{
+  "name": "pepola-file-icons",
+  "displayName": "PePoLa File Icons",
+  "description": "Recognize .pep source files and show the PePoLa Agent document icon.",
+  "publisher": "pepola",
+  "version": "1.0.0",
+  "engines": { "vscode": "^1.80.0" },
+  "categories": ["Programming Languages"],
+  "icon": "agent.png",
+  "contributes": {
+    "languages": [
+      {
+        "id": "pepola",
+        "aliases": ["PePoLa", "pepola"],
+        "extensions": [".pep"],
+        "icon": {
+          "light": "./pep-small.svg",
+          "dark": "./pep-small.svg"
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,5281 @@
+{
+  "tool_version": "0.2.2",
+  "compiler_sha256": "2023784ee906a6f1b721a85f0d29160402267afb85a6493998ca16b5b822681f",
+  "compiler": "pepola 0.2.2 (K + modules)",
+  "toolchain": "Apple clang version 21.0.0 (clang-2100.5.3.3)",
+  "mac-arm64": {
+    "processor": "Apple M4 Pro",
+    "os": "macOS 27.2.1",
+    "files": {
+      "frames.bin": "3307fb266424d2af3f01e5b385ae40a916f669e9a286d62e5263e041bc908fc4",
+      "decoder0": "e16758a79714a451d82f0c7340672ff514b8ed509a69aabef36d382c142d9381",
+      "core0": "4b32f853b187a1520ab4bd613d49266311ca900c35c6bebc82376362dbf48ede",
+      "frame0": "5b13bf87f73d370ba96c31e60d7cb9a72ab613560e07588bc4bec550d04b207a",
+      "previous0": "2041b5abf44a736e25a231658ed64d9610f90e2abd469e07e03a77883edc947f",
+      "ticks0": "86c20d076858e97b372ddf0b945022fd62f4c1a1aa946f9280cf6498ef155876",
+      "transfer0": "dbf0c62b467278ba4a754e35fbde94a16f9057f65129cfe1bc5f0c62b5b0dbe5",
+      "scene_main0": "070056b9eadd530fc86b9ae7c7335785c6d6695a713ac70b0d364b714dfdb151",
+      "counter0": "7a626424e72b0f84413d1f764c602cfad34b55dcf6a06b3d351627575ef2392b",
+      "buffer0": "862e8196af0d180117e1fdf64ec3314dda763b11093f331c2c67c1226824cf6c",
+      "message0": "7f12ff4a0251259e3228bf60aa3119dd646cf64c4985368bfc7399c75e7c0046",
+      "real0": "beab1b8b365439c48f9e9d95302b44f7e10497180493d427d0b072fc3b5f12e8",
+      "scopes0": "9e19d258c1f6bdc06778e5647bc495992a6c542ff86f1eceb9f12808450dd4ba",
+      "decoder2": "64f9e00d160df13fab45d77216090f258869f1336b8977ac1b889425c102e4ec",
+      "core2": "a88a2b72ad11a8892ee4d4b55ea5cf9c04a13455b6e9df1482f57bb7144d9cee",
+      "frame2": "63d449a046f707d2060425dced77b11e4f6a6251b1bb721de1c9bdb1f3dadbb2",
+      "previous2": "c8fc43a1cf3022893e3274dd87a10682a82aafc4b50cf07b8f9e67b1d0fe0fbe",
+      "ticks2": "40dc510eff2a60720927daa6c1b20a7e516e6b6881b62ad7bd19e6e72cf1869d",
+      "transfer2": "a87c07e7a09b161e5193381b12a0e2e1c6f9b5419af63f9d703eb64d3ba35c98",
+      "scene_main2": "f9935b7886adde777026ab475405fb44fdc8bae16eddc283abf54af67f30e69e",
+      "counter2": "3af347c9d33844ed6d8f9ddb7876728c20843ba18f2d2345e5b6d9a294f52169",
+      "buffer2": "64d8f960e701f857ec4819166a603116378f0ba467d2595bc896292a5fa74739",
+      "message2": "4f9c596b39d33f080b1cab41937b9b4c4c4721aff7a18f5eeedf48624fddc5ce",
+      "real2": "c33e89b7841bbbbc61226ba63050773975e4dbf27b4628941047d2e86fe76584",
+      "scopes2": "ceb2c85ff0c850f1df3954c13575859c0c81b837dcfd7eac0a0d0fb5bfdddb53",
+      "pepola": "2023784ee906a6f1b721a85f0d29160402267afb85a6493998ca16b5b822681f",
+      "core.pep": "83add6035c869c75aa10ab34e9282ceeb06ff3fd76ef71461930c7fd1b09c51d",
+      "frame.pep": "eb72b6e686ab6f37725d42fd95663b37aa18239d42502ae6984ce5ebbe9d9a6b",
+      "previous.pep": "e749becfede208202d2759dfececc890a9247e30a5d6bfaee0229a536a1d2442",
+      "ticks.pep": "e11ed74866ad4db0576ec3b9fa3e1004073399fc7080d7fd8443dc46c441e1b9",
+      "transfer.pep": "2493f780432d75048ebaaa3616ed6fd1d6b19442bb4abed4ce52e5d4c1f76f9e",
+      "main.pep": "098aa3e6474db5518bf7fd4170e038de157c2a20b19b88360c0819daef089707",
+      "motion.pep": "10749ea701821019cfa7d6ffc9a42013259a7aa8438bea7c56c377b8ddb1c3f4",
+      "counter.pep": "d66e596e92c00c9cfb2410de7477ec83689d95188bd19f43e7d3e4a790d12f9f",
+      "buffer.pep": "d164555cd3bb16869e4a3bb2b22c07f90a1973a5b0447b0712f72e3a8f6219cc",
+      "message.pep": "5c9facdb3b591cf69b3ad030844c2b2a278a8c8b6bcfcf4aee6ff6583a66887a",
+      "real.pep": "473bbc0bc2216cf3ce13c74afc33e8b9ace5f88a02dd75b781ecfd7bcb45a129",
+      "scopes.pep": "8d4ead78b194c1c46e9e8d972919e771662f4c82d607ec4a7373d6387511bd19"
+    },
+    "lf_records": 102,
+    "runs": [
+      {
+        "index": 0,
+        "binary": "decoder0",
+        "exit": 0,
+        "result": {
+          "cpu": "Apple-arm64",
+          "rows": 11276,
+          "one_short": 11276,
+          "repeat": [
+            20000,
+            10000,
+            30000
+          ],
+          "peak_before_bytes": 1736704,
+          "peak_after_bytes": 1736704,
+          "elapsed_ms": 20.279667
+        },
+        "arguments": []
+      },
+      {
+        "index": 1,
+        "binary": "core0",
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "k-519-329fac098df642e5",
+          "ok": true,
+          "symbol": "main",
+          "type": "u32",
+          "value": "42",
+          "steps": 16
+        },
+        "arguments": [
+          "--json"
+        ]
+      },
+      {
+        "index": 2,
+        "binary": "frame0",
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "k-255-a6613b598080790b",
+          "ok": true,
+          "symbol": "frame",
+          "type": "u32",
+          "value": "0",
+          "steps": 59
+        },
+        "arguments": [
+          "--json",
+          "[2,255,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]",
+          "4"
+        ]
+      },
+      {
+        "index": 3,
+        "binary": "frame0",
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "k-255-a6613b598080790b",
+          "ok": true,
+          "symbol": "frame",
+          "type": "u32",
+          "value": "2",
+          "steps": 9
+        },
+        "arguments": [
+          "--json",
+          "[2,255,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]",
+          "4294967295"
+        ]
+      },
+      {
+        "index": 4,
+        "binary": "previous0",
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "k-67-b2b8715aa90b39ec",
+          "ok": true,
+          "symbol": "previous",
+          "type": "option(u32)",
+          "value": "none",
+          "steps": 5
+        },
+        "arguments": [
+          "--json",
+          "0"
+        ]
+      },
+      {
+        "index": 5,
+        "binary": "previous0",
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "k-67-b2b8715aa90b39ec",
+          "ok": true,
+          "symbol": "previous",
+          "type": "option(u32)",
+          "value": "some(41)",
+          "steps": 8
+        },
+        "arguments": [
+          "--json",
+          "42"
+        ]
+      },
+      {
+        "index": 6,
+        "binary": "previous0",
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "k-67-b2b8715aa90b39ec",
+          "ok": true,
+          "symbol": "previous",
+          "type": "option(u32)",
+          "value": "some(4294967294)",
+          "steps": 8
+        },
+        "arguments": [
+          "--json",
+          "4294967295"
+        ]
+      },
+      {
+        "index": 7,
+        "binary": "ticks0",
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "k-454-f61ec9912cbc910e",
+          "ok": true,
+          "symbol": "main",
+          "type": "u32",
+          "value": "42",
+          "steps": 88
+        },
+        "arguments": [
+          "--json",
+          "5",
+          "2",
+          "8",
+          "100"
+        ]
+      },
+      {
+        "index": 8,
+        "binary": "ticks0",
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "k-454-f61ec9912cbc910e",
+          "ok": true,
+          "symbol": "main",
+          "type": "u32",
+          "value": "4294967295",
+          "steps": 33
+        },
+        "arguments": [
+          "--json",
+          "2",
+          "4294967294",
+          "20",
+          "4294967295"
+        ]
+      },
+      {
+        "index": 9,
+        "binary": "ticks0",
+        "exit": 4,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "k-454-f61ec9912cbc910e",
+          "ok": false,
+          "code": "L001",
+          "stage": "eval",
+          "symbol": "main",
+          "path": [
+            0
+          ],
+          "span": [
+            204,
+            209
+          ],
+          "source_span": [
+            204,
+            209
+          ],
+          "steps": 1
+        },
+        "arguments": [
+          "--json",
+          "--fuel",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5"
+        ]
+      },
+      {
+        "index": 10,
+        "binary": "transfer0",
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "k-567-76df8176ccc9aca7",
+          "ok": true,
+          "symbol": "main",
+          "type": "result(u32,u8)",
+          "value": "ok(7)",
+          "steps": 18
+        },
+        "arguments": [
+          "--json",
+          "12",
+          "10",
+          "5"
+        ]
+      },
+      {
+        "index": 11,
+        "binary": "transfer0",
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "k-567-76df8176ccc9aca7",
+          "ok": true,
+          "symbol": "main",
+          "type": "result(u32,u8)",
+          "value": "err(u8(2))",
+          "steps": 10
+        },
+        "arguments": [
+          "--json",
+          "1",
+          "4294967295",
+          "2"
+        ]
+      },
+      {
+        "index": 12,
+        "binary": "transfer0",
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "k-567-76df8176ccc9aca7",
+          "ok": true,
+          "symbol": "main",
+          "type": "result(u32,u8)",
+          "value": "err(u8(3))",
+          "steps": 16
+        },
+        "arguments": [
+          "--json",
+          "5",
+          "4294967295",
+          "1"
+        ]
+      },
+      {
+        "index": 13,
+        "binary": "scene_main0",
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "m-2734-5fecdc5140db03d0",
+          "ok": true,
+          "symbol": "main",
+          "type": "vec3",
+          "value": "vec3(5.0,2.0,1.0)",
+          "steps": 245
+        },
+        "arguments": [
+          "--json",
+          "4",
+          "0.5"
+        ]
+      },
+      {
+        "index": 14,
+        "binary": "scene_main0",
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "m-2734-5fecdc5140db03d0",
+          "ok": true,
+          "symbol": "main",
+          "type": "vec3",
+          "value": "vec3(1.0,2.0,3.0)",
+          "steps": 17
+        },
+        "arguments": [
+          "--json",
+          "0",
+          "1.0"
+        ]
+      },
+      {
+        "index": 15,
+        "binary": "scene_main0",
+        "exit": 4,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "m-2734-5fecdc5140db03d0",
+          "ok": false,
+          "code": "L001",
+          "stage": "eval",
+          "symbol": "advance",
+          "path": [
+            4,
+            1,
+            0
+          ],
+          "span": [
+            245,
+            246
+          ],
+          "source_span": [
+            245,
+            246
+          ],
+          "steps": 244
+        },
+        "arguments": [
+          "--json",
+          "--fuel",
+          "244",
+          "4",
+          "0.5"
+        ]
+      },
+      {
+        "index": 16,
+        "binary": "counter0",
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "m-237-796b682755f36016",
+          "ok": true,
+          "symbol": "main",
+          "type": "i32",
+          "value": "i32(42)",
+          "steps": 12
+        },
+        "arguments": [
+          "--json",
+          "i32(42)",
+          "i32(-1)"
+        ]
+      },
+      {
+        "index": 17,
+        "binary": "counter0",
+        "exit": 3,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "m-237-796b682755f36016",
+          "ok": false,
+          "code": "trap.overflow",
+          "stage": "eval",
+          "symbol": "main",
+          "path": [
+            2,
+            0,
+            1
+          ],
+          "span": [
+            74,
+            86
+          ],
+          "source_span": [
+            74,
+            86
+          ],
+          "steps": 7
+        },
+        "arguments": [
+          "--json",
+          "i32(2147483647)",
+          "i32(1)"
+        ]
+      },
+      {
+        "index": 18,
+        "binary": "buffer0",
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "m-556-7a61cd0746788ad2",
+          "ok": true,
+          "symbol": "main",
+          "type": "u32",
+          "value": "42",
+          "steps": 41
+        },
+        "arguments": [
+          "--json",
+          "1",
+          "38"
+        ]
+      },
+      {
+        "index": 19,
+        "binary": "buffer0",
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "m-556-7a61cd0746788ad2",
+          "ok": true,
+          "symbol": "main",
+          "type": "u32",
+          "value": "6",
+          "steps": 41
+        },
+        "arguments": [
+          "--json",
+          "3",
+          "38"
+        ]
+      },
+      {
+        "index": 20,
+        "binary": "message0",
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "m-624-7ae894e22b737311",
+          "ok": true,
+          "symbol": "main",
+          "type": "greeting",
+          "value": "greeting(\"Hi, 世界🌍\",14,7)",
+          "steps": 10
+        },
+        "arguments": [
+          "--json",
+          "\"世界🌍\""
+        ]
+      },
+      {
+        "index": 21,
+        "binary": "message0",
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "m-624-7ae894e22b737311",
+          "ok": true,
+          "symbol": "main",
+          "type": "greeting",
+          "value": "greeting(\"Hi, 世界🌍\",14,7)",
+          "steps": 10
+        },
+        "arguments": [
+          "--json",
+          "--stdin"
+        ],
+        "input": "IuS4lueVjPCfjI0iCg=="
+      },
+      {
+        "index": 22,
+        "binary": "message0",
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "m-624-7ae894e22b737311",
+          "ok": true,
+          "symbol": "main",
+          "type": "greeting",
+          "value": "greeting(\"Hi, A\\\"\\\\Ω\",9,8)",
+          "steps": 10
+        },
+        "arguments": [
+          "--json",
+          "\"A\\\"\\\\Ω\""
+        ]
+      },
+      {
+        "index": 23,
+        "binary": "message0",
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "m-624-7ae894e22b737311",
+          "ok": true,
+          "symbol": "main",
+          "type": "greeting",
+          "value": "greeting(\"Hi, A\\\"\\\\Ω\",9,8)",
+          "steps": 10
+        },
+        "arguments": [
+          "--json",
+          "--stdin"
+        ],
+        "input": "IkFcIlxczqkiCg=="
+      },
+      {
+        "index": 24,
+        "binary": "real0",
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "m-171-4d27d19d9337de24",
+          "ok": true,
+          "symbol": "main",
+          "type": "f32",
+          "value": "1.00195312",
+          "steps": 1
+        },
+        "arguments": [
+          "--json",
+          "1.001953125"
+        ]
+      },
+      {
+        "index": 25,
+        "binary": "real0",
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "m-171-4d27d19d9337de24",
+          "ok": true,
+          "symbol": "main",
+          "type": "f32",
+          "value": "1.40129846e-45",
+          "steps": 1
+        },
+        "arguments": [
+          "--json",
+          "1.0e-45"
+        ]
+      },
+      {
+        "index": 26,
+        "binary": "real0",
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "m-171-4d27d19d9337de24",
+          "ok": true,
+          "symbol": "main",
+          "type": "f32",
+          "value": "1.00000012",
+          "steps": 1
+        },
+        "arguments": [
+          "--json",
+          "1.000000059604644775390625000000001"
+        ]
+      },
+      {
+        "index": 27,
+        "binary": "real0",
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "m-171-4d27d19d9337de24",
+          "ok": true,
+          "symbol": "main",
+          "type": "f32",
+          "value": "-3.45677996",
+          "steps": 1
+        },
+        "arguments": [
+          "--json",
+          "--",
+          "-3.45678"
+        ]
+      },
+      {
+        "index": 28,
+        "binary": "scopes0",
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "m-796-d9b1cb89cc6fc685",
+          "ok": true,
+          "symbol": "main",
+          "type": "snapshot",
+          "value": "snapshot(list(1,2),list(1,2),\"seed\")",
+          "steps": 36
+        },
+        "arguments": [
+          "--json",
+          "0",
+          "0"
+        ]
+      },
+      {
+        "index": 29,
+        "binary": "scopes0",
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "m-796-d9b1cb89cc6fc685",
+          "ok": true,
+          "symbol": "main",
+          "type": "snapshot",
+          "value": "snapshot(list(1,2),list(40,2),\"edited\")",
+          "steps": 46
+        },
+        "arguments": [
+          "--json",
+          "1",
+          "0"
+        ]
+      },
+      {
+        "index": 30,
+        "binary": "scopes0",
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "m-796-d9b1cb89cc6fc685",
+          "ok": true,
+          "symbol": "main",
+          "type": "snapshot",
+          "value": "snapshot(list(1,2),list(1,42),\"edited\")",
+          "steps": 82
+        },
+        "arguments": [
+          "--json",
+          "3",
+          "1"
+        ]
+      },
+      {
+        "index": 31,
+        "binary": "scopes0",
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "m-796-d9b1cb89cc6fc685",
+          "ok": true,
+          "symbol": "main",
+          "type": "snapshot",
+          "value": "snapshot(list(1,2),list(1,2),\"edited\")",
+          "steps": 154
+        },
+        "arguments": [
+          "--json",
+          "7",
+          "2"
+        ]
+      },
+      {
+        "index": 32,
+        "binary": "scopes0",
+        "exit": 4,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "m-796-d9b1cb89cc6fc685",
+          "ok": false,
+          "code": "L001",
+          "stage": "eval",
+          "symbol": "main",
+          "path": [
+            2,
+            2,
+            2,
+            4,
+            1
+          ],
+          "span": [
+            545,
+            549
+          ],
+          "source_span": [
+            545,
+            549
+          ],
+          "steps": 81
+        },
+        "arguments": [
+          "--json",
+          "--fuel",
+          "81",
+          "3",
+          "1"
+        ]
+      },
+      {
+        "index": 33,
+        "binary": "scopes0",
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "m-796-d9b1cb89cc6fc685",
+          "ok": true,
+          "symbol": "main",
+          "type": "snapshot",
+          "value": "snapshot(list(1,2),list(1,42),\"edited\")",
+          "steps": 82
+        },
+        "arguments": [
+          "--json",
+          "--fuel",
+          "82",
+          "3",
+          "1"
+        ]
+      },
+      {
+        "index": 34,
+        "binary": "message0",
+        "exit": 2,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "m-624-7ae894e22b737311",
+          "ok": false,
+          "code": "input",
+          "stage": "arguments",
+          "message": "expected one UTF-8 line per argument, each at most 16 MiB"
+        },
+        "arguments": [
+          "--json",
+          "--stdin"
+        ],
+        "input": "Im9rIgoa"
+      },
+      {
+        "index": 35,
+        "binary": "message0",
+        "exit": 2,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "m-624-7ae894e22b737311",
+          "ok": false,
+          "code": "input",
+          "stage": "arguments",
+          "message": "expected text for 'name'"
+        },
+        "arguments": [
+          "--json",
+          "--stdin"
+        ],
+        "input": "ImJhZFx4Igo="
+      },
+      {
+        "index": 36,
+        "binary": "message0",
+        "exit": 2,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "m-624-7ae894e22b737311",
+          "ok": false,
+          "code": "input",
+          "stage": "arguments",
+          "message": "expected text for 'name'"
+        },
+        "arguments": [
+          "--json",
+          "--stdin"
+        ],
+        "input": "Cg=="
+      },
+      {
+        "index": 37,
+        "binary": "message0",
+        "exit": 2,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "m-624-7ae894e22b737311",
+          "ok": false,
+          "code": "input",
+          "stage": "arguments",
+          "message": "expected one UTF-8 line per argument, each at most 16 MiB"
+        },
+        "arguments": [
+          "--json",
+          "--stdin"
+        ],
+        "input": "Iv8iCg=="
+      },
+      {
+        "index": 38,
+        "binary": "decoder2",
+        "exit": 0,
+        "result": {
+          "cpu": "Apple-arm64",
+          "rows": 11276,
+          "one_short": 11276,
+          "repeat": [
+            20000,
+            10000,
+            30000
+          ],
+          "peak_before_bytes": 1753088,
+          "peak_after_bytes": 1753088,
+          "elapsed_ms": 1.040792
+        },
+        "arguments": []
+      },
+      {
+        "index": 39,
+        "binary": "core2",
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "k-519-329fac098df642e5",
+          "ok": true,
+          "symbol": "main",
+          "type": "u32",
+          "value": "42",
+          "steps": 16
+        },
+        "arguments": [
+          "--json"
+        ]
+      },
+      {
+        "index": 40,
+        "binary": "frame2",
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "k-255-a6613b598080790b",
+          "ok": true,
+          "symbol": "frame",
+          "type": "u32",
+          "value": "0",
+          "steps": 59
+        },
+        "arguments": [
+          "--json",
+          "[2,255,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]",
+          "4"
+        ]
+      },
+      {
+        "index": 41,
+        "binary": "frame2",
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "k-255-a6613b598080790b",
+          "ok": true,
+          "symbol": "frame",
+          "type": "u32",
+          "value": "2",
+          "steps": 9
+        },
+        "arguments": [
+          "--json",
+          "[2,255,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]",
+          "4294967295"
+        ]
+      },
+      {
+        "index": 42,
+        "binary": "previous2",
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "k-67-b2b8715aa90b39ec",
+          "ok": true,
+          "symbol": "previous",
+          "type": "option(u32)",
+          "value": "none",
+          "steps": 5
+        },
+        "arguments": [
+          "--json",
+          "0"
+        ]
+      },
+      {
+        "index": 43,
+        "binary": "previous2",
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "k-67-b2b8715aa90b39ec",
+          "ok": true,
+          "symbol": "previous",
+          "type": "option(u32)",
+          "value": "some(41)",
+          "steps": 8
+        },
+        "arguments": [
+          "--json",
+          "42"
+        ]
+      },
+      {
+        "index": 44,
+        "binary": "previous2",
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "k-67-b2b8715aa90b39ec",
+          "ok": true,
+          "symbol": "previous",
+          "type": "option(u32)",
+          "value": "some(4294967294)",
+          "steps": 8
+        },
+        "arguments": [
+          "--json",
+          "4294967295"
+        ]
+      },
+      {
+        "index": 45,
+        "binary": "ticks2",
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "k-454-f61ec9912cbc910e",
+          "ok": true,
+          "symbol": "main",
+          "type": "u32",
+          "value": "42",
+          "steps": 88
+        },
+        "arguments": [
+          "--json",
+          "5",
+          "2",
+          "8",
+          "100"
+        ]
+      },
+      {
+        "index": 46,
+        "binary": "ticks2",
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "k-454-f61ec9912cbc910e",
+          "ok": true,
+          "symbol": "main",
+          "type": "u32",
+          "value": "4294967295",
+          "steps": 33
+        },
+        "arguments": [
+          "--json",
+          "2",
+          "4294967294",
+          "20",
+          "4294967295"
+        ]
+      },
+      {
+        "index": 47,
+        "binary": "ticks2",
+        "exit": 4,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "k-454-f61ec9912cbc910e",
+          "ok": false,
+          "code": "L001",
+          "stage": "eval",
+          "symbol": "main",
+          "path": [
+            0
+          ],
+          "span": [
+            204,
+            209
+          ],
+          "source_span": [
+            204,
+            209
+          ],
+          "steps": 1
+        },
+        "arguments": [
+          "--json",
+          "--fuel",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5"
+        ]
+      },
+      {
+        "index": 48,
+        "binary": "transfer2",
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "k-567-76df8176ccc9aca7",
+          "ok": true,
+          "symbol": "main",
+          "type": "result(u32,u8)",
+          "value": "ok(7)",
+          "steps": 18
+        },
+        "arguments": [
+          "--json",
+          "12",
+          "10",
+          "5"
+        ]
+      },
+      {
+        "index": 49,
+        "binary": "transfer2",
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "k-567-76df8176ccc9aca7",
+          "ok": true,
+          "symbol": "main",
+          "type": "result(u32,u8)",
+          "value": "err(u8(2))",
+          "steps": 10
+        },
+        "arguments": [
+          "--json",
+          "1",
+          "4294967295",
+          "2"
+        ]
+      },
+      {
+        "index": 50,
+        "binary": "transfer2",
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "k-567-76df8176ccc9aca7",
+          "ok": true,
+          "symbol": "main",
+          "type": "result(u32,u8)",
+          "value": "err(u8(3))",
+          "steps": 16
+        },
+        "arguments": [
+          "--json",
+          "5",
+          "4294967295",
+          "1"
+        ]
+      },
+      {
+        "index": 51,
+        "binary": "scene_main2",
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "m-2734-5fecdc5140db03d0",
+          "ok": true,
+          "symbol": "main",
+          "type": "vec3",
+          "value": "vec3(5.0,2.0,1.0)",
+          "steps": 245
+        },
+        "arguments": [
+          "--json",
+          "4",
+          "0.5"
+        ]
+      },
+      {
+        "index": 52,
+        "binary": "scene_main2",
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "m-2734-5fecdc5140db03d0",
+          "ok": true,
+          "symbol": "main",
+          "type": "vec3",
+          "value": "vec3(1.0,2.0,3.0)",
+          "steps": 17
+        },
+        "arguments": [
+          "--json",
+          "0",
+          "1.0"
+        ]
+      },
+      {
+        "index": 53,
+        "binary": "scene_main2",
+        "exit": 4,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "m-2734-5fecdc5140db03d0",
+          "ok": false,
+          "code": "L001",
+          "stage": "eval",
+          "symbol": "advance",
+          "path": [
+            4,
+            1,
+            0
+          ],
+          "span": [
+            245,
+            246
+          ],
+          "source_span": [
+            245,
+            246
+          ],
+          "steps": 244
+        },
+        "arguments": [
+          "--json",
+          "--fuel",
+          "244",
+          "4",
+          "0.5"
+        ]
+      },
+      {
+        "index": 54,
+        "binary": "counter2",
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "m-237-796b682755f36016",
+          "ok": true,
+          "symbol": "main",
+          "type": "i32",
+          "value": "i32(42)",
+          "steps": 12
+        },
+        "arguments": [
+          "--json",
+          "i32(42)",
+          "i32(-1)"
+        ]
+      },
+      {
+        "index": 55,
+        "binary": "counter2",
+        "exit": 3,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "m-237-796b682755f36016",
+          "ok": false,
+          "code": "trap.overflow",
+          "stage": "eval",
+          "symbol": "main",
+          "path": [
+            2,
+            0,
+            1
+          ],
+          "span": [
+            74,
+            86
+          ],
+          "source_span": [
+            74,
+            86
+          ],
+          "steps": 7
+        },
+        "arguments": [
+          "--json",
+          "i32(2147483647)",
+          "i32(1)"
+        ]
+      },
+      {
+        "index": 56,
+        "binary": "buffer2",
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "m-556-7a61cd0746788ad2",
+          "ok": true,
+          "symbol": "main",
+          "type": "u32",
+          "value": "42",
+          "steps": 41
+        },
+        "arguments": [
+          "--json",
+          "1",
+          "38"
+        ]
+      },
+      {
+        "index": 57,
+        "binary": "buffer2",
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "m-556-7a61cd0746788ad2",
+          "ok": true,
+          "symbol": "main",
+          "type": "u32",
+          "value": "6",
+          "steps": 41
+        },
+        "arguments": [
+          "--json",
+          "3",
+          "38"
+        ]
+      },
+      {
+        "index": 58,
+        "binary": "message2",
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "m-624-7ae894e22b737311",
+          "ok": true,
+          "symbol": "main",
+          "type": "greeting",
+          "value": "greeting(\"Hi, 世界🌍\",14,7)",
+          "steps": 10
+        },
+        "arguments": [
+          "--json",
+          "\"世界🌍\""
+        ]
+      },
+      {
+        "index": 59,
+        "binary": "message2",
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "m-624-7ae894e22b737311",
+          "ok": true,
+          "symbol": "main",
+          "type": "greeting",
+          "value": "greeting(\"Hi, 世界🌍\",14,7)",
+          "steps": 10
+        },
+        "arguments": [
+          "--json",
+          "--stdin"
+        ],
+        "input": "IuS4lueVjPCfjI0iCg=="
+      },
+      {
+        "index": 60,
+        "binary": "message2",
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "m-624-7ae894e22b737311",
+          "ok": true,
+          "symbol": "main",
+          "type": "greeting",
+          "value": "greeting(\"Hi, A\\\"\\\\Ω\",9,8)",
+          "steps": 10
+        },
+        "arguments": [
+          "--json",
+          "\"A\\\"\\\\Ω\""
+        ]
+      },
+      {
+        "index": 61,
+        "binary": "message2",
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "m-624-7ae894e22b737311",
+          "ok": true,
+          "symbol": "main",
+          "type": "greeting",
+          "value": "greeting(\"Hi, A\\\"\\\\Ω\",9,8)",
+          "steps": 10
+        },
+        "arguments": [
+          "--json",
+          "--stdin"
+        ],
+        "input": "IkFcIlxczqkiCg=="
+      },
+      {
+        "index": 62,
+        "binary": "real2",
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "m-171-4d27d19d9337de24",
+          "ok": true,
+          "symbol": "main",
+          "type": "f32",
+          "value": "1.00195312",
+          "steps": 1
+        },
+        "arguments": [
+          "--json",
+          "1.001953125"
+        ]
+      },
+      {
+        "index": 63,
+        "binary": "real2",
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "m-171-4d27d19d9337de24",
+          "ok": true,
+          "symbol": "main",
+          "type": "f32",
+          "value": "1.40129846e-45",
+          "steps": 1
+        },
+        "arguments": [
+          "--json",
+          "1.0e-45"
+        ]
+      },
+      {
+        "index": 64,
+        "binary": "real2",
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "m-171-4d27d19d9337de24",
+          "ok": true,
+          "symbol": "main",
+          "type": "f32",
+          "value": "1.00000012",
+          "steps": 1
+        },
+        "arguments": [
+          "--json",
+          "1.000000059604644775390625000000001"
+        ]
+      },
+      {
+        "index": 65,
+        "binary": "real2",
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "m-171-4d27d19d9337de24",
+          "ok": true,
+          "symbol": "main",
+          "type": "f32",
+          "value": "-3.45677996",
+          "steps": 1
+        },
+        "arguments": [
+          "--json",
+          "--",
+          "-3.45678"
+        ]
+      },
+      {
+        "index": 66,
+        "binary": "scopes2",
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "m-796-d9b1cb89cc6fc685",
+          "ok": true,
+          "symbol": "main",
+          "type": "snapshot",
+          "value": "snapshot(list(1,2),list(1,2),\"seed\")",
+          "steps": 36
+        },
+        "arguments": [
+          "--json",
+          "0",
+          "0"
+        ]
+      },
+      {
+        "index": 67,
+        "binary": "scopes2",
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "m-796-d9b1cb89cc6fc685",
+          "ok": true,
+          "symbol": "main",
+          "type": "snapshot",
+          "value": "snapshot(list(1,2),list(40,2),\"edited\")",
+          "steps": 46
+        },
+        "arguments": [
+          "--json",
+          "1",
+          "0"
+        ]
+      },
+      {
+        "index": 68,
+        "binary": "scopes2",
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "m-796-d9b1cb89cc6fc685",
+          "ok": true,
+          "symbol": "main",
+          "type": "snapshot",
+          "value": "snapshot(list(1,2),list(1,42),\"edited\")",
+          "steps": 82
+        },
+        "arguments": [
+          "--json",
+          "3",
+          "1"
+        ]
+      },
+      {
+        "index": 69,
+        "binary": "scopes2",
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "m-796-d9b1cb89cc6fc685",
+          "ok": true,
+          "symbol": "main",
+          "type": "snapshot",
+          "value": "snapshot(list(1,2),list(1,2),\"edited\")",
+          "steps": 154
+        },
+        "arguments": [
+          "--json",
+          "7",
+          "2"
+        ]
+      },
+      {
+        "index": 70,
+        "binary": "scopes2",
+        "exit": 4,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "m-796-d9b1cb89cc6fc685",
+          "ok": false,
+          "code": "L001",
+          "stage": "eval",
+          "symbol": "main",
+          "path": [
+            2,
+            2,
+            2,
+            4,
+            1
+          ],
+          "span": [
+            545,
+            549
+          ],
+          "source_span": [
+            545,
+            549
+          ],
+          "steps": 81
+        },
+        "arguments": [
+          "--json",
+          "--fuel",
+          "81",
+          "3",
+          "1"
+        ]
+      },
+      {
+        "index": 71,
+        "binary": "scopes2",
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "m-796-d9b1cb89cc6fc685",
+          "ok": true,
+          "symbol": "main",
+          "type": "snapshot",
+          "value": "snapshot(list(1,2),list(1,42),\"edited\")",
+          "steps": 82
+        },
+        "arguments": [
+          "--json",
+          "--fuel",
+          "82",
+          "3",
+          "1"
+        ]
+      },
+      {
+        "index": 72,
+        "binary": "message2",
+        "exit": 2,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "m-624-7ae894e22b737311",
+          "ok": false,
+          "code": "input",
+          "stage": "arguments",
+          "message": "expected one UTF-8 line per argument, each at most 16 MiB"
+        },
+        "arguments": [
+          "--json",
+          "--stdin"
+        ],
+        "input": "Im9rIgoa"
+      },
+      {
+        "index": 73,
+        "binary": "message2",
+        "exit": 2,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "m-624-7ae894e22b737311",
+          "ok": false,
+          "code": "input",
+          "stage": "arguments",
+          "message": "expected text for 'name'"
+        },
+        "arguments": [
+          "--json",
+          "--stdin"
+        ],
+        "input": "ImJhZFx4Igo="
+      },
+      {
+        "index": 74,
+        "binary": "message2",
+        "exit": 2,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "m-624-7ae894e22b737311",
+          "ok": false,
+          "code": "input",
+          "stage": "arguments",
+          "message": "expected text for 'name'"
+        },
+        "arguments": [
+          "--json",
+          "--stdin"
+        ],
+        "input": "Cg=="
+      },
+      {
+        "index": 75,
+        "binary": "message2",
+        "exit": 2,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "m-624-7ae894e22b737311",
+          "ok": false,
+          "code": "input",
+          "stage": "arguments",
+          "message": "expected one UTF-8 line per argument, each at most 16 MiB"
+        },
+        "arguments": [
+          "--json",
+          "--stdin"
+        ],
+        "input": "Iv8iCg=="
+      },
+      {
+        "index": 76,
+        "binary": "pepola",
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "m-2734-5fecdc5140db03d0",
+          "ok": true,
+          "functions": 19,
+          "modules": [
+            {
+              "module": "scene",
+              "embedded": false,
+              "source_id": "k-662-2e67d935cef8b132",
+              "bytes": 662,
+              "imports": [
+                "geometry",
+                "motion",
+                "math"
+              ]
+            },
+            {
+              "module": "geometry",
+              "embedded": true,
+              "source_id": "k-1220-0c079fdfa556a26d",
+              "bytes": 1220,
+              "imports": []
+            },
+            {
+              "module": "motion",
+              "embedded": false,
+              "source_id": "k-309-874f92e652b50747",
+              "bytes": 309,
+              "imports": [
+                "geometry"
+              ]
+            },
+            {
+              "module": "math",
+              "embedded": true,
+              "source_id": "k-527-911b2f912093dc48",
+              "bytes": 527,
+              "imports": []
+            }
+          ],
+          "bytes": 662
+        },
+        "arguments": [
+          "check",
+          "main.pep",
+          "--json"
+        ]
+      },
+      {
+        "index": 77,
+        "binary": "pepola",
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "m-2734-5fecdc5140db03d0",
+          "ok": true,
+          "symbol": "main",
+          "type": "vec3",
+          "value": "vec3(5.0,2.0,1.0)",
+          "steps": 245
+        },
+        "arguments": [
+          "run",
+          "main.pep",
+          "4",
+          "0.5",
+          "--json"
+        ]
+      },
+      {
+        "index": 78,
+        "binary": "pepola",
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "m-624-7ae894e22b737311",
+          "ok": true,
+          "symbol": "main",
+          "type": "greeting",
+          "value": "greeting(\"Hi, 世界🌍\",14,7)",
+          "steps": 10
+        },
+        "arguments": [
+          "run",
+          "message.pep",
+          "\"世界🌍\"",
+          "--json"
+        ]
+      },
+      {
+        "index": 79,
+        "binary": "pepola",
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "m-556-7a61cd0746788ad2",
+          "ok": true,
+          "symbol": "main",
+          "type": "u32",
+          "value": "42",
+          "steps": 41
+        },
+        "arguments": [
+          "run",
+          "buffer.pep",
+          "1",
+          "38",
+          "--json"
+        ]
+      },
+      {
+        "index": 80,
+        "binary": "pepola",
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "k-519-329fac098df642e5",
+          "ok": true,
+          "symbol": "main",
+          "type": "u32",
+          "value": "42",
+          "steps": 16
+        },
+        "arguments": [
+          "run",
+          "core.pep",
+          "--json"
+        ]
+      },
+      {
+        "index": 81,
+        "binary": "pepola",
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "k-255-a6613b598080790b",
+          "ok": true,
+          "symbol": "frame",
+          "type": "u32",
+          "value": "0",
+          "steps": 59
+        },
+        "arguments": [
+          "run",
+          "frame.pep",
+          "[2,255,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]",
+          "4",
+          "--json"
+        ]
+      },
+      {
+        "index": 82,
+        "binary": "pepola",
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "k-67-b2b8715aa90b39ec",
+          "ok": true,
+          "symbol": "previous",
+          "type": "option(u32)",
+          "value": "some(41)",
+          "steps": 8
+        },
+        "arguments": [
+          "run",
+          "previous.pep",
+          "42",
+          "--json"
+        ]
+      },
+      {
+        "index": 83,
+        "binary": "pepola",
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "ok": true,
+          "language": "PePoLa",
+          "forms": [
+            {
+              "name": "borrow",
+              "profile": "module",
+              "syntax": "borrow(buf,view,body)",
+              "result": "type of body",
+              "rule": "One scoped read loan. Use len and at. The owner is locked."
+            }
+          ],
+          "standard": [],
+          "diagnostics": [],
+          "limits": {
+            "source_bytes": 65535,
+            "depth": 64,
+            "parameters": 64,
+            "name_bytes": 64,
+            "default_fuel": 1000000,
+            "text_bytes": 255,
+            "list_items": 256,
+            "value_words": 4096,
+            "module_type_depth": 32,
+            "package_files": 32,
+            "package_bytes": 262144,
+            "input_line_bytes": 16777216,
+            "native_call_depth": 128,
+            "native_nodes": 4096,
+            "module_native_cells": 1048576,
+            "module_c_bytes": 8388608
+          }
+        },
+        "arguments": [
+          "doc",
+          "borrow",
+          "--json"
+        ]
+      },
+      {
+        "index": 84,
+        "binary": "pepola",
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "ok": true,
+          "language": "PePoLa",
+          "forms": [],
+          "standard": [],
+          "diagnostics": [
+            {
+              "code": "R001",
+              "exit": 1,
+              "help": "Inspect bindings. End an active loan before moving the owner and preserve its state across arms."
+            }
+          ],
+          "limits": {
+            "source_bytes": 65535,
+            "depth": 64,
+            "parameters": 64,
+            "name_bytes": 64,
+            "default_fuel": 1000000,
+            "text_bytes": 255,
+            "list_items": 256,
+            "value_words": 4096,
+            "module_type_depth": 32,
+            "package_files": 32,
+            "package_bytes": 262144,
+            "input_line_bytes": 16777216,
+            "native_call_depth": 128,
+            "native_nodes": 4096,
+            "module_native_cells": 1048576,
+            "module_c_bytes": 8388608
+          }
+        },
+        "arguments": [
+          "doc",
+          "R001",
+          "--json"
+        ]
+      },
+      {
+        "index": 85,
+        "binary": "pepola",
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "m-796-d9b1cb89cc6fc685",
+          "ok": true,
+          "complete": true,
+          "tests": [
+            {
+              "symbol": "test_seed",
+              "ok": true,
+              "steps": 48,
+              "failure": null
+            },
+            {
+              "symbol": "test_repeated",
+              "ok": true,
+              "steps": 94,
+              "failure": null
+            },
+            {
+              "symbol": "test_outside",
+              "ok": true,
+              "steps": 166,
+              "failure": null
+            }
+          ],
+          "failed": 0,
+          "steps": 308
+        },
+        "arguments": [
+          "test",
+          "scopes.pep",
+          "--json"
+        ]
+      },
+      {
+        "index": 86,
+        "binary": "pepola",
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "m-796-d9b1cb89cc6fc685",
+          "ok": true,
+          "symbol": "main",
+          "type": "snapshot",
+          "value": "snapshot(list(1,2),list(1,42),\"edited\")",
+          "steps": 82
+        },
+        "arguments": [
+          "run",
+          "scopes.pep",
+          "3",
+          "1",
+          "--json"
+        ]
+      },
+      {
+        "index": 87,
+        "binary": "pepola",
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "m-796-d9b1cb89cc6fc685",
+          "module": "scopes",
+          "embedded": false,
+          "file": "scopes.pep",
+          "module_source_id": "k-792-75e8b5f467849464",
+          "ok": true,
+          "symbol": "main",
+          "path": [],
+          "span": [
+            325,
+            554
+          ],
+          "source_span": [
+            325,
+            554
+          ],
+          "before": "var(cur,list(1,2),seq(let(one,\"first\",unit),let(two,\"second\",unit),snapshot(cur,fold(n,j,a,cur,seq(set(cur,put(a,i,add(40,j))),cur)),res(kind(eq(n,0)),xs,opt(at(xs,0),\"empty\",v,if(eq(v,5),\"seed\",\"other\")),why,concat(why,\"ed\")))))",
+          "type": "snapshot",
+          "mode": "check",
+          "inputs": {
+            "n": "u32",
+            "i": "u32"
+          },
+          "bindings": {},
+          "effects": [],
+          "parent": null
+        },
+        "arguments": [
+          "inspect",
+          "scopes.pep",
+          "--path",
+          "[]",
+          "--json"
+        ]
+      },
+      {
+        "index": 88,
+        "binary": "pepola",
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "m-2734-5fecdc5140db03d0",
+          "ok": true,
+          "complete": true,
+          "tests": [
+            {
+              "symbol": "test_position",
+              "ok": true,
+              "steps": 253,
+              "failure": null
+            },
+            {
+              "symbol": "test_paused",
+              "ok": true,
+              "steps": 407,
+              "failure": null
+            },
+            {
+              "symbol": "test_stop",
+              "ok": true,
+              "steps": 47,
+              "failure": null
+            },
+            {
+              "symbol": "test_length",
+              "ok": true,
+              "steps": 86,
+              "failure": null
+            },
+            {
+              "symbol": "test_zero",
+              "ok": true,
+              "steps": 48,
+              "failure": null
+            }
+          ],
+          "failed": 0,
+          "steps": 841
+        },
+        "arguments": [
+          "test",
+          "main.pep",
+          "--json"
+        ]
+      },
+      {
+        "index": 89,
+        "binary": "pepola",
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "m-624-7ae894e22b737311",
+          "ok": true,
+          "complete": true,
+          "tests": [
+            {
+              "symbol": "test_unicode",
+              "ok": true,
+              "steps": 17,
+              "failure": null
+            },
+            {
+              "symbol": "test_emoji",
+              "ok": true,
+              "steps": 7,
+              "failure": null
+            },
+            {
+              "symbol": "test_escapes",
+              "ok": true,
+              "steps": 4,
+              "failure": null
+            },
+            {
+              "symbol": "test_ascii",
+              "ok": true,
+              "steps": 7,
+              "failure": null
+            }
+          ],
+          "failed": 0,
+          "steps": 35
+        },
+        "arguments": [
+          "test",
+          "message.pep",
+          "--json"
+        ]
+      },
+      {
+        "index": 90,
+        "binary": "pepola",
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "m-556-7a61cd0746788ad2",
+          "ok": true,
+          "complete": true,
+          "tests": [
+            {
+              "symbol": "test_written",
+              "ok": true,
+              "steps": 46,
+              "failure": null
+            },
+            {
+              "symbol": "test_missed",
+              "ok": true,
+              "steps": 46,
+              "failure": null
+            },
+            {
+              "symbol": "test_copy",
+              "ok": true,
+              "steps": 20,
+              "failure": null
+            },
+            {
+              "symbol": "test_view",
+              "ok": true,
+              "steps": 11,
+              "failure": null
+            }
+          ],
+          "failed": 0,
+          "steps": 123
+        },
+        "arguments": [
+          "test",
+          "buffer.pep",
+          "--json"
+        ]
+      },
+      {
+        "index": 91,
+        "binary": "pepola",
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "m-237-796b682755f36016",
+          "ok": true,
+          "complete": true,
+          "tests": [
+            {
+              "symbol": "test_steps",
+              "ok": true,
+              "steps": 17,
+              "failure": null
+            },
+            {
+              "symbol": "test_negative",
+              "ok": true,
+              "steps": 17,
+              "failure": null
+            }
+          ],
+          "failed": 0,
+          "steps": 34
+        },
+        "arguments": [
+          "test",
+          "counter.pep",
+          "--json"
+        ]
+      },
+      {
+        "index": 92,
+        "binary": "pepola",
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "k-519-329fac098df642e5",
+          "ok": true,
+          "complete": true,
+          "tests": [
+            {
+              "symbol": "test_cap",
+              "ok": true,
+              "steps": 10,
+              "failure": null
+            },
+            {
+              "symbol": "test_quotient",
+              "ok": true,
+              "steps": 18,
+              "failure": null
+            },
+            {
+              "symbol": "test_zero_divisor",
+              "ok": true,
+              "steps": 16,
+              "failure": null
+            },
+            {
+              "symbol": "test_wrap",
+              "ok": true,
+              "steps": 5,
+              "failure": null
+            }
+          ],
+          "failed": 0,
+          "steps": 49
+        },
+        "arguments": [
+          "test",
+          "core.pep",
+          "--json"
+        ]
+      },
+      {
+        "index": 93,
+        "binary": "pepola",
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "m-171-4d27d19d9337de24",
+          "ok": true,
+          "complete": true,
+          "tests": [
+            {
+              "symbol": "test_fraction",
+              "ok": true,
+              "steps": 5,
+              "failure": null
+            },
+            {
+              "symbol": "test_small",
+              "ok": true,
+              "steps": 3,
+              "failure": null
+            },
+            {
+              "symbol": "test_zero",
+              "ok": true,
+              "steps": 3,
+              "failure": null
+            }
+          ],
+          "failed": 0,
+          "steps": 11
+        },
+        "arguments": [
+          "test",
+          "real.pep",
+          "--json"
+        ]
+      },
+      {
+        "index": 94,
+        "binary": "pepola",
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "k-454-f61ec9912cbc910e",
+          "ok": true,
+          "complete": true,
+          "tests": [
+            {
+              "symbol": "test_pause",
+              "ok": true,
+              "steps": 10,
+              "failure": null
+            },
+            {
+              "symbol": "test_move",
+              "ok": true,
+              "steps": 95,
+              "failure": null
+            },
+            {
+              "symbol": "test_wall",
+              "ok": true,
+              "steps": 93,
+              "failure": null
+            },
+            {
+              "symbol": "test_max",
+              "ok": true,
+              "steps": 40,
+              "failure": null
+            }
+          ],
+          "failed": 0,
+          "steps": 238
+        },
+        "arguments": [
+          "test",
+          "ticks.pep",
+          "--json"
+        ]
+      },
+      {
+        "index": 95,
+        "binary": "pepola",
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "k-567-76df8176ccc9aca7",
+          "ok": true,
+          "complete": true,
+          "tests": [
+            {
+              "symbol": "test_payment",
+              "ok": true,
+              "steps": 26,
+              "failure": null
+            },
+            {
+              "symbol": "test_zero",
+              "ok": true,
+              "steps": 14,
+              "failure": null
+            },
+            {
+              "symbol": "test_both_fail",
+              "ok": true,
+              "steps": 18,
+              "failure": null
+            },
+            {
+              "symbol": "test_no_room",
+              "ok": true,
+              "steps": 24,
+              "failure": null
+            },
+            {
+              "symbol": "test_limit",
+              "ok": true,
+              "steps": 26,
+              "failure": null
+            }
+          ],
+          "failed": 0,
+          "steps": 108
+        },
+        "arguments": [
+          "test",
+          "transfer.pep",
+          "--json"
+        ]
+      },
+      {
+        "index": 96,
+        "binary": "pepola",
+        "exit": 1,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "k-41-9eb543bb993f4ee9",
+          "ok": false,
+          "code": "P001",
+          "stage": "syntax",
+          "message": "expected a fixed list length",
+          "file": "-",
+          "source_span": [
+            25,
+            26
+          ],
+          "line": 2,
+          "column": 17
+        },
+        "arguments": [
+          "check",
+          "-",
+          "--json"
+        ],
+        "input": "bW9kdWxlIG0KZm4gZih4Omxpc3QodTMyLCkpLT51bml0IXt9PXVuaXQ="
+      },
+      {
+        "index": 97,
+        "binary": "pepola",
+        "exit": 4,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "k-44-4cf1ccc3f144868f",
+          "ok": false,
+          "code": "L001",
+          "stage": "syntax",
+          "message": "list capacity must be in 1..256",
+          "file": "-",
+          "source_span": [
+            25,
+            28
+          ],
+          "line": 2,
+          "column": 17
+        },
+        "arguments": [
+          "check",
+          "-",
+          "--json"
+        ],
+        "input": "bW9kdWxlIG0KZm4gZih4Omxpc3QodTMyLDI1NykpLT51bml0IXt9PXVuaXQ="
+      },
+      {
+        "index": 98,
+        "binary": "pepola",
+        "exit": 1,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "k-73-4492afe6c7b048d4",
+          "ok": false,
+          "code": "R001",
+          "stage": "ownership",
+          "message": "use after move or freeze",
+          "file": "-",
+          "symbol": "f",
+          "path": [
+            2,
+            2
+          ],
+          "span": [
+            55,
+            71
+          ],
+          "source_span": [
+            55,
+            71
+          ],
+          "line": 2,
+          "column": 47
+        },
+        "arguments": [
+          "check",
+          "-",
+          "--json"
+        ],
+        "input": "bW9kdWxlIG0KZm4gZigpLT51bml0IXt9PW93bihiLGxpc3QoMCksbGV0KHgsZnJlZXplKGIpLGJvcnJvdyhiLHYsdW5pdCkpKQ=="
+      },
+      {
+        "index": 99,
+        "binary": "pepola",
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "m-76-a35627204528a5b9",
+          "ok": true,
+          "choice": 0,
+          "verdicts": [
+            "pass",
+            "failed"
+          ],
+          "expression": "42",
+          "result_id": "m-77-d06cb0b73a1a7d2c",
+          "source": "module survey\nfn main()->u32!{}=42\nfn test_goal()->bool!{}=eq(main(),42)\n"
+        },
+        "arguments": [
+          "choose",
+          "-",
+          "--path",
+          "[]",
+          "--before",
+          "0",
+          "--candidate",
+          "42",
+          "--candidate",
+          "7",
+          "--json"
+        ],
+        "input": "bW9kdWxlIHN1cnZleQpmbiBtYWluKCktPnUzMiF7fT0wCmZuIHRlc3RfZ29hbCgpLT5ib29sIXt9PWVxKG1haW4oKSw0MikK"
+      },
+      {
+        "index": 100,
+        "binary": "pepola",
+        "exit": 1,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "m-76-a35627204528a5b9",
+          "ok": false,
+          "code": "V002",
+          "stage": "choose",
+          "message": "multiple candidates passed",
+          "verdicts": [
+            "pass",
+            "pass"
+          ]
+        },
+        "arguments": [
+          "choose",
+          "-",
+          "--path",
+          "[]",
+          "--before",
+          "0",
+          "--candidate",
+          "42",
+          "--candidate",
+          "add(41,1)",
+          "--json"
+        ],
+        "input": "bW9kdWxlIHN1cnZleQpmbiBtYWluKCktPnUzMiF7fT0wCmZuIHRlc3RfZ29hbCgpLT5ib29sIXt9PWVxKG1haW4oKSw0MikK"
+      },
+      {
+        "index": 101,
+        "binary": "pepola",
+        "exit": 4,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "m-76-a35627204528a5b9",
+          "ok": false,
+          "code": "L001",
+          "stage": "choose",
+          "message": "incomplete candidate tests",
+          "verdicts": [
+            "pass",
+            "exhausted"
+          ]
+        },
+        "arguments": [
+          "choose",
+          "-",
+          "--path",
+          "[]",
+          "--before",
+          "0",
+          "--candidate",
+          "42",
+          "--candidate",
+          "add(41,1)",
+          "--fuel",
+          "4",
+          "--json"
+        ],
+        "input": "bW9kdWxlIHN1cnZleQpmbiBtYWluKCktPnUzMiF7fT0wCmZuIHRlc3RfZ29hbCgpLT5ib29sIXt9PWVxKG1haW4oKSw0MikK"
+      }
+    ],
+    "executed": true,
+    "planned_cases": 102,
+    "compiler_cases": 26,
+    "compiler_sha256": "2023784ee906a6f1b721a85f0d29160402267afb85a6493998ca16b5b822681f",
+    "file_bytes": {
+      "frames.bin": 484868,
+      "decoder0": 34568,
+      "core0": 34888,
+      "frame0": 34840,
+      "previous0": 34840,
+      "ticks0": 34856,
+      "transfer0": 34840,
+      "scene_main0": 68776,
+      "counter0": 52056,
+      "buffer0": 68808,
+      "message0": 68792,
+      "real0": 52008,
+      "scopes0": 69128,
+      "decoder2": 34168,
+      "core2": 33944,
+      "frame2": 34280,
+      "previous2": 34168,
+      "ticks2": 34072,
+      "transfer2": 34344,
+      "scene_main2": 34824,
+      "counter2": 34424,
+      "buffer2": 34408,
+      "message2": 34824,
+      "real2": 34584,
+      "scopes2": 51576,
+      "pepola": 1009248,
+      "core.pep": 519,
+      "frame.pep": 255,
+      "previous.pep": 67,
+      "ticks.pep": 454,
+      "transfer.pep": 567,
+      "main.pep": 662,
+      "motion.pep": 309,
+      "counter.pep": 233,
+      "buffer.pep": 552,
+      "message.pep": 410,
+      "real.pep": 167,
+      "scopes.pep": 792
+    }
+  },
+  "zig": "0.15.2",
+  "windows-x86_64": {
+    "powershell": "5.1.26100.10248",
+    "processor": "Intel(R) Core(TM) i9-14900",
+    "files": {
+      "transfer2.exe": "50acf19ccf6d8f70cf6fbed4f4406a9894206eae96f5d8fc971ca5329b39fcd5",
+      "transfer0.exe": "e06a56e15078156442dcb0b96f947ea97fdbe127828770e604276ff051ae3bb8",
+      "real0.exe": "f367beb6d015e3e3f7e6bc81054dbf66a4f31d843ac7cf4fad212487fedc2629",
+      "previous2.exe": "9c397151c58b019001190b46121b8867fe86a9f355d7b8c4863276b5c58f2b0e",
+      "counter0.exe": "b93986ab2fc6b7dab1929316dee6ab24ae3c4efcd026c1db52d51b19ead5792f",
+      "core0.exe": "073468fd1e31f8d42c281a38adfe950b018a09d585a591c480073b3f50840aeb",
+      "ticks2.exe": "1c60453716716b8247da53df3473c815b86403c94fa6ec1a7e7b3e4103f0f937",
+      "frame0.exe": "4547559d7c381f3fa303f062b020f09b0a8b8d0853b469ec0956062c666df505",
+      "motion.pep": "10749ea701821019cfa7d6ffc9a42013259a7aa8438bea7c56c377b8ddb1c3f4",
+      "buffer0.exe": "f86eb6c21f628cd7ac7def57dc33a52418749bc894e05d9dca8de99eef4da0db",
+      "frame.pep": "eb72b6e686ab6f37725d42fd95663b37aa18239d42502ae6984ce5ebbe9d9a6b",
+      "real.pep": "473bbc0bc2216cf3ce13c74afc33e8b9ace5f88a02dd75b781ecfd7bcb45a129",
+      "core.pep": "83add6035c869c75aa10ab34e9282ceeb06ff3fd76ef71461930c7fd1b09c51d",
+      "main.pep": "098aa3e6474db5518bf7fd4170e038de157c2a20b19b88360c0819daef089707",
+      "scopes2.exe": "e54b2c0cf724174225ca0b02866ed3b269cc902c4a9569a6e6f1b00f536592ef",
+      "scene_main2.exe": "9da8f70cbfea908d2e312e89f2e2676036cc2f939ff988959664a9d5836ced1f",
+      "message2.exe": "36be5a185f20f837a74250eae96cd27f2f8513fb37e9deee210627ebe4f04a7e",
+      "ticks.pep": "e11ed74866ad4db0576ec3b9fa3e1004073399fc7080d7fd8443dc46c441e1b9",
+      "counter.pep": "d66e596e92c00c9cfb2410de7477ec83689d95188bd19f43e7d3e4a790d12f9f",
+      "frames.bin": "3307fb266424d2af3f01e5b385ae40a916f669e9a286d62e5263e041bc908fc4",
+      "transfer.pep": "2493f780432d75048ebaaa3616ed6fd1d6b19442bb4abed4ce52e5d4c1f76f9e",
+      "scopes.pep": "8d4ead78b194c1c46e9e8d972919e771662f4c82d607ec4a7373d6387511bd19",
+      "counter2.exe": "3c250d06000826c121483ad4328f2e49acf0c560c0ace6746a5553f0a28a8b92",
+      "previous0.exe": "6d2965b7071f0dff4a9910abc334e066c08642faeaf891a9d76a551a45e9baec",
+      "buffer2.exe": "a6f1baadaa7bdbfa6221199c6ff08d1f048c290a80ef815326a56f0bd692fdde",
+      "message.pep": "5c9facdb3b591cf69b3ad030844c2b2a278a8c8b6bcfcf4aee6ff6583a66887a",
+      "real2.exe": "25a6673171f04cf2808ac061d870e0837e95dc9ff317f96868d7a13e53ecc3b4",
+      "message0.exe": "7828dc2b6fe21b103e8c57fdc38f663024a398c1cf349632a849dcaeca623eb9",
+      "previous.pep": "e749becfede208202d2759dfececc890a9247e30a5d6bfaee0229a536a1d2442",
+      "frame2.exe": "f3949b9ea33102f8090562786781ac6ddb76bb255417b214f18f6d6213f86d2e",
+      "buffer.pep": "d164555cd3bb16869e4a3bb2b22c07f90a1973a5b0447b0712f72e3a8f6219cc",
+      "scene_main0.exe": "c072905a027b81469c8260513041ff9789c961dcbb711474858e0732f24d335d",
+      "scopes0.exe": "3b0c204c4e3ee37d05d1f5045e1358c0c142448c7eb9a71184bfcd27f675ae4f",
+      "core2.exe": "0a1abae0b6ac2267992da5db312d78d5cd733eb45a96e9aefc765232d4361b15",
+      "pepola.exe": "bd4bbdacd419be4fee0c0e54eb11ccbdbbd520162b0b5f52e0870393f806c5b5",
+      "ticks0.exe": "a465468b2adfc82d8a4dc34b93290594976365813f20867a6692d97e67b87cc1",
+      "decoder2.exe": "9d977b94d4855cdf9769fe0e57c7106aa06508bcb55102b9baf63a8a43804e8f",
+      "decoder0.exe": "0421d9c7f2df643a79cba69c53d5eefae3c6f337642dafba8bb919a65ab07312"
+    },
+    "cleaned": true,
+    "archive": "17ab0f1d8f905f8bec940b2f3570e1572cf818e5f61e102dd74567d10fe6c44d",
+    "os": "Microsoft Windows NT 10.0.26300.0",
+    "lf_records": 102,
+    "runs": [
+      {
+        "exit": 0,
+        "result": {
+          "cpu": "GenuineIntel-x86_64",
+          "rows": 11276,
+          "one_short": 11276,
+          "repeat": [
+            20000,
+            10000,
+            30000
+          ],
+          "peak_before_bytes": 4321280,
+          "peak_after_bytes": 4325376,
+          "elapsed_ms": 13.5966
+        },
+        "binary": "decoder0.exe",
+        "index": 0,
+        "arguments": []
+      },
+      {
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "k-519-329fac098df642e5",
+          "ok": true,
+          "symbol": "main",
+          "type": "u32",
+          "value": "42",
+          "steps": 16
+        },
+        "binary": "core0.exe",
+        "index": 1,
+        "arguments": [
+          "--json"
+        ]
+      },
+      {
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "k-255-a6613b598080790b",
+          "ok": true,
+          "symbol": "frame",
+          "type": "u32",
+          "value": "0",
+          "steps": 59
+        },
+        "binary": "frame0.exe",
+        "index": 2,
+        "arguments": [
+          "--json",
+          "[2,255,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]",
+          "4"
+        ]
+      },
+      {
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "k-255-a6613b598080790b",
+          "ok": true,
+          "symbol": "frame",
+          "type": "u32",
+          "value": "2",
+          "steps": 9
+        },
+        "binary": "frame0.exe",
+        "index": 3,
+        "arguments": [
+          "--json",
+          "[2,255,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]",
+          "4294967295"
+        ]
+      },
+      {
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "k-67-b2b8715aa90b39ec",
+          "ok": true,
+          "symbol": "previous",
+          "type": "option(u32)",
+          "value": "none",
+          "steps": 5
+        },
+        "binary": "previous0.exe",
+        "index": 4,
+        "arguments": [
+          "--json",
+          "0"
+        ]
+      },
+      {
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "k-67-b2b8715aa90b39ec",
+          "ok": true,
+          "symbol": "previous",
+          "type": "option(u32)",
+          "value": "some(41)",
+          "steps": 8
+        },
+        "binary": "previous0.exe",
+        "index": 5,
+        "arguments": [
+          "--json",
+          "42"
+        ]
+      },
+      {
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "k-67-b2b8715aa90b39ec",
+          "ok": true,
+          "symbol": "previous",
+          "type": "option(u32)",
+          "value": "some(4294967294)",
+          "steps": 8
+        },
+        "binary": "previous0.exe",
+        "index": 6,
+        "arguments": [
+          "--json",
+          "4294967295"
+        ]
+      },
+      {
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "k-454-f61ec9912cbc910e",
+          "ok": true,
+          "symbol": "main",
+          "type": "u32",
+          "value": "42",
+          "steps": 88
+        },
+        "binary": "ticks0.exe",
+        "index": 7,
+        "arguments": [
+          "--json",
+          "5",
+          "2",
+          "8",
+          "100"
+        ]
+      },
+      {
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "k-454-f61ec9912cbc910e",
+          "ok": true,
+          "symbol": "main",
+          "type": "u32",
+          "value": "4294967295",
+          "steps": 33
+        },
+        "binary": "ticks0.exe",
+        "index": 8,
+        "arguments": [
+          "--json",
+          "2",
+          "4294967294",
+          "20",
+          "4294967295"
+        ]
+      },
+      {
+        "exit": 4,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "k-454-f61ec9912cbc910e",
+          "ok": false,
+          "code": "L001",
+          "stage": "eval",
+          "symbol": "main",
+          "path": [
+            0
+          ],
+          "span": [
+            204,
+            209
+          ],
+          "source_span": [
+            204,
+            209
+          ],
+          "steps": 1
+        },
+        "binary": "ticks0.exe",
+        "index": 9,
+        "arguments": [
+          "--json",
+          "--fuel",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5"
+        ]
+      },
+      {
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "k-567-76df8176ccc9aca7",
+          "ok": true,
+          "symbol": "main",
+          "type": "result(u32,u8)",
+          "value": "ok(7)",
+          "steps": 18
+        },
+        "binary": "transfer0.exe",
+        "index": 10,
+        "arguments": [
+          "--json",
+          "12",
+          "10",
+          "5"
+        ]
+      },
+      {
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "k-567-76df8176ccc9aca7",
+          "ok": true,
+          "symbol": "main",
+          "type": "result(u32,u8)",
+          "value": "err(u8(2))",
+          "steps": 10
+        },
+        "binary": "transfer0.exe",
+        "index": 11,
+        "arguments": [
+          "--json",
+          "1",
+          "4294967295",
+          "2"
+        ]
+      },
+      {
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "k-567-76df8176ccc9aca7",
+          "ok": true,
+          "symbol": "main",
+          "type": "result(u32,u8)",
+          "value": "err(u8(3))",
+          "steps": 16
+        },
+        "binary": "transfer0.exe",
+        "index": 12,
+        "arguments": [
+          "--json",
+          "5",
+          "4294967295",
+          "1"
+        ]
+      },
+      {
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "m-2734-5fecdc5140db03d0",
+          "ok": true,
+          "symbol": "main",
+          "type": "vec3",
+          "value": "vec3(5.0,2.0,1.0)",
+          "steps": 245
+        },
+        "binary": "scene_main0.exe",
+        "index": 13,
+        "arguments": [
+          "--json",
+          "4",
+          "0.5"
+        ]
+      },
+      {
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "m-2734-5fecdc5140db03d0",
+          "ok": true,
+          "symbol": "main",
+          "type": "vec3",
+          "value": "vec3(1.0,2.0,3.0)",
+          "steps": 17
+        },
+        "binary": "scene_main0.exe",
+        "index": 14,
+        "arguments": [
+          "--json",
+          "0",
+          "1.0"
+        ]
+      },
+      {
+        "exit": 4,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "m-2734-5fecdc5140db03d0",
+          "ok": false,
+          "code": "L001",
+          "stage": "eval",
+          "symbol": "advance",
+          "path": [
+            4,
+            1,
+            0
+          ],
+          "span": [
+            245,
+            246
+          ],
+          "source_span": [
+            245,
+            246
+          ],
+          "steps": 244
+        },
+        "binary": "scene_main0.exe",
+        "index": 15,
+        "arguments": [
+          "--json",
+          "--fuel",
+          "244",
+          "4",
+          "0.5"
+        ]
+      },
+      {
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "m-237-796b682755f36016",
+          "ok": true,
+          "symbol": "main",
+          "type": "i32",
+          "value": "i32(42)",
+          "steps": 12
+        },
+        "binary": "counter0.exe",
+        "index": 16,
+        "arguments": [
+          "--json",
+          "i32(42)",
+          "i32(-1)"
+        ]
+      },
+      {
+        "exit": 3,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "m-237-796b682755f36016",
+          "ok": false,
+          "code": "trap.overflow",
+          "stage": "eval",
+          "symbol": "main",
+          "path": [
+            2,
+            0,
+            1
+          ],
+          "span": [
+            74,
+            86
+          ],
+          "source_span": [
+            74,
+            86
+          ],
+          "steps": 7
+        },
+        "binary": "counter0.exe",
+        "index": 17,
+        "arguments": [
+          "--json",
+          "i32(2147483647)",
+          "i32(1)"
+        ]
+      },
+      {
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "m-556-7a61cd0746788ad2",
+          "ok": true,
+          "symbol": "main",
+          "type": "u32",
+          "value": "42",
+          "steps": 41
+        },
+        "binary": "buffer0.exe",
+        "index": 18,
+        "arguments": [
+          "--json",
+          "1",
+          "38"
+        ]
+      },
+      {
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "m-556-7a61cd0746788ad2",
+          "ok": true,
+          "symbol": "main",
+          "type": "u32",
+          "value": "6",
+          "steps": 41
+        },
+        "binary": "buffer0.exe",
+        "index": 19,
+        "arguments": [
+          "--json",
+          "3",
+          "38"
+        ]
+      },
+      {
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "m-624-7ae894e22b737311",
+          "ok": true,
+          "symbol": "main",
+          "type": "greeting",
+          "value": "greeting(\"Hi, 世界🌍\",14,7)",
+          "steps": 10
+        },
+        "binary": "message0.exe",
+        "index": 20,
+        "arguments": [
+          "--json",
+          "\"世界🌍\""
+        ]
+      },
+      {
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "m-624-7ae894e22b737311",
+          "ok": true,
+          "symbol": "main",
+          "type": "greeting",
+          "value": "greeting(\"Hi, 世界🌍\",14,7)",
+          "steps": 10
+        },
+        "binary": "message0.exe",
+        "index": 21,
+        "arguments": [
+          "--json",
+          "--stdin"
+        ],
+        "input": "IuS4lueVjPCfjI0iCg=="
+      },
+      {
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "m-624-7ae894e22b737311",
+          "ok": true,
+          "symbol": "main",
+          "type": "greeting",
+          "value": "greeting(\"Hi, A\\\"\\\\Ω\",9,8)",
+          "steps": 10
+        },
+        "binary": "message0.exe",
+        "index": 22,
+        "arguments": [
+          "--json",
+          "\"A\\\"\\\\Ω\""
+        ]
+      },
+      {
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "m-624-7ae894e22b737311",
+          "ok": true,
+          "symbol": "main",
+          "type": "greeting",
+          "value": "greeting(\"Hi, A\\\"\\\\Ω\",9,8)",
+          "steps": 10
+        },
+        "binary": "message0.exe",
+        "index": 23,
+        "arguments": [
+          "--json",
+          "--stdin"
+        ],
+        "input": "IkFcIlxczqkiCg=="
+      },
+      {
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "m-171-4d27d19d9337de24",
+          "ok": true,
+          "symbol": "main",
+          "type": "f32",
+          "value": "1.00195312",
+          "steps": 1
+        },
+        "binary": "real0.exe",
+        "index": 24,
+        "arguments": [
+          "--json",
+          "1.001953125"
+        ]
+      },
+      {
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "m-171-4d27d19d9337de24",
+          "ok": true,
+          "symbol": "main",
+          "type": "f32",
+          "value": "1.40129846e-45",
+          "steps": 1
+        },
+        "binary": "real0.exe",
+        "index": 25,
+        "arguments": [
+          "--json",
+          "1.0e-45"
+        ]
+      },
+      {
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "m-171-4d27d19d9337de24",
+          "ok": true,
+          "symbol": "main",
+          "type": "f32",
+          "value": "1.00000012",
+          "steps": 1
+        },
+        "binary": "real0.exe",
+        "index": 26,
+        "arguments": [
+          "--json",
+          "1.000000059604644775390625000000001"
+        ]
+      },
+      {
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "m-171-4d27d19d9337de24",
+          "ok": true,
+          "symbol": "main",
+          "type": "f32",
+          "value": "-3.45677996",
+          "steps": 1
+        },
+        "binary": "real0.exe",
+        "index": 27,
+        "arguments": [
+          "--json",
+          "--",
+          "-3.45678"
+        ]
+      },
+      {
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "m-796-d9b1cb89cc6fc685",
+          "ok": true,
+          "symbol": "main",
+          "type": "snapshot",
+          "value": "snapshot(list(1,2),list(1,2),\"seed\")",
+          "steps": 36
+        },
+        "binary": "scopes0.exe",
+        "index": 28,
+        "arguments": [
+          "--json",
+          "0",
+          "0"
+        ]
+      },
+      {
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "m-796-d9b1cb89cc6fc685",
+          "ok": true,
+          "symbol": "main",
+          "type": "snapshot",
+          "value": "snapshot(list(1,2),list(40,2),\"edited\")",
+          "steps": 46
+        },
+        "binary": "scopes0.exe",
+        "index": 29,
+        "arguments": [
+          "--json",
+          "1",
+          "0"
+        ]
+      },
+      {
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "m-796-d9b1cb89cc6fc685",
+          "ok": true,
+          "symbol": "main",
+          "type": "snapshot",
+          "value": "snapshot(list(1,2),list(1,42),\"edited\")",
+          "steps": 82
+        },
+        "binary": "scopes0.exe",
+        "index": 30,
+        "arguments": [
+          "--json",
+          "3",
+          "1"
+        ]
+      },
+      {
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "m-796-d9b1cb89cc6fc685",
+          "ok": true,
+          "symbol": "main",
+          "type": "snapshot",
+          "value": "snapshot(list(1,2),list(1,2),\"edited\")",
+          "steps": 154
+        },
+        "binary": "scopes0.exe",
+        "index": 31,
+        "arguments": [
+          "--json",
+          "7",
+          "2"
+        ]
+      },
+      {
+        "exit": 4,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "m-796-d9b1cb89cc6fc685",
+          "ok": false,
+          "code": "L001",
+          "stage": "eval",
+          "symbol": "main",
+          "path": [
+            2,
+            2,
+            2,
+            4,
+            1
+          ],
+          "span": [
+            545,
+            549
+          ],
+          "source_span": [
+            545,
+            549
+          ],
+          "steps": 81
+        },
+        "binary": "scopes0.exe",
+        "index": 32,
+        "arguments": [
+          "--json",
+          "--fuel",
+          "81",
+          "3",
+          "1"
+        ]
+      },
+      {
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "m-796-d9b1cb89cc6fc685",
+          "ok": true,
+          "symbol": "main",
+          "type": "snapshot",
+          "value": "snapshot(list(1,2),list(1,42),\"edited\")",
+          "steps": 82
+        },
+        "binary": "scopes0.exe",
+        "index": 33,
+        "arguments": [
+          "--json",
+          "--fuel",
+          "82",
+          "3",
+          "1"
+        ]
+      },
+      {
+        "exit": 2,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "m-624-7ae894e22b737311",
+          "ok": false,
+          "code": "input",
+          "stage": "arguments",
+          "message": "expected one UTF-8 line per argument, each at most 16 MiB"
+        },
+        "binary": "message0.exe",
+        "index": 34,
+        "arguments": [
+          "--json",
+          "--stdin"
+        ],
+        "input": "Im9rIgoa"
+      },
+      {
+        "exit": 2,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "m-624-7ae894e22b737311",
+          "ok": false,
+          "code": "input",
+          "stage": "arguments",
+          "message": "expected text for 'name'"
+        },
+        "binary": "message0.exe",
+        "index": 35,
+        "arguments": [
+          "--json",
+          "--stdin"
+        ],
+        "input": "ImJhZFx4Igo="
+      },
+      {
+        "exit": 2,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "m-624-7ae894e22b737311",
+          "ok": false,
+          "code": "input",
+          "stage": "arguments",
+          "message": "expected text for 'name'"
+        },
+        "binary": "message0.exe",
+        "index": 36,
+        "arguments": [
+          "--json",
+          "--stdin"
+        ],
+        "input": "Cg=="
+      },
+      {
+        "exit": 2,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "m-624-7ae894e22b737311",
+          "ok": false,
+          "code": "input",
+          "stage": "arguments",
+          "message": "expected one UTF-8 line per argument, each at most 16 MiB"
+        },
+        "binary": "message0.exe",
+        "index": 37,
+        "arguments": [
+          "--json",
+          "--stdin"
+        ],
+        "input": "Iv8iCg=="
+      },
+      {
+        "exit": 0,
+        "result": {
+          "cpu": "GenuineIntel-x86_64",
+          "rows": 11276,
+          "one_short": 11276,
+          "repeat": [
+            20000,
+            10000,
+            30000
+          ],
+          "peak_before_bytes": 4308992,
+          "peak_after_bytes": 4313088,
+          "elapsed_ms": 0.376
+        },
+        "binary": "decoder2.exe",
+        "index": 38,
+        "arguments": []
+      },
+      {
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "k-519-329fac098df642e5",
+          "ok": true,
+          "symbol": "main",
+          "type": "u32",
+          "value": "42",
+          "steps": 16
+        },
+        "binary": "core2.exe",
+        "index": 39,
+        "arguments": [
+          "--json"
+        ]
+      },
+      {
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "k-255-a6613b598080790b",
+          "ok": true,
+          "symbol": "frame",
+          "type": "u32",
+          "value": "0",
+          "steps": 59
+        },
+        "binary": "frame2.exe",
+        "index": 40,
+        "arguments": [
+          "--json",
+          "[2,255,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]",
+          "4"
+        ]
+      },
+      {
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "k-255-a6613b598080790b",
+          "ok": true,
+          "symbol": "frame",
+          "type": "u32",
+          "value": "2",
+          "steps": 9
+        },
+        "binary": "frame2.exe",
+        "index": 41,
+        "arguments": [
+          "--json",
+          "[2,255,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]",
+          "4294967295"
+        ]
+      },
+      {
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "k-67-b2b8715aa90b39ec",
+          "ok": true,
+          "symbol": "previous",
+          "type": "option(u32)",
+          "value": "none",
+          "steps": 5
+        },
+        "binary": "previous2.exe",
+        "index": 42,
+        "arguments": [
+          "--json",
+          "0"
+        ]
+      },
+      {
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "k-67-b2b8715aa90b39ec",
+          "ok": true,
+          "symbol": "previous",
+          "type": "option(u32)",
+          "value": "some(41)",
+          "steps": 8
+        },
+        "binary": "previous2.exe",
+        "index": 43,
+        "arguments": [
+          "--json",
+          "42"
+        ]
+      },
+      {
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "k-67-b2b8715aa90b39ec",
+          "ok": true,
+          "symbol": "previous",
+          "type": "option(u32)",
+          "value": "some(4294967294)",
+          "steps": 8
+        },
+        "binary": "previous2.exe",
+        "index": 44,
+        "arguments": [
+          "--json",
+          "4294967295"
+        ]
+      },
+      {
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "k-454-f61ec9912cbc910e",
+          "ok": true,
+          "symbol": "main",
+          "type": "u32",
+          "value": "42",
+          "steps": 88
+        },
+        "binary": "ticks2.exe",
+        "index": 45,
+        "arguments": [
+          "--json",
+          "5",
+          "2",
+          "8",
+          "100"
+        ]
+      },
+      {
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "k-454-f61ec9912cbc910e",
+          "ok": true,
+          "symbol": "main",
+          "type": "u32",
+          "value": "4294967295",
+          "steps": 33
+        },
+        "binary": "ticks2.exe",
+        "index": 46,
+        "arguments": [
+          "--json",
+          "2",
+          "4294967294",
+          "20",
+          "4294967295"
+        ]
+      },
+      {
+        "exit": 4,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "k-454-f61ec9912cbc910e",
+          "ok": false,
+          "code": "L001",
+          "stage": "eval",
+          "symbol": "main",
+          "path": [
+            0
+          ],
+          "span": [
+            204,
+            209
+          ],
+          "source_span": [
+            204,
+            209
+          ],
+          "steps": 1
+        },
+        "binary": "ticks2.exe",
+        "index": 47,
+        "arguments": [
+          "--json",
+          "--fuel",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5"
+        ]
+      },
+      {
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "k-567-76df8176ccc9aca7",
+          "ok": true,
+          "symbol": "main",
+          "type": "result(u32,u8)",
+          "value": "ok(7)",
+          "steps": 18
+        },
+        "binary": "transfer2.exe",
+        "index": 48,
+        "arguments": [
+          "--json",
+          "12",
+          "10",
+          "5"
+        ]
+      },
+      {
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "k-567-76df8176ccc9aca7",
+          "ok": true,
+          "symbol": "main",
+          "type": "result(u32,u8)",
+          "value": "err(u8(2))",
+          "steps": 10
+        },
+        "binary": "transfer2.exe",
+        "index": 49,
+        "arguments": [
+          "--json",
+          "1",
+          "4294967295",
+          "2"
+        ]
+      },
+      {
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "k-567-76df8176ccc9aca7",
+          "ok": true,
+          "symbol": "main",
+          "type": "result(u32,u8)",
+          "value": "err(u8(3))",
+          "steps": 16
+        },
+        "binary": "transfer2.exe",
+        "index": 50,
+        "arguments": [
+          "--json",
+          "5",
+          "4294967295",
+          "1"
+        ]
+      },
+      {
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "m-2734-5fecdc5140db03d0",
+          "ok": true,
+          "symbol": "main",
+          "type": "vec3",
+          "value": "vec3(5.0,2.0,1.0)",
+          "steps": 245
+        },
+        "binary": "scene_main2.exe",
+        "index": 51,
+        "arguments": [
+          "--json",
+          "4",
+          "0.5"
+        ]
+      },
+      {
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "m-2734-5fecdc5140db03d0",
+          "ok": true,
+          "symbol": "main",
+          "type": "vec3",
+          "value": "vec3(1.0,2.0,3.0)",
+          "steps": 17
+        },
+        "binary": "scene_main2.exe",
+        "index": 52,
+        "arguments": [
+          "--json",
+          "0",
+          "1.0"
+        ]
+      },
+      {
+        "exit": 4,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "m-2734-5fecdc5140db03d0",
+          "ok": false,
+          "code": "L001",
+          "stage": "eval",
+          "symbol": "advance",
+          "path": [
+            4,
+            1,
+            0
+          ],
+          "span": [
+            245,
+            246
+          ],
+          "source_span": [
+            245,
+            246
+          ],
+          "steps": 244
+        },
+        "binary": "scene_main2.exe",
+        "index": 53,
+        "arguments": [
+          "--json",
+          "--fuel",
+          "244",
+          "4",
+          "0.5"
+        ]
+      },
+      {
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "m-237-796b682755f36016",
+          "ok": true,
+          "symbol": "main",
+          "type": "i32",
+          "value": "i32(42)",
+          "steps": 12
+        },
+        "binary": "counter2.exe",
+        "index": 54,
+        "arguments": [
+          "--json",
+          "i32(42)",
+          "i32(-1)"
+        ]
+      },
+      {
+        "exit": 3,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "m-237-796b682755f36016",
+          "ok": false,
+          "code": "trap.overflow",
+          "stage": "eval",
+          "symbol": "main",
+          "path": [
+            2,
+            0,
+            1
+          ],
+          "span": [
+            74,
+            86
+          ],
+          "source_span": [
+            74,
+            86
+          ],
+          "steps": 7
+        },
+        "binary": "counter2.exe",
+        "index": 55,
+        "arguments": [
+          "--json",
+          "i32(2147483647)",
+          "i32(1)"
+        ]
+      },
+      {
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "m-556-7a61cd0746788ad2",
+          "ok": true,
+          "symbol": "main",
+          "type": "u32",
+          "value": "42",
+          "steps": 41
+        },
+        "binary": "buffer2.exe",
+        "index": 56,
+        "arguments": [
+          "--json",
+          "1",
+          "38"
+        ]
+      },
+      {
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "m-556-7a61cd0746788ad2",
+          "ok": true,
+          "symbol": "main",
+          "type": "u32",
+          "value": "6",
+          "steps": 41
+        },
+        "binary": "buffer2.exe",
+        "index": 57,
+        "arguments": [
+          "--json",
+          "3",
+          "38"
+        ]
+      },
+      {
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "m-624-7ae894e22b737311",
+          "ok": true,
+          "symbol": "main",
+          "type": "greeting",
+          "value": "greeting(\"Hi, 世界🌍\",14,7)",
+          "steps": 10
+        },
+        "binary": "message2.exe",
+        "index": 58,
+        "arguments": [
+          "--json",
+          "\"世界🌍\""
+        ]
+      },
+      {
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "m-624-7ae894e22b737311",
+          "ok": true,
+          "symbol": "main",
+          "type": "greeting",
+          "value": "greeting(\"Hi, 世界🌍\",14,7)",
+          "steps": 10
+        },
+        "binary": "message2.exe",
+        "index": 59,
+        "arguments": [
+          "--json",
+          "--stdin"
+        ],
+        "input": "IuS4lueVjPCfjI0iCg=="
+      },
+      {
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "m-624-7ae894e22b737311",
+          "ok": true,
+          "symbol": "main",
+          "type": "greeting",
+          "value": "greeting(\"Hi, A\\\"\\\\Ω\",9,8)",
+          "steps": 10
+        },
+        "binary": "message2.exe",
+        "index": 60,
+        "arguments": [
+          "--json",
+          "\"A\\\"\\\\Ω\""
+        ]
+      },
+      {
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "m-624-7ae894e22b737311",
+          "ok": true,
+          "symbol": "main",
+          "type": "greeting",
+          "value": "greeting(\"Hi, A\\\"\\\\Ω\",9,8)",
+          "steps": 10
+        },
+        "binary": "message2.exe",
+        "index": 61,
+        "arguments": [
+          "--json",
+          "--stdin"
+        ],
+        "input": "IkFcIlxczqkiCg=="
+      },
+      {
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "m-171-4d27d19d9337de24",
+          "ok": true,
+          "symbol": "main",
+          "type": "f32",
+          "value": "1.00195312",
+          "steps": 1
+        },
+        "binary": "real2.exe",
+        "index": 62,
+        "arguments": [
+          "--json",
+          "1.001953125"
+        ]
+      },
+      {
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "m-171-4d27d19d9337de24",
+          "ok": true,
+          "symbol": "main",
+          "type": "f32",
+          "value": "1.40129846e-45",
+          "steps": 1
+        },
+        "binary": "real2.exe",
+        "index": 63,
+        "arguments": [
+          "--json",
+          "1.0e-45"
+        ]
+      },
+      {
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "m-171-4d27d19d9337de24",
+          "ok": true,
+          "symbol": "main",
+          "type": "f32",
+          "value": "1.00000012",
+          "steps": 1
+        },
+        "binary": "real2.exe",
+        "index": 64,
+        "arguments": [
+          "--json",
+          "1.000000059604644775390625000000001"
+        ]
+      },
+      {
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "m-171-4d27d19d9337de24",
+          "ok": true,
+          "symbol": "main",
+          "type": "f32",
+          "value": "-3.45677996",
+          "steps": 1
+        },
+        "binary": "real2.exe",
+        "index": 65,
+        "arguments": [
+          "--json",
+          "--",
+          "-3.45678"
+        ]
+      },
+      {
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "m-796-d9b1cb89cc6fc685",
+          "ok": true,
+          "symbol": "main",
+          "type": "snapshot",
+          "value": "snapshot(list(1,2),list(1,2),\"seed\")",
+          "steps": 36
+        },
+        "binary": "scopes2.exe",
+        "index": 66,
+        "arguments": [
+          "--json",
+          "0",
+          "0"
+        ]
+      },
+      {
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "m-796-d9b1cb89cc6fc685",
+          "ok": true,
+          "symbol": "main",
+          "type": "snapshot",
+          "value": "snapshot(list(1,2),list(40,2),\"edited\")",
+          "steps": 46
+        },
+        "binary": "scopes2.exe",
+        "index": 67,
+        "arguments": [
+          "--json",
+          "1",
+          "0"
+        ]
+      },
+      {
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "m-796-d9b1cb89cc6fc685",
+          "ok": true,
+          "symbol": "main",
+          "type": "snapshot",
+          "value": "snapshot(list(1,2),list(1,42),\"edited\")",
+          "steps": 82
+        },
+        "binary": "scopes2.exe",
+        "index": 68,
+        "arguments": [
+          "--json",
+          "3",
+          "1"
+        ]
+      },
+      {
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "m-796-d9b1cb89cc6fc685",
+          "ok": true,
+          "symbol": "main",
+          "type": "snapshot",
+          "value": "snapshot(list(1,2),list(1,2),\"edited\")",
+          "steps": 154
+        },
+        "binary": "scopes2.exe",
+        "index": 69,
+        "arguments": [
+          "--json",
+          "7",
+          "2"
+        ]
+      },
+      {
+        "exit": 4,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "m-796-d9b1cb89cc6fc685",
+          "ok": false,
+          "code": "L001",
+          "stage": "eval",
+          "symbol": "main",
+          "path": [
+            2,
+            2,
+            2,
+            4,
+            1
+          ],
+          "span": [
+            545,
+            549
+          ],
+          "source_span": [
+            545,
+            549
+          ],
+          "steps": 81
+        },
+        "binary": "scopes2.exe",
+        "index": 70,
+        "arguments": [
+          "--json",
+          "--fuel",
+          "81",
+          "3",
+          "1"
+        ]
+      },
+      {
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "m-796-d9b1cb89cc6fc685",
+          "ok": true,
+          "symbol": "main",
+          "type": "snapshot",
+          "value": "snapshot(list(1,2),list(1,42),\"edited\")",
+          "steps": 82
+        },
+        "binary": "scopes2.exe",
+        "index": 71,
+        "arguments": [
+          "--json",
+          "--fuel",
+          "82",
+          "3",
+          "1"
+        ]
+      },
+      {
+        "exit": 2,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "m-624-7ae894e22b737311",
+          "ok": false,
+          "code": "input",
+          "stage": "arguments",
+          "message": "expected one UTF-8 line per argument, each at most 16 MiB"
+        },
+        "binary": "message2.exe",
+        "index": 72,
+        "arguments": [
+          "--json",
+          "--stdin"
+        ],
+        "input": "Im9rIgoa"
+      },
+      {
+        "exit": 2,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "m-624-7ae894e22b737311",
+          "ok": false,
+          "code": "input",
+          "stage": "arguments",
+          "message": "expected text for 'name'"
+        },
+        "binary": "message2.exe",
+        "index": 73,
+        "arguments": [
+          "--json",
+          "--stdin"
+        ],
+        "input": "ImJhZFx4Igo="
+      },
+      {
+        "exit": 2,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "m-624-7ae894e22b737311",
+          "ok": false,
+          "code": "input",
+          "stage": "arguments",
+          "message": "expected text for 'name'"
+        },
+        "binary": "message2.exe",
+        "index": 74,
+        "arguments": [
+          "--json",
+          "--stdin"
+        ],
+        "input": "Cg=="
+      },
+      {
+        "exit": 2,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "m-624-7ae894e22b737311",
+          "ok": false,
+          "code": "input",
+          "stage": "arguments",
+          "message": "expected one UTF-8 line per argument, each at most 16 MiB"
+        },
+        "binary": "message2.exe",
+        "index": 75,
+        "arguments": [
+          "--json",
+          "--stdin"
+        ],
+        "input": "Iv8iCg=="
+      },
+      {
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "m-2734-5fecdc5140db03d0",
+          "ok": true,
+          "functions": 19,
+          "modules": [
+            {
+              "module": "scene",
+              "embedded": false,
+              "source_id": "k-662-2e67d935cef8b132",
+              "bytes": 662,
+              "imports": [
+                "geometry",
+                "motion",
+                "math"
+              ]
+            },
+            {
+              "module": "geometry",
+              "embedded": true,
+              "source_id": "k-1220-0c079fdfa556a26d",
+              "bytes": 1220,
+              "imports": []
+            },
+            {
+              "module": "motion",
+              "embedded": false,
+              "source_id": "k-309-874f92e652b50747",
+              "bytes": 309,
+              "imports": [
+                "geometry"
+              ]
+            },
+            {
+              "module": "math",
+              "embedded": true,
+              "source_id": "k-527-911b2f912093dc48",
+              "bytes": 527,
+              "imports": []
+            }
+          ],
+          "bytes": 662
+        },
+        "binary": "pepola.exe",
+        "index": 76,
+        "arguments": [
+          "check",
+          "main.pep",
+          "--json"
+        ]
+      },
+      {
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "m-2734-5fecdc5140db03d0",
+          "ok": true,
+          "symbol": "main",
+          "type": "vec3",
+          "value": "vec3(5.0,2.0,1.0)",
+          "steps": 245
+        },
+        "binary": "pepola.exe",
+        "index": 77,
+        "arguments": [
+          "run",
+          "main.pep",
+          "4",
+          "0.5",
+          "--json"
+        ]
+      },
+      {
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "m-624-7ae894e22b737311",
+          "ok": true,
+          "symbol": "main",
+          "type": "greeting",
+          "value": "greeting(\"Hi, 世界🌍\",14,7)",
+          "steps": 10
+        },
+        "binary": "pepola.exe",
+        "index": 78,
+        "arguments": [
+          "run",
+          "message.pep",
+          "\"世界🌍\"",
+          "--json"
+        ]
+      },
+      {
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "m-556-7a61cd0746788ad2",
+          "ok": true,
+          "symbol": "main",
+          "type": "u32",
+          "value": "42",
+          "steps": 41
+        },
+        "binary": "pepola.exe",
+        "index": 79,
+        "arguments": [
+          "run",
+          "buffer.pep",
+          "1",
+          "38",
+          "--json"
+        ]
+      },
+      {
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "k-519-329fac098df642e5",
+          "ok": true,
+          "symbol": "main",
+          "type": "u32",
+          "value": "42",
+          "steps": 16
+        },
+        "binary": "pepola.exe",
+        "index": 80,
+        "arguments": [
+          "run",
+          "core.pep",
+          "--json"
+        ]
+      },
+      {
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "k-255-a6613b598080790b",
+          "ok": true,
+          "symbol": "frame",
+          "type": "u32",
+          "value": "0",
+          "steps": 59
+        },
+        "binary": "pepola.exe",
+        "index": 81,
+        "arguments": [
+          "run",
+          "frame.pep",
+          "[2,255,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]",
+          "4",
+          "--json"
+        ]
+      },
+      {
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "k-67-b2b8715aa90b39ec",
+          "ok": true,
+          "symbol": "previous",
+          "type": "option(u32)",
+          "value": "some(41)",
+          "steps": 8
+        },
+        "binary": "pepola.exe",
+        "index": 82,
+        "arguments": [
+          "run",
+          "previous.pep",
+          "42",
+          "--json"
+        ]
+      },
+      {
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "ok": true,
+          "language": "PePoLa",
+          "forms": [
+            {
+              "name": "borrow",
+              "profile": "module",
+              "syntax": "borrow(buf,view,body)",
+              "result": "type of body",
+              "rule": "One scoped read loan. Use len and at. The owner is locked."
+            }
+          ],
+          "standard": [],
+          "diagnostics": [],
+          "limits": {
+            "source_bytes": 65535,
+            "depth": 64,
+            "parameters": 64,
+            "name_bytes": 64,
+            "default_fuel": 1000000,
+            "text_bytes": 255,
+            "list_items": 256,
+            "value_words": 4096,
+            "module_type_depth": 32,
+            "package_files": 32,
+            "package_bytes": 262144,
+            "input_line_bytes": 16777216,
+            "native_call_depth": 128,
+            "native_nodes": 4096,
+            "module_native_cells": 1048576,
+            "module_c_bytes": 8388608
+          }
+        },
+        "binary": "pepola.exe",
+        "index": 83,
+        "arguments": [
+          "doc",
+          "borrow",
+          "--json"
+        ]
+      },
+      {
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "ok": true,
+          "language": "PePoLa",
+          "forms": [],
+          "standard": [],
+          "diagnostics": [
+            {
+              "code": "R001",
+              "exit": 1,
+              "help": "Inspect bindings. End an active loan before moving the owner and preserve its state across arms."
+            }
+          ],
+          "limits": {
+            "source_bytes": 65535,
+            "depth": 64,
+            "parameters": 64,
+            "name_bytes": 64,
+            "default_fuel": 1000000,
+            "text_bytes": 255,
+            "list_items": 256,
+            "value_words": 4096,
+            "module_type_depth": 32,
+            "package_files": 32,
+            "package_bytes": 262144,
+            "input_line_bytes": 16777216,
+            "native_call_depth": 128,
+            "native_nodes": 4096,
+            "module_native_cells": 1048576,
+            "module_c_bytes": 8388608
+          }
+        },
+        "binary": "pepola.exe",
+        "index": 84,
+        "arguments": [
+          "doc",
+          "R001",
+          "--json"
+        ]
+      },
+      {
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "m-796-d9b1cb89cc6fc685",
+          "ok": true,
+          "complete": true,
+          "tests": [
+            {
+              "symbol": "test_seed",
+              "ok": true,
+              "steps": 48,
+              "failure": null
+            },
+            {
+              "symbol": "test_repeated",
+              "ok": true,
+              "steps": 94,
+              "failure": null
+            },
+            {
+              "symbol": "test_outside",
+              "ok": true,
+              "steps": 166,
+              "failure": null
+            }
+          ],
+          "failed": 0,
+          "steps": 308
+        },
+        "binary": "pepola.exe",
+        "index": 85,
+        "arguments": [
+          "test",
+          "scopes.pep",
+          "--json"
+        ]
+      },
+      {
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "m-796-d9b1cb89cc6fc685",
+          "ok": true,
+          "symbol": "main",
+          "type": "snapshot",
+          "value": "snapshot(list(1,2),list(1,42),\"edited\")",
+          "steps": 82
+        },
+        "binary": "pepola.exe",
+        "index": 86,
+        "arguments": [
+          "run",
+          "scopes.pep",
+          "3",
+          "1",
+          "--json"
+        ]
+      },
+      {
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "m-796-d9b1cb89cc6fc685",
+          "module": "scopes",
+          "embedded": false,
+          "file": "scopes.pep",
+          "module_source_id": "k-792-75e8b5f467849464",
+          "ok": true,
+          "symbol": "main",
+          "path": [],
+          "span": [
+            325,
+            554
+          ],
+          "source_span": [
+            325,
+            554
+          ],
+          "before": "var(cur,list(1,2),seq(let(one,\"first\",unit),let(two,\"second\",unit),snapshot(cur,fold(n,j,a,cur,seq(set(cur,put(a,i,add(40,j))),cur)),res(kind(eq(n,0)),xs,opt(at(xs,0),\"empty\",v,if(eq(v,5),\"seed\",\"other\")),why,concat(why,\"ed\")))))",
+          "type": "snapshot",
+          "mode": "check",
+          "inputs": {
+            "n": "u32",
+            "i": "u32"
+          },
+          "bindings": {},
+          "effects": [],
+          "parent": null
+        },
+        "binary": "pepola.exe",
+        "index": 87,
+        "arguments": [
+          "inspect",
+          "scopes.pep",
+          "--path",
+          "[]",
+          "--json"
+        ]
+      },
+      {
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "m-2734-5fecdc5140db03d0",
+          "ok": true,
+          "complete": true,
+          "tests": [
+            {
+              "symbol": "test_position",
+              "ok": true,
+              "steps": 253,
+              "failure": null
+            },
+            {
+              "symbol": "test_paused",
+              "ok": true,
+              "steps": 407,
+              "failure": null
+            },
+            {
+              "symbol": "test_stop",
+              "ok": true,
+              "steps": 47,
+              "failure": null
+            },
+            {
+              "symbol": "test_length",
+              "ok": true,
+              "steps": 86,
+              "failure": null
+            },
+            {
+              "symbol": "test_zero",
+              "ok": true,
+              "steps": 48,
+              "failure": null
+            }
+          ],
+          "failed": 0,
+          "steps": 841
+        },
+        "binary": "pepola.exe",
+        "index": 88,
+        "arguments": [
+          "test",
+          "main.pep",
+          "--json"
+        ]
+      },
+      {
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "m-624-7ae894e22b737311",
+          "ok": true,
+          "complete": true,
+          "tests": [
+            {
+              "symbol": "test_unicode",
+              "ok": true,
+              "steps": 17,
+              "failure": null
+            },
+            {
+              "symbol": "test_emoji",
+              "ok": true,
+              "steps": 7,
+              "failure": null
+            },
+            {
+              "symbol": "test_escapes",
+              "ok": true,
+              "steps": 4,
+              "failure": null
+            },
+            {
+              "symbol": "test_ascii",
+              "ok": true,
+              "steps": 7,
+              "failure": null
+            }
+          ],
+          "failed": 0,
+          "steps": 35
+        },
+        "binary": "pepola.exe",
+        "index": 89,
+        "arguments": [
+          "test",
+          "message.pep",
+          "--json"
+        ]
+      },
+      {
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "m-556-7a61cd0746788ad2",
+          "ok": true,
+          "complete": true,
+          "tests": [
+            {
+              "symbol": "test_written",
+              "ok": true,
+              "steps": 46,
+              "failure": null
+            },
+            {
+              "symbol": "test_missed",
+              "ok": true,
+              "steps": 46,
+              "failure": null
+            },
+            {
+              "symbol": "test_copy",
+              "ok": true,
+              "steps": 20,
+              "failure": null
+            },
+            {
+              "symbol": "test_view",
+              "ok": true,
+              "steps": 11,
+              "failure": null
+            }
+          ],
+          "failed": 0,
+          "steps": 123
+        },
+        "binary": "pepola.exe",
+        "index": 90,
+        "arguments": [
+          "test",
+          "buffer.pep",
+          "--json"
+        ]
+      },
+      {
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "m-237-796b682755f36016",
+          "ok": true,
+          "complete": true,
+          "tests": [
+            {
+              "symbol": "test_steps",
+              "ok": true,
+              "steps": 17,
+              "failure": null
+            },
+            {
+              "symbol": "test_negative",
+              "ok": true,
+              "steps": 17,
+              "failure": null
+            }
+          ],
+          "failed": 0,
+          "steps": 34
+        },
+        "binary": "pepola.exe",
+        "index": 91,
+        "arguments": [
+          "test",
+          "counter.pep",
+          "--json"
+        ]
+      },
+      {
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "k-519-329fac098df642e5",
+          "ok": true,
+          "complete": true,
+          "tests": [
+            {
+              "symbol": "test_cap",
+              "ok": true,
+              "steps": 10,
+              "failure": null
+            },
+            {
+              "symbol": "test_quotient",
+              "ok": true,
+              "steps": 18,
+              "failure": null
+            },
+            {
+              "symbol": "test_zero_divisor",
+              "ok": true,
+              "steps": 16,
+              "failure": null
+            },
+            {
+              "symbol": "test_wrap",
+              "ok": true,
+              "steps": 5,
+              "failure": null
+            }
+          ],
+          "failed": 0,
+          "steps": 49
+        },
+        "binary": "pepola.exe",
+        "index": 92,
+        "arguments": [
+          "test",
+          "core.pep",
+          "--json"
+        ]
+      },
+      {
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "m-171-4d27d19d9337de24",
+          "ok": true,
+          "complete": true,
+          "tests": [
+            {
+              "symbol": "test_fraction",
+              "ok": true,
+              "steps": 5,
+              "failure": null
+            },
+            {
+              "symbol": "test_small",
+              "ok": true,
+              "steps": 3,
+              "failure": null
+            },
+            {
+              "symbol": "test_zero",
+              "ok": true,
+              "steps": 3,
+              "failure": null
+            }
+          ],
+          "failed": 0,
+          "steps": 11
+        },
+        "binary": "pepola.exe",
+        "index": 93,
+        "arguments": [
+          "test",
+          "real.pep",
+          "--json"
+        ]
+      },
+      {
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "k-454-f61ec9912cbc910e",
+          "ok": true,
+          "complete": true,
+          "tests": [
+            {
+              "symbol": "test_pause",
+              "ok": true,
+              "steps": 10,
+              "failure": null
+            },
+            {
+              "symbol": "test_move",
+              "ok": true,
+              "steps": 95,
+              "failure": null
+            },
+            {
+              "symbol": "test_wall",
+              "ok": true,
+              "steps": 93,
+              "failure": null
+            },
+            {
+              "symbol": "test_max",
+              "ok": true,
+              "steps": 40,
+              "failure": null
+            }
+          ],
+          "failed": 0,
+          "steps": 238
+        },
+        "binary": "pepola.exe",
+        "index": 94,
+        "arguments": [
+          "test",
+          "ticks.pep",
+          "--json"
+        ]
+      },
+      {
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "k-567-76df8176ccc9aca7",
+          "ok": true,
+          "complete": true,
+          "tests": [
+            {
+              "symbol": "test_payment",
+              "ok": true,
+              "steps": 26,
+              "failure": null
+            },
+            {
+              "symbol": "test_zero",
+              "ok": true,
+              "steps": 14,
+              "failure": null
+            },
+            {
+              "symbol": "test_both_fail",
+              "ok": true,
+              "steps": 18,
+              "failure": null
+            },
+            {
+              "symbol": "test_no_room",
+              "ok": true,
+              "steps": 24,
+              "failure": null
+            },
+            {
+              "symbol": "test_limit",
+              "ok": true,
+              "steps": 26,
+              "failure": null
+            }
+          ],
+          "failed": 0,
+          "steps": 108
+        },
+        "binary": "pepola.exe",
+        "index": 95,
+        "arguments": [
+          "test",
+          "transfer.pep",
+          "--json"
+        ]
+      },
+      {
+        "exit": 1,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "k-41-9eb543bb993f4ee9",
+          "ok": false,
+          "code": "P001",
+          "stage": "syntax",
+          "message": "expected a fixed list length",
+          "file": "-",
+          "source_span": [
+            25,
+            26
+          ],
+          "line": 2,
+          "column": 17
+        },
+        "binary": "pepola.exe",
+        "index": 96,
+        "arguments": [
+          "check",
+          "-",
+          "--json"
+        ],
+        "input": "bW9kdWxlIG0KZm4gZih4Omxpc3QodTMyLCkpLT51bml0IXt9PXVuaXQ="
+      },
+      {
+        "exit": 4,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "k-44-4cf1ccc3f144868f",
+          "ok": false,
+          "code": "L001",
+          "stage": "syntax",
+          "message": "list capacity must be in 1..256",
+          "file": "-",
+          "source_span": [
+            25,
+            28
+          ],
+          "line": 2,
+          "column": 17
+        },
+        "binary": "pepola.exe",
+        "index": 97,
+        "arguments": [
+          "check",
+          "-",
+          "--json"
+        ],
+        "input": "bW9kdWxlIG0KZm4gZih4Omxpc3QodTMyLDI1NykpLT51bml0IXt9PXVuaXQ="
+      },
+      {
+        "exit": 1,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "k-73-4492afe6c7b048d4",
+          "ok": false,
+          "code": "R001",
+          "stage": "ownership",
+          "message": "use after move or freeze",
+          "file": "-",
+          "symbol": "f",
+          "path": [
+            2,
+            2
+          ],
+          "span": [
+            55,
+            71
+          ],
+          "source_span": [
+            55,
+            71
+          ],
+          "line": 2,
+          "column": 47
+        },
+        "binary": "pepola.exe",
+        "index": 98,
+        "arguments": [
+          "check",
+          "-",
+          "--json"
+        ],
+        "input": "bW9kdWxlIG0KZm4gZigpLT51bml0IXt9PW93bihiLGxpc3QoMCksbGV0KHgsZnJlZXplKGIpLGJvcnJvdyhiLHYsdW5pdCkpKQ=="
+      },
+      {
+        "exit": 0,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "m-76-a35627204528a5b9",
+          "ok": true,
+          "choice": 0,
+          "verdicts": [
+            "pass",
+            "failed"
+          ],
+          "expression": "42",
+          "result_id": "m-77-d06cb0b73a1a7d2c",
+          "source": "module survey\nfn main()->u32!{}=42\nfn test_goal()->bool!{}=eq(main(),42)\n"
+        },
+        "binary": "pepola.exe",
+        "index": 99,
+        "arguments": [
+          "choose",
+          "-",
+          "--path",
+          "[]",
+          "--before",
+          "0",
+          "--candidate",
+          "42",
+          "--candidate",
+          "7",
+          "--json"
+        ],
+        "input": "bW9kdWxlIHN1cnZleQpmbiBtYWluKCktPnUzMiF7fT0wCmZuIHRlc3RfZ29hbCgpLT5ib29sIXt9PWVxKG1haW4oKSw0MikK"
+      },
+      {
+        "exit": 1,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "m-76-a35627204528a5b9",
+          "ok": false,
+          "code": "V002",
+          "stage": "choose",
+          "message": "multiple candidates passed",
+          "verdicts": [
+            "pass",
+            "pass"
+          ]
+        },
+        "binary": "pepola.exe",
+        "index": 100,
+        "arguments": [
+          "choose",
+          "-",
+          "--path",
+          "[]",
+          "--before",
+          "0",
+          "--candidate",
+          "42",
+          "--candidate",
+          "add(41,1)",
+          "--json"
+        ],
+        "input": "bW9kdWxlIHN1cnZleQpmbiBtYWluKCktPnUzMiF7fT0wCmZuIHRlc3RfZ29hbCgpLT5ib29sIXt9PWVxKG1haW4oKSw0MikK"
+      },
+      {
+        "exit": 4,
+        "result": {
+          "v": 1,
+          "tool_version": "0.2.2",
+          "source_id": "m-76-a35627204528a5b9",
+          "ok": false,
+          "code": "L001",
+          "stage": "choose",
+          "message": "incomplete candidate tests",
+          "verdicts": [
+            "pass",
+            "exhausted"
+          ]
+        },
+        "binary": "pepola.exe",
+        "index": 101,
+        "arguments": [
+          "choose",
+          "-",
+          "--path",
+          "[]",
+          "--before",
+          "0",
+          "--candidate",
+          "42",
+          "--candidate",
+          "add(41,1)",
+          "--fuel",
+          "4",
+          "--json"
+        ],
+        "input": "bW9kdWxlIHN1cnZleQpmbiBtYWluKCktPnUzMiF7fT0wCmZuIHRlc3RfZ29hbCgpLT5ib29sIXt9PWVxKG1haW4oKSw0MikK"
+      }
+    ],
+    "bundle_sha256": "17ab0f1d8f905f8bec940b2f3570e1572cf818e5f61e102dd74567d10fe6c44d",
+    "executed": true,
+    "planned_cases": 102,
+    "compiler_cases": 26,
+    "compiler_sha256": "bd4bbdacd419be4fee0c0e54eb11ccbdbbd520162b0b5f52e0870393f806c5b5",
+    "file_bytes": {
+      "frames.bin": 484868,
+      "decoder0.exe": 89600,
+      "core0.exe": 97792,
+      "frame0.exe": 107520,
+      "previous0.exe": 96768,
+      "ticks0.exe": 99840,
+      "transfer0.exe": 99840,
+      "scene_main0.exe": 265728,
+      "counter0.exe": 134656,
+      "buffer0.exe": 164352,
+      "message0.exe": 129536,
+      "real0.exe": 111104,
+      "scopes0.exe": 224768,
+      "decoder2.exe": 24576,
+      "core2.exe": 24576,
+      "frame2.exe": 30720,
+      "previous2.exe": 26112,
+      "ticks2.exe": 27136,
+      "transfer2.exe": 29696,
+      "scene_main2.exe": 39424,
+      "counter2.exe": 27136,
+      "buffer2.exe": 28672,
+      "message2.exe": 31744,
+      "real2.exe": 26624,
+      "scopes2.exe": 41984,
+      "pepola.exe": 976384,
+      "core.pep": 519,
+      "frame.pep": 255,
+      "previous.pep": 67,
+      "ticks.pep": 454,
+      "transfer.pep": 567,
+      "main.pep": 662,
+      "motion.pep": 309,
+      "counter.pep": 233,
+      "buffer.pep": 552,
+      "message.pep": 410,
+      "real.pep": 167,
+      "scopes.pep": 792
+    }
+  }
+}

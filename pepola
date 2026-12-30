@@ -1,0 +1,159 @@
+#!/bin/sh
+# Build from this checkout while preserving the caller's working directory.
+set -eu
+pepola_image() {
+    set -eu
+    script=$0
+    case "$script" in
+        */*) ;;
+        *) if [ ! -f "$script" ]; then script=$(command -v "$script"); fi ;;
+    esac
+    case "$script" in /*) ;; *) script=$PWD/$script ;; esac
+    hops=0
+    while [ -L "$script" ]; do
+        hops=$((hops + 1))
+        if [ "$hops" -gt 40 ]; then
+            echo "Too many launcher links." >&2
+            exit 5
+        fi
+        link=$(readlink "$script")
+        case "$link" in
+            /*) script=$link ;;
+            *) script=${script%/*}/$link ;;
+        esac
+    done
+    directory=${script%/*}
+    CDPATH='' cd -P -- "${directory:-/}"
+    root=$PWD
+    export LC_ALL=C
+    binary=target/release/pepola
+    stamp=target/.pepola-build.sha256
+    cache=target/.pepola-images
+    hashed=1
+    if command -v sha256sum >/dev/null 2>&1; then
+        pepola_digest() { sha256sum "$@"; }
+    elif command -v shasum >/dev/null 2>&1; then
+        pepola_digest() { shasum -a 256 "$@"; }
+    else
+        # No SHA tool. Always build and compare the input bytes before use.
+        hashed=0
+        pepola_digest() { cksum "$@"; }
+    fi
+    pepola_manifest() {
+        pepola_digest "$@" Cargo.toml Cargo.lock src/*.rs native/*.c native/*.h stdlib/*.pep
+    }
+    # Keep the full line-separated manifest, without a cat subprocess on each edit.
+    pepola_stamp_matches() {
+        newline='
+'
+        expected="$1$newline"
+        saved=''
+        while IFS= read -r row || [ -n "$row" ]; do
+            saved=$saved$row$newline
+            [ "${#saved}" -le "${#expected}" ] || return 1
+        done < "$stamp"
+        [ "$saved" = "$expected" ]
+    }
+    pepola_warm() {
+        [ "$hashed" = 1 ] && [ -f "$binary" ] && [ -r "$binary" ] &&
+            [ -x "$binary" ] && [ -f "$stamp" ] && [ -r "$stamp" ] || return 1
+        current=$(pepola_manifest "$binary" 2>/dev/null) || return 1
+        image=$cache/${current%% *}
+        pepola_stamp_matches "$current" 2>/dev/null && [ "$image" -ef "$binary" ] || return 1
+        printf '%s/%s\n' "$root" "$image"
+    }
+    if pepola_warm; then exit 0; fi
+
+    # Only cold publishers share the lock. A second cold caller should
+    # reuse the first completed build without touching the public pair.
+    mkdir -p target/release "$cache"
+    exec 9>>target/.pepola-publish.lock
+    if [ -x /usr/bin/lockf ]; then
+        /usr/bin/lockf -t 120 9
+    elif command -v flock >/dev/null 2>&1; then
+        flock -w 120 9
+    else
+        echo "A cold source build requires lockf or flock." >&2
+        exit 5
+    fi
+    if pepola_warm; then exit 0; fi
+
+    # Compile a private snapshot. Neither a redirected Cargo target nor an
+    # interrupted second build can supply the executable for this stamp.
+    stage=$(mktemp -d "$root/target/.pepola-build.XXXXXXXX")
+    trap 'rm -rf -- "$stage"' EXIT
+    trap 'exit 5' HUP INT TERM
+    inputs=$(pepola_manifest)
+    mkdir -p "$stage/src" "$stage/native" "$stage/stdlib" "$stage/target/release"
+    cp Cargo.toml Cargo.lock "$stage/"
+    cp src/*.rs "$stage/src/"
+    cp native/*.c native/*.h "$stage/native/"
+    cp stdlib/*.pep "$stage/stdlib/"
+    if [ "$inputs" != "$(cd "$stage" && pepola_manifest)" ]; then
+        echo "Compiler inputs changed while taking the snapshot." >&2
+        exit 5
+    fi
+    host=$(rustc --print host-tuple)
+    (cd "$stage" && cargo build --offline --locked --quiet --bin pepola --release \
+        --target "$host" --target-dir "$stage/target") >&2
+    built=$stage/target/$host/release/pepola
+    test -x "$built"
+    if [ "$inputs" != "$(pepola_manifest)" ]; then
+        echo "Compiler inputs changed during build. Retry once the edit is complete." >&2
+        exit 5
+    fi
+    if [ "$hashed" = 0 ]; then
+        for file in Cargo.toml Cargo.lock src/*.rs native/*.c native/*.h stdlib/*.pep; do
+            cmp -s "$file" "$stage/$file"
+        done
+    fi
+    ln "$built" "$stage/$binary"
+    (cd "$stage" && pepola_manifest "$binary") > "$stage/stamp"
+    read -r digest _ < "$stage/stamp"
+    image=$cache/$digest
+    if [ "$hashed" = 0 ]; then image=$cache/uncached-$digest; fi
+    if ! ln "$built" "$image" 2>/dev/null; then
+        if ! [ -x "$image" ] || ! cmp -s "$built" "$image"; then
+            # cksum is only a lookup hint. Never share the name of a different image.
+            if [ "$hashed" = 0 ]; then image=$(mktemp "$cache/unique.XXXXXXXX"); fi
+            mv -f "$built" "$image"
+        fi
+    fi
+    ln "$image" "$stage/publish"
+    if ! [ "$image" -ef "$binary" ]; then
+        mv -f "$stage/publish" "$binary"
+    fi
+    mv -f "$stage/stamp" "$stamp"
+    current=$(pepola_manifest "$binary")
+    if ! pepola_stamp_matches "$current" || ! [ "$image" -ef "$binary" ]; then
+        echo "Compiler changed during publication. Retry once the edit is complete." >&2
+        exit 5
+    fi
+    # Keep recent images for concurrent readers. Reclaim only cold, detached
+    # launcher artifacts. Leave unrelated names and the current hard link alone.
+    if [ -x /usr/bin/find ]; then
+        /usr/bin/find "$cache" -mindepth 1 -maxdepth 1 -type f -links 1 -atime +7 -mtime +7 \
+            -exec /bin/sh -c '
+                for path do
+                    base=${path##*/}
+                    case "$base" in
+                        uncached-[0-9]*) case "${base#uncached-}" in *[!0-9]*) continue ;; esac ;;
+                        unique.????????) case "${base#unique.}" in *[!a-zA-Z0-9]*) continue ;; esac ;;
+                        *[!0-9a-f]*) continue ;;
+                        *) [ "${#base}" -eq 64 ] || continue ;;
+                    esac
+                    /bin/rm -f -- "$path"
+                done' sh {} + || echo "Cache maintenance skipped." >&2
+    fi
+    # Execute the verified image even if a later build replaces the public path.
+    printf '%s/%s\n' "$root" "$image"
+}
+image=$(pepola_image)
+# Optional macOS verification bundle. An explicit tool selection always wins.
+if [ -z "${ZIG:-}" ] && ! command -v zig >/dev/null 2>&1 && [ -n "${HOME:-}" ]; then
+    local_zig="$HOME/Library/Caches/PePoLa/tools-0.1.0/ziglang/zig"
+    if [ -x "$local_zig" ]; then
+        export ZIG="$local_zig"
+    fi
+fi
+exec "$image" "$@"

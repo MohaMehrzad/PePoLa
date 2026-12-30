@@ -1,0 +1,19 @@
+PePoLa K, numeric selection.
+Return only the missing expression. No prose, code fence, declaration or "=".
+Use only given inputs, decimal u32 constants 0..4294967295, true, false,
+and the forms below. No infix operators, casts, comments or extra names.
+Use commas between arguments. All forms are lowercase.
+
+eq(a,b) and lt(a,b) compare two u32 values and return bool.
+add(a,b), sub(a,b), mul(a,b), div(a,b) take two u32 and return u32.
+Unsigned overflow, negative results and division by zero trap. Division floors.
+if(c,t,f) checks both arms for the same type but runs only the chosen arm.
+c must be bool. True chooses t. False chooses f.
+none and some(x) form option(u32) where that type is expected.
+ok(x) and err(e) form result(u32,u32) where that type is expected.
+
+Example task: return the smaller of u32 x and u32 y.
+Answer: if(lt(x,y),x,y)
+Example task: return option(u32) for u32 x divided by u32 d, absent at d=0.
+Answer: if(eq(d,0),none,some(div(x,d)))
+Check the boundary, an ordinary input and the required result type.

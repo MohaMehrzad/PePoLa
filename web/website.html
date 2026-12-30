@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#14132c">
+<title>Website build · PePoLa</title>
+<meta name="description" content="PePoLa is an experimental systems language for AI agents. Write, test and compile programs offline on macOS and Windows.">
+<meta property="og:title" content="PePoLa · Website build">
+<link rel="canonical" href="https://mohamehrzad.github.io/PePoLa/web/website.html">
+<meta property="og:url" content="https://mohamehrzad.github.io/PePoLa/web/website.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="PePoLa">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:image" content="https://mohamehrzad.github.io/PePoLa/brand/PePoLa/Social/PePoLa-card.png">
+<meta property="og:image:alt" content="PePoLa">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<link rel="icon" type="image/x-icon" href="../brand/PePoLa/Web/favicon.ico">
+<link rel="icon" type="image/svg+xml" sizes="any" href="../brand/PePoLa/Web/favicon.svg">
+<link rel="apple-touch-icon" href="../brand/PePoLa/Web/apple-touch-icon.png">
+<script>
+// File URLs cannot load a web app manifest in WebKit.
+if (location.protocol === "https:" || location.protocol === "http:") {
+  const manifest = document.createElement("link")
+  manifest.rel = "manifest"
+  manifest.href = "../brand/PePoLa/Web/site.webmanifest"
+  document.head.append(manifest)
+}
+</script>
+<link rel="stylesheet" href="../web/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap bar">
+<a class="logo" href="../index.html" aria-label="PePoLa home"><picture>
+<source media="screen and (prefers-color-scheme: dark)" srcset="../brand/PePoLa/Logo/PePoLa-reversed.svg">
+<img src="../brand/PePoLa/Logo/PePoLa.svg" width="165" height="30" alt="PePoLa">
+</picture></a>
+<nav aria-label="Main"><a href="../web/play.html">Try it</a><a href="../web/start.html">Docs</a><a href="../web/language.html">Language</a><a href="../PePoLa.html">Research</a><a href="https://github.com/MohaMehrzad/PePoLa">GitHub</a></nav>
+<a class="version" href="../web/hardening.html">v0.2.2</a>
+</div></header>
+<main class="wrap docs" id="main">
+<aside><nav aria-label="Documentation"><strong>Documentation</strong><a href="start.html">Get started</a><a href="language.html">Language manual</a><a href="agent-adoption.html">Adoption evidence</a><a href="phase-4d.html">Phase 4D findings</a><a href="roadmap.html">Roadmap</a><a href="implementation.html">Toolchain &amp; ABI</a><a href="verification.html">Verification</a><a href="hardening.html">0.2.2 hardening</a><a href="icons.html">File icons</a><a href="editor.html">Editor integration</a><a aria-current="page" href="website.html">Website build</a><a href="contributing.html">Contributing</a></nav>
+<nav class="outline" aria-label="On this page"><strong>On this page</strong><a href="#which-page-answers-which-question">Which page answers which question</a><a href="#edit-and-rebuild">Edit and rebuild</a><a href="#run-the-playground-locally">Run the playground locally</a><a href="#rebuild-the-research-index">Rebuild the research index</a><a href="#check-the-result">Check the result</a></nav></aside>
+<details class="mobile"><summary>Guides and sections</summary><nav aria-label="Documentation"><strong>Documentation</strong><a href="start.html">Get started</a><a href="language.html">Language manual</a><a href="agent-adoption.html">Adoption evidence</a><a href="phase-4d.html">Phase 4D findings</a><a href="roadmap.html">Roadmap</a><a href="implementation.html">Toolchain &amp; ABI</a><a href="verification.html">Verification</a><a href="hardening.html">0.2.2 hardening</a><a href="icons.html">File icons</a><a href="editor.html">Editor integration</a><a aria-current="page" href="website.html">Website build</a><a href="contributing.html">Contributing</a></nav>
+<nav class="outline" aria-label="On this page"><strong>On this page</strong><a href="#which-page-answers-which-question">Which page answers which question</a><a href="#edit-and-rebuild">Edit and rebuild</a><a href="#run-the-playground-locally">Run the playground locally</a><a href="#rebuild-the-research-index">Rebuild the research index</a><a href="#check-the-result">Check the result</a></nav></details>
+<article><h1 id="pepola-website">PePoLa website</h1>
+<p>Open <a href="../index.html">the homepage</a> in a complete checkout or extracted source archive. Keep the folders together. The guides work offline. The <a href="play.html">playground</a> needs an HTTP server and the WebAssembly build below. External references require a connection.</p>
+<h2 id="which-page-answers-which-question">Which page answers which question</h2>
+<div class="table" role="region" aria-label="Question / Source" tabindex="0"><table role="table">
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader" scope="col">Question</th>
+<th role="columnheader" scope="col">Source</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td role="cell" data-column="Question">What works in 0.2.2?</td>
+<td role="cell" data-column="Source"><a href="language.html">Manual</a>, <a href="implementation.html">implementation</a> and <a href="verification.html">verification</a></td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Question">Why study agent usability now?</td>
+<td role="cell" data-column="Source"><a href="agent-adoption.html">Adoption assessment</a> with public examples and limits</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Question">What did the first repair trial show?</td>
+<td role="cell" data-column="Source"><a href="phase-4d.html">Phase 4D findings</a>, <a href="verification.html#review-an-edit-from-its-callers">review procedure</a> and <a href="roadmap.html">roadmap</a></td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Question">Where are the earlier studies?</td>
+<td role="cell" data-column="Source"><a href="../PePoLa.html#overview">Research guide</a>, <a href="../PePoLa.html">offline reader</a> and <a href="../PePoLa-index.txt">section index</a></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="edit-and-rebuild">Edit and rebuild</h2>
+<p>Edit the Markdown sources. <a href="build.py">build.py</a> reads the homepage example directly and uses <a href="https://pandoc.org/MANUAL.html">Pandoc</a> to render the guides and chapters, and <a href="research.py">research.py</a> assembles the edition. The homepage reads the version from <code>Cargo.toml</code> and the example from <a href="../examples/previous.pep">previous.pep</a>. If that program changes, check <code>./pepola run examples/previous.pep 42</code> and <code>./pepola run examples/previous.pep 0</code>. The expected results are <code>some(41)</code> and <code>none</code>.</p>
+<p>Use the approved assets under <code>brand/PePoLa</code> and the styles in <a href="site.css">site.css</a> and <a href="reader.css">reader.css</a>. The reader embeds both logo variants and the favicon. From the project root use Python 3.11 or later and Pandoc 3.9.0.2.</p>
+<pre class="sh"><code>python3 -B web/build.py
+python3 -B web/build.py --check</code></pre>
+<p>The build covers the homepage, the playground, the guides and the reader. The logo files are part of this checkout. The check compares generated content without writing files. It reuses token counts only for unchanged research bytes. Changing a product guide alone needs no tokenizer.</p>
+<h2 id="run-the-playground-locally">Run the playground locally</h2>
+<p>The <a href="play.js">editor</a> starts a new <a href="worker.mjs">worker</a> for each request. Its <a href="runner.mjs">WASI adapter</a> gives the ordinary Rust CLI arguments, standard input and two output streams. It has no preopened directories. The browser runs the PePoLa interpreter and displays the CLI’s JSON and trace events. A trace includes up to 1,024 events. The editor uses <code>inspect</code> to check which file owns each of the first 32 distinct module symbols. It offers source selection only for confirmed local spans. There is no model call, upload or remote compilation. Reloading clears edits.</p>
+<p>Use Rust 1.92.0 with the standard documentation component, Node.js 24 and Python 3.11 or newer. Install the target once. Build the desktop and browser tools from the same source and compare them before staging. Run these commands from a clean checkout with a current <a href="../verification/results/inputs.sha256">source manifest</a>. Choose a fresh destination each time.</p>
+<pre class="sh"><code>rustup target add wasm32-wasip1
+cargo build --release --locked --offline
+cargo build --release --locked --offline --target wasm32-wasip1
+node --test web/runner.test.mjs
+python3 -B web/build.py --check
+python3 -B web/pages.py --output target/site/PePoLa
+python3 -m http.server 8000 --bind 127.0.0.1 --directory target/site</code></pre>
+<p>Open <code>http://127.0.0.1:8000/PePoLa/web/play.html</code>. The browser accepts one file up to 65,535 UTF-8 bytes and 4,096 input characters. Runs and tests have a 100,000-step budget. Traces have 512 steps. The worker also stops after five seconds or 2 MiB of combined output. Use the desktop CLI to load files from disk or build native executables.</p>
+<p><a href="pages.py">Pages staging</a> copies only reviewed public resources, links source listings to GitHub and adds the freshly compiled module. The WebAssembly output includes separate notices for the Rust standard library and <a href="wasi-notices.txt">WASI components</a>. GitHub Pages uses the <code>/PePoLa/</code> project path. Keep links relative so the same examples work under a local prefix. The <a href="../.github/workflows/check.yml">workflow</a> verifies the native compiler on macOS and Windows, checks generated files, compares the interpreter with the WebAssembly build and stages links. Only a successful public build of the original repository’s <code>main</code> branch can deploy.</p>
+<h2 id="rebuild-the-research-index">Rebuild the research index</h2>
+<p>Edition 01 revision 3 has 25 chapters and 208 indexed sections. The adoption assessment and Phase 4D findings are current guides outside that index. Keep the <a href="../PePoLa-card.txt">numeric card</a> and <a href="../PePoLa-observations.txt">reply archive</a> byte-identical to the original study. The build checks both. Store the chapter Markdown, reader and index from the same revision together.</p>
+<p>For changes to indexed chapters, use an isolated Python environment with <code>tokenizers==0.22.1</code> and <code>tiktoken==0.12.0</code>. Put <code>qwen-tokenizer.json</code>, <code>cl100k_base.tiktoken</code> and <code>o200k_base.tiktoken</code> in one directory. Their <a href="../PePoLa.html#snapshots">fingerprints</a> are checked before use. Set <code>VOCAB_DIR</code> to that directory and run the following commands.</p>
+<pre class="sh"><code>python3 -B web/build.py --vocab-dir &quot;$VOCAB_DIR&quot;
+python3 -B web/build.py --vocab-dir &quot;$VOCAB_DIR&quot; --check</code></pre>
+<p>This recount measures raw UTF-8 text without chat templates or model inference. It checks token round trips, file and section hashes, offsets, line spans and heading anchors. The standard check alone cannot independently recount a cached measurement. Use one chapter title, keep subsequent headings at levels 2–5 on one plain-text line and preserve established anchors. Update the edition notes if the structure changes.</p>
+<h2 id="check-the-result">Check the result</h2>
+<p>Follow the homepage through the adoption evidence to Phase 4D and the roadmap. Open a research chapter and return to the current compiler. Exercise section links, the mobile contents menu and keyboard focus. Check light and dark modes, narrow windows and enlarged text. Confirm the <a href="icons.html">file icon guide</a> and the tab icon. Run the documentation check before <a href="verification.html#archive-checks">assembling a matching source archive</a>. Keep previously issued snapshots intact.</p>
+<p class="source"><a href="../web/README.md">View Markdown source</a></p></article>
+</main>
+<footer class="wrap">
+<a href="../index.html"><img src="../brand/PePoLa/Web/favicon.svg" width="24" height="24" alt=""> PePoLa</a>
+<a href="../web/roadmap.html">Roadmap</a><a href="../web/agent-adoption.html">Adoption evidence</a>
+<a href="../web/verification.html">Verification</a>
+<a href="../web/website.html">Build the site</a>
+<a href="../web/contributing.html">Contributing</a>
+<a href="https://github.com/MohaMehrzad/PePoLa">GitHub</a>
+</footer>
+</body></html>

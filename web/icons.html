@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#14132c">
+<title>File icons · PePoLa</title>
+<meta name="description" content="PePoLa is an experimental systems language for AI agents. Write, test and compile programs offline on macOS and Windows.">
+<meta property="og:title" content="PePoLa · File icons">
+<link rel="canonical" href="https://mohamehrzad.github.io/PePoLa/web/icons.html">
+<meta property="og:url" content="https://mohamehrzad.github.io/PePoLa/web/icons.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="PePoLa">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:image" content="https://mohamehrzad.github.io/PePoLa/brand/PePoLa/Social/PePoLa-card.png">
+<meta property="og:image:alt" content="PePoLa">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<link rel="icon" type="image/x-icon" href="../brand/PePoLa/Web/favicon.ico">
+<link rel="icon" type="image/svg+xml" sizes="any" href="../brand/PePoLa/Web/favicon.svg">
+<link rel="apple-touch-icon" href="../brand/PePoLa/Web/apple-touch-icon.png">
+<script>
+// File URLs cannot load a web app manifest in WebKit.
+if (location.protocol === "https:" || location.protocol === "http:") {
+  const manifest = document.createElement("link")
+  manifest.rel = "manifest"
+  manifest.href = "../brand/PePoLa/Web/site.webmanifest"
+  document.head.append(manifest)
+}
+</script>
+<link rel="stylesheet" href="../web/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap bar">
+<a class="logo" href="../index.html" aria-label="PePoLa home"><picture>
+<source media="screen and (prefers-color-scheme: dark)" srcset="../brand/PePoLa/Logo/PePoLa-reversed.svg">
+<img src="../brand/PePoLa/Logo/PePoLa.svg" width="165" height="30" alt="PePoLa">
+</picture></a>
+<nav aria-label="Main"><a href="../web/play.html">Try it</a><a href="../web/start.html">Docs</a><a href="../web/language.html">Language</a><a href="../PePoLa.html">Research</a><a href="https://github.com/MohaMehrzad/PePoLa">GitHub</a></nav>
+<a class="version" href="../web/hardening.html">v0.2.2</a>
+</div></header>
+<main class="wrap docs" id="main">
+<aside><nav aria-label="Documentation"><strong>Documentation</strong><a href="start.html">Get started</a><a href="language.html">Language manual</a><a href="agent-adoption.html">Adoption evidence</a><a href="phase-4d.html">Phase 4D findings</a><a href="roadmap.html">Roadmap</a><a href="implementation.html">Toolchain &amp; ABI</a><a href="verification.html">Verification</a><a href="hardening.html">0.2.2 hardening</a><a aria-current="page" href="icons.html">File icons</a><a href="editor.html">Editor integration</a><a href="website.html">Website build</a><a href="contributing.html">Contributing</a></nav>
+<nav class="outline" aria-label="On this page"><strong>On this page</strong><a href="#macos-finder">macOS Finder</a><a href="#antigravity-ide-and-vs-code">Antigravity IDE and VS Code</a><a href="#windows-explorer">Windows Explorer</a><a href="#artwork">Artwork</a></nav></aside>
+<details class="mobile"><summary>Guides and sections</summary><nav aria-label="Documentation"><strong>Documentation</strong><a href="start.html">Get started</a><a href="language.html">Language manual</a><a href="agent-adoption.html">Adoption evidence</a><a href="phase-4d.html">Phase 4D findings</a><a href="roadmap.html">Roadmap</a><a href="implementation.html">Toolchain &amp; ABI</a><a href="verification.html">Verification</a><a href="hardening.html">0.2.2 hardening</a><a aria-current="page" href="icons.html">File icons</a><a href="editor.html">Editor integration</a><a href="website.html">Website build</a><a href="contributing.html">Contributing</a></nav>
+<nav class="outline" aria-label="On this page"><strong>On this page</strong><a href="#macos-finder">macOS Finder</a><a href="#antigravity-ide-and-vs-code">Antigravity IDE and VS Code</a><a href="#windows-explorer">Windows Explorer</a><a href="#artwork">Artwork</a></nav></details>
+<article><h1 id="pepola-file-icons">PePoLa file icons</h1>
+<img src="../brand/PePoLa/Editor/pep.svg" width="88" alt="PePoLa document with a folded corner and glass brackets">
+
+<p>The document icon identifies a <code>.pep</code> source file. The bracket symbol on its own identifies the language. The website and the source archives include the artwork. Finder, Windows Explorer and the editor each have their own icon settings.</p>
+<p>All agents work with the same <code>.pep</code> source. These optional icons identify files. The compiler provides <a href="language.html#editing-with-an-agent">inspection and previews</a> even without an editor extension. The assistance levels in <a href="phase-4d.html">Phase 4D</a> describe proposed workflows.</p>
+<h2 id="macos-finder">macOS Finder</h2>
+<p>From the PePoLa source directory, run these commands once for your account.</p>
+<pre class="sh"><code>bash integrations/macos/icon.sh install
+bash integrations/macos/icon.sh check</code></pre>
+<p>The installer registers <strong>PePoLa source code</strong> as a source file type with macOS. It stores the icon in <code>~/Library/Application Support/PePoLa/PePoLa Source.app</code>. The bundle supplies document artwork only. It leaves your editor preference alone. If no app was assigned, macOS can offer a standard text editor.</p>
+<p>The check uses Swift and compares the system icon for <a href="../examples/core.pep">core.pep</a> and a new temporary file against the bundled icon. If a Finder window shows an old image, reopen the folder. Finder previews can also cover file type icons.</p>
+<p>To unregister this copy, run <code>bash integrations/macos/icon.sh uninstall</code>. To rebuild the artwork from the source SVGs on macOS, use <code>bash integrations/macos/icon.sh build NEW_DIRECTORY</code> with <code>rsvg-convert</code> and <code>iconutil</code> installed.</p>
+<h2 id="antigravity-ide-and-vs-code">Antigravity IDE and VS Code</h2>
+<p>Choose <strong>Extensions → Install from VSIX…</strong>, select <a href="../integrations/editor/pepola-file-icons.vsix">PePoLa File Icons</a> and reload the editor. Open <a href="../examples/previous.pep">previous.pep</a>. Look for the document icon in Explorer and PePoLa in the language selector.</p>
+<p>The extension declares the language and icon without running code. It keeps your current theme. Themes with their own file mappings may hide the language icon. Uninstall <strong>PePoLa File Icons</strong> to remove it.</p>
+<h2 id="windows-explorer">Windows Explorer</h2>
+<p>Keep <a href="../integrations/windows/file_icon.py">file_icon.py</a> and <a href="../integrations/windows/pep.ico">pep.ico</a> together in a permanent folder. Run these commands from that folder with Python 3.</p>
+<pre class="powershell"><code>py -3 file_icon.py status
+py -3 file_icon.py install</code></pre>
+<p>Refresh Explorer and check an existing and a new <code>.pep</code> file. The installer sets the icon for the current account. It preserves any other per-user icon and leaves the open command alone. Windows can give a program's file association priority.</p>
+<p>Run <code>py -3 file_icon.py remove</code> before moving the folder. It removes only the registration for this copy of the icon.</p>
+<h2 id="artwork">Artwork</h2>
+<p>The <a href="../brand/PePoLa/Editor/pep.svg">full document</a> keeps the glass detail. The <a href="../brand/PePoLa/Editor/pep-small.svg">compact version</a> uses stronger edges for file lists. The <a href="../brand/PePoLa/App/PePoLa.png">application icon</a> and <a href="../brand/PePoLa/Native/PePoLa.icns">Mac application artwork</a> use the square tile. See the <a href="editor.html">editor build instructions</a> for the local extension.</p>
+<p class="source"><a href="../integrations/README.md">View Markdown source</a></p></article>
+</main>
+<footer class="wrap">
+<a href="../index.html"><img src="../brand/PePoLa/Web/favicon.svg" width="24" height="24" alt=""> PePoLa</a>
+<a href="../web/roadmap.html">Roadmap</a><a href="../web/agent-adoption.html">Adoption evidence</a>
+<a href="../web/verification.html">Verification</a>
+<a href="../web/website.html">Build the site</a>
+<a href="../web/contributing.html">Contributing</a>
+<a href="https://github.com/MohaMehrzad/PePoLa">GitHub</a>
+</footer>
+</body></html>

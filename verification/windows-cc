@@ -1,0 +1,11 @@
+#!/bin/sh
+set -eu
+# Zig supplies its own Windows startup objects and UCRT import libraries.
+for arg do
+    shift
+    case "$arg" in
+        -nolibc|--unwindlib=none|-lmsvcrt|-lmingw32|-lmingwex|-Wl,-O1) ;;
+        *) set -- "$@" "$arg" ;;
+    esac
+done
+exec "$ZIG" cc -target x86_64-windows-gnu "$@"

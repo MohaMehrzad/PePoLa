@@ -1,0 +1,12 @@
+module scene
+use geometry
+use motion
+use math
+fn origin()->body!{}=body(vec3(1.0,2.0,3.0),vec3(2.0,0.0,-1.0))
+fn simulate(ticks:u32,dt:f32,state:mode)->body!{}=fold(ticks,i,b,origin(),advance(b,clamp_f32(dt,0.0,1.0),state))
+fn main(ticks:u32,dt:f32)->vec3!{}=field(simulate(ticks,dt,mode(running)),position)
+fn test_position()->bool!{}=eq(main(4,0.5),vec3(5.0,2.0,1.0))
+fn test_paused()->bool!{}=eq(simulate(20,1.0,mode(paused)),origin())
+fn test_stop()->bool!{}=eq(field(simulate(1,1.0,mode(stopped)),velocity),vec3(0.0,0.0,0.0))
+fn test_length()->bool!{}=eq(length(vec3(3.0,4.0,0.0)),5.0)
+fn test_zero()->bool!{}=opt(normalize(vec3(0.0,0.0,0.0)),true,v,false)

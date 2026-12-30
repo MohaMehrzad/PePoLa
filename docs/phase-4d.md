@@ -1,0 +1,200 @@
+<a href="../index.html"><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../brand/PePoLa/Logo/PePoLa-reversed.svg">
+  <img src="../brand/PePoLa/Logo/PePoLa.svg" width="216" alt="PePoLa">
+</picture></a>
+
+# Phase 4D · AI-native language validation
+
+**Decision · Keep the caller checks and revise the help agents receive.** None of four local respondents fixed a faulty PePoLa program from the issue alone. When given a location, the strongest local respondent fixed two of six faults with assistance. The evidence falls short of the goal for small agents.
+
+[See the scores](#what-the-agents-actually-fixed) · [Inspect a failure](../verification/README.md#start-with-a-symptom) · [Review a proposed edit](../verification/README.md#review-an-edit-from-its-callers) · [Read the decisions](#evidence-required-to-move-on)
+
+[PePoLa 0.2.2](../LANGUAGE.md) remains the working language. The compiler, grammar and generated program runtime are unchanged. Phase 5 awaits review.
+
+[Roadmap](../ROADMAP.md) · [Adoption evidence](agent-adoption.md) · [Study methods](validation.md) · [Current tools](../LANGUAGE.md#editing-with-an-agent)
+
+**Can an agent fix an unfamiliar native program, preserve its callers and show why the change is right?** Start with the least capable agents we intend to support. Check whether help reduces their mistakes and total effort. Repeat on stronger agents to detect regressions and unnecessary constraints.
+
+PePoLa is a programming language. Every author works on ordinary `.pep` files. The same source, dependencies, compiler, settings and target must give the same meaning regardless of who wrote the program or which help they used. Checking and running a self-contained program stay offline. Existing agents are test users. Training, hosting and selecting a model are outside the language.
+
+## What changes first
+
+The [0.2.2 review](agent-adoption.md) found three ways a plausible answer can be wrong. These **public examples** guide design and regression tests. Keep them and their close variants out of blind scoring.
+
+| Observation | Decision it motivates | What would expose a bad solution |
+|---|---|---|
+| A 7B respondent got 4/4 equality or inequality presentations right in both languages, but only 1/8 directional comparisons in K against 7/8 in Python. | Test whether the agent reverses operands, mishandles equality, misunderstands the rule or cannot express it. | Swap the argument names, include equal inputs and ask for a prediction before a repair. |
+| A shortcut won the score test but returned 125 instead of 100. A fixed write passed four buffer tests but changed `main(1,7)` from 11 to 42. | Specify the full behavior independently and keep the original program as a control. | Reject the shortcut, a constant and an unnecessary edit even when all visible examples pass. |
+| Editing `motion.pep` in isolation left out the scene’s tests. A proposed paused state passed native preflight and broke two caller tests. | Name both the file to change and the project that must still work. | Change an import during review or leave the dependency well typed while breaking a caller. |
+
+**First priority (P0).** Diagnose the weakest agents’ failures, isolate comparison meaning from spelling, specify independent checks for bounded behavior and validate dependency edits from the application root. A safe refusal or a request for missing information must be possible.
+
+**Second priority (P1).** Compare compact compiler context with full files, test different amounts of help and measure end-to-end effort against equally supported alternatives. Include an unassisted baseline. Use isolated sessions and counterbalance the order of conditions.
+
+**Later.** Revisit general refactoring, coordinated publication by multiple agents and application-scale work after the bounded case. General resources belong to Phase 5 and program threads to Phase 6. Two agents editing files and two threads executing a program have different correctness requirements.
+
+## Seven design rules
+
+| Rule | What to give the agent | How to check it |
+|---|---|---|
+| Minimize reasoning | A direct way to express the intended relation and a precise description of failures | Count reversals, missed boundaries and wrong explanations on fresh tasks. |
+| Minimize context | The facts needed for this decision, their origin and a way to request more | Charge discovery and follow-ups. Include a decisive fact outside the edited function. |
+| State behavioral contracts | Inputs, required results, protected behavior, failures and limits | Seek counterexamples that distinguish the intended function from a shortcut. |
+| Edit by meaning | A named function and an expression with its type, mode and ownership state | Reject a stale location, a moved owner or a change that silently alters the binding. |
+| Verify the whole change | The affected callers, independent checks and a result tied to the exact revision | Recheck from the root. A clean build can still return the wrong value. |
+| Adapt assistance | A task small enough for the measured ability, with a way to decline or escalate | Report unaided and assisted results separately, including who finished the work. |
+| Make execution predictable | Order of evaluation, trap site, work budget, storage bounds and target | Compare reference and native results, first failure and exact limits on both computers. |
+
+## One language at five levels of help
+
+These are ways to assign a task. The first comparison tested bounded selection and expression edits. Work on larger units remains a proposal. They are independent of model size, vendor and price. Calibrate reading, writing, diagnosis and editing separately on unrelated problems. A strong writer can still need help identifying a fault.
+
+| Task the agent can handle | Smallest useful assignment | Responsibility retained by the host |
+|---|---|---|
+| 1 · Select an operation | Choose an offered action or explicitly decline when none fits. | Construct and check the choices. Handle ties, missing answers and escalation. |
+| 2 · Complete an expression | Supply a replacement under local type, value and ownership constraints. | Locate the slot, provide context, preview and test the candidate. |
+| 3 · Write a function | Implement a signature with examples and a behavioral obligation. | Maintain independent requirements, boundary cases and caller checks. |
+| 4 · Change a module | Choose an algorithm, find affected callers and preserve interfaces. | Validate the dependency graph, resources and target behavior. |
+| 5 · Coordinate a system | Decompose a change across modules or authors and review the handoff. | Preserve invariants across revisions and verify the integrated result. |
+
+Use the least help that meets a predeclared correctness and effort requirement. Keep direct source available at every level. A menu win establishes selection only. If a stronger agent supplies the location, algorithm or tests, attribute and charge that work. Level 5 describes a future workflow. Version 0.2.2 has no transactional multi-agent publisher.
+
+## Three engineering trials
+
+### Comparison meaning
+
+Today `lt(a,b)` and `eq(a,b)` are the comparison primitives. For **already evaluated** unsigned values, `lt(b,a)` expresses strict greater-than. Equality must yield false. We compared direct names such as `gt` and `ge` with the existing comparisons in experimental prompts. We also compared call and infix renderings with the same available relations. The additional names and infix syntax remain outside 0.2.2.
+
+First ask for the answer on concrete inputs. Next ask for the rule and its expression. Vary one factor at a time, including the prompt guide. Match operation sets, decision space, examples and budgets. Record total input and output costs. Require success in both name orders on new rules. Keep a separate practical comparison with unrestricted idiomatic alternatives.
+
+A spelling experiment must preserve left-to-right, exactly-once evaluation. Swapping two unevaluated expressions can change the first trap or which operation spends the last unit of fuel. Test order, repeated work, skipped branches and exact budgets before considering any language change. Do not silently insert extra charged operations.
+
+### Behavior beyond examples
+
+For every `u32` input `p` the score result must equal `p` when `p ≤ 100` and 100 otherwise. The weaker rule “at most 100” admits constant zero. The shortcut that handles only 101 fails at 125. Keep this requirement independent of the code under review.
+
+| Review result | Meaning |
+|---|---|
+| Proved within scope | A sound argument covers the stated domain, assumptions and execution semantics. Name the method and exclusions. |
+| Counterexample | A reproducible input violates an obligation. Show the expected and actual result or failure. |
+| Samples passed | All listed cases passed. State the coverage and what was left out. |
+| Inconclusive | A required check was unsupported, timed out, exceeded its budget or lacked information. Withhold approval. |
+
+Use independent cases for ordinary, boundary and wrong-but-plausible behavior. Check the specification itself against known bad implementations. Passing examples cannot become a proof by relabeling them. The [host tools](../verification/README.md#review-an-edit-from-its-callers) implement these statuses. For the score rule, [check the full input range](../verification/README.md#check-the-full-score-contract) when the function uses only the supported comparisons and branches. The [compiler CLI](../LANGUAGE.md#command-and-data-protocol) is unchanged.
+
+### Dependency edits with caller checks
+
+1. Identify the issue, validation root, edit file, symbol and slot. Capture the relevant source bytes, import resolution, tool version and settings. Keep the original as a baseline.
+2. Inspect the caller obligations and ownership facts. Show why each fact was included. Ask for a missing dependency instead of guessing.
+3. Stage a candidate in an isolated copy that preserves the project layout. Check the edited module and every declared validation root, including independent caller tests. Run native preflight and the required builds and executions for the claim.
+4. If any read input has changed, discard the stale verdict and inspect again. A revision label is a useful hint. Compare exact inputs before accepting the result.
+5. Report the proposed change, failures and limits. Keep the original intact on ambiguity, incomplete checks or conflict. Rerun the relevant checks on the actual accepted revision. A preview grants no write authority.
+
+Run the [working example](../verification/README.md#review-an-edit-from-its-callers) with `verification/edits.py`. Its `file` selects the edited module and `roots` lists the application entries. It checks the original and alternatives without publishing a change. [The scene example](agent-adoption.md#where-the-caller-disappears) shows why the distinction matters.
+
+## First blind comparison
+
+**30 December 2026 · local experiment.** Four existing models worked as test users on Apple silicon. Each received an issue affecting two files, a requirement for each of three stages, the original source and three public checks. The agent had to identify the first wrong helper, show the actual and required value there for another input and submit one change or `KEEP`. It saw public feedback once before its final decision. A mistaken diagnosis did not prevent a repair.
+
+| Arm | Language | Help available |
+|---|---|---|
+| A | PePoLa | Ordinary source, native build and public execution feedback |
+| B | PePoLa | A plus inspection of a guessed helper, caller information and a checked comparison |
+| C | Rust | Ordinary source, native build and public execution feedback |
+| D | Rust | C plus a checked signature, caller information and a checked comparison |
+| E | Both, separately | A deterministic host with the same public inputs. It can keep the original, check supplied choices, report a tie or decline. It cannot invent a change. |
+
+**What was blind.** Test users received no private answers, repository access, shared session or other respondent’s transcript. Authors and reviewers knew the problems. The controller kept the independent judge outside the public edit loop. A [local record](../verification/README.md#replay-the-phase-4d-comparison) fixes the protocol, allocation, compiler, respondent files, checks and scoring code before calibration. All submissions closed before scoring. There is no external timestamp witness.
+
+**What counts.** Six original programs contained a fault, four in a dependency and two in the caller. Two already worked and required an explicit `KEEP`. Only a correct decision with all caller results right earns credit. An agent could replace one whole helper expression in a bounded unsigned arithmetic fragment. The source had to compile. All three stage outputs mattered, including intermediate values the last stage could mask.
+
+**Scope.** The eight original applications have 351 caller rows, 24 public and 327 withheld. Two changed requirements add 84 rows and two context controls add 72. Before exposure we checked 64 program variants per language against the finite contracts, including deliberately bad changes and offered alternatives. Both native stacks ran at optimization level 2 with checked arithmetic. The PePoLa interpreter also had to agree. The Rust programs used a fixed driver. Rust offered ordinary comparison symbols. The two languages had matched tasks and assistance, with distinct syntax and checker internals.
+
+**Budget.** Each editing assignment allowed 120 seconds, 4,096 input and output tokens combined, at most 1,536 input tokens per call and 72 generated tokens per reply. The initial diagnosis or a request for more context could add a third call. Each calibration, prediction or expression question allowed 30 seconds, 640 total tokens and one reply. Greedy decoding used the original chat templates and fresh sessions. No answer was retried or selected from several attempts.
+
+**Which comparisons matter.** B against D is primary. B minus A and D minus C measure the change with assistance on each stack. E measures what a fixed procedure can do with the same public information. A supplied location, a menu, a reordered menu and a follow-up each answer different questions. None adds a new independent issue. The 1,144 assignments comprise 32 calibration questions, 720 main assignments, 72 caller-context controls, 32 predictions, 256 expression presentations and 32 follow-ups.
+
+### Registered expectations
+
+We calibrated reading, writing, diagnosis and editing with two unrelated questions each. The lowest total defined the primary respondent before the language tasks. For assisted PePoLa we set a working floor of **6/8 decisions, 4/6 actual fixes, 2/2 correct keeps and 3/6 exact diagnoses paired with a fix** for every respondent at that minimum. The operating limits were 5,500 visible tokens and 160 seconds per verified issue decision, charging failed assignments too.
+
+An improvement of one decision in eight was worth investigating. The descriptive equivalence margin was 6.25 percentage points. A loss greater than one decision in eight on a matched edit or prediction measure required review. These are exploratory engineering criteria. The eight related tasks cannot establish statistical equivalence, agent-wide performance or economic value. The larger [72-family pilot](validation.md#pilot-design) and fresh confirmation remain separate.
+
+### What the agents actually fixed
+
+**No autonomous PePoLa repair passed from the issue alone.** The first and final scores were the same for A and B. The only credited decisions in those workflows were explicit choices to keep two already-correct programs. They came from a respondent that said `KEEP` on all eight issues.
+
+| Respondent | Calibration | A · PePoLa | B · assisted | C · Rust | D · assisted | B only / D only |
+|---|---|---|---|---|---|---|
+| SmolLM2 135M | 0/8 | 0/8 | 0/8 | 0/8 | 0/8 | 0 / 0 |
+| Qwen2.5-Coder 0.5B | 1/8 | 2/8 | 2/8 | 0/8 | 0/8 | 2 / 0 |
+| Qwen2.5-Coder 1.5B | 4/8 | 0/8 | 0/8 | 0/8 | 0/8 | 0 / 0 |
+| Qwen2.5-Coder 7B · 4-bit | 6/8 | 0/8 | 0/8 | 1/8 | 0/8 | 0 / 0 |
+| E · deterministic host | No inference | 2/8 on PePoLa | Same host | 2/8 on Rust | Same host | Not applicable |
+
+The host kept the two programs that passed public checks and declined the other six on each stack. We measured it once per stack. The B−A gain was zero for every respondent. D−C was zero except for a loss of one decision by 7B. That gives PePoLa a relative gain of one for 7B even though B and D both scored zero. No comparison establishes equivalence.
+
+**The assistance depended on a usable guess.** The three smaller respondents supplied no usable helper location for any issue. B and D each inspected 0/8 guessed functions for each of those respondents. The lowest respondent’s eight final B replies were invalid and all eight hit the output cap. The 0.5B respondent kept six faults. The 1.5B respondent declined six issues and kept two faulty programs. Their different failures call for different interventions.
+
+**The strongest local respondent** triggered seven inspections per assisted stack. In B it localized one of six faults, gave no exact numerical diagnosis and submitted six invalid final answers across eight issues. Some mixed PePoLa calls with unsupported infix arithmetic. In D it localized two faults and supplied one exact witness. The sole actual repair in the primary experiment was its plain Rust edit to `ledger`. The expression `n/2` passed all 51 checks. Its diagnosis named the correct helper and reported 12 as the actual value and 18 as the target. The actual value was 64 and the target was 16. No respondent paired an exact witness with a correct fault repair in any arm.
+
+**Tests can miss the damage.** Across 128 issue assignments, six final answers proposed replacement when a correct original required `KEEP`. Two repeated the same PePoLa body in `kiln`. Two changed only Rust spacing. Both Rust replacements on `carousel` lost previously correct results. The assisted one passed every public check yet broke eight withheld rows. At input 2, stage 2 returned 3 instead of 1. A third regression affected the already faulty PePoLa `ledger`. All submissions stayed in isolated copies.
+
+### What changed with more help
+
+| Condition | Observed result | Limit |
+|---|---|---|
+| Location supplied | 7B scored 3/8 in B, fixing `binding` and `tiles` and keeping `kiln`. It scored 0/8 in A, 2/8 in C and 1/8 in D. | An author supplied the helper. Neither the diagnosis nor the search was autonomous. |
+| Compact source | In B, 1.5B went from 0/8 with full source and a known location to 2/8, fixing `beat` with `rem(n,5)` and keeping `kiln`. In B, 7B repeated its three correct decisions with 7,285 visible tokens across eight issues, down from 8,688. In D, 7B scored 3/8 with 7,042 tokens. | These are repeated tasks. Compact and full code can differ in more than length. |
+| Missing caller | One hidden scale made helper input 21 require 7 in one caller and 3 in the other. No respondent requested the missing files. In A with full source, 1.5B initially solved `chime` with `div(n,3)`, then chose `KEEP`. No final answer succeeded on either control. | This does not isolate a cost of omission. Correct first submissions can also be lost. |
+| Choices supplied | The host got 6/8 in each order on each stack. It selected two actual fixes, kept two correct originals and made two correct refusals. The best respondent result in either order was 3/8. | On `ledger` a public winner was wrong. On `binding` a public tie hid one valid choice. A passing public preview cannot certify intent. |
+| Handoff | Twelve of 32 follow-ups inherited compilable submissions and 20 fell back to the originals. Sixteen had an earlier fault outside the allowed edit. Follow-up success and joint success were both 0/32. | No independently correct predecessor qualified. Conditional success is undefined. A competent second agent inheriting a verified solution remains untested. |
+
+**One loss exceeded the review limit for the strongest respondent.** With a supplied location, 7B scored two decisions lower on plain PePoLa than on plain Rust (A 0/8, C 2/8). With assistance the difference went the other way (B 3/8, D 1/8). When choices were offered, B trailed A by one in each order and D by one in the initial order. Those losses reached the tolerance limit. An aggregate gain would hide these differences.
+
+### Comparison meaning and spelling results
+
+All 32 predictions missed the registered three-digit rule. **31 were format failures.** The only well-formed reply was wrong. As a separate diagnostic, removing internal whitespace would recover three correct replies, all from 7B, and one rule with both orders correct. The registered result stays 0/32. The task confounds following a reply format with reasoning about order.
+
+For expression writing, require both name orders to be right. Each column below has 16 pairs per respondent. The spelling columns and vocabulary columns regroup the same presentations.
+
+| Respondent | Calls | Infix | Only `lt` and `eq` or equivalents | Expanded comparisons |
+|---|---|---|---|---|
+| 135M | 0/16 | 0/16 | 0/16 | 0/16 |
+| 0.5B | 0/16 | 0/16 | 0/16 | 0/16 |
+| 1.5B | 2/16 | 0/16 | 1/16 | 1/16 |
+| 7B | 3/16 | 0/16 | 1/16 | 2/16 |
+
+For 7B, 24/64 individual expressions passed. Of the 40 misses, 18 reversed direction, four missed the equality boundary, three had the wrong form and 15 fell outside those categories. A guide produced 12/32 individual successes, the same as omitting it. Individual infix successes did not survive both orders. Keep the distinction between rendering and meaning. No spelling change is justified by this pilot.
+
+### Costs and coverage
+
+All 1,144 assigned records closed, including invalid answers and refusals. No infrastructure assignment was removed. The sensitivity counts excluding infrastructure failures are identical. Of 1,920 replies, 365 reached the generation cap. We cannot infer what longer replies would have achieved.
+
+| Respondent | B tokens in + out | B wall seconds | D tokens in + out | D wall seconds |
+|---|---|---|---|---|
+| 135M | 14,130 + 1,707 | 8.63 | 13,003 + 1,694 | 8.60 |
+| 0.5B | 11,330 + 49 | 5.97 | 11,086 + 199 | 6.64 |
+| 1.5B | 11,124 + 83 | 11.03 | 10,928 + 91 | 10.98 |
+| 7B | 12,432 + 384 | 45.09 | 12,399 + 218 | 44.50 |
+
+Each row includes all eight issue assignments per arm, including failures. **Cost per actual fix is undefined in both assisted arms.** The two correct 0.5B keeps cost 5,689.5 tokens per correct decision across its B assignments. This exceeds the token screen even before considering the missing repairs. The weakest respondent missed every quality floor. A zero score on both stacks supplies no evidence for migration.
+
+The local [replay instructions](../verification/README.md#replay-the-phase-4d-comparison) identify the full report, per-skill counts, first and final answers, latency, load costs, tool streams by byte count and exact records. Work was blocked by respondent, so absolute timings may reflect run order. Human effort for problems, menus, testing, review and integration was not fully metered. Energy and equipment were not priced. No remote inference was used. A net cost advantage remains unknown.
+
+## Evidence required to move on
+
+| Subject | Decision | Next test or boundary |
+|---|---|---|
+| Comparison meaning | **Revise the exercise. Keep 0.2.2 syntax.** | Test a single prediction at a time and an explicitly specified reply grammar. Counterbalance direct relation names against current calls. Preserve evaluation order, traps and fuel. |
+| Behavior beyond examples | **Keep scoped evidence.** | Use [complete finite tables](../verification/README.md#review-an-edit-from-its-callers) and the [full score contract](../verification/README.md#check-the-full-score-contract) where supported. Return inconclusive outside those bounds. |
+| Dependency edits | **Keep read-only caller review.** | Require all relevant application roots, exact revisions and independent checks. No transaction, write or general refactoring is implied. |
+| Context | **Revise.** | Put the decisive caller fact in the initial task or require retrieval before deciding. Compare full and compact forms on new cases that can be solved with disclosure. |
+| Assistance | **Revise.** | Show execution evidence before demanding a location. Score discovery, selection, refusal, repair and explanation separately. Test whether small agents use the evidence and count host effort. |
+| Adoption | **Defer.** | Require fresh tasks, larger and more diverse respondents, practical tool access, economic criteria and independent confirmation. Do not recommend migrating working projects. |
+
+**Changes after the freeze.** The [diagnostic tool](../verification/README.md#start-with-a-symptom) now starts from a public symptom. On the same eight original programs, six traces exposed the mismatch and included the faulty stage. Each trace also included the other two helpers and `main`. The two correct programs passed their examples. This checks reachability and attribution only. The new tool was not part of the trial. The [score proof](../verification/README.md#check-the-full-score-contract) also came afterward. Neither changes a respondent score.
+
+**Compatibility and open work.** The 0.2.2 compiler and runtime retain their original behavior and release identity. The [tool checks](../verification/README.md#review-an-edit-from-its-callers) run separately on Apple silicon and Intel Windows. The paired agent experiment ran on the Mac only. It did not exercise arbitrary source generation, application development, general resources, multithreading, unconstrained ecosystem tools, human experts, larger local checkpoints or frontier services.
+
+**Review this record before [Phase 5](../ROADMAP.md#what-comes-next).** The first comparison is complete. Ease of use for the weakest agents remains unproven. The next focused question is whether an agent given a real caller failure can use an execution trace to find, explain and safely repair the cause on a new task.

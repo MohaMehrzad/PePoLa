@@ -1,0 +1,72 @@
+{
+  "tool_version": "0.2.2",
+  "compiler_sha256": "2023784ee906a6f1b721a85f0d29160402267afb85a6493998ca16b5b822681f",
+  "numeric_checks": {
+    "multiaxis_max_unit_error": 2.9802322387695312e-08,
+    "axis_directions": 16,
+    "float_grid": 294,
+    "zero_spelling": "0.0",
+    "tie_spelling": "1.00195312"
+  },
+  "reference_cases": {
+    "packet": 15,
+    "snapshot": 15,
+    "blend": 46,
+    "norm": 23,
+    "magnitude": 23,
+    "utf8": 61,
+    "nested": 7,
+    "huge": 4,
+    "control": 77,
+    "owners": 51,
+    "tags": 38,
+    "index_side_effect": 14,
+    "present_then_absent": 19,
+    "argument_snapshot": 16,
+    "nested_scopes": 138,
+    "integers": 582,
+    "floats": 297
+  },
+  "executables": 51,
+  "native_comparisons": {
+    "O0": 1426,
+    "O2": 1426,
+    "asan_ubsan": 1426
+  },
+  "reference_verdicts": {
+    "success": 915,
+    "input": 27,
+    "L001": 315,
+    "trap.nonfinite": 12,
+    "trap.capacity": 8,
+    "trap.divide_zero": 35,
+    "trap.overflow": 107,
+    "trap.domain": 7
+  },
+  "leak_checks": [
+    {
+      "program": "utf8",
+      "expected_program_exit": 0,
+      "observed_leaks": 0,
+      "restricted": true
+    },
+    {
+      "program": "utf8",
+      "expected_program_exit": 2,
+      "observed_leaks": 0,
+      "restricted": true
+    },
+    {
+      "program": "utf8",
+      "expected_program_exit": 3,
+      "observed_leaks": 0,
+      "restricted": true
+    },
+    {
+      "program": "huge",
+      "expected_program_exit": 0,
+      "observed_leaks": 0,
+      "restricted": true
+    }
+  ]
+}

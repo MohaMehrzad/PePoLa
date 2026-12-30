@@ -1,0 +1,24 @@
+name: Language or tooling proposal
+description: Describe a concrete task and how to measure an improvement.
+body:
+  - type: textarea
+    id: task
+    attributes:
+      label: Task and current limitation
+      description: What is the smallest program or agent workflow that shows the problem?
+    validations:
+      required: true
+  - type: textarea
+    id: change
+    attributes:
+      label: Proposed behavior
+      description: Show what should work, what should fail and any existing behavior that would change.
+    validations:
+      required: true
+  - type: textarea
+    id: test
+    attributes:
+      label: How to verify it
+      description: Include a boundary case or a plausible mistake and how the test would catch it.
+    validations:
+      required: true

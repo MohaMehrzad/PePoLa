@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#14132c">
+<title>Roadmap · PePoLa</title>
+<meta name="description" content="PePoLa is an experimental systems language for AI agents. Write, test and compile programs offline on macOS and Windows.">
+<meta property="og:title" content="PePoLa · Roadmap">
+<link rel="canonical" href="https://mohamehrzad.github.io/PePoLa/web/roadmap.html">
+<meta property="og:url" content="https://mohamehrzad.github.io/PePoLa/web/roadmap.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="PePoLa">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:image" content="https://mohamehrzad.github.io/PePoLa/brand/PePoLa/Social/PePoLa-card.png">
+<meta property="og:image:alt" content="PePoLa">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<link rel="icon" type="image/x-icon" href="../brand/PePoLa/Web/favicon.ico">
+<link rel="icon" type="image/svg+xml" sizes="any" href="../brand/PePoLa/Web/favicon.svg">
+<link rel="apple-touch-icon" href="../brand/PePoLa/Web/apple-touch-icon.png">
+<script>
+// File URLs cannot load a web app manifest in WebKit.
+if (location.protocol === "https:" || location.protocol === "http:") {
+  const manifest = document.createElement("link")
+  manifest.rel = "manifest"
+  manifest.href = "../brand/PePoLa/Web/site.webmanifest"
+  document.head.append(manifest)
+}
+</script>
+<link rel="stylesheet" href="../web/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap bar">
+<a class="logo" href="../index.html" aria-label="PePoLa home"><picture>
+<source media="screen and (prefers-color-scheme: dark)" srcset="../brand/PePoLa/Logo/PePoLa-reversed.svg">
+<img src="../brand/PePoLa/Logo/PePoLa.svg" width="165" height="30" alt="PePoLa">
+</picture></a>
+<nav aria-label="Main"><a href="../web/play.html">Try it</a><a href="../web/start.html">Docs</a><a href="../web/language.html">Language</a><a href="../PePoLa.html">Research</a><a href="https://github.com/MohaMehrzad/PePoLa">GitHub</a></nav>
+<a class="version" href="../web/hardening.html">v0.2.2</a>
+</div></header>
+<main class="wrap docs" id="main">
+<aside><nav aria-label="Documentation"><strong>Documentation</strong><a href="start.html">Get started</a><a href="language.html">Language manual</a><a href="agent-adoption.html">Adoption evidence</a><a href="phase-4d.html">Phase 4D findings</a><a aria-current="page" href="roadmap.html">Roadmap</a><a href="implementation.html">Toolchain &amp; ABI</a><a href="verification.html">Verification</a><a href="hardening.html">0.2.2 hardening</a><a href="icons.html">File icons</a><a href="editor.html">Editor integration</a><a href="website.html">Website build</a><a href="contributing.html">Contributing</a></nav>
+<nav class="outline" aria-label="On this page"><strong>On this page</strong><a href="#phase-4--version-022">Phase 4 · Version 0.2.2</a><a href="#phase-4d--ai-native-language-validation">Phase 4D · AI-native language validation</a><a href="#what-comes-next">What comes next</a></nav></aside>
+<details class="mobile"><summary>Guides and sections</summary><nav aria-label="Documentation"><strong>Documentation</strong><a href="start.html">Get started</a><a href="language.html">Language manual</a><a href="agent-adoption.html">Adoption evidence</a><a href="phase-4d.html">Phase 4D findings</a><a aria-current="page" href="roadmap.html">Roadmap</a><a href="implementation.html">Toolchain &amp; ABI</a><a href="verification.html">Verification</a><a href="hardening.html">0.2.2 hardening</a><a href="icons.html">File icons</a><a href="editor.html">Editor integration</a><a href="website.html">Website build</a><a href="contributing.html">Contributing</a></nav>
+<nav class="outline" aria-label="On this page"><strong>On this page</strong><a href="#phase-4--version-022">Phase 4 · Version 0.2.2</a><a href="#phase-4d--ai-native-language-validation">Phase 4D · AI-native language validation</a><a href="#what-comes-next">What comes next</a></nav></details>
+<article><h1 id="pepola-roadmap-for-the-two-target-computers">PePoLa roadmap for the two target computers</h1>
+<p><a href="start.html">Run the language</a> · <a href="language.html">Manual</a> · <a href="verification.html">Evidence</a></p>
+<p><strong>Phase 4D · Review before general resources.</strong> The <a href="hardening.html">0.2.2 baseline</a> covers Phases 4A–4C. The <a href="agent-adoption.html">adoption assessment</a> led to the <a href="verification.html#review-an-edit-from-its-callers">caller review companion</a> and a focused comparison. Phase 5 has not started.</p>
+<p>PePoLa is a systems programming language for AI agents, from those that can make one constrained choice to those that can design a system. Keep one meaning for ordinary <code>.pep</code> source, adapt assistance to demonstrated ability and judge the result by correct changes that preserve behavior. Compilation, checking and execution stay independent of any model, training process or service.</p>
+<p>The native targets are Apple silicon macOS and Intel x86-64 Windows. Both operating systems provide startup and services. The <a href="../PePoLa.html#roadmap">research roadmap</a> maps the original milestones to this sequence. The old board proposal has been retired.</p>
+<h2 id="phase-4--version-022">Phase 4 · Version 0.2.2</h2>
+<p><strong>The verified baseline covers 4A–4C.</strong> The <a href="hardening.html">hardening report</a> accounts for the 43 findings against 0.2.1 and identifies the limits of the current subset. Hardware results, language checks and agent usability each answer a different question.</p>
+<div class="table" role="region" aria-label="Work / Working result / Acceptance status" tabindex="0"><table role="table">
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader" scope="col">Work</th>
+<th role="columnheader" scope="col">Working result</th>
+<th role="columnheader" scope="col">Acceptance status</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td role="cell" data-column="Work">4A · Native execution</td>
+<td role="cell" data-column="Working result">Verify the compiler and standalone programs on both CPUs, including typed input, Unicode, floats, traps, exact budgets and repeated frame processing.</td>
+<td role="cell" data-column="Acceptance status"><strong>102/102 on each computer.</strong> The Intel PC repeated the same 38-file payload. Each extracted kit also compiled and ran 16 programs locally. <a href="../verification/results/chips.json">Hardware</a> · <a href="../verification/results/kits.json">Local comparison</a></td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Work">4B · Language and libraries</td>
+<td role="cell" data-column="Working result">Isolated module declarations, direct imports, mutable locals, owned fixed lists, text, signed integers, binary32, records and enums.</td>
+<td role="cell" data-column="Acceptance status"><strong>Implemented.</strong> Large and tiny vectors and interpolation endpoints now have <a href="../verification/boundaries.pep">regression cases</a>. Native capacity limits remain explicit.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Work">4C · Agent tools</td>
+<td role="cell" data-column="Working result">Offline guide, inspected expressions, repair suggestions, candidate selection, session reuse and <code>check --native</code>.</td>
+<td role="cell" data-column="Acceptance status"><strong>Implemented for the current subset.</strong> The compiler distinguished the intended choice across 48 orderings of eight authored menus. The following comparison measures independent repair separately.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="repeat-the-verified-4a-run-on-the-intel-pc">Repeat the verified 4A run on the Intel PC</h3>
+<ol type="1">
+<li>Use the configured connection for the intended Intel PC. Verify the saved host key and processor identification. Keep the SSH destination private. The <a href="verification.html#full-run-without-ssh">offline verification archive</a> can also collect the PC observations locally.</li>
+<li>Compare the <a href="verification.html#verify-the-authorized-pc">same suite</a> on the Mac and the PC. Reuse the exact Windows payload associated with this Mac run or build both again. Include the Windows compiler itself and programs at both optimization levels. Require exact case counts, semantic agreement and named CPU and OS evidence.</li>
+<li>Confirm that the transferred files match the local hashes and that the remote scratch directory is gone. Check both the PowerShell inventory and the native decoder's CPUID result. A cross-build, a local PowerShell rehearsal or a different computer cannot satisfy this test.</li>
+<li>Keep the first divergent record, input and flags on failure. Build kits only from the matched files. Run each kit’s optional <code>-Build</code> check on its own CPU, including Windows-local compilation. Compare the two receipts before updating the <a href="verification.html#archive-checks">source manifest</a>.</li>
+</ol>
+<h2 id="phase-4d--ai-native-language-validation">Phase 4D · AI-native language validation</h2>
+<p><strong>First comparison.</strong> All four local respondents failed to repair an unfamiliar PePoLa fault from the issue alone. The <a href="phase-4d.html">decision record</a> separates actual repairs, correct decisions to keep working programs and selections from a menu. Assisted Rust also produced no issue-only repairs. The <a href="agent-adoption.html">adoption assessment</a> documents the earlier public counterexamples.</p>
+<div class="table" role="region" aria-label="Order / Question / Evidence for the decision" tabindex="0"><table role="table">
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader" scope="col">Order</th>
+<th role="columnheader" scope="col">Question</th>
+<th role="columnheader" scope="col">Evidence for the decision</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td role="cell" data-column="Order">P0 · Meaning</td>
+<td role="cell" data-column="Question">Where do agents misread direction or equality?</td>
+<td role="cell" data-column="Evidence for the decision">Predict results, then write the rule. Vary comparison vocabulary and rendering independently. Preserve operand order, first trap and exact work limits.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Order">P0 · Behavior</td>
+<td role="cell" data-column="Question">Can the tool distinguish intent from a shortcut?</td>
+<td role="cell" data-column="Evidence for the decision">Independently specified obligations, failing witnesses and separate outcomes for proof, samples and unresolved checks. Include a correct unchanged program.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Order">P0 · Callers</td>
+<td role="cell" data-column="Question">Does a change in a dependency preserve its users?</td>
+<td role="cell" data-column="Evidence for the decision">Bind the edit and validation root to the exact inputs. Reject stale changes and rerun caller checks in an isolated project.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Order">P1 · Assistance</td>
+<td role="cell" data-column="Question">Which facts and how much help are worth their cost?</td>
+<td role="cell" data-column="Evidence for the decision">Compare compact context with full files. Measure discovery, retries, missing facts, escalation and a second agent’s follow-up.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Order">P1 · Adoption</td>
+<td role="cell" data-column="Question">Does PePoLa improve verified work?</td>
+<td role="cell" data-column="Evidence for the decision">Compare plain and assisted PePoLa with plain and equally assisted alternatives. Add a deterministic host without a model. Report failures and cost for each capability group and skill.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Review before Phase 5.</strong> Keep the <a href="verification.html#review-an-edit-from-its-callers">caller checks</a> and the <a href="verification.html#check-the-full-score-contract">bounded score proof</a>. Revise how agents discover the relevant code. The <a href="verification.html#start-with-a-symptom">new diagnostic path</a> works without a guessed location. Test its effect on fresh tasks. Defer grammar changes and any adoption recommendation. Review these <a href="phase-4d.html#evidence-required-to-move-on">decisions and limits</a> before starting general resources.</p>
+<h2 id="what-comes-next">What comes next</h2>
+<div class="table" role="region" aria-label="Stage / Deliverable / Evidence required before expanding scope" tabindex="0"><table role="table">
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader" scope="col">Stage</th>
+<th role="columnheader" scope="col">Deliverable</th>
+<th role="columnheader" scope="col">Evidence required before expanding scope</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td role="cell" data-column="Stage">5 · Resources</td>
+<td role="cell" data-column="Deliverable">Extend <a href="language.html#variables-and-owned-lists">local ownership</a> to bounded allocation, explicit cleanup failures and safe interfaces to OS resources. Start with one file handle and one owned buffer.</td>
+<td role="cell" data-column="Evidence required before expanding scope">Test ordinary return, early error, trap, exhaustion, failed acquisition, failed cleanup, moves, invalid reuse and cancellation. Account for every resource and reject lifetime violations before execution.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Stage">6 · Parallel programs</td>
+<td role="cell" data-column="Deliverable">Add <a href="../PePoLa.html#parallel">scoped workers</a>, disjoint data partitions, joins, bounded communication and explicit cancellation.</td>
+<td role="cell" data-column="Evidence required before expanding scope">Demonstrate real simultaneous progress and deterministic ownership transfer on the two CPUs. Force a blocked send, receiver failure, cancellation and competing shutdown. Identify the waiting operation and its wakeup condition.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Stage">7 · Application paths</td>
+<td role="cell" data-column="Deliverable">Build small end-to-end applications on the <a href="../PePoLa.html#workloads">workload specifications</a>. Add package versioning, platform libraries, a source debugger and incremental native compilation where measurements justify it.</td>
+<td role="cell" data-column="Evidence required before expanding scope">Show persisted application state, concurrent backend requests, reversible infrastructure changes, a rendered scene and a playable loop. A calculation alone cannot establish an application result.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Stage">8 · Edition and usability</td>
+<td role="cell" data-column="Deliverable">Stabilize syntax, libraries, diagnostics and artifact formats. Repeat the Phase 4D comparisons on the expanded language and realistic projects.</td>
+<td role="cell" data-column="Evidence required before expanding scope">Confirm with fresh, independent tasks, matched help, calibrated capability groups, regression limits, maintenance effort and compatibility checks. Keep each claim within its tested scope.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Phase 4D brings agent usability into language design before the larger features. Repeat its checks as resources, threads and applications arrive. Today’s canonical source uses named calls. Additional relation names such as <code>gt</code> and <code>ge</code> and <a href="../PePoLa.html#notation">compact infix</a> remain experimental. No new command, grammar or safety guarantee follows from this roadmap.</p>
+<p class="source"><a href="../ROADMAP.md">View Markdown source</a></p></article>
+</main>
+<footer class="wrap">
+<a href="../index.html"><img src="../brand/PePoLa/Web/favicon.svg" width="24" height="24" alt=""> PePoLa</a>
+<a href="../web/roadmap.html">Roadmap</a><a href="../web/agent-adoption.html">Adoption evidence</a>
+<a href="../web/verification.html">Verification</a>
+<a href="../web/website.html">Build the site</a>
+<a href="../web/contributing.html">Contributing</a>
+<a href="https://github.com/MohaMehrzad/PePoLa">GitHub</a>
+</footer>
+</body></html>

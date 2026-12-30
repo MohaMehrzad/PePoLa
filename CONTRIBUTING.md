@@ -1,0 +1,43 @@
+# Contributing to PePoLa
+
+Start with a small program that shows a specific result. Explain what you expected and why. A test that fails on the current compiler makes a useful first contribution.
+
+## Choose the scope
+
+- For compiler behavior, use the [language manual](LANGUAGE.md) and the actual `pepola --version` output. Include a minimal `.pep` file, input, expected value and the observed JSON or exit code.
+- For agent workflows, show the task, the context an agent received and what it could verify independently. Count changes to already-correct programs as well as repairs. See the [Phase 4D evidence](docs/phase-4d.md).
+- For a new language feature, explain what code becomes simpler or safer. Give an example that should work, one that should fail and a compatibility plan. Check the [roadmap](ROADMAP.md) first.
+- For issues involving private data or potential security impact, follow the [reporting guidance](SECURITY.md).
+
+## Check a change
+
+[Build from source](README.md#build-from-source) with Rust 1.92 or newer. The Mac native tests use the Apple Command Line Tools. Run the following from the project root on an Apple silicon Mac with Python 3.11 or newer.
+
+```sh
+cargo fmt --all -- --check
+cargo clippy --locked --offline --all-targets -- -D warnings
+cargo test --locked --offline
+cargo test --locked --offline --release
+./pepola --version
+python3 -B -m unittest discover -s verification -p 'test_*.py'
+```
+
+On Windows use [the Windows source instructions](README.md#from-a-source-checkout-on-windows) and `cargo test --release --locked --offline --bin pepola --test commands` for compiler and CLI tests. For native code generation, also verify a standalone executable against the interpreter on the affected platform. The [verification guide](verification/README.md) distinguishes compiler checks, native execution, the local kits and historical runs.
+
+## Keep source and outputs together
+
+Edit the Markdown or generator, then [rebuild the site](web/README.md). Check the [editor package](integrations/editor/README.md) if its sources changed. A playground change also needs the [browser comparison](web/README.md#run-the-playground-locally). Keep the [original observations](PePoLa-observations.txt) and historical receipts intact.
+
+Review the list of inputs in [the packager](verification/package.py). After reviewing your changes, refresh the source manifest once, then verify in another unused directory. These artifacts stay under `target/`.
+
+```sh
+python3 -B web/build.py --check
+python3 -B verification/package.py source --output target/review --refresh-manifest
+python3 -B verification/package.py source --output target/recheck
+```
+
+Inspect the changed file list and hashes before submitting. Keep build trees, local kits, credentials, model files, unpublished examples and private transcripts out of Git. Source archives from GitHub use a different enclosing directory from [PePoLa's replay archive](verification/README.md#archive-checks).
+
+## Open a pull request
+
+Keep one change per proposal. Include the smallest reproducer, the commands you ran, results on each platform and anything still untested. For a behavior change, include an independent case that a plausible wrong solution would fail. Credit any third-party material and identify its terms.

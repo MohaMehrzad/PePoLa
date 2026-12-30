@@ -1,0 +1,128 @@
+name: Verify and publish
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pepola-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  native:
+    if: github.event.repository.private == false || github.event_name == 'workflow_dispatch'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-26
+            rust: 1.92.0-aarch64-apple-darwin
+          - os: windows-2025
+            rust: 1.92.0-x86_64-pc-windows-gnu
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    env:
+      RUSTUP_TOOLCHAIN: ${{ matrix.rust }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Set up Rust
+        shell: bash
+        run: rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --component rustfmt,clippy
+      - name: Set up Zig for native Windows programs
+        if: runner.os == 'Windows'
+        shell: pwsh
+        working-directory: ${{ runner.temp }}
+        run: |
+          $url = 'https://ziglang.org/download/0.15.2/zig-x86_64-windows-0.15.2.zip'
+          Invoke-WebRequest -Uri $url -OutFile zig.zip
+          if ((Get-FileHash zig.zip -Algorithm SHA256).Hash -ne '3a0ed1e8799a2f8ce2a6e6290a9ff22e6906f8227865911fb7ddedc3cc14cb0c') {
+            throw 'Unexpected Zig distribution'
+          }
+          Expand-Archive -Path zig.zip -DestinationPath tools
+          $zig = (Resolve-Path 'tools/zig-x86_64-windows-0.15.2/zig.exe').Path
+          "ZIG=$zig" >> $env:GITHUB_ENV
+      - name: Formatting and lint
+        if: runner.os == 'macOS'
+        run: |
+          cargo fmt --all -- --check
+          cargo clippy --offline --locked --all-targets -- -D warnings
+          cargo test --locked --offline
+      - name: Build release compiler
+        run: cargo build --locked --offline --release
+      - name: Test compiler, CLI and native programs
+        run: cargo test --offline --locked --release
+      - name: Exercise the source launcher
+        if: runner.os == 'macOS'
+        run: ./pepola run examples/previous.pep 42 --json
+      - name: Test agent tools
+        run: python -B -m unittest discover -s verification -p "test_*.py"
+
+  site:
+    if: github.event.repository.private == false || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      RUSTUP_TOOLCHAIN: "1.92.0"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+          package-manager-cache: false
+      - name: Set up Rust, WebAssembly and Pandoc
+        working-directory: ${{ runner.temp }}
+        run: |
+          rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --component rust-docs --target wasm32-wasip1
+          curl -fsSL --retry 3 -o pandoc.tar.gz https://github.com/jgm/pandoc/releases/download/3.9.0.2/pandoc-3.9.0.2-linux-amd64.tar.gz
+          echo 'a69abfababda8a56969a254b09f9553a7be89ddec00d4e0fe9fd585d71a67508  pandoc.tar.gz' | sha256sum -c -
+          tar xzf pandoc.tar.gz
+          echo "$PWD/pandoc-3.9.0.2/bin" >> "$GITHUB_PATH"
+      - name: Check generated files and source inventory
+        run: |
+          python -B web/build.py --check
+          python -B integrations/editor/build.py --check
+          python -B verification/package.py source --output target/review
+          python -B verification/tracked.py
+      - name: Compare compiler results and stage Pages
+        run: |
+          cargo build --release --locked --offline
+          cargo build --release --locked --offline --target wasm32-wasip1
+          node --test web/runner.test.mjs
+          python -B web/pages.py --output target/site/PePoLa
+      - name: Upload the reviewed site
+        if: github.repository == 'MohaMehrzad/PePoLa' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && github.event.repository.private == false
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: target/site/PePoLa
+
+  deploy:
+    if: github.repository == 'MohaMehrzad/PePoLa' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && github.event.repository.private == false
+    needs: [native, site]
+    permissions:
+      pages: write
+      id-token: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publish GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

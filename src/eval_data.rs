@@ -1,0 +1,169 @@
+use crate::data::{Data, MAX_TEXT, Shape, finite};
+use crate::lang::{Expr, Prim, Program};
+use crate::value::Value;
+use std::rc::Rc;
+
+type ResultValue = Result<Value, &'static str>;
+
+pub fn number(op: Prim, a: Value, b: Value) -> ResultValue {
+    let overflow = "trap.overflow";
+    let div_zero = "trap.divide_zero";
+    match (a, b) {
+        (Value::Signed(a), Value::Signed(b)) => {
+            let n = match op {
+                Prim::Lt => return Ok(Value::Bool(a < b)),
+                Prim::Add => a.checked_add(b),
+                Prim::Sub => a.checked_sub(b),
+                Prim::Mul => a.checked_mul(b),
+                Prim::Div | Prim::Rem if b == 0 => return Err(div_zero),
+                Prim::Div => a.checked_div(b),
+                Prim::Rem => a.checked_rem(b),
+                _ => unreachable!(),
+            };
+            Ok(Value::Signed(n.ok_or(overflow)?))
+        }
+        (Value::Float(a), Value::Float(b)) => {
+            let (a, b) = (f32::from_bits(a), f32::from_bits(b));
+            let n = match op {
+                Prim::Lt => return Ok(Value::Bool(a < b)),
+                Prim::Add => a + b,
+                Prim::Sub => a - b,
+                Prim::Mul => a * b,
+                Prim::Div if b == 0.0 => return Err(div_zero),
+                Prim::Div => a / b,
+                _ => unreachable!(),
+            };
+            finite(n).map(Value::Float)
+        }
+        _ => unreachable!(),
+    }
+}
+
+pub fn len(v: Value) -> u32 {
+    match v {
+        Value::Text(s) => s.len() as u32,
+        Value::Array(a) => a.len() as u32,
+        Value::Group(_, g) => g.len() as u32,
+        _ => unreachable!(),
+    }
+}
+
+pub fn at(v: Value, index: u32) -> Value {
+    let i = index as usize;
+    let value = match v {
+        Value::Text(s) => s.chars().nth(i).map(|ch| Value::Word(ch as u32)),
+        Value::Array(a) => a.get(i).copied().map(Value::Byte),
+        Value::Group(_, g) => g.get(i).cloned(),
+        _ => unreachable!(),
+    };
+    value.map_or(Value::None, |item| Value::Some(item.into()))
+}
+
+fn update(list: &mut Value, i: u32, new: Value) -> bool {
+    let Value::Group(_, items) = list else {
+        unreachable!()
+    };
+    if i as usize >= items.len() {
+        return false;
+    }
+    Rc::make_mut(items)[i as usize] = new;
+    true
+}
+
+pub fn apply(
+    op: Data,
+    p: &Program,
+    id: usize,
+    node: &Expr,
+    values: &mut Vec<Value>,
+    locals: &mut [Value],
+) -> ResultValue {
+    let mut take = || values.pop().expect("checked data arguments");
+    Ok(match op {
+        Data::Signed(n) => Value::Signed(n),
+        Data::Float(bits) => Value::Float(bits),
+        Data::Text(i) => Value::Text(p.functions[id].literals[i].clone()),
+        Data::List | Data::Struct(_) => {
+            let name = match op {
+                Data::Struct(i) => p.package.types.definitions[i].name.text.as_str(),
+                _ => "list",
+            };
+            let items = values.split_off(values.len() - node.children.len());
+            Value::Group(name.into(), items.into())
+        }
+        Data::Variant(i, index) => {
+            let def = &p.package.types.definitions[i];
+            let Shape::Enum(tags) = &def.shape else {
+                unreachable!()
+            };
+            Value::Variant(
+                def.name.text.as_str().into(),
+                tags[index].text.as_str().into(),
+                index,
+            )
+        }
+        Data::Field(i) => {
+            let Value::Group(_, items) = take() else {
+                unreachable!()
+            };
+            items[i].clone()
+        }
+        Data::Seq => {
+            let last = take();
+            values.truncate(values.len() - (node.children.len() - 1));
+            last
+        }
+        Data::Set(slot) => {
+            locals[slot] = take();
+            Value::Unit
+        }
+        Data::Freeze(slot) => std::mem::replace(&mut locals[slot], Value::Unit),
+        Data::Write(slot) => {
+            let new = take();
+            Value::Bool(update(&mut locals[slot], take().number(), new))
+        }
+        Data::Updated => {
+            let new = take();
+            let i = take().number();
+            let mut v = take();
+            if update(&mut v, i, new) {
+                Value::Some(v.into())
+            } else {
+                Value::None
+            }
+        }
+        Data::Concat => {
+            let (Value::Text(b), Value::Text(a)) = (take(), take()) else {
+                unreachable!()
+            };
+            if a.len() + b.len() > MAX_TEXT {
+                return Err("trap.capacity");
+            }
+            Value::Text(format!("{a}{b}").into())
+        }
+        Data::Chars => {
+            let Value::Text(s) = take() else {
+                unreachable!()
+            };
+            Value::Word(s.chars().count() as u32)
+        }
+        Data::Sqrt => {
+            let Value::Float(bits) = take() else {
+                unreachable!()
+            };
+            let n = f32::from_bits(bits);
+            if n < 0.0 {
+                return Err("trap.domain");
+            }
+            Value::Float(finite(n.sqrt())?)
+        }
+        Data::AsFloat => {
+            let n = match take() {
+                Value::Signed(i) => i as f32,
+                other => other.number() as f32,
+            };
+            Value::Float(finite(n)?)
+        }
+        _ => unreachable!("binding and control forms have separate evaluation rules"),
+    })
+}

@@ -1,0 +1,228 @@
+{
+  "tool_version": "0.2.2",
+  "compiler_sha256": "2023784ee906a6f1b721a85f0d29160402267afb85a6493998ca16b5b822681f",
+  "versions": {
+    "0.2.1": {
+      "compiler_sha256": "9de36c3761e7123c68bcd0559c829d9fa86f956313939d33810cfc4813ba5c5f",
+      "outputs": [
+        {
+          "entry": "blend",
+          "input": "-2.0e38 2.0e38 0.0",
+          "result": "trap.nonfinite",
+          "steps": 10
+        },
+        {
+          "entry": "blend",
+          "input": "-2.0e38 2.0e38 0.5",
+          "result": "trap.nonfinite",
+          "steps": 10
+        },
+        {
+          "entry": "blend",
+          "input": "-2.0e38 2.0e38 1.0",
+          "result": "trap.nonfinite",
+          "steps": 10
+        },
+        {
+          "entry": "blend",
+          "input": "33554432.0 1.0 1.0",
+          "result": "0.0",
+          "steps": 11
+        },
+        {
+          "entry": "blend",
+          "input": "1.0 1.0e-8 1.0",
+          "result": "0.0",
+          "steps": 11
+        },
+        {
+          "entry": "blend",
+          "input": "-1.0 -1.0e-8 1.0",
+          "result": "0.0",
+          "steps": 11
+        },
+        {
+          "entry": "magnitude",
+          "input": "vec3(1.0e20,0.0,0.0)",
+          "result": "trap.nonfinite",
+          "steps": 13
+        },
+        {
+          "entry": "norm",
+          "input": "vec3(1.0e20,0.0,0.0)",
+          "result": "trap.nonfinite",
+          "steps": 16
+        },
+        {
+          "entry": "norm",
+          "input": "vec3(1.0e-23,0.0,0.0)",
+          "result": "none",
+          "steps": 31
+        },
+        {
+          "entry": "norm",
+          "input": "vec3(2.7e-23,0.0,0.0)",
+          "result": "some(vec3(7.21270978e-1,0.0,0.0))",
+          "steps": 49
+        },
+        {
+          "entry": "norm",
+          "input": "vec3(4.5e-23,0.0,0.0)",
+          "result": "some(vec3(1.20211816,0.0,0.0))",
+          "steps": 49
+        },
+        {
+          "entry": "norm",
+          "input": "vec3(41.0,0.0,0.0)",
+          "result": "some(vec3(9.9999994e-1,0.0,0.0))",
+          "steps": 49
+        },
+        {
+          "entry": "norm",
+          "input": "vec3(0.0,0.0,0.0)",
+          "result": "none",
+          "steps": 31
+        },
+        {
+          "entry": "snapshot",
+          "input": "",
+          "result": "some(10)",
+          "steps": 12
+        }
+      ],
+      "sibling_helpers": "N001",
+      "conflict_file": "std/math.pep",
+      "cached_modules": [
+        0,
+        0
+      ],
+      "view_mode": "synthesize",
+      "cells": 12291,
+      "full_width_copies": 2,
+      "descriptor": "V001"
+    },
+    "0.2.2": {
+      "compiler_sha256": "2023784ee906a6f1b721a85f0d29160402267afb85a6493998ca16b5b822681f",
+      "outputs": [
+        {
+          "entry": "blend",
+          "input": "-2.0e38 2.0e38 0.0",
+          "result": "-1.99999994e38",
+          "steps": 9
+        },
+        {
+          "entry": "blend",
+          "input": "-2.0e38 2.0e38 0.5",
+          "result": "0.0",
+          "steps": 55
+        },
+        {
+          "entry": "blend",
+          "input": "-2.0e38 2.0e38 1.0",
+          "result": "1.99999994e38",
+          "steps": 13
+        },
+        {
+          "entry": "blend",
+          "input": "33554432.0 1.0 1.0",
+          "result": "1.0",
+          "steps": 13
+        },
+        {
+          "entry": "blend",
+          "input": "1.0 1.0e-8 1.0",
+          "result": "9.99999994e-9",
+          "steps": 13
+        },
+        {
+          "entry": "blend",
+          "input": "-1.0 -1.0e-8 1.0",
+          "result": "-9.99999994e-9",
+          "steps": 13
+        },
+        {
+          "entry": "magnitude",
+          "input": "vec3(1.0e20,0.0,0.0)",
+          "result": "1.00000002e20",
+          "steps": 81
+        },
+        {
+          "entry": "norm",
+          "input": "vec3(1.0e20,0.0,0.0)",
+          "result": "some(vec3(1.0,0.0,0.0))",
+          "steps": 92
+        },
+        {
+          "entry": "norm",
+          "input": "vec3(1.0e-23,0.0,0.0)",
+          "result": "some(vec3(1.0,0.0,0.0))",
+          "steps": 92
+        },
+        {
+          "entry": "norm",
+          "input": "vec3(2.7e-23,0.0,0.0)",
+          "result": "some(vec3(1.0,0.0,0.0))",
+          "steps": 92
+        },
+        {
+          "entry": "norm",
+          "input": "vec3(4.5e-23,0.0,0.0)",
+          "result": "some(vec3(1.0,0.0,0.0))",
+          "steps": 92
+        },
+        {
+          "entry": "norm",
+          "input": "vec3(41.0,0.0,0.0)",
+          "result": "some(vec3(1.0,0.0,0.0))",
+          "steps": 92
+        },
+        {
+          "entry": "norm",
+          "input": "vec3(0.0,0.0,0.0)",
+          "result": "none",
+          "steps": 43
+        },
+        {
+          "entry": "snapshot",
+          "input": "",
+          "result": "some(10)",
+          "steps": 12
+        }
+      ],
+      "sibling_helpers": "19",
+      "conflict_file": "main.pep",
+      "cached_modules": [
+        0,
+        2
+      ],
+      "view_mode": "view",
+      "cells": 8195,
+      "full_width_copies": 1,
+      "descriptor": "ok"
+    }
+  },
+  "fifo": {
+    "input_id": "k-38-403a7b721df1d245",
+    "checked_package": "m-84-c7b422f91a342956",
+    "modules": 2
+  },
+  "limits": {
+    "nested_bindings": {
+      "63": "ok",
+      "64": "L001"
+    },
+    "run": "1100",
+    "steps": 4448,
+    "preflight": "4448 or more reachable nodes exceed 4096"
+  },
+  "archives": {
+    "exact_boundary": true,
+    "rejected": [
+      "outer_size",
+      "outer_link",
+      "member_size",
+      "directory"
+    ]
+  },
+  "missing_cross_compiler_exit": 2
+}

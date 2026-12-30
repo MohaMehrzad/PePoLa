@@ -1,0 +1,491 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#14132c">
+<title>0.2.2 hardening · PePoLa</title>
+<meta name="description" content="PePoLa is an experimental systems language for AI agents. Write, test and compile programs offline on macOS and Windows.">
+<meta property="og:title" content="PePoLa · 0.2.2 hardening">
+<link rel="canonical" href="https://mohamehrzad.github.io/PePoLa/web/hardening.html">
+<meta property="og:url" content="https://mohamehrzad.github.io/PePoLa/web/hardening.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="PePoLa">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:image" content="https://mohamehrzad.github.io/PePoLa/brand/PePoLa/Social/PePoLa-card.png">
+<meta property="og:image:alt" content="PePoLa">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<link rel="icon" type="image/x-icon" href="../brand/PePoLa/Web/favicon.ico">
+<link rel="icon" type="image/svg+xml" sizes="any" href="../brand/PePoLa/Web/favicon.svg">
+<link rel="apple-touch-icon" href="../brand/PePoLa/Web/apple-touch-icon.png">
+<script>
+// File URLs cannot load a web app manifest in WebKit.
+if (location.protocol === "https:" || location.protocol === "http:") {
+  const manifest = document.createElement("link")
+  manifest.rel = "manifest"
+  manifest.href = "../brand/PePoLa/Web/site.webmanifest"
+  document.head.append(manifest)
+}
+</script>
+<link rel="stylesheet" href="../web/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap bar">
+<a class="logo" href="../index.html" aria-label="PePoLa home"><picture>
+<source media="screen and (prefers-color-scheme: dark)" srcset="../brand/PePoLa/Logo/PePoLa-reversed.svg">
+<img src="../brand/PePoLa/Logo/PePoLa.svg" width="165" height="30" alt="PePoLa">
+</picture></a>
+<nav aria-label="Main"><a href="../web/play.html">Try it</a><a href="../web/start.html">Docs</a><a href="../web/language.html">Language</a><a href="../PePoLa.html">Research</a><a href="https://github.com/MohaMehrzad/PePoLa">GitHub</a></nav>
+<a class="version" href="../web/hardening.html">v0.2.2</a>
+</div></header>
+<main class="wrap docs" id="main">
+<aside><nav aria-label="Documentation"><strong>Documentation</strong><a href="start.html">Get started</a><a href="language.html">Language manual</a><a href="agent-adoption.html">Adoption evidence</a><a href="phase-4d.html">Phase 4D findings</a><a href="roadmap.html">Roadmap</a><a href="implementation.html">Toolchain &amp; ABI</a><a href="verification.html">Verification</a><a aria-current="page" href="hardening.html">0.2.2 hardening</a><a href="icons.html">File icons</a><a href="editor.html">Editor integration</a><a href="website.html">Website build</a><a href="contributing.html">Contributing</a></nav>
+<nav class="outline" aria-label="On this page"><strong>On this page</strong><a href="#what-changes-for-a-program-or-an-agent">What changes for a program or an agent</a><a href="#before-and-after">Before and after</a><a href="#audit-decisions">Audit decisions</a><a href="#correctness-and-memory">Correctness and memory</a><a href="#iteration-and-agent-usability">Iteration and agent usability</a><a href="#repeat-the-checks">Repeat the checks</a></nav></aside>
+<details class="mobile"><summary>Guides and sections</summary><nav aria-label="Documentation"><strong>Documentation</strong><a href="start.html">Get started</a><a href="language.html">Language manual</a><a href="agent-adoption.html">Adoption evidence</a><a href="phase-4d.html">Phase 4D findings</a><a href="roadmap.html">Roadmap</a><a href="implementation.html">Toolchain &amp; ABI</a><a href="verification.html">Verification</a><a aria-current="page" href="hardening.html">0.2.2 hardening</a><a href="icons.html">File icons</a><a href="editor.html">Editor integration</a><a href="website.html">Website build</a><a href="contributing.html">Contributing</a></nav>
+<nav class="outline" aria-label="On this page"><strong>On this page</strong><a href="#what-changes-for-a-program-or-an-agent">What changes for a program or an agent</a><a href="#before-and-after">Before and after</a><a href="#audit-decisions">Audit decisions</a><a href="#correctness-and-memory">Correctness and memory</a><a href="#iteration-and-agent-usability">Iteration and agent usability</a><a href="#repeat-the-checks">Repeat the checks</a></nav></details>
+<article><h1 id="pepola-022--phase-4-hardening">PePoLa 0.2.2 | Phase 4 hardening</h1>
+<p><strong>30 December 2026 · Local build · Apple M4 Pro and Intel Core i9-14900</strong></p>
+<p>PePoLa passed <strong>102 of 102 hardware checks on each computer</strong>. Each computer also compiled and ran 16 programs locally. The 0.2.1 audit identified real errors in number handling, module resolution and Windows output. It also raised questions about design limits and gaps in our tests. All 43 items have an outcome below. This report closes the 0.2.2 corrective work for Phases 4A–4C. The later <a href="phase-4d.html">Phase 4D work</a> has separate tests and a separate decision record.</p>
+<p><a href="start.html">Run the language</a> · <a href="language.html">Language manual</a> · <a href="verification.html">Verification instructions</a> · <a href="roadmap.html">Next phases</a></p>
+<h2 id="what-changes-for-a-program-or-an-agent">What changes for a program or an agent</h2>
+<ul>
+<li>Unrelated modules can reuse a private spelling. A module must import a name directly to use it. If two imports supply the same name, the use needs disambiguation. Select a particular function in tools with <code>--entry module::function</code>. The <a href="language.html#files-and-packages">manual</a> describes the special case for a root named like a library.</li>
+<li>Recheck saved programs. Refresh <code>source_id</code> and inspect the selected slot before editing. A view read has mode <code>view</code>. Recalculate exact budgets when calling the changed libraries. Already compiled executables retain their original code.</li>
+<li>Use <code>check --native</code> before a native build. It checks the reachable code and generates hosted C in memory. A successful check leaves the external compiler, linker and output path to be tested by <code>build</code>.</li>
+<li>Windows native standard output and diagnostics use LF. Both the interpreter and the compiled scene still return <code>vec3(5.0,2.0,1.0)</code> in 245 steps on each CPU.</li>
+</ul>
+<h2 id="before-and-after">Before and after</h2>
+<p>The <a href="../verification/results/corrective.json">Mac comparison</a> uses both compiler versions on the same inputs. The <a href="../verification/results/windows-control.json">Windows comparison</a> ran both compilers on the Intel PC with Zig 0.15.2.</p>
+<div class="table" role="region" aria-label="Observation / 0.2.1 / 0.2.2" tabindex="0"><table role="table">
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader" scope="col">Observation</th>
+<th role="columnheader" scope="col">0.2.1</th>
+<th role="columnheader" scope="col">0.2.2</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td role="cell" data-column="Observation">Two siblings with their own <code>helper</code> and <code>state</code></td>
+<td role="cell" data-column="0.2.1">Rejected with <code>N001</code></td>
+<td role="cell" data-column="0.2.2">Returned <code>19</code></td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Observation">Declaration conflicting with a direct import</td>
+<td role="cell" data-column="0.2.1">Blamed <code>std/math.pep</code></td>
+<td role="cell" data-column="0.2.2">Points to <code>main.pep</code></td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Observation">Repeat session with local and embedded <code>std/math.pep</code></td>
+<td role="cell" data-column="0.2.1">0 parses reused</td>
+<td role="cell" data-column="0.2.2">2 parses reused</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Observation">Inspect a redirected descriptor</td>
+<td role="cell" data-column="0.2.1"><code>V001</code></td>
+<td role="cell" data-column="0.2.2">Accepted</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Observation">Native cells for a large view length</td>
+<td role="cell" data-column="0.2.1">12,291</td>
+<td role="cell" data-column="0.2.2">8,195</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Observation"><code>lerp(-2.0e38,2.0e38,0.5)</code></td>
+<td role="cell" data-column="0.2.1"><code>trap.nonfinite</code></td>
+<td role="cell" data-column="0.2.2"><code>0.0</code></td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Observation"><code>lerp(33554432.0,1.0,1.0)</code></td>
+<td role="cell" data-column="0.2.1"><code>0.0</code></td>
+<td role="cell" data-column="0.2.2"><code>1.0</code></td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Observation">Length of a single axis of <code>1.0e20</code></td>
+<td role="cell" data-column="0.2.1"><code>trap.nonfinite</code></td>
+<td role="cell" data-column="0.2.2"><code>1.00000002e20</code></td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Observation">Normalize the positive x-axis at <code>1.0e-23</code></td>
+<td role="cell" data-column="0.2.1"><code>none</code></td>
+<td role="cell" data-column="0.2.2">Unit x-axis</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Observation">Normalize it at <code>2.7e-23</code> and <code>4.5e-23</code></td>
+<td role="cell" data-column="0.2.1">x was about 0.721 and 1.202</td>
+<td role="cell" data-column="0.2.2">x was exactly 1 in both</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Observation">Windows build in a folder with spaces</td>
+<td role="cell" data-column="0.2.1">Successful</td>
+<td role="cell" data-column="0.2.2">Successful</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Observation">Windows output path ending in <code>\.</code></td>
+<td role="cell" data-column="0.2.1">Exit 0, created a file</td>
+<td role="cell" data-column="0.2.2">Exit 2, no file</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Observation">Windows native JSON line ending</td>
+<td role="cell" data-column="0.2.1">CRLF</td>
+<td role="cell" data-column="0.2.2">LF, exact byte match</td>
+</tr>
+</tbody>
+</table></div>
+<p>An axis with magnitude 41 also normalized to exactly 1. The zero vector still returns <code>none</code>. The largest observed deviation from unit length among the <a href="../verification/results/values.json">multi-axis checks</a> was about 0.00000003. The library still uses binary32. The exact length of a vector can exceed its finite range.</p>
+<h2 id="audit-decisions">Audit decisions</h2>
+<p>The IDs correspond to the 30 December review of 0.2.1. They carry the original priorities. Each entry distinguishes a correction, an evidence gap or an intentional rule. The evidence covers the two named computers.</p>
+<h3 id="high-priority">High priority</h3>
+<div class="table" role="region" aria-label="Audit outcome / Evidence and scope" tabindex="0"><table role="table">
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader" scope="col">Audit outcome</th>
+<th role="columnheader" scope="col">Evidence and scope</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td role="cell" data-column="Audit outcome"><strong>H1</strong> · Fixed module collisions</td>
+<td role="cell" data-column="Evidence and scope"><a href="../src/link.rs">Resolution</a> distinguishes declarations by module. <a href="../tests/native.rs">Native tests</a> cover distinct types and same-named tests. A direct conflict is still an error.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Audit outcome"><strong>H2</strong> · Build failure did not reproduce</td>
+<td role="cell" data-column="Evidence and scope">The original Windows compiler built the scene from a folder with spaces. We retained canonical paths. The <a href="../verification/results/windows-kit.json">new Windows kit</a> also built eight entries at both optimization levels. Other path lengths and drivers remain untested.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Audit outcome"><strong>H3</strong> · Strengthened the numeric test</td>
+<td role="cell" data-column="Evidence and scope">The <a href="../verification/numeric_oracle.py">oracle</a> uses exact ratios and midpoint checks for 294 grid cases. It checks the decimal spelling including <code>0.0</code> for negative zero and <code>1.00195312</code> for the rounding tie.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="medium-priority">Medium priority</h3>
+<div class="table" role="region" aria-label="Audit outcome / Evidence and scope" tabindex="0"><table role="table">
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader" scope="col">Audit outcome</th>
+<th role="columnheader" scope="col">Evidence and scope</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td role="cell" data-column="Audit outcome"><strong>M1</strong> · Fixed root and library identity</td>
+<td role="cell" data-column="Evidence and scope">A root named <code>math</code> can load embedded <code>math</code> through a helper. The <a href="../src/tests.rs">header tests</a> reject <code>fn</code>, <code>module</code>, <code>use</code>, <code>enum</code> and <code>struct</code> as module names.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Audit outcome"><strong>M2</strong> · Corrected error location</td>
+<td role="cell" data-column="Evidence and scope">A local function or type that conflicts with a direct import now points at the editable declaration. <a href="../verification/results/corrective.json">Comparison</a></td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Audit outcome"><strong>M3</strong> · Fixed visibility checks</td>
+<td role="cell" data-column="Evidence and scope">Only visible declarations participate in call and constructor checks. An indirect dependency no longer supplies a hidden signature for a local spelling. <a href="../src/resolve.rs">Resolver</a></td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Audit outcome"><strong>M4</strong> · Removed redundant view copies</td>
+<td role="cell" data-column="Evidence and scope"><a href="../src/module_c.rs">Native lowering</a> saved a 4,096-word copy in the length case. Reads still cost one node. A changing index preserves the earlier value. <a href="../verification/boundaries.pep">Snapshot</a> returns <code>some(10)</code> in 12 steps.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Audit outcome"><strong>M5</strong> · Kept limits and added a preflight</td>
+<td role="cell" data-column="Evidence and scope"><a href="../verification/results/corrective.json">Boundary checks</a> accept 63 nested bindings and reject 64 in this fixture. The 1,100 assignments run in 4,448 steps. <code>check --native</code> reports the 4,096-node ceiling in advance.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Audit outcome"><strong>M6</strong> · Corrected output validation</td>
+<td role="cell" data-column="Evidence and scope">Both trailing <code>/.</code> and <code>\.</code> are rejected. The <a href="../verification/results/windows-control.json">Intel control</a> checked the exit code and absence of an unintended file.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Audit outcome"><strong>M7</strong> · Adjusted host link flags</td>
+<td role="cell" data-column="Evidence and scope">The <a href="../src/build.rs">build driver</a> requests Shell32 on Windows and the math library on non-Apple Unix hosts. Additional Unix systems and Windows ARM64 have no hardware result here.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Audit outcome"><strong>M8</strong> · Fixed stream revalidation</td>
+<td role="cell" data-column="Evidence and scope"><a href="../verification/corrective.py">Descriptor and FIFO tests</a> use one read and still check disk imports. On broken source <code>fix</code> labels the raw entry and the checked proposal <a href="language.html#editing-with-an-agent">separately</a>.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Audit outcome"><strong>M9</strong> · Fixed Windows line endings</td>
+<td role="cell" data-column="Evidence and scope">Native streams use <a href="../native/arguments.c">binary mode</a>. The receiver checks raw bytes before decoding JSON. A parsed-value comparison alone missed the old CRLF difference.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Audit outcome"><strong>M10</strong> · Corrected interpolation</td>
+<td role="cell" data-column="Evidence and scope"><a href="../stdlib/math.pep">Math</a> returns exact endpoints, avoids an overflowing difference across opposite signs and bounds results between the endpoints for fractions from zero to one. Extrapolation can trap.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Audit outcome"><strong>M11</strong> · Corrected vector scaling</td>
+<td role="cell" data-column="Evidence and scope"><a href="../stdlib/geometry.pep">Geometry</a> scales first, then divides by the scaled length. <a href="../verification/values.py">Tests</a> cover zero, 16 axis directions, mixed axes and lengths beyond the representable range.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Audit outcome"><strong>M12</strong> · Fixed launcher lookup</td>
+<td role="cell" data-column="Evidence and scope">Direct paths, links and name lookup are covered by <a href="../verification/results/launcher.json">six alternate invocations</a>.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Audit outcome"><strong>M13</strong> · Recovered unreadable cache state</td>
+<td role="cell" data-column="Evidence and scope">The <a href="../pepola">launcher</a> rebuilds on failed reads. Tests include unreadable inputs, a digest read failure and four damaged stamps.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Audit outcome"><strong>M14</strong> · Serialized cold publication</td>
+<td role="cell" data-column="Evidence and scope">Three concurrent callers required one Cargo build. <a href="../verification/results/launcher.json">Interruption tests</a> saw a failed publication stop, followed by recovery. The binary and stamp still need separate filesystem operations.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Audit outcome"><strong>M15</strong> · Improved Windows test reliability</td>
+<td role="cell" data-column="Evidence and scope"><a href="../verification/chips.py">Transport</a> checks transfer locations and preserves failure diagnostics. The <a href="../verification/chips.ps1">receiver</a> drains both pipes concurrently, bounds waits and uses byte streams. Remote execution still requires matching SSH and SFTP homes, compatible console support and permission to run the script.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Audit outcome"><strong>M16</strong> · Strengthened executable checks</td>
+<td role="cell" data-column="Evidence and scope">The <a href="../verification/chips.py">hardware suite</a> checks executable layout and entry points. <a href="../verification/results/hardening.json">Controls</a> include short files, incomplete headers and wrong targets.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Audit outcome"><strong>M17</strong> · Made incomplete comparisons fail</td>
+<td role="cell" data-column="Evidence and scope">Cross and PC modes require a Windows compiler. Omitting it returned exit 2. A <a href="../verification/results/chips.json">complete hardware result</a> includes 26 compiler invocations.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Audit outcome"><strong>M18</strong> · Expanded native comparisons</td>
+<td role="cell" data-column="Evidence and scope"><a href="../verification/boundaries.pep">New cases</a> cover bytes, byte arrays, widening, wrapping, float conversion, optional and unit inputs, and signed and float equality. They ran on <a href="../verification/results/windows-values.json">both CPUs</a>.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Audit outcome"><strong>M19</strong> · Added explicit archive bounds</td>
+<td role="cell" data-column="Evidence and scope">The <a href="../verification/evidence.py">shared reader</a> checks outer and member sizes and caps reads. <a href="../verification/results/corrective.json">Controls</a> check the exact boundary, oversized inputs, a link and a directory. No unlimited expansion was demonstrated on the original runtime.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Audit outcome"><strong>M20</strong> · Corrected arithmetic help</td>
+<td role="cell" data-column="Evidence and scope"><a href="../src/guide.rs">Offline help</a> explains signed division overflow and nonfinite float results. <a href="../tests/commands.rs">Command tests</a> check the text.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Audit outcome"><strong>M21</strong> · Corrected ABI instructions</td>
+<td role="cell" data-column="Evidence and scope">A site is a byte offset in the whole canonical K source. Inspect the callee too. <a href="../verification/results/host.json">At both optimization levels</a>, site 60 mapped to <code>smaller</code>, original bytes 68 through 75.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="lower-priority">Lower priority</h3>
+<div class="table" role="region" aria-label="Audit outcome / Evidence and scope" tabindex="0"><table role="table">
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader" scope="col">Audit outcome</th>
+<th role="columnheader" scope="col">Evidence and scope</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td role="cell" data-column="Audit outcome"><strong>L1</strong> · Preserved diagnostic categories</td>
+<td role="cell" data-column="Evidence and scope">The <a href="language.html#limits">manual</a> distinguishes malformed literals, form errors and type errors from capacity or fuel exhaustion. Agents should read the stage and code.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Audit outcome"><strong>L2</strong> · Separated parse cache keys</td>
+<td role="cell" data-column="Evidence and scope">The <a href="../src/package.rs">loader</a> distinguishes embedded and local sources sharing a display path. Both parses were reused on the second check.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Audit outcome"><strong>L3</strong> · Checked opened imports</td>
+<td role="cell" data-column="Evidence and scope">The <a href="../src/package.rs">loader</a> checks the actual file handle. It prevents following a sibling leaf link on the Mac, checks device and inode there and rejects Windows reparse points. This does not lock the whole directory tree.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Audit outcome"><strong>L4</strong> · Unified constructor spacing</td>
+<td role="cell" data-column="Evidence and scope">The <a href="../tests/native.rs">two execution paths</a> accept spaces around parentheses and inside wrapped integers. Invalid forms still return exit 2.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Audit outcome"><strong>L5</strong> · Fixed forward-reference guidance</td>
+<td role="cell" data-column="Evidence and scope"><a href="../src/data.rs">Named types</a> distinguish a type declared later from a type that was never declared. Define each field type before using it.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Audit outcome"><strong>L6</strong> · Fixed mode selection</td>
+<td role="cell" data-column="Evidence and scope">The <a href="../src/syntax.rs">parser</a> checks an entire <code>module</code> token and uses the same whitespace rules as the lexer. A longer identifier or initial form feed cannot select module mode.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Audit outcome"><strong>L7</strong> · Fixed session framing</td>
+<td role="cell" data-column="Evidence and scope"><a href="../tests/commands.rs">Tests</a> cover a bare final CR, the 65,535-byte limit, startup flag placement, <code>--</code> and one explicit JSON option per request.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Audit outcome"><strong>L8</strong> · Corrected CLI streams</td>
+<td role="cell" data-column="Evidence and scope">A stray <code>--trace</code> cannot turn unrelated commands into JSON. A startup response that cannot be written reports host exit 5. <a href="../src/main.rs">CLI</a></td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Audit outcome"><strong>L9</strong> · Preserved build metadata</td>
+<td role="cell" data-column="Evidence and scope">The <a href="../src/build.rs">build cache</a> reuses original Unix permissions. An empty <code>ZIG</code> uses the normal lookup. The legacy object targets have no new hardware qualification.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Audit outcome"><strong>L10</strong> · Improved truncated image diagnostics</td>
+<td role="cell" data-column="Evidence and scope"><a href="../src/images.rs">Image checks</a> recognize short headers as invalid output. The <a href="../verification/results/hardening.json">build tests</a> require that no file be published.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Audit outcome"><strong>L11</strong> · Flushed both output streams</td>
+<td role="cell" data-column="Evidence and scope">The <a href="../native/arguments.c">native host</a> checks both flush results. <a href="../tests/native.rs">Closed-pipe tests</a> require exit 5 on the Mac.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Audit outcome"><strong>L12</strong> · Skipped the empty copy</td>
+<td role="cell" data-column="Evidence and scope"><a href="../native/module.c">Text concatenation</a> avoids the second copy for an empty suffix. This simplifies the full 255-byte boundary. The audit did not demonstrate a failed result.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Audit outcome"><strong>L13</strong> · Documented the clamp precondition</td>
+<td role="cell" data-column="Evidence and scope"><code>doc math</code> and the <a href="language.html#embedded-modules">library manual</a> require ordered bounds. Callers must check them. No new behavior is promised for inverted bounds.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Audit outcome"><strong>L14</strong> · Added cache maintenance</td>
+<td role="cell" data-column="Evidence and scope">Cold builds can prune recognized unused images older than seven days. The <a href="implementation.html#local-build-reuse">launcher requirements</a> include <code>test -ef</code> and a lock utility. There is no hard quota.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Audit outcome"><strong>L15</strong> · Enforced exit classes</td>
+<td role="cell" data-column="Evidence and scope"><a href="../verification/values.py">Value checks</a> independently require exit 2 for input errors, 3 for traps and 4 for exhaustion, as well as matching diagnostics.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Audit outcome"><strong>L16</strong> · Matched kit checks</td>
+<td role="cell" data-column="Evidence and scope">The <a href="../verification/verify.sh">shell</a> and <a href="../verification/verify.ps1">PowerShell</a> scripts check test counts, source IDs, standalone results and the decoder. <a href="../verification/results/kits.json">Damage controls</a> also check the manifests and artwork.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Audit outcome"><strong>L17</strong> · Corrected test harnesses</td>
+<td role="cell" data-column="Evidence and scope">The <a href="../verification/host.py">host checks</a> refresh the compiler and check the ABI. Tests check complete results, live and peak allocations, fixture cleanup and optimized C assertions. <a href="../tests/native.rs">Native tests</a></td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Audit outcome"><strong>L18</strong> · Linked evidence to the build</td>
+<td role="cell" data-column="Evidence and scope"><a href="../verification/replay.py">Replay</a> checks 21 current JSON receipts against compiler hashes. Older research and raw replies remain historical. Local output folders have a version index and prior archives are intact.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Audit outcome"><strong>L19</strong> · Aligned reference and help</td>
+<td role="cell" data-column="Evidence and scope">Plain <code>doc</code> includes limits. The <a href="language.html">manual</a> and <a href="implementation.html">implementation guide</a> explain legacy selectors, frozen research, <code>set</code>, <code>edit</code>, Zig lookup and source changes during <code>fix</code>.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="correctness-and-memory">Correctness and memory</h2>
+<div class="table" role="region" aria-label="Check / Mac / Intel Windows" tabindex="0"><table role="table">
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader" scope="col">Check</th>
+<th role="columnheader" scope="col">Mac</th>
+<th role="columnheader" scope="col">Intel Windows</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td role="cell" data-column="Check"><a href="../verification/results/chips.json">CPU suite</a></td>
+<td role="cell" data-column="Mac">102/102</td>
+<td role="cell" data-column="Intel Windows">102/102, repeated with the same 38-file payload</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Check"><a href="../verification/results/compiler.json">Rust tests</a></td>
+<td role="cell" data-column="Mac">68/68 in debug and release</td>
+<td role="cell" data-column="Intel Windows"><a href="../verification/results/windows-tests.json">64/64 applicable tests</a> using cross-built harnesses on the PC</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Check"><a href="../verification/results/kits.json">Local builds from extracted kits</a></td>
+<td role="cell" data-column="Mac">8 entries at two optimization levels</td>
+<td role="cell" data-column="Intel Windows">Same 16 source IDs, results and step counts</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Check"><a href="../verification/results/values.json">Module comparisons</a></td>
+<td role="cell" data-column="Mac">1,426 per mode at <code>-O0</code>, <code>-O2</code> and with sanitizers</td>
+<td role="cell" data-column="Intel Windows"><a href="../verification/results/windows-values.json">1,426 per mode</a> at <code>-O0</code> and <code>-O2</code></td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Check"><a href="../verification/results/storage.json">Storage comparisons</a></td>
+<td role="cell" data-column="Mac">183 per mode, same three builds</td>
+<td role="cell" data-column="Intel Windows">183 per mode, same two builds</td>
+</tr>
+</tbody>
+</table></div>
+<p>The 102 checks comprise 26 compiler commands, 74 standalone runs and two native decoder processes. Each decoder checked 11,276 inputs at the exact budget and one step short, then made 60,000 repeat calls. The separate local builds address a gap in the original suite. Four Unix-only Rust tests cover descriptor input, invalid argument encoding and two broken pipes. The Windows harnesses ran on the Intel PC without a local Rust installation.</p>
+<p>The additional 3,218 Intel comparisons checked 923 successes, 27 input errors, 169 traps and 490 budget cutoffs per optimization level. The <a href="../verification/results/host.json">Mac K oracle</a> separately checked 524,288 byte cases, 17,952 word cases and 47 CLI results per level. These workloads overlap. Adding them would overstate coverage.</p>
+<p>The <a href="../verification/results/stress.json">Mac stress run</a> checked 4,096 additional numeric inputs against independent bounds and compared every result with optimized native code. In a 32-module package, all 31 siblings could declare their own <code>helper</code>, <code>state</code> and <code>test_ok</code>. The sum went from 775 to 806 across 31 edits with unchanged timestamps. After rejecting a 33rd module, the same session recovered with reversed import order and returned 806 again.</p>
+<p>The native storage test fills exactly 1,048,576 cells (4 MiB). Each computer exercised the 85-function chain at 171 budgets. One additional word causes native generation to fail before publication. The 512-owner workload still uses 12,594 cells.</p>
+<div class="table" role="region" aria-label="Mac workload / 0.2.0 peak / 0.2.2 peak / Reduction" tabindex="0"><table role="table">
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader" scope="col">Mac workload</th>
+<th role="columnheader" scope="col" style="text-align: right;">0.2.0 peak</th>
+<th role="columnheader" scope="col" style="text-align: right;">0.2.2 peak</th>
+<th role="columnheader" scope="col" style="text-align: right;">Reduction</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td role="cell" data-column="Mac workload">512 sequential owners</td>
+<td role="cell" data-column="0.2.0 peak" style="text-align: right;">112.47 MiB</td>
+<td role="cell" data-column="0.2.2 peak" style="text-align: right;">4.38 MiB</td>
+<td role="cell" data-column="Reduction" style="text-align: right;">96.1%</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Mac workload">16 competing edits</td>
+<td role="cell" data-column="0.2.0 peak" style="text-align: right;">89.16 MiB</td>
+<td role="cell" data-column="0.2.2 peak" style="text-align: right;">15.98 MiB</td>
+<td role="cell" data-column="Reduction" style="text-align: right;">82.1%</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Mac workload">One session rotating imports</td>
+<td role="cell" data-column="0.2.0 peak" style="text-align: right;">83.94 MiB</td>
+<td role="cell" data-column="0.2.2 peak" style="text-align: right;">22.47 MiB</td>
+<td role="cell" data-column="Reduction" style="text-align: right;">73.2%</td>
+</tr>
+</tbody>
+</table></div>
+<p>These are median peak resident sizes across <a href="../verification/results/hardening.json">seven alternating trials</a> per revision on the Mac. The baseline for this table is <strong>0.2.0</strong>. The figures include earlier lifetime improvements. They do not isolate the effect of 0.2.2.</p>
+<p>The <a href="../verification/results/allocations.json">allocation tests</a> finished with zero live instrumented buffers on 25 paths, including 16 forced failures. Four restricted Mac leak checks observed no leaks. This leaves library internals, other programs and broader resource lifetimes unproven. General resource ownership is <a href="roadmap.html#what-comes-next">future work</a>.</p>
+<h2 id="iteration-and-agent-usability">Iteration and agent usability</h2>
+<div class="table" role="region" aria-label="Mac edit loop / 0.2.1 median / 0.2.2 median / 0.2.1 p95 / 0.2.2 p95" tabindex="0"><table role="table">
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader" scope="col">Mac edit loop</th>
+<th role="columnheader" scope="col" style="text-align: right;">0.2.1 median</th>
+<th role="columnheader" scope="col" style="text-align: right;">0.2.2 median</th>
+<th role="columnheader" scope="col" style="text-align: right;">0.2.1 p95</th>
+<th role="columnheader" scope="col" style="text-align: right;">0.2.2 p95</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td role="cell" data-column="Mac edit loop">Launcher, valid check</td>
+<td role="cell" data-column="0.2.1 median" style="text-align: right;">9.805 ms</td>
+<td role="cell" data-column="0.2.2 median" style="text-align: right;">10.091 ms</td>
+<td role="cell" data-column="0.2.1 p95" style="text-align: right;">12.261 ms</td>
+<td role="cell" data-column="0.2.2 p95" style="text-align: right;">12.653 ms</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Mac edit loop">Launcher, invalid check</td>
+<td role="cell" data-column="0.2.1 median" style="text-align: right;">9.829 ms</td>
+<td role="cell" data-column="0.2.2 median" style="text-align: right;">10.128 ms</td>
+<td role="cell" data-column="0.2.1 p95" style="text-align: right;">11.955 ms</td>
+<td role="cell" data-column="0.2.2 p95" style="text-align: right;">12.303 ms</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Mac edit loop">Launcher, valid run</td>
+<td role="cell" data-column="0.2.1 median" style="text-align: right;">9.763 ms</td>
+<td role="cell" data-column="0.2.2 median" style="text-align: right;">10.052 ms</td>
+<td role="cell" data-column="0.2.1 p95" style="text-align: right;">12.386 ms</td>
+<td role="cell" data-column="0.2.2 p95" style="text-align: right;">12.711 ms</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Mac edit loop">Compiler directly, valid check</td>
+<td role="cell" data-column="0.2.1 median" style="text-align: right;">2.595 ms</td>
+<td role="cell" data-column="0.2.2 median" style="text-align: right;">2.595 ms</td>
+<td role="cell" data-column="0.2.1 p95" style="text-align: right;">3.531 ms</td>
+<td role="cell" data-column="0.2.2 p95" style="text-align: right;">3.515 ms</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Mac edit loop">Open session, one edited leaf</td>
+<td role="cell" data-column="0.2.1 median" style="text-align: right;">0.320 ms</td>
+<td role="cell" data-column="0.2.2 median" style="text-align: right;">0.327 ms</td>
+<td role="cell" data-column="0.2.1 p95" style="text-align: right;">0.345 ms</td>
+<td role="cell" data-column="0.2.2 p95" style="text-align: right;">0.352 ms</td>
+</tr>
+</tbody>
+</table></div>
+<p>The <a href="../verification/results/paired-021.json">paired 0.2.1 comparison</a> alternated order for 1,000 samples per condition per version. The warm launcher added about <strong>0.29 ms</strong> to the median valid check. Direct checks were nearly unchanged. An open session remained the fastest measured edit loop. Its timer excludes starting the process and writing the edit. The <a href="../verification/results/paired.json">separate 0.2.0 comparison</a> and <a href="verification.html#iteration-time">standalone measurements</a> used different runs.</p>
+<p><a href="../verification/results/agents.json">Candidate selection</a> picked the unique passing edit in every ordering of eight authored tasks (48/48 checks). The <a href="agent-adoption.html#selection-versus-independent-generation">adoption review</a> found that a host using the same slots, alternatives and answers also matched all 48 decisions with <code>preview</code> and <code>run</code> alone. A missing assertion can reward a wrong edit. The <a href="agent-adoption.html#when-leaving-the-original-alone-is-better">buffer</a> and <a href="agent-adoption.html#where-the-caller-disappears">scene</a> cases show separate limits in test coverage and caller scope.</p>
+<p>Archived responses passed three of eight original menus. Two guide texts changed, leaving one pass among six unchanged prompts. This is a subset of the same saved replies. This archived replay required no fresh inference. The <a href="phase-4d.html#first-blind-comparison">subsequent comparison</a> uses new local responses and distinguishes independent repairs, supplied locations and authored choices.</p>
+<h2 id="repeat-the-checks">Repeat the checks</h2>
+<p>From the source root on the Mac, run these with the local compiler.</p>
+<pre class="sh"><code>./pepola check examples/scene --native --json
+./pepola test verification/boundaries.pep --json
+./pepola run verification/boundaries.pep --entry blend --json -- -2.0e38 2.0e38 0.5
+./pepola run verification/boundaries.pep --entry norm --json &#39;vec3(2.7e-23,0.0,0.0)&#39;
+./pepola run verification/scopes.pep 3 1 --fuel 82 --json
+./pepola run verification/scopes.pep 3 1 --fuel 81 --json</code></pre>
+<p>The preflight succeeds. All three boundary tests pass. The numeric results are <code>0.0</code> and <code>some(vec3(1.0,0.0,0.0))</code>. The 82-step run returns <code>snapshot(list(1,2),list(1,42),"edited")</code>. The 81-step run deliberately fails with <code>L001</code> and exit 4. In the extracted kits use <code>checks/</code> for the two regression files.</p>
+<p>The <a href="verification.html#archive-checks">verification guide</a> explains how to replay a clean source build and check the runtime kits. The local <code>pepola-out/v0.2.2</code> directory holds four archives, <code>SHA256SUMS</code>, <code>replay.json</code> and the Intel observations. That source ZIP preserves the reader and 0.2.1 assessment as packaged. The <a href="agent-adoption.html">current assessment</a> and <a href="../PePoLa.html#overview">research guide</a> include later documentation work. The compiler and recorded receipts are unchanged.</p>
+<p class="source"><a href="../HARDENING.md">View Markdown source</a></p></article>
+</main>
+<footer class="wrap">
+<a href="../index.html"><img src="../brand/PePoLa/Web/favicon.svg" width="24" height="24" alt=""> PePoLa</a>
+<a href="../web/roadmap.html">Roadmap</a><a href="../web/agent-adoption.html">Adoption evidence</a>
+<a href="../web/verification.html">Verification</a>
+<a href="../web/website.html">Build the site</a>
+<a href="../web/contributing.html">Contributing</a>
+<a href="https://github.com/MohaMehrzad/PePoLa">GitHub</a>
+</footer>
+</body></html>

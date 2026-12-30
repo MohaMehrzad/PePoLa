@@ -1,0 +1,14 @@
+[package]
+name = "pepola"
+version = "0.2.2"
+edition = "2024"
+rust-version = "1.92"
+publish = false
+description = "Offline reference tools and native compiler for PePoLa"
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[profile.release]
+overflow-checks = true
+strip = "symbols"

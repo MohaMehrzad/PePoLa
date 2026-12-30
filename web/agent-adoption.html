@@ -1,0 +1,695 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#14132c">
+<title>Adoption evidence · PePoLa</title>
+<meta name="description" content="PePoLa is an experimental systems language for AI agents. Write, test and compile programs offline on macOS and Windows.">
+<meta property="og:title" content="PePoLa · Adoption evidence">
+<link rel="canonical" href="https://mohamehrzad.github.io/PePoLa/web/agent-adoption.html">
+<meta property="og:url" content="https://mohamehrzad.github.io/PePoLa/web/agent-adoption.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="PePoLa">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:image" content="https://mohamehrzad.github.io/PePoLa/brand/PePoLa/Social/PePoLa-card.png">
+<meta property="og:image:alt" content="PePoLa">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<link rel="icon" type="image/x-icon" href="../brand/PePoLa/Web/favicon.ico">
+<link rel="icon" type="image/svg+xml" sizes="any" href="../brand/PePoLa/Web/favicon.svg">
+<link rel="apple-touch-icon" href="../brand/PePoLa/Web/apple-touch-icon.png">
+<script>
+// File URLs cannot load a web app manifest in WebKit.
+if (location.protocol === "https:" || location.protocol === "http:") {
+  const manifest = document.createElement("link")
+  manifest.rel = "manifest"
+  manifest.href = "../brand/PePoLa/Web/site.webmanifest"
+  document.head.append(manifest)
+}
+</script>
+<link rel="stylesheet" href="../web/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap bar">
+<a class="logo" href="../index.html" aria-label="PePoLa home"><picture>
+<source media="screen and (prefers-color-scheme: dark)" srcset="../brand/PePoLa/Logo/PePoLa-reversed.svg">
+<img src="../brand/PePoLa/Logo/PePoLa.svg" width="165" height="30" alt="PePoLa">
+</picture></a>
+<nav aria-label="Main"><a href="../web/play.html">Try it</a><a href="../web/start.html">Docs</a><a href="../web/language.html">Language</a><a href="../PePoLa.html">Research</a><a href="https://github.com/MohaMehrzad/PePoLa">GitHub</a></nav>
+<a class="version" href="../web/hardening.html">v0.2.2</a>
+</div></header>
+<main class="wrap docs" id="main">
+<aside><nav aria-label="Documentation"><strong>Documentation</strong><a href="start.html">Get started</a><a href="language.html">Language manual</a><a aria-current="page" href="agent-adoption.html">Adoption evidence</a><a href="phase-4d.html">Phase 4D findings</a><a href="roadmap.html">Roadmap</a><a href="implementation.html">Toolchain &amp; ABI</a><a href="verification.html">Verification</a><a href="hardening.html">0.2.2 hardening</a><a href="icons.html">File icons</a><a href="editor.html">Editor integration</a><a href="website.html">Website build</a><a href="contributing.html">Contributing</a></nav>
+<nav class="outline" aria-label="On this page"><strong>On this page</strong><a href="#1-where-the-evidence-stands">1. Where the evidence stands</a><a href="#2-what-the-compiler-takes-off-the-agents-plate">2. What the compiler takes off the agent's plate</a><a href="#3-a-repair-that-passes-and-is-still-wrong">3. A repair that passes and is still wrong</a><a href="#4-do-agents-perform-better">4. Do agents perform better?</a><a href="#5-feedback-speed-native-execution-and-limits">5. Feedback speed, native execution and limits</a><a href="#6-what-alternatives-already-offer">6. What alternatives already offer</a><a href="#7-six-engineering-priorities-to-test">7. Six engineering priorities to test</a><a href="#8-the-experiment-that-should-decide-adoption">8. The experiment that should decide adoption</a><a href="#reproduce-the-score-experiment">Reproduce the score experiment</a></nav></aside>
+<details class="mobile"><summary>Guides and sections</summary><nav aria-label="Documentation"><strong>Documentation</strong><a href="start.html">Get started</a><a href="language.html">Language manual</a><a aria-current="page" href="agent-adoption.html">Adoption evidence</a><a href="phase-4d.html">Phase 4D findings</a><a href="roadmap.html">Roadmap</a><a href="implementation.html">Toolchain &amp; ABI</a><a href="verification.html">Verification</a><a href="hardening.html">0.2.2 hardening</a><a href="icons.html">File icons</a><a href="editor.html">Editor integration</a><a href="website.html">Website build</a><a href="contributing.html">Contributing</a></nav>
+<nav class="outline" aria-label="On this page"><strong>On this page</strong><a href="#1-where-the-evidence-stands">1. Where the evidence stands</a><a href="#2-what-the-compiler-takes-off-the-agents-plate">2. What the compiler takes off the agent's plate</a><a href="#3-a-repair-that-passes-and-is-still-wrong">3. A repair that passes and is still wrong</a><a href="#4-do-agents-perform-better">4. Do agents perform better?</a><a href="#5-feedback-speed-native-execution-and-limits">5. Feedback speed, native execution and limits</a><a href="#6-what-alternatives-already-offer">6. What alternatives already offer</a><a href="#7-six-engineering-priorities-to-test">7. Six engineering priorities to test</a><a href="#8-the-experiment-that-should-decide-adoption">8. The experiment that should decide adoption</a><a href="#reproduce-the-score-experiment">Reproduce the score experiment</a></nav></details>
+<article><h1 id="why-would-an-ai-agent-choose-pepola">Why would an AI agent choose PePoLa?</h1>
+<p><strong>Engineering assessment · PePoLa 0.2.2 · 30 December 2026</strong></p>
+<p><a href="#4-do-agents-perform-better">Agent results</a> · <a href="#6-what-alternatives-already-offer">Alternatives</a> · <a href="#7-six-engineering-priorities-to-test">Six priorities</a> · <a href="#8-the-experiment-that-should-decide-adoption">Adoption benchmark</a> · <a href="#reproduce-the-score-experiment">Reproduction</a></p>
+<p><strong>Why Phase 4D came first.</strong> This assessment recommended an unfamiliar two-file repair before general resources. The <a href="phase-4d.html">decision record</a> gives the subsequent results. The <a href="verification.html#review-an-edit-from-its-callers">caller review tool</a> lets an agent test a change at its application root. Default production use remains an open question.</p>
+<p>The adoption question is economic and technical. <strong>Does an agent deliver more correct changes, with fewer regressions and less total effort, when it uses PePoLa instead of the best supported alternative for that job?</strong> A clean build, a short expression and a fast check each answer a smaller question.</p>
+<p>The <a href="roadmap.html">roadmap</a> defines the sequence. The <a href="language.html">manual</a> defines 0.2.2. The score comparison and saved-reply scoring ran on 0.2.1 and were reproduced on 0.2.2. The buffer and caller checks below use 0.2.2. This assessment used archived responses. The fresh <a href="phase-4d.html#first-blind-comparison">Phase 4D comparison</a> has its own assignments and evidence.</p>
+<h2 id="1-where-the-evidence-stands">1. Where the evidence stands</h2>
+<div class="table" role="region" aria-label="Question / Evidence through 0.2.2 / Decision today" tabindex="0"><table role="table">
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader" scope="col">Question</th>
+<th role="columnheader" scope="col">Evidence through 0.2.2</th>
+<th role="columnheader" scope="col">Decision today</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td role="cell" data-column="Question">Does it run real native programs?</td>
+<td role="cell" data-column="Evidence through 0.2.2">The compiler emits C11 and builds executables for Apple silicon macOS and Intel x86-64 Windows. Both machines passed their recorded suites.</td>
+<td role="cell" data-column="Decision today">The two supported targets are credible for the tested subset. Native speed relative to C, C++ or Rust remains open.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Question">Can the agent inspect a precise edit?</td>
+<td role="cell" data-column="Evidence through 0.2.2">The compiler reports the expression, type, parent, accessible inputs, ownership state and source revision.</td>
+<td role="cell" data-column="Decision today">This is the strongest feature to evaluate in a real editing workflow.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Question">Can it evaluate repairs?</td>
+<td role="cell" data-column="Evidence through 0.2.2">The compiler compares supplied replacements, checks coverage and declines ambiguous or incomplete comparisons.</td>
+<td role="cell" data-column="Decision today">Useful when the suite distinguishes the options. A unique winner can violate an untested requirement.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Question">Is the syntax easier or cheaper for models?</td>
+<td role="cell" data-column="Evidence through 0.2.2">Small public pilots give different winners by task, model and scoring rule.</td>
+<td role="cell" data-column="Decision today">No consistent advantage established.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Question">Is it memory-safe for full applications?</td>
+<td role="cell" data-column="Evidence through 0.2.2">The checker restricts local fixed-list ownership and borrowing. Several native structures have explicit limits.</td>
+<td role="cell" data-column="Decision today">General resource safety, parallel execution and universal leak freedom remain unproven.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Question">Should an agent build an entire production service in it?</td>
+<td role="cell" data-column="Evidence through 0.2.2">General OS resources, scoped workers, platform libraries, a source debugger and end-to-end application demonstrations remain on the roadmap.</td>
+<td role="cell" data-column="Decision today">Keep an existing stack as the control. Test a bounded component first.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Sources include the <a href="implementation.html">toolchain and ABI</a>, <a href="language.html#limits">language limits</a>, <a href="../verification/results/chips.json">hardware records</a> and <a href="roadmap.html#what-comes-next">implementation milestones</a>.</p>
+<h2 id="2-what-the-compiler-takes-off-the-agents-plate">2. What the compiler takes off the agent's plate</h2>
+<p>An agent editing plain source must identify the right location, infer which names it can use, propose a change, run checks and interpret failures. PePoLa exposes several of those decisions through a single compiler interface. The compiler, interpreter and guides run offline. An external agent may still require a model service.</p>
+<h3 id="inspect-a-real-edit">Inspect a real edit</h3>
+<p>Run this from a source checkout on the Mac after following the <a href="start.html#from-a-source-checkout-on-the-mac">build instructions</a>.</p>
+<pre class="sh"><code>./pepola inspect examples/buffer.pep --entry replace --path &#39;[2,1,2]&#39; --json</code></pre>
+<p>This query was rerun against <a href="../examples/buffer.pep">buffer.pep</a>. The selected operation writes a value through a temporary editable view.</p>
+<div class="table" role="region" aria-label="Observed field / Result / Why it matters" tabindex="0"><table role="table">
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader" scope="col">Observed field</th>
+<th role="columnheader" scope="col">Result</th>
+<th role="columnheader" scope="col">Why it matters</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td role="cell" data-column="Observed field">Expression and parent</td>
+<td role="cell" data-column="Result"><code>write(v,i,n)</code> inside <code>edit(buf,v,write(v,i,n))</code></td>
+<td role="cell" data-column="Why it matters">The agent can replace exactly one operation.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Observed field">Type and mode</td>
+<td role="cell" data-column="Result"><code>bool</code>, <code>synthesize</code></td>
+<td role="cell" data-column="Why it matters">This expression establishes its type. A preview must preserve the selected type and mode.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Observed field">Inputs</td>
+<td role="cell" data-column="Result"><code>i</code> and <code>n</code> are both <code>u32</code></td>
+<td role="cell" data-column="Why it matters">The agent receives the readable inputs at the selected point.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Observed field">Bindings</td>
+<td role="cell" data-column="Result"><code>buf</code> is locked, <code>v</code> is editable, both describe a three-element list</td>
+<td role="cell" data-column="Why it matters">The owner cannot be consumed while the view is active.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Observed field">Source revision</td>
+<td role="cell" data-column="Result"><code>m-556-7a61cd0746788ad2</code> in this checkout</td>
+<td role="cell" data-column="Why it matters">Pass the current result back as <code>--base</code>. A changed file can invalidate the location.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Two previews put the distinction between types and ownership to a practical test. The replacement <code>write(v,i,42)</code> passed the compiler's preview. The replacement <code>eq(freeze(buf),list(1,2,3))</code> would also produce a Boolean, but the compiler rejected it with <code>R001</code> because it tried to consume the borrowed owner. Neither preview wrote to the file. The successful preview gives no assurance that hardcoding 42 satisfies the task.</p>
+<p>The path above is supplied. Locating it also has a cost. In one local walkthrough, JSON for <code>inspect examples/buffer.pep</code> used 275 bytes, adding <code>--entry replace</code> returned a 1,470-byte node list, and the final slot query used 502 bytes. The three replies together used 2,247 UTF-8 bytes including line endings. The <a href="../examples/buffer.pep">source file</a> contains 552 bytes. Token counts depend on the tokenizer. A caller that knows the path may skip discovery. Account for both conditions and check whether the structured facts avoid mistakes.</p>
+<p>See the <a href="../src/editor.rs">editor implementation</a>, <a href="language.html#variables-and-owned-lists">ownership rules</a> and <a href="language.html#editing-with-an-agent">agent protocol</a>.</p>
+<h3 id="compare-candidate-repairs">Compare candidate repairs</h3>
+<p>The agent or its host supplies <strong>2 to 16</strong> alternatives for one expression. The current <a href="../src/cli.rs">selection implementation, line 891</a> and <a href="../tests/commands.rs">regression tests, line 333</a> establish the following behavior.</p>
+<ol type="1">
+<li>Check the original test signatures and the requested edit location. Reject an attempt by <code>choose</code> to edit a test function.</li>
+<li>Check each alternative against the same original imported sources. For viable candidates, run the suite through the interpreter with a separate work budget per candidate.</li>
+<li>Require the suite to pass and the edited expression to be reached at least once. Passing tests that never execute the replacement cannot establish coverage.</li>
+<li>Return a proposed source only for one covered winner. Decline if there are no winners, several winners or an incomplete comparison caused by budget exhaustion.</li>
+<li>In JSON mode report each verdict and include the proposed source on success. Plain success prints the source. The host must independently test the staged candidate, confirm the revision, apply only an accepted change and retest it, including native checks when required.</li>
+</ol>
+<p>The optional <code>--base</code> check helps detect stale edits. It provides no write lock. The separate <code>fix</code> command can preview a narrow correction to a spelling, delimiter or conversion. It does not infer the intended algorithm. A single agent can use these tools today. Concurrent publication requires additional coordination.</p>
+<h2 id="3-a-repair-that-passes-and-is-still-wrong">3. A repair that passes and is still wrong</h2>
+<p>The <a href="start.html#your-first-program">README score program</a> must return the input score up to 100 and return 100 above that limit. Its tests check 19, 100 and 101. For this experiment the final return value of 100 was deliberately changed to 99 in memory. The compiler received pairs of complete replacements for the function body.</p>
+<div class="table" role="region" aria-label="Candidate / Replacement / Behavior" tabindex="0"><table role="table">
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader" scope="col">Candidate</th>
+<th role="columnheader" scope="col">Replacement</th>
+<th role="columnheader" scope="col">Behavior</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td role="cell" data-column="Candidate">A</td>
+<td role="cell" data-column="Replacement"><code>points</code></td>
+<td role="cell" data-column="Behavior">Never caps the score.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Candidate">B</td>
+<td role="cell" data-column="Replacement"><code>if(eq(points,101),100,points)</code></td>
+<td role="cell" data-column="Behavior">Handles just the first score above 100.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Candidate">C</td>
+<td role="cell" data-column="Replacement"><code>if(lt(points,100),points,100)</code></td>
+<td role="cell" data-column="Behavior">Applies the intended cap to every unsigned input.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Reproduced result.</strong> The same three pairs were tried again after adding the independent case <code>125 → 100</code>.</p>
+<div class="table" role="region" aria-label="Pair / Original three tests / With the fourth test" tabindex="0"><table role="table">
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader" scope="col">Pair</th>
+<th role="columnheader" scope="col">Original three tests</th>
+<th role="columnheader" scope="col">With the fourth test</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td role="cell" data-column="Pair">A and B</td>
+<td role="cell" data-column="Original three tests">Selects B. Running the chosen source on 125 returns <strong>125</strong>, which violates the rule.</td>
+<td role="cell" data-column="With the fourth test">Declines. Neither candidate passes.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Pair">A and C</td>
+<td role="cell" data-column="Original three tests">Selects C. Running on 125 returns 100.</td>
+<td role="cell" data-column="With the fourth test">Selects C.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Pair">B and C</td>
+<td role="cell" data-column="Original three tests">Declines. Both pass.</td>
+<td role="cell" data-column="With the fourth test">Selects C.</td>
+</tr>
+</tbody>
+</table></div>
+<p>A small Python control that evaluated the same three functions and selected the sole passing one matched <strong>all six decisions</strong>. This control only tests selection on these cases. It implements no parser, ownership checker, revision tracking, execution limits or coverage analysis. The <a href="#reproduce-the-score-experiment">reproduction below</a> includes both sides.</p>
+<p>Three conclusions follow.</p>
+<ul>
+<li><strong>Abstention matters.</strong> When B and C tie, the compiler exposes a gap in the test suite instead of letting candidate order decide.</li>
+<li><strong>A unique winner can still violate the requirement.</strong> B wins against A because the visible examples omit its failure. Executing an expression once cannot establish its behavior for all inputs.</li>
+<li><strong>The basic selection policy is portable.</strong> A case for a separate language must show the additional benefit of integrating that policy with compiler knowledge, validation costs and execution rules.</li>
+</ul>
+<p>The missing invariant is short. For every unsigned input <code>p</code>, the result equals <code>p</code> when <code>p ≤ 100</code> and equals 100 otherwise. The bound <code>result ≤ 100</code> alone would also accept a program that always returns zero. <a href="phase-4d.html#behavior-beyond-examples">Phase 4D</a> separates sampled results from proofs, counterexamples and unresolved checks. The <a href="verification.html#check-the-full-score-contract">score contract checker</a> now checks this rule over all unsigned inputs for a restricted class of functions.</p>
+<h3 id="when-leaving-the-original-alone-is-better">When leaving the original alone is better</h3>
+<p>In <a href="../examples/buffer.pep">buffer.pep</a> the original <code>write(v,i,n)</code> respects the caller’s argument. Run this read-only comparison from the source root.</p>
+<pre class="sh"><code>./pepola choose examples/buffer.pep --entry replace --path &#39;[2,1,2]&#39; --before &#39;write(v,i,n)&#39; --candidate &#39;write(v,i,38)&#39; --candidate &#39;write(v,i,42)&#39; --json
+./pepola run examples/buffer.pep 1 7</code></pre>
+<div class="table" role="region" aria-label="Alternatives / Four existing tests / Add the independent requirement eq(main(1,7),11)" tabindex="0"><table role="table">
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader" scope="col">Alternatives</th>
+<th role="columnheader" scope="col">Four existing tests</th>
+<th role="columnheader" scope="col">Add the independent requirement <code>eq(main(1,7),11)</code></th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td role="cell" data-column="Alternatives">Fixed 38 and fixed 42</td>
+<td role="cell" data-column="Four existing tests">Selects 38 in either order. The candidate’s <code>main(1,7)</code> returns 42.</td>
+<td role="cell" data-column="Add the independent requirement eq(main(1,7),11)">Neither passes.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Alternatives">Original and fixed 38</td>
+<td role="cell" data-column="Four existing tests">Both pass. The tool declines.</td>
+<td role="cell" data-column="Add the independent requirement eq(main(1,7),11)">Only the original passes.</td>
+</tr>
+</tbody>
+</table></div>
+<p>The second command still returns 11 because <code>choose</code> wrote nothing. In the selected candidate <code>replace(1,7)</code> changes from <code>list(1,7,3)</code> to <code>list(1,38,3)</code>. The visible successful-write test supplied 38 itself. Include “keep the original” in the comparison whenever it is a valid response. If both proposed repairs are wrong, a weaker test can still manufacture a winner.</p>
+<h3 id="where-the-caller-disappears">Where the caller disappears</h3>
+<p>In <a href="../examples/scene/main.pep">the scene</a>, <code>motion::advance</code> belongs to an imported file. Its state controls whether the scene moves. Compare two views.</p>
+<pre class="sh"><code>./pepola inspect examples/scene --entry motion::advance --path &#39;[0]&#39; --json
+./pepola preview examples/scene --entry motion::advance --path &#39;[0]&#39; --before state --expr &#39;mode(paused)&#39; --json
+./pepola preview examples/scene/motion.pep --entry advance --path &#39;[0]&#39; --before state --expr &#39;mode(paused)&#39; --json</code></pre>
+<p>The first command identifies <code>state</code>. The second deliberately fails with <code>V001</code>. The <a href="../src/cli.rs">entry-file rule, line 788</a> requires editing <a href="../examples/scene/motion.pep">motion.pep</a> directly, as the third command does. That preview succeeds. With the dependency as its entry, <code>choose</code> finds no tests and exits 2. The five tests belong to the caller.</p>
+<p>In an isolated copy with the paused proposal applied to the dependency, <code>check examples/scene --native</code> succeeded. Running the suite from the scene root failed <strong>2 of 5</strong> tests, <code>test_position</code> and <code>test_stop</code>. Running the scene with <code>4 0.5</code> changed <code>vec3(5.0,2.0,1.0)</code> to <code>vec3(1.0,2.0,3.0)</code>. The proposal was legal and broke the application’s expectations. <a href="phase-4d.html#dependency-edits-with-caller-checks">Validate the edit and its callers together</a> before relying on a change.</p>
+<h2 id="4-do-agents-perform-better">4. Do agents perform better?</h2>
+<h3 id="writing-and-reading-expressions">Writing and reading expressions</h3>
+<p>The <a href="../PePoLa.html#experiments">original arithmetic pilot</a> used six writing prompts and six reading prompts per notation. K is PePoLa's named-call core. The compact infix variant was an experiment. The Python arm allowed a restricted vocabulary. The <a href="../verification/agents.py">offline scorer</a> checked K typing and evaluated supported answers over every input combination from 0 through 10. Reading required an exact decimal reply.</p>
+<div class="table" role="region" aria-label="Respondent / K writes that type-checked / Correct K writes / Correct K reads / Correct infix writes / Correct restricted Python writes" tabindex="0"><table role="table">
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader" scope="col">Respondent</th>
+<th role="columnheader" scope="col" style="text-align: right;">K writes that type-checked</th>
+<th role="columnheader" scope="col" style="text-align: right;">Correct K writes</th>
+<th role="columnheader" scope="col" style="text-align: right;">Correct K reads</th>
+<th role="columnheader" scope="col" style="text-align: right;">Correct infix writes</th>
+<th role="columnheader" scope="col" style="text-align: right;">Correct restricted Python writes</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td role="cell" data-column="Respondent">SmolLM2 135M</td>
+<td role="cell" data-column="K writes that type-checked" style="text-align: right;">0/6</td>
+<td role="cell" data-column="Correct K writes" style="text-align: right;">0/6</td>
+<td role="cell" data-column="Correct K reads" style="text-align: right;">0/6</td>
+<td role="cell" data-column="Correct infix writes" style="text-align: right;">0/6</td>
+<td role="cell" data-column="Correct restricted Python writes" style="text-align: right;">0/6</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Respondent">Qwen2.5-Coder 0.5B</td>
+<td role="cell" data-column="K writes that type-checked" style="text-align: right;">1/6</td>
+<td role="cell" data-column="Correct K writes" style="text-align: right;">0/6</td>
+<td role="cell" data-column="Correct K reads" style="text-align: right;">0/6</td>
+<td role="cell" data-column="Correct infix writes" style="text-align: right;">2/6</td>
+<td role="cell" data-column="Correct restricted Python writes" style="text-align: right;">1/6</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Respondent">Qwen2.5-Coder 1.5B</td>
+<td role="cell" data-column="K writes that type-checked" style="text-align: right;">4/6</td>
+<td role="cell" data-column="Correct K writes" style="text-align: right;">1/6</td>
+<td role="cell" data-column="Correct K reads" style="text-align: right;">1/6</td>
+<td role="cell" data-column="Correct infix writes" style="text-align: right;">4/6</td>
+<td role="cell" data-column="Correct restricted Python writes" style="text-align: right;">3/6</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Respondent">Qwen2.5-Coder 7B, four-bit</td>
+<td role="cell" data-column="K writes that type-checked" style="text-align: right;">6/6</td>
+<td role="cell" data-column="Correct K writes" style="text-align: right;">6/6</td>
+<td role="cell" data-column="Correct K reads" style="text-align: right;">6/6</td>
+<td role="cell" data-column="Correct infix writes" style="text-align: right;">5/6</td>
+<td role="cell" data-column="Correct restricted Python writes" style="text-align: right;">2/6</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Respondent">Apple on-device, separate saved trial</td>
+<td role="cell" data-column="K writes that type-checked" style="text-align: right;">4/6</td>
+<td role="cell" data-column="Correct K writes" style="text-align: right;">3/6</td>
+<td role="cell" data-column="Correct K reads" style="text-align: right;">4/6</td>
+<td role="cell" data-column="Correct infix writes" style="text-align: right;">Unmeasured</td>
+<td role="cell" data-column="Correct restricted Python writes" style="text-align: right;">Unmeasured</td>
+</tr>
+</tbody>
+</table></div>
+<p>The strict comparison excluded familiar operations such as <code>&gt;=</code> and Python's <code>abs</code>. A later hand check allowing additional comparisons and <code>abs</code> raised the 7B scores to 6/6 for infix and 4/6 for Python. Under the same relaxation the 1.5B model reached 5/6 in both. This sensitivity analysis reused the original replies. It shows how the scoring rule changes the apparent advantage.</p>
+<p>For the 7B model the six writing prompts and replies consumed <strong>1,098 tokens in K and 1,033 in Python</strong>. The number of correct answers changed with the scoring rule, while token consumption stayed fixed. Raw token count and cost per correct solution answer different questions.</p>
+<h3 id="comparison-logic-exposed-a-weakness">Comparison logic exposed a weakness</h3>
+<p>In the <a href="../PePoLa.html#relations">follow-up study</a>, six business rules were each presented twice with the input names swapped. The same 7B model produced the following results.</p>
+<div class="table" role="region" aria-label="Measure / PePoLa K / Python" tabindex="0"><table role="table">
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader" scope="col">Measure</th>
+<th role="columnheader" scope="col" style="text-align: right;">PePoLa K</th>
+<th role="columnheader" scope="col" style="text-align: right;">Python</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td role="cell" data-column="Measure">Correct answers across both presentations</td>
+<td role="cell" data-column="PePoLa K" style="text-align: right;">5/12</td>
+<td role="cell" data-column="Python" style="text-align: right;">11/12</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Measure">Equality and inequality</td>
+<td role="cell" data-column="PePoLa K" style="text-align: right;">4/4</td>
+<td role="cell" data-column="Python" style="text-align: right;">4/4</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Measure">Directional comparisons</td>
+<td role="cell" data-column="PePoLa K" style="text-align: right;"><strong>1/8</strong></td>
+<td role="cell" data-column="Python" style="text-align: right;"><strong>7/8</strong></td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Measure">Directional rules correct in both arrangements</td>
+<td role="cell" data-column="PePoLa K" style="text-align: right;">0/4</td>
+<td role="cell" data-column="Python" style="text-align: right;">3/4</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Measure">Rules correct in both arrangements</td>
+<td role="cell" data-column="PePoLa K" style="text-align: right;">2/6</td>
+<td role="cell" data-column="Python" style="text-align: right;">5/6</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Measure">Prompt tokens</td>
+<td role="cell" data-column="PePoLa K" style="text-align: right;">2,160</td>
+<td role="cell" data-column="Python" style="text-align: right;">1,776</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Measure">Output tokens</td>
+<td role="cell" data-column="PePoLa K" style="text-align: right;">97</td>
+<td role="cell" data-column="Python" style="text-align: right;">44</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Measure">Total prompt and output tokens</td>
+<td role="cell" data-column="PePoLa K" style="text-align: right;">2,257</td>
+<td role="cell" data-column="Python" style="text-align: right;">1,820</td>
+</tr>
+</tbody>
+</table></div>
+<p>For the rule “required exceeds ready,” the <a href="../PePoLa-observations.txt">K response, line 4538</a> was <code>if(lt(a,b),false,true)</code>, equivalent to <code>a &gt;= b</code>. The <a href="../PePoLa-observations.txt">Python response, line 4765</a> was <code>a &gt; b</code>. Equality separates them. The K expression for strict greater-than can be as short as <code>lt(b,a)</code>. The allowed forms differed, so this observation cannot isolate syntax as the cause.</p>
+<p>Of the 437 additional K tokens, 384 came from the prompts and 53 from the replies. Shortening the answer alone would miss most of the observed difference. The <a href="../PePoLa.html#relations">matched labels follow-up</a> gave the 7B respondent 22/24 on infix and 18/24 on calls for expressible presentations. Smaller respondents had different rankings. Across all four respondents and formats, just 1/192 unsupported presentations received the required <code>other</code> response. The ability to decline needs its own test.</p>
+<p>These are small, public, adaptive studies. A repeated presentation is still the same underlying problem. Prompts and accepted operators differed. The 7B run also used different hardware, quantization and decoding settings from the smaller runs. These results motivate <a href="phase-4d.html#comparison-meaning">controlled comparisons</a>. They cannot predict repository-scale performance or a general model-size effect.</p>
+<h3 id="selection-versus-independent-generation">Selection versus independent generation</h3>
+<p>The <a href="../verification/agents.py">compiler trial, line 142</a> supplied <strong>eight authored problems</strong>, each with the edit location, three alternatives and one explicit goal test. The fixture first previewed and ran every alternative against a known answer, requiring exactly one match. The compiler then selected that option in all six orderings per problem, <strong>48/48</strong>. The harness retested each returned source and checked its identity. These are eight problems and 48 order checks.</p>
+<p><strong>Host-only control.</strong> A deterministic loop using the same slots, alternatives and expected values, with <code>preview</code> and <code>run</code> alone, reproduced all 48 decisions without <code>choose</code> or a model. It still used PePoLa’s parser and evaluator. M4 already returns <code>none</code> before any edit. M7 tests an open door only, so a constant 1 would satisfy that example and fail for a closed door. This fixture cannot measure discovery, independent generation, the quality of tests or the extra value of an agent.</p>
+<p>The <a href="../verification/results/agent-trial.jsonl">saved Apple trial, line 13</a> returned a correct digit on <strong>3/8</strong> original menus, M1, M3 and M6. Five prose refusals failed the digit-only protocol. Guidance changed for M1 and M6 in 0.2.2. Of the six unchanged original prompts, one archived response was correct. <strong>1/6 is a subset of the old replies.</strong> It supplies no before-and-after model comparison. Nor can 3/8 versus 48/48 measure productivity.</p>
+<p>Replaying the archived replies with <code>python3 -B verification/agents.py</code> reproduced the <a href="../verification/results/agents.json">saved scoring report</a> byte for byte. This replay used no new inference. The original <a href="../PePoLa-observations.txt">reply archive</a> and <a href="../PePoLa.html#evidence">study procedures</a> preserve the inputs.</p>
+<h2 id="5-feedback-speed-native-execution-and-limits">5. Feedback speed, native execution and limits</h2>
+<h3 id="what-0352-ms-measures">What 0.352 ms measures</h3>
+<p>The <a href="../verification/paired.py">paired benchmark</a> compared 0.2.1 with 0.2.2 on one Apple M4 Pro with the same 256-function program. For each condition and version, the run recorded 1,000 timed observations after warmups. The 95th percentile is the 950th value in ascending order. These <a href="../verification/results/paired-021.json">samples</a> also underlie the <a href="hardening.html#iteration-and-agent-usability">hardening report</a>.</p>
+<div class="table" role="region" aria-label="Operation / 0.2.1 p95 / 0.2.2 p95" tabindex="0"><table role="table">
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader" scope="col">Operation</th>
+<th role="columnheader" scope="col" style="text-align: right;">0.2.1 p95</th>
+<th role="columnheader" scope="col" style="text-align: right;">0.2.2 p95</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td role="cell" data-column="Operation">Check a valid change via the launcher</td>
+<td role="cell" data-column="0.2.1 p95" style="text-align: right;">12.261 ms</td>
+<td role="cell" data-column="0.2.2 p95" style="text-align: right;">12.653 ms</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Operation">Reject a type error via the launcher</td>
+<td role="cell" data-column="0.2.1 p95" style="text-align: right;">11.955 ms</td>
+<td role="cell" data-column="0.2.2 p95" style="text-align: right;">12.303 ms</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Operation">Run a change via the launcher</td>
+<td role="cell" data-column="0.2.1 p95" style="text-align: right;">12.386 ms</td>
+<td role="cell" data-column="0.2.2 p95" style="text-align: right;">12.711 ms</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Operation">Invoke the compiler directly for a check</td>
+<td role="cell" data-column="0.2.1 p95" style="text-align: right;">3.531 ms</td>
+<td role="cell" data-column="0.2.2 p95" style="text-align: right;">3.515 ms</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Operation">Recheck one changed leaf in an open session</td>
+<td role="cell" data-column="0.2.1 p95" style="text-align: right;">0.345 ms</td>
+<td role="cell" data-column="0.2.2 p95" style="text-align: right;"><strong>0.352 ms</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>The last case excluded startup and file writing. The session reparsed the file and reused 255 of 256 function checks. The direct compiler check was essentially unchanged. The <a href="../src/session.rs">session interface, line 28</a> supports <code>check</code>, <code>test</code>, <code>run</code>, <code>inspect</code> and <code>build</code>. Timing a session check cannot establish the cost of <code>choose</code>, a model call or a complete repair.</p>
+<p>The paired session p99 was 0.362 ms for 0.2.1 and 0.370 ms for 0.2.2. A <a href="../verification/results/incremental.json">standalone run</a> recorded 0.365 ms for 0.2.2. The earlier 0.337 ms p95 was a 0.2.1 observation from <code>verification/results/paired.json</code> inside the original <code>v0.2.1-verified/PePoLa-0.2.1-source.zip</code>. The current <a href="../verification/results/paired.json">other pair</a> compares 0.2.0 with 0.2.2. Keep runs separate. The adoption study must include all the time an agent spends solving a task.</p>
+<h3 id="what-runs-on-hardware">What runs on hardware</h3>
+<p>The <a href="implementation.html#native-execution-on-the-two-computers">native build path</a> lowers PePoLa to C11, then uses Apple Clang or Zig's C compiler. The programs run under macOS and Windows. The <a href="../verification/results/chips.json">hardware record</a> shows <strong>102/102 on Apple M4 Pro</strong> and <strong>102/102 on Intel Core i9-14900</strong>. These are mixed compiler, program and decoder checks. Each machine also passed <a href="../verification/results/kits.json">16 local builds</a>. This establishes execution on the tested workloads. Application throughput against another language remains unmeasured.</p>
+<h3 id="which-limits-an-agent-can-rely-on">Which limits an agent can rely on</h3>
+<div class="table" role="region" aria-label="Mechanism / Checked today / Remaining exposure" tabindex="0"><table role="table">
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader" scope="col">Mechanism</th>
+<th role="columnheader" scope="col">Checked today</th>
+<th role="columnheader" scope="col">Remaining exposure</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td role="cell" data-column="Mechanism">Ownership</td>
+<td role="cell" data-column="Checked today">One outstanding view per local fixed-list owner, restricted access under a loan, invalid reuse after a move, agreement at branch joins.</td>
+<td role="cell" data-column="Remaining exposure">General heap objects, OS handles, foreign pointers and concurrent sharing need their own rules.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Mechanism">Work budget</td>
+<td role="cell" data-column="Checked today">The default is 1,000,000 evaluated expression entries per run or suite. Each candidate has a suite budget. Exhaustion can identify the stopping expression.</td>
+<td role="cell" data-column="Remaining exposure">A language step can involve different amounts of work. Fuel supplies no wall-clock deadline or total memory bound.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Mechanism">Program size</td>
+<td role="cell" data-column="Checked today">A named package is limited to 32 modules and 256 KiB of raw source including embedded imports. A native entry has limits of 128 active functions and 4,096 reachable expression nodes.</td>
+<td role="cell" data-column="Remaining exposure">A successful small example cannot establish behavior on a large application.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Mechanism">Native storage</td>
+<td role="cell" data-column="Checked today">Named-module value cells are capped at 1,048,576 32-bit words, or 4 MiB. A program one word over the cap type-checked but failed native generation with <code>L001</code> on both target paths.</td>
+<td role="cell" data-column="Remaining exposure">This cap excludes other process memory. A passing interpreted candidate still needs a build check.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Mechanism">Effects</td>
+<td role="cell" data-column="Checked today">Current examples use <code>!{}</code>. The editor emits an empty effects list for this restricted language.</td>
+<td role="cell" data-column="Remaining exposure">No demonstrated general permission system for files, networking or concurrent effects.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Sources include <a href="language.html#limits">language limits</a>, <a href="../src/editor.rs">editor output, line 174</a>, <a href="../verification/results/storage.json">storage results</a> and <a href="implementation.html#publication-and-boundaries">implementation boundaries</a>. The 549 native storage comparisons ran on the Mac. The Windows storage result for the oversized case concerns code generation.</p>
+<h2 id="6-what-alternatives-already-offer">6. What alternatives already offer</h2>
+<p>A fair engineering decision compares complete workflows. For a new database component, for example, include the costs of using an existing library, reviewing changes, debugging, deployment and maintaining the result. The project has yet to quantify the cost of switching stacks, the models' prior familiarity or ecosystem coverage.</p>
+<p>The following are capabilities described by the projects themselves. No performance ranking follows from this documentation.</p>
+<div class="table" role="region" aria-label="Alternative / Documented overlap / Comparison PePoLa should face" tabindex="0"><table role="table">
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader" scope="col">Alternative</th>
+<th role="columnheader" scope="col">Documented overlap</th>
+<th role="columnheader" scope="col">Comparison PePoLa should face</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td role="cell" data-column="Alternative">Rust</td>
+<td role="cell" data-column="Documented overlap"><a href="https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html">Ownership rules</a> and <a href="https://doc.rust-lang.org/rustc/json.html">structured diagnostics</a> with applicability grades for suggested fixes.</td>
+<td role="cell" data-column="Comparison PePoLa should face">Give a Rust agent type information, compiler suggestions, tests and the same repair budget.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Alternative">MoonBit</td>
+<td role="cell" data-column="Documented overlap">Its <a href="https://docs.moonbitlang.com/en/stable/toolchain/moonide/index.html">Agent IDE</a> offers type and documentation lookup, reference search, structural outlines and semantic renames.</td>
+<td role="cell" data-column="Comparison PePoLa should face">Measure successful cross-file changes and how much code the agent must read.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Alternative">AILANG</td>
+<td role="cell" data-column="Documented overlap">Its <a href="https://github.com/sunholo-data/ailang">project documentation</a> describes explicit effects, contract checks with Z3, inline tests and package coordination for agents.</td>
+<td role="cell" data-column="Comparison PePoLa should face">Compare the supported properties, failure reports and cost of checking equivalent contracts.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Alternative">Serena</td>
+<td role="cell" data-column="Documented overlap">Its <a href="https://github.com/oraios/serena">agent toolkit</a> provides symbol-based retrieval and editing over language servers and IDE services.</td>
+<td role="cell" data-column="Comparison PePoLa should face">Test how much of the gain is available by improving the tools around an existing language.</td>
+</tr>
+</tbody>
+</table></div>
+<p>For a wider study, use Python for rapid scripting and test selection, Rust or C/C++ for native components, Go for services and Zig for explicit allocation tasks where the workload warrants it. These are proposed controls. Each needs an implementation of the same observable behavior, equivalent failure cases and realistic libraries.</p>
+<p><strong>The most informative control is an existing language with comparable agent tools.</strong> If that combination matches PePoLa on task success, cost and regressions, the case for migrating a working project becomes weak. If the benefit comes from assistance alone, that supports investing in the interface.</p>
+<h2 id="7-six-engineering-priorities-to-test">7. Six engineering priorities to test</h2>
+<p>The <a href="roadmap.html">roadmap</a> separates the first three subjects and calibrated assistance from later work on multi-agent transactions and general resources. The <a href="phase-4d.html#what-changes-first">Phase 4D findings</a> give the decisions. This list groups the original engineering questions by subject.</p>
+<h3 id="1-expand-semantic-editing">1. Expand semantic editing</h3>
+<p>Keep <code>.pep</code> as the canonical source. First test an edit to one expression in a dependency while preserving its application’s tests. Record both revisions and the affected callers. Broader refactorings, such as function extraction, can follow if this works.</p>
+<p><strong>Test.</strong> Change a referenced function while a proposal is being prepared. Detect stale inputs, preserve binding scope and ownership, check affected callers and leave no partial change on rejection. Compare against a text patch and an existing semantic refactoring tool.</p>
+<h3 id="2-generate-only-the-reasoning-context-the-task-needs">2. Generate only the reasoning context the task needs</h3>
+<p>Extend <code>inspect</code> with relevant signatures, dependency edges, effects, available resource budgets, affected tests and downstream obligations. Identify each fact's source and revision. Let the agent request more context when necessary.</p>
+<p><strong>Test.</strong> Within each calibrated agent configuration compare the compact view with the full relevant files on paired tasks in fresh, counterbalanced sessions. Include a dependency outside the visible function that changes the correct fix. Measure total context retrieved, follow-up requests, missing facts and hidden-test success. Saving tokens while increasing silent failures is a loss.</p>
+<h3 id="3-turn-specifications-into-checkable-obligations">3. Turn specifications into checkable obligations</h3>
+<p>Start with pure, bounded functions such as the score cap. Combine concrete examples, generated properties and counterexamples. Where a supported proof method exists, report the precise input domain and assumptions. Distinguish a proof, a counterexample, passing samples and an inconclusive result.</p>
+<p><strong>Test.</strong> Present the true cap, the shortcut and a constant-zero implementation. Reject both incorrect implementations under the full contract. Force a timeout and an unsupported operation. Both must remain unresolved. Test the contract independently of the implementation author.</p>
+<h3 id="4-coordinate-multi-agent-changes-as-transactions">4. Coordinate multi-agent changes as transactions</h3>
+<p>Build on source revisions with explicit read and write sets, dependency validation and atomic publication. A physics agent changing coordinate units and a graphics agent consuming those coordinates can conflict even when their text patches touch different files.</p>
+<p><strong>Test.</strong> Interleave two edits, interrupt one before publication and retry it. Check that independent changes survive, incompatible assumptions trigger a clear conflict and readers never observe half a change. Report validation and waiting time as the number of workers grows.</p>
+<h3 id="5-adapt-assistance-to-measured-capability">5. Adapt assistance to measured capability</h3>
+<p>Use the <a href="phase-4d.html#one-language-at-five-levels-of-help">same semantics at five levels of help</a>. Start with concrete predictions and the option to decline. Compare direct relation names and alternative renderings with equivalent operations before proposing any syntax change.</p>
+<p><strong>Test.</strong> Compare several small local models and larger agents under equal budgets. Include missing answers and irrelevant suggestions. Charge the cost of creating candidate menus, generating tests and consulting any stronger model. Measure whether a cheaper agent can reach the same hidden correctness and regression threshold.</p>
+<h3 id="6-make-native-resource-guarantees-explicit">6. Make native resource guarantees explicit</h3>
+<p>For a rendering or decoding kernel, expose what the compiler can bound about storage, execution steps, ownership, external effects, disjoint writes, error handling and target compatibility. Distinguish static bounds, enforced runtime limits and observed peaks.</p>
+<p><strong>Test.</strong> Exercise exact and one-over limits, allocation failure, early return and cleanup failure. As features arrive, add cancellation and conflicting writes. Validate native output on both CPUs with equal workloads, comparable optimization and the same observable error semantics. Report latency, throughput, peak memory, code size and any unsupported guarantees separately.</p>
+<p>The long-term rationale is a hypothesis. As models become more capable, syntax assistance may matter less. Explicit obligations, reproducible failures and safe coordination could remain useful for stronger agents. Repeating the same evaluation across model generations is how to test that prediction.</p>
+<h2 id="8-the-experiment-that-should-decide-adoption">8. The experiment that should decide adoption</h2>
+<p>The <a href="phase-4d.html#first-blind-comparison">first native repair comparison</a> separates independent diagnosis from a supplied location or a supplied menu. The broader <a href="../PePoLa.html#validation">study design</a> still proposes <strong>72 fresh task families</strong> across <a href="../PePoLa.html#workloads">six domains</a>, including <strong>18 edit families</strong>. Neither that pilot nor independent confirmation is complete.</p>
+<h3 id="compare-five-workflows">Compare five workflows</h3>
+<div class="table" role="region" aria-label="Workflow / Language / Agent access" tabindex="0"><table role="table">
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader" scope="col">Workflow</th>
+<th role="columnheader" scope="col">Language</th>
+<th role="columnheader" scope="col">Agent access</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td role="cell" data-column="Workflow">A</td>
+<td role="cell" data-column="Language">PePoLa</td>
+<td role="cell" data-column="Agent access">Ordinary source editing, builds, diagnostics and tests</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Workflow">B</td>
+<td role="cell" data-column="Language">PePoLa</td>
+<td role="cell" data-column="Agent access">A plus compiler inspection, guarded previews and candidate comparison</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Workflow">C</td>
+<td role="cell" data-column="Language">Best supported alternative for the task</td>
+<td role="cell" data-column="Agent access">Ordinary source editing, builds, diagnostics and tests</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Workflow">D</td>
+<td role="cell" data-column="Language">Same alternative as C</td>
+<td role="cell" data-column="Agent access">Comparable semantic tooling, candidate evaluation and test feedback</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Workflow">E</td>
+<td role="cell" data-column="Language">Deterministic host on each applicable stack</td>
+<td role="cell" data-column="Agent access">No model. Same visible information, candidate supply, tests and limits, including the original as a control.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Compare B with A to measure the benefit of PePoLa assistance. Compare D with C to measure the same effect on the alternative. <strong>B versus D is the adoption comparison.</strong> For success rates, <code>(B − A) − (D − C)</code> measures the difference in assistance gains. It can be positive while D still wins. Compare B and D with their corresponding E under matched information. A selector with a supplied menu cannot stand in for an agent given only an issue.</p>
+<h3 id="protect-the-comparison">Protect the comparison</h3>
+<ol type="1">
+<li><strong>Use new problems.</strong> Cover bounded frame processing on the two computers, backend logic, infrastructure, application state, 3D and games. In each domain use three families each for generation, behavior prediction, debugging and edits that preserve existing behavior. Exclude the public score, scene, buffer and pilot tasks and their close variants.</li>
+<li><strong>Separate algorithmic kernels from applications.</strong> Validate equivalent bounded kernels first. Declare missing capabilities and report the resulting coverage gap. Reserve application claims for real persistence, concurrent requests, reversible operations, rendered output and playable interaction.</li>
+<li><strong>Freeze the rules.</strong> Before testing, specify models, versions, hardware, existing libraries, time, token and tool budgets, allowed retries, scoring and stopping criteria. Use independent calibration to define the weakest supported group. Use fresh sessions and randomized, counterbalanced task order.</li>
+<li><strong>Keep the judge independent.</strong> Freeze hidden examples, properties and disallowed behaviors before exposing the task. Include ties, no valid candidate, stale edits, incomplete checks, tests that miss the changed code and misleading public successes. Keep first attempts, final outcomes and failures.</li>
+<li><strong>Treat a task family as the unit of evidence.</strong> Reorderings and retries add observations within a family. Report paired uncertainty by family, model and skill. Publish inconclusive results. Reserve fresh families for a confirmatory study after choosing the workflow.</li>
+<li><strong>Evaluate maintainability.</strong> Hand the finished program to a different agent or reviewer for a follow-up change. Measure review time, new defects, context needed and recovery effort. Record the cost of missing libraries and integration work.</li>
+</ol>
+<h3 id="count-the-cost-of-solving-the-problem">Count the cost of solving the problem</h3>
+<p>A verified success is a frozen submission that satisfies the independent behavior and regression checks within the agreed budget. Define policy and resource requirements in advance. Report completion rate alongside cost.</p>
+<pre class="text"><code>cost per verified success =
+    total measured cost across all assigned tasks and attempts
+    / number of independently verified successes</code></pre>
+<p>Count failed work, locating the edit, constructing alternatives and tests, prompts, replies, tool output, model calls, compilation, execution, retries, debugging, review, escalation and human intervention. Define monetary rates in advance. Avoid charging twice for inference that already includes compute. Where pricing is unavailable, publish tokens, machine time, elapsed time and human minutes separately. With zero successes the ratio is undefined. Report the failure count.</p>
+<p>Also report first-attempt success, final success, error localization, wrong answers accepted, valid edits rejected, appropriate abstentions, p50 and p95 latency, timeouts and regression rates. Include sample sizes and the underlying counts. A faster average among only the successes can conceal abandoned tasks.</p>
+<h3 id="earlier-proposed-targets-and-their-status">Earlier proposed targets and their status</h3>
+<p>The earlier assessment floated the following numbers to illustrate possible adoption criteria. <strong>They have no measured basis as thresholds.</strong> They are retained for traceability. None is an achieved result, a forecast or an approved acceptance gate. Calibrate the actual thresholds to the workload and switching costs before the confirmatory trial.</p>
+<div class="table" role="region" aria-label="Metric / Illustrative target / Measurement required" tabindex="0"><table role="table">
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader" scope="col">Metric</th>
+<th role="columnheader" scope="col" style="text-align: right;">Illustrative target</th>
+<th role="columnheader" scope="col">Measurement required</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td role="cell" data-column="Metric">Tokens per verified success</td>
+<td role="cell" data-column="Illustrative target" style="text-align: right;">50% lower</td>
+<td role="cell" data-column="Measurement required">All prompt, response and tool tokens, including failures, divided by successes</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Metric">Autonomous completion</td>
+<td role="cell" data-column="Illustrative target" style="text-align: right;">20 percentage points higher</td>
+<td role="cell" data-column="Measurement required">Absolute difference in hidden-test success within budget</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Metric">Failed repair attempts</td>
+<td role="cell" data-column="Illustrative target" style="text-align: right;">50% fewer</td>
+<td role="cell" data-column="Measurement required">Failed attempts per assigned task with identical retry limits</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Metric">Context for local changes</td>
+<td role="cell" data-column="Illustrative target" style="text-align: right;">75% lower</td>
+<td role="cell" data-column="Measurement required">All task-specific context retrieved, including follow-up requests</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Metric">Silent regressions</td>
+<td role="cell" data-column="Illustrative target" style="text-align: right;">80% fewer</td>
+<td role="cell" data-column="Measurement required">Previously accepted changes that break independently checked behavior, with counts and denominators</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Metric">End-to-end development time</td>
+<td role="cell" data-column="Illustrative target" style="text-align: right;">2–5× speedup</td>
+<td role="cell" data-column="Measurement required">Baseline elapsed time divided by PePoLa elapsed time for comparable verified work</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Metric">Native performance</td>
+<td role="cell" data-column="Illustrative target" style="text-align: right;">Competitive with optimized Rust and C</td>
+<td role="cell" data-column="Measurement required">Predefined acceptable latency, throughput and memory differences for each workload</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Metric">Human intervention</td>
+<td role="cell" data-column="Illustrative target" style="text-align: right;">Substantially reduced</td>
+<td role="cell" data-column="Measurement required">Review minutes, manual corrections and escalations per verified task</td>
+</tr>
+</tbody>
+</table></div>
+<p>The earlier tenfold cost reduction was an illustration of a compelling outcome. There is no evidence that PePoLa achieves it or needs that exact margin. A smaller reliable gain may justify adoption for one component while failing to cover migration for an entire system.</p>
+<h3 id="decide-what-to-build-next">Decide what to build next</h3>
+<ul>
+<li><strong>Recommend a defined workload</strong> only if a fresh confirmation clears the <a href="../PePoLa.html#validation-a-decision-rule-that-can-fail">registered decision rule</a> for B versus D with acceptable regressions, supported deployment and a total cost that justifies switching.</li>
+<li><strong>Investigate the interface</strong> if assistance improves both languages similarly. Report the B versus D result independently. Test whether the same operations would be useful on established stacks.</li>
+<li><strong>Narrow the claim</strong> if benefits occur only for specific agents, kernels or curated candidate sets. State the population and operating conditions.</li>
+<li><strong>Withhold a general recommendation</strong> if independent correctness, safety or cost criteria fail, or if the comparison remains too imprecise. Do not expand the benchmark after inspecting results unless that procedure was agreed in advance.</li>
+</ul>
+<p>The <a href="phase-4d.html#first-blind-comparison">first comparison</a> follows this recommendation on a single bounded repair format. Its tasks are now public to the evaluators. Use new problems before making a wider claim.</p>
+<h2 id="reproduce-the-score-experiment">Reproduce the score experiment</h2>
+<p>The commands below use the project root, a POSIX shell and Python 3.11 or later. The <a href="../pepola">Mac launcher</a> builds the local compiler if needed. The experiment passes source through standard input and leaves the examples untouched. The output columns are test count, offered pair, PePoLa decision, Python decision and the selected PePoLa program's output for 125. A dash means no selection.</p>
+<pre class="sh"><code>./pepola --version
+python3 -B - &lt;&lt;&#39;PY&#39;
+from itertools import combinations
+import json
+from pathlib import Path
+import subprocess
+
+guide = Path(&quot;README.md&quot;).read_text(encoding=&quot;utf-8&quot;)
+example = &quot;module score\n&quot; + guide.split(&quot;module score\n&quot;, 1)[1].split(&quot;\n```&quot;, 1)[0] + &quot;\n&quot;
+cap = &quot;if(lt(points,100),points,100)&quot;
+fault = &quot;if(lt(points,100),points,99)&quot;
+broken = example.replace(cap, fault)
+choices = {
+    &quot;A&quot;: (&quot;points&quot;, lambda n: n),
+    &quot;B&quot;: (&quot;if(eq(points,101),100,points)&quot;, lambda n: 100 if n == 101 else n),
+    &quot;C&quot;: (cap, lambda n: min(n, 100)),
+}
+
+def invoke(source, *args):
+    p = subprocess.run([&quot;target/release/pepola&quot;, *args, &quot;--json&quot;], input=source,
+                       capture_output=True, text=True, timeout=10)
+    result = json.loads(p.stdout or p.stderr)
+    if p.returncode and result.get(&quot;code&quot;) != &quot;V002&quot;:
+        raise RuntimeError(result)
+    return result
+
+tests = [(19, 19), (100, 100), (101, 100)]
+for count in (3, 4):
+    if count == 4:
+        broken += &quot;fn test_far()-&gt;bool!{}=eq(main(125),100)\n&quot;
+        tests.append((125, 100))
+    for a, b in combinations(choices, 2):
+        passed = [k for k in (a, b) if all(choices[k][1](x) == y for x, y in tests)]
+        control = passed[0] if len(passed) == 1 else (&quot;tie&quot; if passed else &quot;none&quot;)
+        row = invoke(broken, &quot;choose&quot;, &quot;-&quot;, &quot;--path&quot;, &quot;[]&quot;, &quot;--before&quot;, fault,
+                     &quot;--candidate&quot;, choices[a][0], &quot;--candidate&quot;, choices[b][0])
+        if row[&quot;ok&quot;]:
+            selected = (a, b)[row[&quot;choice&quot;]]
+            value = invoke(row[&quot;source&quot;], &quot;run&quot;, &quot;-&quot;, &quot;125&quot;)[&quot;value&quot;]
+            if value != str(choices[selected][1](125)):
+                raise ValueError((selected, value))
+        else:
+            selected = {&quot;multiple candidates passed&quot;: &quot;tie&quot;,
+                        &quot;no covered candidate passed&quot;: &quot;none&quot;}[row[&quot;message&quot;]]
+            value = &quot;-&quot;
+        if selected != control:
+            raise ValueError((row, control))
+        print(count, a + b, selected, control, value)
+PY</code></pre>
+<p>Observed output on the verified 0.2.2 Mac compiler follows. The six decisions and selected values matched 0.2.1.</p>
+<pre class="text"><code>pepola 0.2.2 (K + modules)
+3 AB B B 125
+3 AC C C 100
+3 BC tie tie -
+4 AB none none -
+4 AC C C 100
+4 BC C C 100</code></pre>
+<p>For the saved model and compiler trials, run <code>python3 -B verification/agents.py</code> without <code>--collect</code>. Compare the JSON with <a href="../verification/results/agents.json">agents.json</a>. The <a href="verification.html#agent-usability">verification guide</a> describes the saved inputs. The hardware and timing tables above use recorded runs. This document review did not initiate new hardware trials, train a model or run a fresh agent benchmark.</p>
+<p class="source"><a href="../docs/agent-adoption.md">View Markdown source</a></p></article>
+</main>
+<footer class="wrap">
+<a href="../index.html"><img src="../brand/PePoLa/Web/favicon.svg" width="24" height="24" alt=""> PePoLa</a>
+<a href="../web/roadmap.html">Roadmap</a><a href="../web/agent-adoption.html">Adoption evidence</a>
+<a href="../web/verification.html">Verification</a>
+<a href="../web/website.html">Build the site</a>
+<a href="../web/contributing.html">Contributing</a>
+<a href="https://github.com/MohaMehrzad/PePoLa">GitHub</a>
+</footer>
+</body></html>

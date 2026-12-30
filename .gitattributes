@@ -1,0 +1,17 @@
+* text=auto eol=lf
+*.icns binary
+*.ico binary
+*.png binary
+*.vsix binary
+
+# Preserve verification records byte for byte, including original Windows line endings.
+verification/results/*.json -text
+verification/results/*.jsonl -text
+verification/results/windows-*.json whitespace=cr-at-eol
+
+# Review changes to the generator and Markdown first.
+/index.html linguist-generated=true
+/PePoLa.html linguist-generated=true
+/web/*.html linguist-generated=true
+/PePoLa-index.txt linguist-generated=true
+/PePoLa-observations.txt linguist-generated=true

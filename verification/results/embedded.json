@@ -1,0 +1,50 @@
+{
+  "zig": "0.15.2",
+  "unicorn": "2.1.4",
+  "pyelftools": "0.33",
+  "source_sha256": "eb72b6e686ab6f37725d42fd95663b37aa18239d42502ae6984ce5ebbe9d9a6b",
+  "generated_sha256": "395709804c3bde4df330c9c7514682c483ca7640d96efa355a270aa978330a05",
+  "clang": "Apple clang version 21.0.0 (clang-2100.5.3.3)",
+  "cortex-m4": {
+    "undefined_object_symbols": 0,
+    "source_id": "k-255-a6613b598080790b",
+    "flash_extent": 1220,
+    "flash_sha256": "8a026a8b83987765e7b514ba75d5aa35759d07fb56f850cc42f44fae780e7321",
+    "mailbox": 64,
+    "stack_reserved": 1024,
+    "overflow_check": "ld.lld: error: section '.trial' will not fit in region 'RAM': overflowed by 1 bytes",
+    "complete": 11276,
+    "exhausted": 11288,
+    "counts": [
+      70,
+      35,
+      11171
+    ],
+    "max_steps": 359,
+    "deepest_observed_stack_access": 104,
+    "invalid_reads": 0,
+    "verdict_sha256": "e35d4c6309f3dd0906463b9e298cc7ee11356346d1df5be9585be7046cacb56f",
+    "output_sha256": "bb52e48c4b7881095984c257d1721e5d1c11931336deaa37bd2f408d6915d496"
+  },
+  "rv32imac": {
+    "undefined_object_symbols": 0,
+    "source_id": "k-255-a6613b598080790b",
+    "flash_extent": 1280,
+    "flash_sha256": "7d3bf4e09513412a9c1823aebb42e2a200aa29247417e3704b3ff69d68a58f39",
+    "mailbox": 64,
+    "stack_reserved": 1024,
+    "overflow_check": "ld.lld: error: section '.trial' will not fit in region 'RAM': overflowed by 1 bytes",
+    "complete": 11276,
+    "exhausted": 11288,
+    "counts": [
+      70,
+      35,
+      11171
+    ],
+    "max_steps": 359,
+    "deepest_observed_stack_access": 96,
+    "invalid_reads": 0,
+    "verdict_sha256": "e35d4c6309f3dd0906463b9e298cc7ee11356346d1df5be9585be7046cacb56f",
+    "output_sha256": "bb52e48c4b7881095984c257d1721e5d1c11931336deaa37bd2f408d6915d496"
+  }
+}

@@ -1,0 +1,34 @@
+name: Bug report
+description: Show a program, command or page that gives an unexpected result.
+body:
+  - type: markdown
+    attributes:
+      value: "Remove private data. For sensitive reports, read SECURITY.md first."
+  - type: input
+    id: environment
+    attributes:
+      label: Version and environment
+      description: Include the commit or pepola --version, OS, CPU and browser if relevant.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Minimal reproduction
+      description: Include the smallest program, exact input and command, or the page and steps.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+      description: What should happen and why?
+    validations:
+      required: true
+  - type: textarea
+    id: observed
+    attributes:
+      label: Observed behavior
+      description: Include relevant JSON, exit status or a screenshot with personal details removed.
+    validations:
+      required: true
