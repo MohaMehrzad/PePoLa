@@ -17,6 +17,13 @@ def render(root, version):
     for name, values, hint in EXAMPLES:
         source = (root / f"examples/{name}.pep").read_text(encoding="utf-8")
         examples.append((name, escape(values), escape(hint), escape(source)))
+        if name == "buffer":
+            if source.count("write(v,i,n)") != 1:
+                raise ValueError("Review the buffer counterexample")
+            candidate = source.replace("write(v,i,n)", "write(v,i,38)")
+            examples.append(("buffer-38", escape(values),
+                             "The starting edit writes 38 at any valid index. Run with 1 7 and compare "
+                             "the result to 11. Add the missing test, then replace 38 with n in write(v,i,38).", escape(candidate)))
     choices = "".join(
         f'<option value="{name}" data-values="{values}" data-hint="{hint}" '
         f'data-source="{source}">{name}.pep</option>'
@@ -54,6 +61,8 @@ def render(root, version):
 <samp id="value"></samp><p id="detail">The interactive editor requires JavaScript and the WebAssembly build. You can also use the desktop CLI.</p>
 </div>
 <ul id="tests" hidden></ul>
+<button id="witness" hidden>Add test for main(1,7) = 11</button>
+<button id="repair" hidden>Use n instead of 38 and retest</button>
 <button id="error-location" hidden>Show error in source</button>
 <div id="trace" hidden>
 <div class="stepper"><button id="back" aria-label="Previous event">←</button>

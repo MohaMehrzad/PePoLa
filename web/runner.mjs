@@ -46,10 +46,17 @@ export function traceFiles(module, source, {events, reply}) {
     if (reply.source_id?.startsWith("k-")) {
       files.set(symbol, "-")
     } else if (files.size < 32) {
-      const info = execute(module, ["inspect", "-", "--entry", symbol, "--json"], source).reply
-      const known = info.ok && info.source_id === reply.source_id &&
-        (info.embedded || info.file === "-")
-      files.set(symbol, known ? info.file : null)
+      // A root slot identifies its file without serializing all unvisited paths.
+      try {
+        const args = ["inspect", "-", "--entry", symbol, "--path", "[]", "--json"]
+        const info = execute(module, args, source).reply
+        const known = info.ok && info.source_id === reply.source_id &&
+          (info.embedded || info.file === "-")
+        files.set(symbol, known ? info.file : null)
+      } catch {
+        // File lookup is optional. Keep the original trace without source selection.
+        files.set(symbol, null)
+      }
     }
   }
   return files

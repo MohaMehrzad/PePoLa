@@ -78,7 +78,14 @@ fn test_written()-&gt;bool!{}=eq(main(1,38),42)
 fn test_missed()-&gt;bool!{}=eq(main(3,38),6)
 fn test_copy()-&gt;bool!{}=let(xs,list(1,2),opt(updated(xs,1,9),false,ys,if(eq(xs,list(1,2)),eq(ys,list(1,9)),false)))
 fn test_view()-&gt;bool!{}=own(buf,list(42),borrow(buf,view,opt(at(view,0),false,n,eq(n,42))))
-">buffer.pep</option><option value="counter" data-values="-2 4" data-hint="Add the signed change, then increment the counter once more." data-source="module counter
+">buffer.pep</option><option value="buffer-38" data-values="1 7" data-hint="The starting edit writes 38 at any valid index. Run with 1 7 and compare the result to 11. Add the missing test, then replace 38 with n in write(v,i,38)." data-source="module buffer
+fn replace(i:u32,n:u32)-&gt;list(u32,3)!{}=own(buf,list(1,2,3),let(changed,edit(buf,v,write(v,i,38)),move(buf,next,freeze(next))))
+fn main(i:u32,n:u32)-&gt;u32!{}=let(xs,replace(i,n),fold(len(xs),j,total,0,opt(at(xs,j),total,item,add(total,item))))
+fn test_written()-&gt;bool!{}=eq(main(1,38),42)
+fn test_missed()-&gt;bool!{}=eq(main(3,38),6)
+fn test_copy()-&gt;bool!{}=let(xs,list(1,2),opt(updated(xs,1,9),false,ys,if(eq(xs,list(1,2)),eq(ys,list(1,9)),false)))
+fn test_view()-&gt;bool!{}=own(buf,list(42),borrow(buf,view,opt(at(view,0),false,n,eq(n,42))))
+">buffer-38.pep</option><option value="counter" data-values="-2 4" data-hint="Add the signed change, then increment the counter once more." data-source="module counter
 fn main(start:i32,delta:i32)-&gt;i32!{}=var(n,start,seq(set(n,add(n,delta)),set(n,add(n,i32(1))),n))
 fn test_steps()-&gt;bool!{}=eq(main(i32(42),i32(-1)),i32(42))
 fn test_negative()-&gt;bool!{}=eq(main(i32(-3),i32(1)),i32(-1))
@@ -114,6 +121,8 @@ fn test_wrap()-&gt;bool!{}=eq(wrap_add(u8(255),u8(1)),u8(0))
 <samp id="value"></samp><p id="detail">The interactive editor requires JavaScript and the WebAssembly build. You can also use the desktop CLI.</p>
 </div>
 <ul id="tests" hidden></ul>
+<button id="witness" hidden>Add test for main(1,7) = 11</button>
+<button id="repair" hidden>Use n instead of 38 and retest</button>
 <button id="error-location" hidden>Show error in source</button>
 <div id="trace" hidden>
 <div class="stepper"><button id="back" aria-label="Previous event">←</button>

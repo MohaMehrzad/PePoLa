@@ -1,5 +1,6 @@
 """Stage only the reviewed website, browser compiler and their public assets."""
 import argparse
+from base64 import b64encode
 from hashlib import sha256
 from html.parser import HTMLParser
 import json
@@ -9,7 +10,7 @@ import re
 import subprocess
 from urllib.parse import unquote, urlsplit
 
-from build import BRAND, GUIDES, REPO, ROOT, SITE
+from build import BRAND, GUIDES, REPO, ROOT, SITE, VERSION
 
 DOCUMENTS = {"index.html", "PePoLa.html", "web/play.html"}
 DOCUMENTS.update(f"web/{slug}.html" for slug, _ in GUIDES.values())
@@ -67,7 +68,7 @@ def allowed(name):
             (name.startswith("verification/results/") and suffix in (".json", ".jsonl")))
 
 
-def prepare():
+def prepare(portable=False):
     catalog = {}
     for line in (ROOT / MANIFEST).read_text("ascii").splitlines():
         digest, name = line.split("  ", 1)
@@ -128,6 +129,28 @@ def prepare():
         if not allowed(name):
             raise ValueError(f"Unexpected site asset: {name}")
         staged[name] = read(name)
+    if portable:
+        staged["README.md"] = f"""<a href="{REPO}"><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="{BRAND}/Logo/PePoLa-reversed.svg">
+  <img src="{BRAND}/Logo/PePoLa.svg" width="216" alt="PePoLa">
+</picture></a>
+
+# PePoLa {VERSION} · Offline website
+
+[Download the website and playground]({REPO}/archive/refs/heads/site-preview.zip)
+
+1. Extract the entire ZIP and open `index.html` in a current browser.
+2. Choose **Try PePoLa**. Change the input from `42` to `0` and press **Run**.
+3. To see a bug that passes every existing test, open **Try the failing edit** on the homepage.
+
+The browser runs the PePoLa compiler locally using WebAssembly. No installation or server is needed.
+Keep the files together. GitHub links and external sources need a network connection.
+
+This branch contains a generated snapshot. See [main]({REPO}/tree/main) for the source,
+[build instructions]({REPO}/blob/main/web/README.md) and [contribution guide]({REPO}/blob/main/CONTRIBUTING.md).
+The browser distribution includes [Rust library notices](web/rust-library.html) and [WASI notices](web/wasi-notices.txt).
+""".encode()
+        return staged
     pages = [SITE + ("" if p == "index.html" else p) for p in sorted(DOCUMENTS)]
     entries = "".join(f"<url><loc>{url}</loc></url>\n" for url in pages)
     staged["sitemap.xml"] = (f'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
@@ -135,17 +158,44 @@ def prepare():
     return staged
 
 
+def bundle(staged, wasm):
+    # Browsers restrict fetch and module imports from file URLs. Bundle only
+    # the pinned worker code. User source stays data in a worker message.
+    worker = staged["web/worker.mjs"].decode()
+    header = 'import {invoke, traceFiles} from "./runner.mjs"\n'
+    if not worker.startswith(header):
+        raise ValueError("Unexpected worker imports")
+    runner = re.sub(r"^export (?=function )", "", staged["web/runner.mjs"].decode(), flags=re.M)
+    script = '"use strict"\n' + runner + "\n" + worker[len(header):]
+    if re.search(r"^(?:import|export)\b", script, re.M):
+        raise ValueError("Portable worker must be self-contained")
+    data = {"wasm": b64encode(wasm).decode("ascii"), "worker": script}
+    staged["web/portable.js"] = ("globalThis.pepolaPortable = " + json.dumps(data) + "\n").encode()
+    page = staged["web/play.html"]
+    start = b'<script defer src="play.js"></script>'
+    if page.count(start) != 1:
+        raise ValueError("Playground script not found")
+    staged["web/play.html"] = page.replace(start, b'<script defer src="portable.js"></script>\n' + start)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True, help="New directory for Pages")
+    parser.add_argument("--portable", action="store_true", help="Open directly from disk without a server")
     args = parser.parse_args()
     if args.output.exists() or args.output.is_symlink():
         parser.error("Use a new output directory")
-    staged = prepare()
+    staged = prepare(args.portable)
     wasm = ROOT / "target/wasm32-wasip1/release/pepola.wasm"
-    if wasm.resolve() != wasm or not wasm.is_file() or wasm.read_bytes()[:8] != b"\0asm\1\0\0\0":
+    if wasm.resolve() != wasm or not wasm.is_file():
         parser.error("Build the wasm32-wasip1 release target first")
-    staged["web/pepola.wasm"] = wasm.read_bytes()
+    binary = wasm.read_bytes()
+    if binary[:8] != b"\0asm\1\0\0\0":
+        parser.error("Invalid WebAssembly compiler")
+    if args.portable:
+        bundle(staged, binary)
+    else:
+        staged["web/pepola.wasm"] = binary
     toolchain = subprocess.check_output(["rustc", "--print", "sysroot"], text=True).strip()
     notices = Path(toolchain) / "share/doc/rust"
     staged["web/rust-library.html"] = (notices / "COPYRIGHT-library.html").read_bytes()

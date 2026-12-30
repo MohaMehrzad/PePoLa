@@ -7,7 +7,7 @@
 
 [Run the language](README.md) · [Manual](LANGUAGE.md) · [Evidence](verification/README.md)
 
-**Phase 4D · Review before general resources.** The [0.2.2 baseline](HARDENING.md) covers Phases 4A–4C. The [adoption assessment](docs/agent-adoption.md) led to the [caller review companion](verification/README.md#review-an-edit-from-its-callers) and a focused comparison. Phase 5 has not started.
+**Phase 4D · Review before general resources.** The [0.2.2 baseline](HARDENING.md) covers Phases 4A–4C. The [adoption assessment](docs/agent-adoption.md) led to the [caller review companion](verification/README.md#review-an-edit-from-its-callers) and [three bounded studies](docs/phase-4d.md). Phase 5 has not started.
 
 PePoLa is a systems programming language for AI agents, from those that can make one constrained choice to those that can design a system. Keep one meaning for ordinary `.pep` source, adapt assistance to demonstrated ability and judge the result by correct changes that preserve behavior. Compilation, checking and execution stay independent of any model, training process or service.
 
@@ -42,7 +42,9 @@ The native targets are Apple silicon macOS and Intel x86-64 Windows. Both operat
 | P1 · Assistance | Which facts and how much help are worth their cost? | Compare compact context with full files. Measure discovery, retries, missing facts, escalation and a second agent’s follow-up. |
 | P1 · Adoption | Does PePoLa improve verified work? | Compare plain and assisted PePoLa with plain and equally assisted alternatives. Add a deterministic host without a model. Report failures and cost for each capability group and skill. |
 
-**Review before Phase 5.** Keep the [caller checks](verification/README.md#review-an-edit-from-its-callers) and the [bounded score proof](verification/README.md#check-the-full-score-contract). Revise how agents discover the relevant code. The [new diagnostic path](verification/README.md#start-with-a-symptom) works without a guessed location. Test its effect on fresh tasks. Defer grammar changes and any adoption recommendation. Review these [decisions and limits](docs/phase-4d.md#evidence-required-to-move-on) before starting general resources.
+**Two separate follow-ups.** A [short execution route](docs/phase-4d.md#execution-before-location) produced no repairs in 64 matched pairs. With an [already identified expression](docs/phase-4d.md#one-known-expression), the 7B respondent fixed four of 12 faults when asked for just the expression. None of the smaller respondents repaired a fault in that study. The host still supplied the location, rule and verification cases.
+
+**Review before Phase 5.** Keep the [caller checks](verification/README.md#review-an-edit-from-its-callers) and the [bounded score proof](verification/README.md#check-the-full-score-contract). Offer [short traces](verification/README.md#start-with-a-symptom) and [one-expression tasks](verification/README.md#request-one-expression) where applicable. Next, test whether enforcing a reply format improves verified decisions for small agents on new cases. Count incorrect but valid answers and charge the host’s work. Defer language syntax changes and any adoption recommendation. Review these [decisions and limits](docs/phase-4d.md#evidence-required-to-move-on) before general resources.
 
 ## What comes next
 

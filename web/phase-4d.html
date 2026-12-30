@@ -42,13 +42,13 @@ if (location.protocol === "https:" || location.protocol === "http:") {
 <a class="version" href="../web/hardening.html">v0.2.2</a>
 </div></header>
 <main class="wrap docs" id="main">
-<aside><nav aria-label="Documentation"><strong>Documentation</strong><a href="start.html">Get started</a><a href="language.html">Language manual</a><a href="agent-adoption.html">Adoption evidence</a><a aria-current="page" href="phase-4d.html">Phase 4D findings</a><a href="roadmap.html">Roadmap</a><a href="implementation.html">Toolchain &amp; ABI</a><a href="verification.html">Verification</a><a href="hardening.html">0.2.2 hardening</a><a href="icons.html">File icons</a><a href="editor.html">Editor integration</a><a href="website.html">Website build</a><a href="contributing.html">Contributing</a></nav>
-<nav class="outline" aria-label="On this page"><strong>On this page</strong><a href="#what-changes-first">What changes first</a><a href="#seven-design-rules">Seven design rules</a><a href="#one-language-at-five-levels-of-help">One language at five levels of help</a><a href="#three-engineering-trials">Three engineering trials</a><a href="#first-blind-comparison">First blind comparison</a><a href="#evidence-required-to-move-on">Evidence required to move on</a></nav></aside>
-<details class="mobile"><summary>Guides and sections</summary><nav aria-label="Documentation"><strong>Documentation</strong><a href="start.html">Get started</a><a href="language.html">Language manual</a><a href="agent-adoption.html">Adoption evidence</a><a aria-current="page" href="phase-4d.html">Phase 4D findings</a><a href="roadmap.html">Roadmap</a><a href="implementation.html">Toolchain &amp; ABI</a><a href="verification.html">Verification</a><a href="hardening.html">0.2.2 hardening</a><a href="icons.html">File icons</a><a href="editor.html">Editor integration</a><a href="website.html">Website build</a><a href="contributing.html">Contributing</a></nav>
-<nav class="outline" aria-label="On this page"><strong>On this page</strong><a href="#what-changes-first">What changes first</a><a href="#seven-design-rules">Seven design rules</a><a href="#one-language-at-five-levels-of-help">One language at five levels of help</a><a href="#three-engineering-trials">Three engineering trials</a><a href="#first-blind-comparison">First blind comparison</a><a href="#evidence-required-to-move-on">Evidence required to move on</a></nav></details>
+<aside><nav aria-label="Documentation"><strong>Documentation</strong><a href="start.html">Get started</a><a href="agents.html">Agent quick start</a><a href="language.html">Language manual</a><a href="agent-adoption.html">Adoption evidence</a><a aria-current="page" href="phase-4d.html">Phase 4D findings</a><a href="roadmap.html">Roadmap</a><a href="implementation.html">Toolchain &amp; ABI</a><a href="verification.html">Verification</a><a href="hardening.html">0.2.2 hardening</a><a href="icons.html">File icons</a><a href="editor.html">Editor integration</a><a href="website.html">Website build</a><a href="contributing.html">Contributing</a></nav>
+<nav class="outline" aria-label="On this page"><strong>On this page</strong><a href="#what-changes-first">What changes first</a><a href="#seven-design-rules">Seven design rules</a><a href="#one-language-at-five-levels-of-help">One language at five levels of help</a><a href="#three-engineering-trials">Three engineering trials</a><a href="#first-blind-comparison">First blind comparison</a><a href="#execution-before-location">Execution before location</a><a href="#one-known-expression">One known expression</a><a href="#evidence-required-to-move-on">Evidence required to move on</a></nav></aside>
+<details class="mobile"><summary>Guides and sections</summary><nav aria-label="Documentation"><strong>Documentation</strong><a href="start.html">Get started</a><a href="agents.html">Agent quick start</a><a href="language.html">Language manual</a><a href="agent-adoption.html">Adoption evidence</a><a aria-current="page" href="phase-4d.html">Phase 4D findings</a><a href="roadmap.html">Roadmap</a><a href="implementation.html">Toolchain &amp; ABI</a><a href="verification.html">Verification</a><a href="hardening.html">0.2.2 hardening</a><a href="icons.html">File icons</a><a href="editor.html">Editor integration</a><a href="website.html">Website build</a><a href="contributing.html">Contributing</a></nav>
+<nav class="outline" aria-label="On this page"><strong>On this page</strong><a href="#what-changes-first">What changes first</a><a href="#seven-design-rules">Seven design rules</a><a href="#one-language-at-five-levels-of-help">One language at five levels of help</a><a href="#three-engineering-trials">Three engineering trials</a><a href="#first-blind-comparison">First blind comparison</a><a href="#execution-before-location">Execution before location</a><a href="#one-known-expression">One known expression</a><a href="#evidence-required-to-move-on">Evidence required to move on</a></nav></details>
 <article><h1 id="phase-4d--ai-native-language-validation">Phase 4D · AI-native language validation</h1>
-<p><strong>Decision · Keep the caller checks and revise the help agents receive.</strong> None of four local respondents fixed a faulty PePoLa program from the issue alone. When given a location, the strongest local respondent fixed two of six faults with assistance. The evidence falls short of the goal for small agents.</p>
-<p><a href="#what-the-agents-actually-fixed">See the scores</a> · <a href="verification.html#start-with-a-symptom">Inspect a failure</a> · <a href="verification.html#review-an-edit-from-its-callers">Review a proposed edit</a> · <a href="#evidence-required-to-move-on">Read the decisions</a></p>
+<p><strong>Decision · Keep caller checks and offer one expression at a time.</strong> In the first comparison, none of four local respondents fixed a faulty PePoLa program from the issue alone. Execution routes did not produce a repair in a new study. On a separate task with a known location, the 7B respondent fixed four of 12 faults by returning only the expression. The smaller respondents made no repairs on that task.</p>
+<p><a href="#what-the-agents-actually-fixed">First comparison</a> · <a href="#execution-before-location">Execution before location</a> · <a href="#one-known-expression">One expression</a> · <a href="verification.html#start-with-a-symptom">Inspect a failure</a> · <a href="verification.html#review-an-edit-from-its-callers">Review a proposed edit</a> · <a href="#evidence-required-to-move-on">Read the decisions</a></p>
 <p><a href="language.html">PePoLa 0.2.2</a> remains the working language. The compiler, grammar and generated program runtime are unchanged. Phase 5 awaits review.</p>
 <p><a href="roadmap.html">Roadmap</a> · <a href="agent-adoption.html">Adoption evidence</a> · <a href="../PePoLa.html#validation">Study methods</a> · <a href="language.html#editing-with-an-agent">Current tools</a></p>
 <p><strong>Can an agent fix an unfamiliar native program, preserve its callers and show why the change is right?</strong> Start with the least capable agents we intend to support. Check whether help reduces their mistakes and total effort. Repeat on stronger agents to detect regressions and unnecessary constraints.</p>
@@ -453,6 +453,140 @@ if (location.protocol === "https:" || location.protocol === "http:") {
 </table></div>
 <p>Each row includes all eight issue assignments per arm, including failures. <strong>Cost per actual fix is undefined in both assisted arms.</strong> The two correct 0.5B keeps cost 5,689.5 tokens per correct decision across its B assignments. This exceeds the token screen even before considering the missing repairs. The weakest respondent missed every quality floor. A zero score on both stacks supplies no evidence for migration.</p>
 <p>The local <a href="verification.html#replay-the-phase-4d-comparison">replay instructions</a> identify the full report, per-skill counts, first and final answers, latency, load costs, tool streams by byte count and exact records. Work was blocked by respondent, so absolute timings may reflect run order. Human effort for problems, menus, testing, review and integration was not fully metered. Energy and equipment were not priced. No remote inference was used. A net cost advantage remains unknown.</p>
+<h2 id="execution-before-location">Execution before location</h2>
+<p><strong>A trace helped the 7B respondent name a helper on simple branches. It did not produce a repair.</strong> This second study used 16 new two-file programs on the Mac. Four local respondents each worked on the same 12 faults and four healthy controls twice, for 64 matched pairs and 128 sessions. The <a href="verification.html#start-with-a-symptom">short route</a> was the only extra context before the first answer. It showed calls and branch decisions for the first failing public example, or the first example when all passed. It supplied no blame label or proposed edit.</p>
+<p>Each cell reads <strong>without → with</strong> the route. Location and explanation count only the 12 faulty programs. An explanation needs the correct helper and its actual and required output on the call. A final decision counts an exact repair or an explicit correct <code>KEEP</code>. The menu is a different question.</p>
+<div class="table" role="region" aria-label="Respondent / Located /12 / Explained /12 / Repaired /12 / Kept /4 / Menu /16" tabindex="0"><table role="table">
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader" scope="col">Respondent</th>
+<th role="columnheader" scope="col">Located /12</th>
+<th role="columnheader" scope="col">Explained /12</th>
+<th role="columnheader" scope="col">Repaired /12</th>
+<th role="columnheader" scope="col">Kept /4</th>
+<th role="columnheader" scope="col">Menu /16</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td role="cell" data-column="Respondent">SmolLM2 135M</td>
+<td role="cell" data-column="Located /12">0 → 0</td>
+<td role="cell" data-column="Explained /12">0 → 0</td>
+<td role="cell" data-column="Repaired /12">0 → 0</td>
+<td role="cell" data-column="Kept /4">0 → 0</td>
+<td role="cell" data-column="Menu /16">0 → 0</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Respondent">Qwen Coder 0.5B</td>
+<td role="cell" data-column="Located /12">3 → 3</td>
+<td role="cell" data-column="Explained /12">0 → 0</td>
+<td role="cell" data-column="Repaired /12">0 → 0</td>
+<td role="cell" data-column="Kept /4">0 → 0</td>
+<td role="cell" data-column="Menu /16">2 → 1</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Respondent">Qwen Coder 1.5B</td>
+<td role="cell" data-column="Located /12">4 → 4</td>
+<td role="cell" data-column="Explained /12">0 → 0</td>
+<td role="cell" data-column="Repaired /12">0 → 0</td>
+<td role="cell" data-column="Kept /4">1 → 0</td>
+<td role="cell" data-column="Menu /16">2 → 3</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Respondent">Qwen Coder 7B, 4-bit</td>
+<td role="cell" data-column="Located /12">10 → 11</td>
+<td role="cell" data-column="Explained /12">2 → 4</td>
+<td role="cell" data-column="Repaired /12">0 → 0</td>
+<td role="cell" data-column="Kept /4">0 → 0</td>
+<td role="cell" data-column="Menu /16">4 → 7</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Where location improved.</strong> Three faulty dispatch programs run only one helper on the failing branch. The route and public outputs together expose both the location and the two numbers there. The 7B respondent went from 1/3 to 3/3 on these cases and from 9/9 to 8/9 on the remaining faults, which run two or three helpers. Across all respondents the multi-call result was 13/36 → 12/36. One extra correct name overall is weak evidence for a general improvement.</p>
+<p><strong>Where writing stopped.</strong> A proposed change had to be one line of the form <code>name=expression</code>. In each arm the agent could try once and revise once with public feedback. The first 64 answers without a route included 33 invalid replies and 31 abstentions. With the route there were 29 invalid and 35 abstentions. Final replies were 39 invalid in each arm, 24 → 25 abstentions and 1 → 0 correct keeps. The only changed final score was a lost keep on <code>thermostat</code>. No replacement reached compilation. This measures a failure to submit an edit under this protocol. It leaves the correctness of any intended expression unknown.</p>
+<p><strong>Controls and cost.</strong> The separate menu had nine valid replacements, four healthy originals and three faults with no adequate offer. Each bad menu had a candidate that passed all three public cases. A deterministic host that kept the sole survivor of those cases scored 11/16, with two ties and three false choices. The validation tables covered all 16 caller inputs and 64 inputs per helper. Native code and the interpreter agreed on the checked originals and alternatives.</p>
+<div class="table" role="region" aria-label="Across 64 sessions per arm / Without route / With route" tabindex="0"><table role="table">
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader" scope="col">Across 64 sessions per arm</th>
+<th role="columnheader" scope="col">Without route</th>
+<th role="columnheader" scope="col">With route</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td role="cell" data-column="Across 64 sessions per arm">Input + output tokens</td>
+<td role="cell" data-column="Without route">120,987</td>
+<td role="cell" data-column="With route">137,691</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Across 64 sessions per arm">Wall seconds including public probes</td>
+<td role="cell" data-column="Without route">147.744</td>
+<td role="cell" data-column="With route">163.517</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Across 64 sessions per arm">Public probe commands</td>
+<td role="cell" data-column="Without route">320</td>
+<td role="cell" data-column="With route">320</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Across 64 sessions per arm">Additional trace commands, estimated</td>
+<td role="cell" data-column="Without route">0</td>
+<td role="cell" data-column="With route">440</td>
+</tr>
+</tbody>
+</table></div>
+<p>The trace calls took 2.153 seconds in total. Each assignment had five fresh questions, 120 seconds, 4,096 tokens combined, 1,536 per prompt and up to 72 generated tokens per question. All 640 questions ran. Of those, 155 hit the generation cap, including 154 of 160 for 135M. Model loading, preflight and scoring were separate. Token and wall cost per actual fix are undefined. Neither small tier reached the registered floor of 12/16 final decisions, 8/12 repairs, 4/4 keeps and 6/12 jointly located, explained and repaired. Keep the route optional.</p>
+<p>The <a href="../verification/results/studies/routes.json">paired ledger</a> and <a href="verification.html#recount-the-follow-up-studies">recount</a> separate all questions and charge failed assignments. First exposure was balanced across respondents and task shapes. These small, related programs and one greedy answer per question limit generalization. The new results leave the first comparison unchanged.</p>
+<h2 id="one-known-expression">One known expression</h2>
+<p><strong>The 7B respondent made four real repairs when asked for the expression alone.</strong> The two smallest respondents made none. This third study asked whether the answer format matters after a host has already isolated the expression and specified the rule. The result is limited to that assistance.</p>
+<p>The host used <a href="verification.html#request-one-expression">fill.py</a> to describe an imported function, the visible inputs, result type, existing body and public rule. Each of 16 new programs has two unsigned inputs ranging from 0 to 4. Its caller directly invokes the imported helper. Eight results are unsigned and eight boolean. Each of four task families has three faulty programs and one healthy program.</p>
+<p>For each respondent every program appeared once with a named answer such as <code>cost=add(x,y)</code> and once with just <code>add(x,y)</code>. Both arms allowed explicit <code>KEEP</code> and <code>PASS</code>. The answer instruction and reminder of the function name change together. There was one fresh attempt, no feedback and no menu. First exposure was balanced within each respondent and task family. Each cell reads <strong>named → expression only</strong>.</p>
+<div class="table" role="region" aria-label="Respondent / Typed attempts on faults /12 / Exact repairs /12 / Correct keeps /4 / Correct decisions /16" tabindex="0"><table role="table">
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader" scope="col">Respondent</th>
+<th role="columnheader" scope="col">Typed attempts on faults /12</th>
+<th role="columnheader" scope="col">Exact repairs /12</th>
+<th role="columnheader" scope="col">Correct keeps /4</th>
+<th role="columnheader" scope="col">Correct decisions /16</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td role="cell" data-column="Respondent">SmolLM2 135M</td>
+<td role="cell" data-column="Typed attempts on faults /12">0 → 0</td>
+<td role="cell" data-column="Exact repairs /12">0 → 0</td>
+<td role="cell" data-column="Correct keeps /4">0 → 0</td>
+<td role="cell" data-column="Correct decisions /16">0 → 0</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Respondent">Qwen Coder 0.5B</td>
+<td role="cell" data-column="Typed attempts on faults /12">2 → 4</td>
+<td role="cell" data-column="Exact repairs /12">0 → 0</td>
+<td role="cell" data-column="Correct keeps /4">0 → 3</td>
+<td role="cell" data-column="Correct decisions /16">0 → 3</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Respondent">Qwen Coder 1.5B</td>
+<td role="cell" data-column="Typed attempts on faults /12">0 → 0</td>
+<td role="cell" data-column="Exact repairs /12">0 → 0</td>
+<td role="cell" data-column="Correct keeps /4">0 → 0</td>
+<td role="cell" data-column="Correct decisions /16">0 → 0</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Respondent">Qwen Coder 7B, 4-bit</td>
+<td role="cell" data-column="Typed attempts on faults /12">0 → 9</td>
+<td role="cell" data-column="Exact repairs /12">0 → 4</td>
+<td role="cell" data-column="Correct keeps /4">0 → 0</td>
+<td role="cell" data-column="Correct decisions /16">0 → 4</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>What changed.</strong> Across 64 matched pairs, the expression-only instruction won seven decisions, lost none and tied 57. The four exact repairs were <code>distance</code>, <code>level</code>, <code>budget</code> and <code>stair</code>. All 100 input pairs for those repairs agreed with independent arithmetic. The other three wins were correct keeps by 0.5B. It also called for keeping eight broken programs. Four typed responses copied a healthy original and earned no credit because the rule required an explicit keep. No admitted change damaged a healthy program.</p>
+<p><strong>What the checks caught.</strong> The defective <code>stair</code>, <code>step</code> and <code>budget</code> passed all three built-in tests but missed eight, eight and four inputs respectively. One expression per arm passed all the built-in tests and still failed the table. The interpreter and native builds at both optimization levels checked every one of the 19 typed expressions and 12 keep decisions. A separate replay recomputed all 128 decisions.</p>
+<p><strong>Limits and cost.</strong> The two conditions had 25 → 17 malformed replies and 36 → 19 abstentions. Of 128 generations, 30 hit the 72-token cap, all at 135M. No request exhausted the 30-second limit. The 640-token total per question included input and output. Across all four respondents the named arm used 14,646 tokens and 19.005 seconds. The expression-only arm used 14,809 tokens and 24.216 seconds, including the first host review in each case. Preparation and checking take time even when a model fails. Loading, additional native checks, replay and human authorship of rules were separate.</p>
+<p>Neither small tier reached the registered screen of 12/16 correct decisions, 8/12 repairs and 4/4 keeps. The <a href="../verification/results/studies/expressions.json">outcome ledger</a> and <a href="verification.html#recount-the-follow-up-studies">recount</a> give costs, abstentions and changed tasks per respondent. These were different tasks and prompts from the route study. Do not attribute a change across studies to a single intervention. This evidence supports offering the small task when a trusted host knows the location. It cannot show that an agent could independently find or specify that edit.</p>
 <h2 id="evidence-required-to-move-on">Evidence required to move on</h2>
 <div class="table" role="region" aria-label="Subject / Decision / Next test or boundary" tabindex="0"><table role="table">
 <thead role="rowgroup">
@@ -485,8 +619,8 @@ if (location.protocol === "https:" || location.protocol === "http:") {
 </tr>
 <tr role="row">
 <td role="cell" data-column="Subject">Assistance</td>
-<td role="cell" data-column="Decision"><strong>Revise.</strong></td>
-<td role="cell" data-column="Next test or boundary">Show execution evidence before demanding a location. Score discovery, selection, refusal, repair and explanation separately. Test whether small agents use the evidence and count host effort.</td>
+<td role="cell" data-column="Decision"><strong>Keep both tools optional.</strong></td>
+<td role="cell" data-column="Next test or boundary">Separate the cost of locating and specifying a change from writing it. Compare an explicit response grammar with unassisted answers on new tasks, preserving a way to keep or decline.</td>
 </tr>
 <tr role="row">
 <td role="cell" data-column="Subject">Adoption</td>
@@ -495,9 +629,9 @@ if (location.protocol === "https:" || location.protocol === "http:") {
 </tr>
 </tbody>
 </table></div>
-<p><strong>Changes after the freeze.</strong> The <a href="verification.html#start-with-a-symptom">diagnostic tool</a> now starts from a public symptom. On the same eight original programs, six traces exposed the mismatch and included the faulty stage. Each trace also included the other two helpers and <code>main</code>. The two correct programs passed their examples. This checks reachability and attribution only. The new tool was not part of the trial. The <a href="verification.html#check-the-full-score-contract">score proof</a> also came afterward. Neither changes a respondent score.</p>
-<p><strong>Compatibility and open work.</strong> The 0.2.2 compiler and runtime retain their original behavior and release identity. The <a href="verification.html#review-an-edit-from-its-callers">tool checks</a> run separately on Apple silicon and Intel Windows. The paired agent experiment ran on the Mac only. It did not exercise arbitrary source generation, application development, general resources, multithreading, unconstrained ecosystem tools, human experts, larger local checkpoints or frontier services.</p>
-<p><strong>Review this record before <a href="roadmap.html#what-comes-next">Phase 5</a>.</strong> The first comparison is complete. Ease of use for the weakest agents remains unproven. The next focused question is whether an agent given a real caller failure can use an execution trace to find, explain and safely repair the cause on a new task.</p>
+<p><strong>Changes after the first freeze.</strong> The <a href="verification.html#start-with-a-symptom">diagnostic tool</a> now starts from a public symptom. On the same eight original programs, six traces exposed the mismatch and included the faulty stage. Each trace also included the other two helpers and <code>main</code>. The two correct programs passed their examples. This checks reachability and attribution only. The new tool was absent from the first trial. The <a href="verification.html#check-the-full-score-contract">score proof</a> also came afterward. The original scores remain unchanged.</p>
+<p><strong>Compatibility and open work.</strong> The 0.2.2 compiler and runtime retain their original behavior and release identity. The <a href="verification.html#review-an-edit-from-its-callers">tool checks</a> run separately on Apple silicon and Intel Windows. All three agent studies ran on the Mac only. They did not exercise arbitrary source generation, application development, general resources, multithreading, unconstrained ecosystem tools, human experts, larger local checkpoints or frontier services.</p>
+<p><strong>Review this record before <a href="roadmap.html#what-comes-next">Phase 5</a>.</strong> Ease of use for the weakest agents remains unproven. The next question is whether restricting the form of an answer lets those agents express a correct decision or merely turns an invalid reply into valid but incorrect code. Retire all three studies’ tasks and close variants from blind testing.</p>
 <p class="source"><a href="../docs/phase-4d.md">View Markdown source</a></p></article>
 </main>
 <footer class="wrap">

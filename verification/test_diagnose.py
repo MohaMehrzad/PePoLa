@@ -48,9 +48,9 @@ class DiagnoseTests(unittest.TestCase):
     def focus(self, revision, symbol="cost", path=()):
         return dict(self.request, revision=revision, focus={"symbol": symbol, "path": list(path)})
 
-    def cli(self, data, expected):
+    def cli(self, data, expected, *flags):
         proc = subprocess.run(
-            [sys.executable, "-B", diagnose.__file__, self.path, "--tool", TOOL],
+            [sys.executable, "-B", diagnose.__file__, self.path, "--tool", TOOL, *flags],
             capture_output=True,
             input=data,
             check=False,
@@ -58,6 +58,47 @@ class DiagnoseTests(unittest.TestCase):
         )
         self.assertEqual(proc.returncode, expected, proc.stderr)
         return json.loads(proc.stdout)
+
+    def test_brief_route_is_the_illustrated_case_not_the_whole_suite(self):
+        before = edits.snapshot(self.path)
+        short = self.cli(edits.encoded(self.request), 1, "--brief")
+        normal = self.inspect()
+        for key in ("case", "status", "checked", "total", "revision", "source_id"):
+            self.assertEqual(short[key], normal[key])
+        self.assertEqual(short["route"], ["main[] chose argument 2", "main[2] called cost in rates.pep"])
+        self.assertEqual(short["omitted"], 0)
+        self.assertTrue({"functions", "calls", "sources", "trace"}.isdisjoint(short))
+        self.assertEqual(self.inspect(self.focus(short["revision"]))["slot"]["before"], "mul(x,2)")
+        self.assertEqual(edits.snapshot(self.path), before)
+
+    def test_brief_preserves_incomplete_and_trap_status(self):
+        self.write("main", "module app\nuse rates\nfn main(x:u32)->u32!{}=add(div(1,x),cost(x))\n")
+        brief = self.inspect(brief=True)
+        self.assertEqual((brief["status"], brief["route"], brief["omitted"]), ("trap", [], 0))
+        self.assertEqual(brief["case"]["trap"]["code"], "trap.divide_zero")
+        with self.assertRaises(edits.Unresolved):
+            self.inspect(dict(self.request, fuel=0), brief=True)
+        with self.assertRaises(edits.Invalid):
+            self.inspect(self.focus(brief["revision"]), brief=True)
+        with self.assertRaises(edits.Invalid):
+            self.inspect(brief=True, full=True)
+
+    def test_brief_reports_only_a_bounded_prefix(self):
+        for name in ("main.pep", "motion.pep"):
+            shutil.copyfile(ROOT / "examples/scene" / name, self.path / name)
+        request = public((["2", "0.5"], MOTION))
+        brief = self.cli(edits.encoded(request), 0, "--brief")
+        self.assertEqual(brief["status"], "samples_passed")
+        self.assertIn("simulate[4,1] called clamp_f32 in built-in std/math.pep", brief["route"])
+        self.assertEqual(len(brief["route"]), 12)
+        self.assertEqual(brief["omitted"], 4)
+        with patch.object(diagnose, "BRIEF_BYTES", 45):
+            sample = self.inspect(request, brief=True)
+        self.assertEqual(sample["route"], brief["route"][:1])
+        self.assertEqual(sample["omitted"], 15)
+        self.assertLessEqual(len(edits.encoded(sample["route"])), 45)
+        long_run = public((["500", "0.5"], MOTION))
+        self.assertEqual(self.cli(edits.encoded(long_run), 3, "--brief")["status"], "inconclusive")
 
     def test_issue_to_proposal(self):
         self.write("unreferenced", "module unreferenced\nfn unrelated()->u32!{}=44\n")
@@ -138,6 +179,9 @@ class DiagnoseTests(unittest.TestCase):
         self.write("left", "module left\nfn sum(x:u32)->u32!{}=add(x,1)\n")
         self.write("right", "module right\nfn sum(x:u32)->u32!{}=add(x,2)\n")
         r = self.inspect()
+        brief = self.inspect(brief=True)
+        self.assertIn("first[] called left::sum in left.pep", brief["route"])
+        self.assertIn("last[] called right::sum in right.pep", brief["route"])
         self.assertEqual(r["functions"]["left::sum"]["body"], "add(x,1)")
         self.assertEqual(r["functions"]["right::sum"]["body"], "add(x,2)")
         with self.assertRaisesRegex(edits.Invalid, "did not run"):

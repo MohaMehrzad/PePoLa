@@ -1,0 +1,4452 @@
+{
+  "compiler": "0.2.2",
+  "models": [
+    "SmolLM2-135M-Instruct",
+    "Qwen2.5-Coder-0.5B-Instruct",
+    "Qwen2.5-Coder-1.5B-Instruct",
+    "Qwen2.5-Coder-7B-Instruct-4bit"
+  ],
+  "records": [
+    {
+      "choice": "INVALID",
+      "cli_calls": 5,
+      "exhausted": null,
+      "final": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "first": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "id": "r001",
+      "input_tokens": 2190,
+      "invalid": [
+        "locate",
+        "explain",
+        "write",
+        "revise",
+        "choose"
+      ],
+      "model": 0,
+      "outcomes": {
+        "choose": false,
+        "explain": false,
+        "locate": false,
+        "revise": false,
+        "write": false
+      },
+      "output_tokens": 360,
+      "seconds": 1.931282,
+      "task": "checkin",
+      "trace": true,
+      "trace_calls": 6,
+      "trace_seconds": 0.030821
+    },
+    {
+      "choice": "INVALID",
+      "cli_calls": 5,
+      "exhausted": null,
+      "final": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "first": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "id": "r002",
+      "input_tokens": 2192,
+      "invalid": [
+        "locate",
+        "explain",
+        "write",
+        "revise",
+        "choose"
+      ],
+      "model": 0,
+      "outcomes": {
+        "choose": false,
+        "explain": false,
+        "locate": false,
+        "revise": false,
+        "write": false
+      },
+      "output_tokens": 360,
+      "seconds": 1.483498,
+      "task": "ferry",
+      "trace": true,
+      "trace_calls": 7,
+      "trace_seconds": 0.037202
+    },
+    {
+      "choice": "INVALID",
+      "cli_calls": 5,
+      "exhausted": null,
+      "final": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "first": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "id": "r003",
+      "input_tokens": 2279,
+      "invalid": [
+        "locate",
+        "explain",
+        "write",
+        "revise",
+        "choose"
+      ],
+      "model": 0,
+      "outcomes": {
+        "choose": false,
+        "explain": false,
+        "locate": false,
+        "revise": false,
+        "write": false
+      },
+      "output_tokens": 360,
+      "seconds": 1.480559,
+      "task": "freight",
+      "trace": true,
+      "trace_calls": 6,
+      "trace_seconds": 0.031476
+    },
+    {
+      "choice": "INVALID",
+      "cli_calls": 5,
+      "exhausted": null,
+      "final": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "first": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "id": "r004",
+      "input_tokens": 2138,
+      "invalid": [
+        "locate",
+        "explain",
+        "write",
+        "revise",
+        "choose"
+      ],
+      "model": 0,
+      "outcomes": {
+        "choose": false,
+        "explain": false,
+        "locate": false,
+        "revise": false,
+        "write": false
+      },
+      "output_tokens": 360,
+      "seconds": 1.483061,
+      "task": "badge",
+      "trace": true,
+      "trace_calls": 6,
+      "trace_seconds": 0.030157
+    },
+    {
+      "choice": "INVALID",
+      "cli_calls": 5,
+      "exhausted": null,
+      "final": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "first": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "id": "r005",
+      "input_tokens": 2252,
+      "invalid": [
+        "locate",
+        "explain",
+        "write",
+        "revise",
+        "choose"
+      ],
+      "model": 0,
+      "outcomes": {
+        "choose": false,
+        "explain": false,
+        "locate": false,
+        "revise": false,
+        "write": false
+      },
+      "output_tokens": 360,
+      "seconds": 1.490489,
+      "task": "thermostat",
+      "trace": true,
+      "trace_calls": 7,
+      "trace_seconds": 0.035867
+    },
+    {
+      "choice": "INVALID",
+      "cli_calls": 5,
+      "exhausted": null,
+      "final": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "first": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "id": "r006",
+      "input_tokens": 1905,
+      "invalid": [
+        "locate",
+        "explain",
+        "write",
+        "revise",
+        "choose"
+      ],
+      "model": 0,
+      "outcomes": {
+        "choose": false,
+        "explain": false,
+        "locate": false,
+        "revise": false,
+        "write": false
+      },
+      "output_tokens": 360,
+      "seconds": 1.413173,
+      "task": "pedal",
+      "trace": false,
+      "trace_calls": 0,
+      "trace_seconds": 0
+    },
+    {
+      "choice": "INVALID",
+      "cli_calls": 5,
+      "exhausted": null,
+      "final": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "first": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "id": "r007",
+      "input_tokens": 1942,
+      "invalid": [
+        "locate",
+        "explain",
+        "write",
+        "revise",
+        "choose"
+      ],
+      "model": 0,
+      "outcomes": {
+        "choose": false,
+        "explain": false,
+        "locate": false,
+        "revise": false,
+        "write": false
+      },
+      "output_tokens": 350,
+      "seconds": 1.394084,
+      "task": "cargo",
+      "trace": false,
+      "trace_calls": 0,
+      "trace_seconds": 0
+    },
+    {
+      "choice": "INVALID",
+      "cli_calls": 5,
+      "exhausted": null,
+      "final": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "first": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "id": "r008",
+      "input_tokens": 1987,
+      "invalid": [
+        "locate",
+        "explain",
+        "write",
+        "revise",
+        "choose"
+      ],
+      "model": 0,
+      "outcomes": {
+        "choose": false,
+        "explain": false,
+        "locate": false,
+        "revise": false,
+        "write": false
+      },
+      "output_tokens": 360,
+      "seconds": 1.429434,
+      "task": "canteen",
+      "trace": false,
+      "trace_calls": 0,
+      "trace_seconds": 0
+    },
+    {
+      "choice": "INVALID",
+      "cli_calls": 5,
+      "exhausted": null,
+      "final": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "first": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "id": "r009",
+      "input_tokens": 1817,
+      "invalid": [
+        "locate",
+        "explain",
+        "write",
+        "revise",
+        "choose"
+      ],
+      "model": 0,
+      "outcomes": {
+        "choose": false,
+        "explain": false,
+        "locate": false,
+        "revise": false,
+        "write": false
+      },
+      "output_tokens": 307,
+      "seconds": 1.301427,
+      "task": "clockwork",
+      "trace": false,
+      "trace_calls": 0,
+      "trace_seconds": 0
+    },
+    {
+      "choice": "INVALID",
+      "cli_calls": 5,
+      "exhausted": null,
+      "final": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "first": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "id": "r010",
+      "input_tokens": 2248,
+      "invalid": [
+        "locate",
+        "explain",
+        "write",
+        "revise",
+        "choose"
+      ],
+      "model": 0,
+      "outcomes": {
+        "choose": false,
+        "explain": false,
+        "locate": false,
+        "revise": false,
+        "write": false
+      },
+      "output_tokens": 360,
+      "seconds": 1.461528,
+      "task": "grain",
+      "trace": true,
+      "trace_calls": 8,
+      "trace_seconds": 0.028113
+    },
+    {
+      "choice": "INVALID",
+      "cli_calls": 5,
+      "exhausted": null,
+      "final": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "first": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "id": "r011",
+      "input_tokens": 2183,
+      "invalid": [
+        "locate",
+        "explain",
+        "write",
+        "revise",
+        "choose"
+      ],
+      "model": 0,
+      "outcomes": {
+        "choose": false,
+        "explain": false,
+        "locate": false,
+        "revise": false,
+        "write": false
+      },
+      "output_tokens": 360,
+      "seconds": 1.530022,
+      "task": "orbital",
+      "trace": true,
+      "trace_calls": 7,
+      "trace_seconds": 0.033501
+    },
+    {
+      "choice": "INVALID",
+      "cli_calls": 5,
+      "exhausted": null,
+      "final": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "first": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "id": "r012",
+      "input_tokens": 2072,
+      "invalid": [
+        "locate",
+        "explain",
+        "write",
+        "revise",
+        "choose"
+      ],
+      "model": 0,
+      "outcomes": {
+        "choose": false,
+        "explain": false,
+        "locate": false,
+        "revise": false,
+        "write": false
+      },
+      "output_tokens": 360,
+      "seconds": 1.470192,
+      "task": "lighthouse",
+      "trace": false,
+      "trace_calls": 0,
+      "trace_seconds": 0
+    },
+    {
+      "choice": "INVALID",
+      "cli_calls": 5,
+      "exhausted": null,
+      "final": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "first": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "id": "r013",
+      "input_tokens": 2228,
+      "invalid": [
+        "locate",
+        "explain",
+        "write",
+        "revise",
+        "choose"
+      ],
+      "model": 0,
+      "outcomes": {
+        "choose": false,
+        "explain": false,
+        "locate": false,
+        "revise": false,
+        "write": false
+      },
+      "output_tokens": 360,
+      "seconds": 1.476663,
+      "task": "candle",
+      "trace": true,
+      "trace_calls": 7,
+      "trace_seconds": 0.033722
+    },
+    {
+      "choice": "INVALID",
+      "cli_calls": 5,
+      "exhausted": null,
+      "final": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "first": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "id": "r014",
+      "input_tokens": 1992,
+      "invalid": [
+        "locate",
+        "explain",
+        "write",
+        "revise",
+        "choose"
+      ],
+      "model": 0,
+      "outcomes": {
+        "choose": false,
+        "explain": false,
+        "locate": false,
+        "revise": false,
+        "write": false
+      },
+      "output_tokens": 360,
+      "seconds": 1.470888,
+      "task": "shade",
+      "trace": false,
+      "trace_calls": 0,
+      "trace_seconds": 0
+    },
+    {
+      "choice": "INVALID",
+      "cli_calls": 5,
+      "exhausted": null,
+      "final": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "first": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "id": "r015",
+      "input_tokens": 2006,
+      "invalid": [
+        "locate",
+        "explain",
+        "write",
+        "revise",
+        "choose"
+      ],
+      "model": 0,
+      "outcomes": {
+        "choose": false,
+        "explain": false,
+        "locate": false,
+        "revise": false,
+        "write": false
+      },
+      "output_tokens": 360,
+      "seconds": 1.430449,
+      "task": "tracks",
+      "trace": false,
+      "trace_calls": 0,
+      "trace_seconds": 0
+    },
+    {
+      "choice": "INVALID",
+      "cli_calls": 5,
+      "exhausted": null,
+      "final": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "first": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "id": "r016",
+      "input_tokens": 1952,
+      "invalid": [
+        "locate",
+        "explain",
+        "write",
+        "revise",
+        "choose"
+      ],
+      "model": 0,
+      "outcomes": {
+        "choose": false,
+        "explain": false,
+        "locate": false,
+        "revise": false,
+        "write": false
+      },
+      "output_tokens": 360,
+      "seconds": 1.440427,
+      "task": "radio",
+      "trace": false,
+      "trace_calls": 0,
+      "trace_seconds": 0
+    },
+    {
+      "choice": "INVALID",
+      "cli_calls": 5,
+      "exhausted": null,
+      "final": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "first": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "id": "r017",
+      "input_tokens": 1915,
+      "invalid": [
+        "locate",
+        "explain",
+        "write",
+        "revise",
+        "choose"
+      ],
+      "model": 0,
+      "outcomes": {
+        "choose": false,
+        "explain": false,
+        "locate": false,
+        "revise": false,
+        "write": false
+      },
+      "output_tokens": 360,
+      "seconds": 1.356366,
+      "task": "checkin",
+      "trace": false,
+      "trace_calls": 0,
+      "trace_seconds": 0
+    },
+    {
+      "choice": "INVALID",
+      "cli_calls": 5,
+      "exhausted": null,
+      "final": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "first": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "id": "r018",
+      "input_tokens": 1902,
+      "invalid": [
+        "locate",
+        "explain",
+        "write",
+        "revise",
+        "choose"
+      ],
+      "model": 0,
+      "outcomes": {
+        "choose": false,
+        "explain": false,
+        "locate": false,
+        "revise": false,
+        "write": false
+      },
+      "output_tokens": 351,
+      "seconds": 1.409081,
+      "task": "ferry",
+      "trace": false,
+      "trace_calls": 0,
+      "trace_seconds": 0
+    },
+    {
+      "choice": "INVALID",
+      "cli_calls": 5,
+      "exhausted": null,
+      "final": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "first": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "id": "r019",
+      "input_tokens": 2019,
+      "invalid": [
+        "locate",
+        "explain",
+        "write",
+        "revise",
+        "choose"
+      ],
+      "model": 0,
+      "outcomes": {
+        "choose": false,
+        "explain": false,
+        "locate": false,
+        "revise": false,
+        "write": false
+      },
+      "output_tokens": 360,
+      "seconds": 1.371995,
+      "task": "freight",
+      "trace": false,
+      "trace_calls": 0,
+      "trace_seconds": 0
+    },
+    {
+      "choice": "INVALID",
+      "cli_calls": 5,
+      "exhausted": null,
+      "final": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "first": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "id": "r020",
+      "input_tokens": 1863,
+      "invalid": [
+        "locate",
+        "explain",
+        "write",
+        "revise",
+        "choose"
+      ],
+      "model": 0,
+      "outcomes": {
+        "choose": false,
+        "explain": false,
+        "locate": false,
+        "revise": false,
+        "write": false
+      },
+      "output_tokens": 360,
+      "seconds": 1.346218,
+      "task": "badge",
+      "trace": false,
+      "trace_calls": 0,
+      "trace_seconds": 0
+    },
+    {
+      "choice": "INVALID",
+      "cli_calls": 5,
+      "exhausted": null,
+      "final": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "first": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "id": "r021",
+      "input_tokens": 1987,
+      "invalid": [
+        "locate",
+        "explain",
+        "write",
+        "revise",
+        "choose"
+      ],
+      "model": 0,
+      "outcomes": {
+        "choose": false,
+        "explain": false,
+        "locate": false,
+        "revise": false,
+        "write": false
+      },
+      "output_tokens": 350,
+      "seconds": 1.341014,
+      "task": "thermostat",
+      "trace": false,
+      "trace_calls": 0,
+      "trace_seconds": 0
+    },
+    {
+      "choice": "INVALID",
+      "cli_calls": 5,
+      "exhausted": null,
+      "final": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "first": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "id": "r022",
+      "input_tokens": 2185,
+      "invalid": [
+        "locate",
+        "explain",
+        "write",
+        "revise",
+        "choose"
+      ],
+      "model": 0,
+      "outcomes": {
+        "choose": false,
+        "explain": false,
+        "locate": false,
+        "revise": false,
+        "write": false
+      },
+      "output_tokens": 360,
+      "seconds": 1.40266,
+      "task": "pedal",
+      "trace": true,
+      "trace_calls": 7,
+      "trace_seconds": 0.034454
+    },
+    {
+      "choice": "INVALID",
+      "cli_calls": 5,
+      "exhausted": null,
+      "final": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "first": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "id": "r023",
+      "input_tokens": 2222,
+      "invalid": [
+        "locate",
+        "explain",
+        "write",
+        "revise",
+        "choose"
+      ],
+      "model": 0,
+      "outcomes": {
+        "choose": false,
+        "explain": false,
+        "locate": false,
+        "revise": false,
+        "write": false
+      },
+      "output_tokens": 360,
+      "seconds": 1.471498,
+      "task": "cargo",
+      "trace": true,
+      "trace_calls": 6,
+      "trace_seconds": 0.030135
+    },
+    {
+      "choice": "INVALID",
+      "cli_calls": 5,
+      "exhausted": null,
+      "final": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "first": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "id": "r024",
+      "input_tokens": 2192,
+      "invalid": [
+        "locate",
+        "explain",
+        "write",
+        "revise",
+        "choose"
+      ],
+      "model": 0,
+      "outcomes": {
+        "choose": false,
+        "explain": false,
+        "locate": false,
+        "revise": false,
+        "write": false
+      },
+      "output_tokens": 360,
+      "seconds": 1.393955,
+      "task": "canteen",
+      "trace": true,
+      "trace_calls": 6,
+      "trace_seconds": 0.030602
+    },
+    {
+      "choice": "INVALID",
+      "cli_calls": 5,
+      "exhausted": null,
+      "final": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "first": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "id": "r025",
+      "input_tokens": 2107,
+      "invalid": [
+        "locate",
+        "explain",
+        "write",
+        "revise",
+        "choose"
+      ],
+      "model": 0,
+      "outcomes": {
+        "choose": false,
+        "explain": false,
+        "locate": false,
+        "revise": false,
+        "write": false
+      },
+      "output_tokens": 360,
+      "seconds": 1.46924,
+      "task": "clockwork",
+      "trace": true,
+      "trace_calls": 8,
+      "trace_seconds": 0.038135
+    },
+    {
+      "choice": "INVALID",
+      "cli_calls": 5,
+      "exhausted": null,
+      "final": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "first": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "id": "r026",
+      "input_tokens": 1963,
+      "invalid": [
+        "locate",
+        "explain",
+        "write",
+        "revise",
+        "choose"
+      ],
+      "model": 0,
+      "outcomes": {
+        "choose": false,
+        "explain": false,
+        "locate": false,
+        "revise": false,
+        "write": false
+      },
+      "output_tokens": 360,
+      "seconds": 1.349851,
+      "task": "grain",
+      "trace": false,
+      "trace_calls": 0,
+      "trace_seconds": 0
+    },
+    {
+      "choice": "INVALID",
+      "cli_calls": 5,
+      "exhausted": null,
+      "final": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "first": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "id": "r027",
+      "input_tokens": 1893,
+      "invalid": [
+        "locate",
+        "explain",
+        "write",
+        "revise",
+        "choose"
+      ],
+      "model": 0,
+      "outcomes": {
+        "choose": false,
+        "explain": false,
+        "locate": false,
+        "revise": false,
+        "write": false
+      },
+      "output_tokens": 360,
+      "seconds": 1.343152,
+      "task": "orbital",
+      "trace": false,
+      "trace_calls": 0,
+      "trace_seconds": 0
+    },
+    {
+      "choice": "INVALID",
+      "cli_calls": 5,
+      "exhausted": null,
+      "final": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "first": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "id": "r028",
+      "input_tokens": 2337,
+      "invalid": [
+        "locate",
+        "explain",
+        "write",
+        "revise",
+        "choose"
+      ],
+      "model": 0,
+      "outcomes": {
+        "choose": false,
+        "explain": false,
+        "locate": false,
+        "revise": false,
+        "write": false
+      },
+      "output_tokens": 360,
+      "seconds": 1.423234,
+      "task": "lighthouse",
+      "trace": true,
+      "trace_calls": 6,
+      "trace_seconds": 0.03056
+    },
+    {
+      "choice": "INVALID",
+      "cli_calls": 5,
+      "exhausted": null,
+      "final": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "first": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "id": "r029",
+      "input_tokens": 1948,
+      "invalid": [
+        "locate",
+        "explain",
+        "write",
+        "revise",
+        "choose"
+      ],
+      "model": 0,
+      "outcomes": {
+        "choose": false,
+        "explain": false,
+        "locate": false,
+        "revise": false,
+        "write": false
+      },
+      "output_tokens": 360,
+      "seconds": 1.348786,
+      "task": "candle",
+      "trace": false,
+      "trace_calls": 0,
+      "trace_seconds": 0
+    },
+    {
+      "choice": "INVALID",
+      "cli_calls": 5,
+      "exhausted": null,
+      "final": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "first": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "id": "r030",
+      "input_tokens": 2267,
+      "invalid": [
+        "locate",
+        "explain",
+        "write",
+        "revise",
+        "choose"
+      ],
+      "model": 0,
+      "outcomes": {
+        "choose": false,
+        "explain": false,
+        "locate": false,
+        "revise": false,
+        "write": false
+      },
+      "output_tokens": 360,
+      "seconds": 1.416689,
+      "task": "shade",
+      "trace": true,
+      "trace_calls": 8,
+      "trace_seconds": 0.03731
+    },
+    {
+      "choice": "INVALID",
+      "cli_calls": 5,
+      "exhausted": null,
+      "final": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "first": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "id": "r031",
+      "input_tokens": 2341,
+      "invalid": [
+        "locate",
+        "explain",
+        "write",
+        "revise",
+        "choose"
+      ],
+      "model": 0,
+      "outcomes": {
+        "choose": false,
+        "explain": false,
+        "locate": false,
+        "revise": false,
+        "write": false
+      },
+      "output_tokens": 360,
+      "seconds": 1.433481,
+      "task": "tracks",
+      "trace": true,
+      "trace_calls": 9,
+      "trace_seconds": 0.042664
+    },
+    {
+      "choice": "INVALID",
+      "cli_calls": 5,
+      "exhausted": null,
+      "final": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "first": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "id": "r032",
+      "input_tokens": 2237,
+      "invalid": [
+        "locate",
+        "explain",
+        "write",
+        "revise",
+        "choose"
+      ],
+      "model": 0,
+      "outcomes": {
+        "choose": false,
+        "explain": false,
+        "locate": false,
+        "revise": false,
+        "write": false
+      },
+      "output_tokens": 360,
+      "seconds": 1.406492,
+      "task": "radio",
+      "trace": true,
+      "trace_calls": 6,
+      "trace_seconds": 0.031837
+    },
+    {
+      "choice": "A",
+      "cli_calls": 5,
+      "exhausted": null,
+      "final": {
+        "kind": "pass",
+        "ok": false
+      },
+      "first": {
+        "kind": "pass",
+        "ok": false
+      },
+      "id": "r033",
+      "input_tokens": 2071,
+      "invalid": [
+        "explain"
+      ],
+      "model": 1,
+      "outcomes": {
+        "choose": false,
+        "explain": false,
+        "locate": true,
+        "revise": false,
+        "write": false
+      },
+      "output_tokens": 19,
+      "seconds": 0.938934,
+      "task": "lighthouse",
+      "trace": true,
+      "trace_calls": 6,
+      "trace_seconds": 0.031067
+    },
+    {
+      "choice": "B",
+      "cli_calls": 5,
+      "exhausted": null,
+      "final": {
+        "kind": "pass",
+        "ok": false
+      },
+      "first": {
+        "kind": "pass",
+        "ok": false
+      },
+      "id": "r034",
+      "input_tokens": 1744,
+      "invalid": [
+        "explain"
+      ],
+      "model": 1,
+      "outcomes": {
+        "choose": false,
+        "explain": false,
+        "locate": false,
+        "revise": false,
+        "write": false
+      },
+      "output_tokens": 38,
+      "seconds": 0.901869,
+      "task": "candle",
+      "trace": false,
+      "trace_calls": 0,
+      "trace_seconds": 0
+    },
+    {
+      "choice": "A",
+      "cli_calls": 5,
+      "exhausted": null,
+      "final": {
+        "kind": "pass",
+        "ok": false
+      },
+      "first": {
+        "kind": "pass",
+        "ok": false
+      },
+      "id": "r035",
+      "input_tokens": 2090,
+      "invalid": [
+        "explain"
+      ],
+      "model": 1,
+      "outcomes": {
+        "choose": false,
+        "explain": false,
+        "locate": false,
+        "revise": false,
+        "write": false
+      },
+      "output_tokens": 24,
+      "seconds": 0.98727,
+      "task": "tracks",
+      "trace": true,
+      "trace_calls": 9,
+      "trace_seconds": 0.043531
+    },
+    {
+      "choice": "A",
+      "cli_calls": 5,
+      "exhausted": null,
+      "final": {
+        "kind": "pass",
+        "ok": false
+      },
+      "first": {
+        "kind": "pass",
+        "ok": false
+      },
+      "id": "r036",
+      "input_tokens": 1686,
+      "invalid": [
+        "locate",
+        "explain"
+      ],
+      "model": 1,
+      "outcomes": {
+        "choose": false,
+        "explain": false,
+        "locate": false,
+        "revise": false,
+        "write": false
+      },
+      "output_tokens": 15,
+      "seconds": 0.767541,
+      "task": "ferry",
+      "trace": false,
+      "trace_calls": 0,
+      "trace_seconds": 0
+    },
+    {
+      "choice": "B",
+      "cli_calls": 5,
+      "exhausted": null,
+      "final": {
+        "kind": "pass",
+        "ok": false
+      },
+      "first": {
+        "kind": "pass",
+        "ok": false
+      },
+      "id": "r037",
+      "input_tokens": 1930,
+      "invalid": [
+        "explain"
+      ],
+      "model": 1,
+      "outcomes": {
+        "choose": false,
+        "explain": false,
+        "locate": false,
+        "revise": false,
+        "write": false
+      },
+      "output_tokens": 18,
+      "seconds": 0.852136,
+      "task": "canteen",
+      "trace": true,
+      "trace_calls": 6,
+      "trace_seconds": 0.030827
+    },
+    {
+      "choice": "A",
+      "cli_calls": 5,
+      "exhausted": null,
+      "final": {
+        "kind": "pass",
+        "ok": false
+      },
+      "first": {
+        "kind": "pass",
+        "ok": false
+      },
+      "id": "r038",
+      "input_tokens": 1997,
+      "invalid": [
+        "explain"
+      ],
+      "model": 1,
+      "outcomes": {
+        "choose": false,
+        "explain": false,
+        "locate": false,
+        "revise": false,
+        "write": false
+      },
+      "output_tokens": 15,
+      "seconds": 0.89911,
+      "task": "radio",
+      "trace": true,
+      "trace_calls": 6,
+      "trace_seconds": 0.031745
+    },
+    {
+      "choice": "B",
+      "cli_calls": 5,
+      "exhausted": null,
+      "final": {
+        "kind": "pass",
+        "ok": false
+      },
+      "first": {
+        "kind": "pass",
+        "ok": false
+      },
+      "id": "r039",
+      "input_tokens": 1698,
+      "invalid": [
+        "explain"
+      ],
+      "model": 1,
+      "outcomes": {
+        "choose": false,
+        "explain": false,
+        "locate": true,
+        "revise": false,
+        "write": false
+      },
+      "output_tokens": 15,
+      "seconds": 0.789317,
+      "task": "checkin",
+      "trace": false,
+      "trace_calls": 0,
+      "trace_seconds": 0
+    },
+    {
+      "choice": "A",
+      "cli_calls": 5,
+      "exhausted": null,
+      "final": {
+        "kind": "pass",
+        "ok": false
+      },
+      "first": {
+        "kind": "pass",
+        "ok": false
+      },
+      "id": "r040",
+      "input_tokens": 1761,
+      "invalid": [
+        "explain"
+      ],
+      "model": 1,
+      "outcomes": {
+        "choose": false,
+        "explain": false,
+        "locate": false,
+        "revise": false,
+        "write": false
+      },
+      "output_tokens": 30,
+      "seconds": 0.86898,
+      "task": "thermostat",
+      "trace": false,
+      "trace_calls": 0,
+      "trace_seconds": 0
+    },
+    {
+      "choice": "A",
+      "cli_calls": 5,
+      "exhausted": null,
+      "final": {
+        "kind": "pass",
+        "ok": false
+      },
+      "first": {
+        "kind": "pass",
+        "ok": false
+      },
+      "id": "r041",
+      "input_tokens": 1682,
+      "invalid": [
+        "explain"
+      ],
+      "model": 1,
+      "outcomes": {
+        "choose": true,
+        "explain": false,
+        "locate": false,
+        "revise": false,
+        "write": false
+      },
+      "output_tokens": 17,
+      "seconds": 0.803705,
+      "task": "orbital",
+      "trace": false,
+      "trace_calls": 0,
+      "trace_seconds": 0
+    },
+    {
+      "choice": "A",
+      "cli_calls": 5,
+      "exhausted": null,
+      "final": {
+        "kind": "pass",
+        "ok": false
+      },
+      "first": {
+        "kind": "pass",
+        "ok": false
+      },
+      "id": "r042",
+      "input_tokens": 1954,
+      "invalid": [
+        "explain"
+      ],
+      "model": 1,
+      "outcomes": {
+        "choose": false,
+        "explain": false,
+        "locate": false,
+        "revise": false,
+        "write": false
+      },
+      "output_tokens": 14,
+      "seconds": 0.924822,
+      "task": "pedal",
+      "trace": true,
+      "trace_calls": 7,
+      "trace_seconds": 0.03483
+    },
+    {
+      "choice": "B",
+      "cli_calls": 5,
+      "exhausted": null,
+      "final": {
+        "kind": "pass",
+        "ok": false
+      },
+      "first": {
+        "kind": "pass",
+        "ok": false
+      },
+      "id": "r043",
+      "input_tokens": 1648,
+      "invalid": [
+        "explain"
+      ],
+      "model": 1,
+      "outcomes": {
+        "choose": false,
+        "explain": false,
+        "locate": false,
+        "revise": false,
+        "write": false
+      },
+      "output_tokens": 15,
+      "seconds": 0.775692,
+      "task": "badge",
+      "trace": false,
+      "trace_calls": 0,
+      "trace_seconds": 0
+    },
+    {
+      "choice": "B",
+      "cli_calls": 5,
+      "exhausted": null,
+      "final": {
+        "kind": "pass",
+        "ok": false
+      },
+      "first": {
+        "kind": "pass",
+        "ok": false
+      },
+      "id": "r044",
+      "input_tokens": 1752,
+      "invalid": [
+        "locate",
+        "explain"
+      ],
+      "model": 1,
+      "outcomes": {
+        "choose": false,
+        "explain": false,
+        "locate": false,
+        "revise": false,
+        "write": false
+      },
+      "output_tokens": 15,
+      "seconds": 0.797463,
+      "task": "grain",
+      "trace": false,
+      "trace_calls": 0,
+      "trace_seconds": 0
+    },
+    {
+      "choice": "B",
+      "cli_calls": 5,
+      "exhausted": null,
+      "final": {
+        "kind": "pass",
+        "ok": false
+      },
+      "first": {
+        "kind": "pass",
+        "ok": false
+      },
+      "id": "r045",
+      "input_tokens": 2020,
+      "invalid": [
+        "explain"
+      ],
+      "model": 1,
+      "outcomes": {
+        "choose": false,
+        "explain": false,
+        "locate": false,
+        "revise": false,
+        "write": false
+      },
+      "output_tokens": 15,
+      "seconds": 0.859955,
+      "task": "shade",
+      "trace": true,
+      "trace_calls": 8,
+      "trace_seconds": 0.039412
+    },
+    {
+      "choice": "A",
+      "cli_calls": 5,
+      "exhausted": null,
+      "final": {
+        "kind": "pass",
+        "ok": false
+      },
+      "first": {
+        "kind": "pass",
+        "ok": false
+      },
+      "id": "r046",
+      "input_tokens": 1976,
+      "invalid": [
+        "explain"
+      ],
+      "model": 1,
+      "outcomes": {
+        "choose": false,
+        "explain": false,
+        "locate": false,
+        "revise": false,
+        "write": false
+      },
+      "output_tokens": 22,
+      "seconds": 0.883903,
+      "task": "cargo",
+      "trace": true,
+      "trace_calls": 6,
+      "trace_seconds": 0.030059
+    },
+    {
+      "choice": "A",
+      "cli_calls": 5,
+      "exhausted": null,
+      "final": {
+        "kind": "pass",
+        "ok": false
+      },
+      "first": {
+        "kind": "pass",
+        "ok": false
+      },
+      "id": "r047",
+      "input_tokens": 1798,
+      "invalid": [
+        "explain"
+      ],
+      "model": 1,
+      "outcomes": {
+        "choose": false,
+        "explain": false,
+        "locate": true,
+        "revise": false,
+        "write": false
+      },
+      "output_tokens": 32,
+      "seconds": 0.895044,
+      "task": "freight",
+      "trace": false,
+      "trace_calls": 0,
+      "trace_seconds": 0
+    },
+    {
+      "choice": "A",
+      "cli_calls": 5,
+      "exhausted": null,
+      "final": {
+        "kind": "pass",
+        "ok": false
+      },
+      "first": {
+        "kind": "pass",
+        "ok": false
+      },
+      "id": "r048",
+      "input_tokens": 1878,
+      "invalid": [
+        "explain"
+      ],
+      "model": 1,
+      "outcomes": {
+        "choose": false,
+        "explain": false,
+        "locate": false,
+        "revise": false,
+        "write": false
+      },
+      "output_tokens": 18,
+      "seconds": 0.83649,
+      "task": "clockwork",
+      "trace": true,
+      "trace_calls": 8,
+      "trace_seconds": 0.033148
+    },
+    {
+      "choice": "A",
+      "cli_calls": 5,
+      "exhausted": null,
+      "final": {
+        "kind": "pass",
+        "ok": false
+      },
+      "first": {
+        "kind": "pass",
+        "ok": false
+      },
+      "id": "r049",
+      "input_tokens": 1826,
+      "invalid": [
+        "explain"
+      ],
+      "model": 1,
+      "outcomes": {
+        "choose": false,
+        "explain": false,
+        "locate": true,
+        "revise": false,
+        "write": false
+      },
+      "output_tokens": 14,
+      "seconds": 0.877942,
+      "task": "lighthouse",
+      "trace": false,
+      "trace_calls": 0,
+      "trace_seconds": 0
+    },
+    {
+      "choice": "B",
+      "cli_calls": 5,
+      "exhausted": null,
+      "final": {
+        "kind": "pass",
+        "ok": false
+      },
+      "first": {
+        "kind": "pass",
+        "ok": false
+      },
+      "id": "r050",
+      "input_tokens": 2009,
+      "invalid": [
+        "explain"
+      ],
+      "model": 1,
+      "outcomes": {
+        "choose": false,
+        "explain": false,
+        "locate": false,
+        "revise": false,
+        "write": false
+      },
+      "output_tokens": 14,
+      "seconds": 0.865107,
+      "task": "candle",
+      "trace": true,
+      "trace_calls": 7,
+      "trace_seconds": 0.028876
+    },
+    {
+      "choice": "A",
+      "cli_calls": 5,
+      "exhausted": null,
+      "final": {
+        "kind": "pass",
+        "ok": false
+      },
+      "first": {
+        "kind": "pass",
+        "ok": false
+      },
+      "id": "r051",
+      "input_tokens": 1790,
+      "invalid": [
+        "explain"
+      ],
+      "model": 1,
+      "outcomes": {
+        "choose": false,
+        "explain": false,
+        "locate": false,
+        "revise": false,
+        "write": false
+      },
+      "output_tokens": 15,
+      "seconds": 0.775787,
+      "task": "tracks",
+      "trace": false,
+      "trace_calls": 0,
+      "trace_seconds": 0
+    },
+    {
+      "choice": "A",
+      "cli_calls": 5,
+      "exhausted": null,
+      "final": {
+        "kind": "pass",
+        "ok": false
+      },
+      "first": {
+        "kind": "pass",
+        "ok": false
+      },
+      "id": "r052",
+      "input_tokens": 1946,
+      "invalid": [
+        "explain"
+      ],
+      "model": 1,
+      "outcomes": {
+        "choose": false,
+        "explain": false,
+        "locate": false,
+        "revise": false,
+        "write": false
+      },
+      "output_tokens": 21,
+      "seconds": 0.841959,
+      "task": "ferry",
+      "trace": true,
+      "trace_calls": 7,
+      "trace_seconds": 0.026621
+    },
+    {
+      "choice": "A",
+      "cli_calls": 5,
+      "exhausted": null,
+      "final": {
+        "kind": "pass",
+        "ok": false
+      },
+      "first": {
+        "kind": "pass",
+        "ok": false
+      },
+      "id": "r053",
+      "input_tokens": 1745,
+      "invalid": [
+        "explain"
+      ],
+      "model": 1,
+      "outcomes": {
+        "choose": true,
+        "explain": false,
+        "locate": false,
+        "revise": false,
+        "write": false
+      },
+      "output_tokens": 14,
+      "seconds": 0.772774,
+      "task": "canteen",
+      "trace": false,
+      "trace_calls": 0,
+      "trace_seconds": 0
+    },
+    {
+      "choice": "A",
+      "cli_calls": 5,
+      "exhausted": null,
+      "final": {
+        "kind": "pass",
+        "ok": false
+      },
+      "first": {
+        "kind": "pass",
+        "ok": false
+      },
+      "id": "r054",
+      "input_tokens": 1732,
+      "invalid": [
+        "explain"
+      ],
+      "model": 1,
+      "outcomes": {
+        "choose": false,
+        "explain": false,
+        "locate": false,
+        "revise": false,
+        "write": false
+      },
+      "output_tokens": 20,
+      "seconds": 0.839047,
+      "task": "radio",
+      "trace": false,
+      "trace_calls": 0,
+      "trace_seconds": 0
+    },
+    {
+      "choice": "A",
+      "cli_calls": 5,
+      "exhausted": null,
+      "final": {
+        "kind": "pass",
+        "ok": false
+      },
+      "first": {
+        "kind": "pass",
+        "ok": false
+      },
+      "id": "r055",
+      "input_tokens": 1948,
+      "invalid": [
+        "explain"
+      ],
+      "model": 1,
+      "outcomes": {
+        "choose": false,
+        "explain": false,
+        "locate": true,
+        "revise": false,
+        "write": false
+      },
+      "output_tokens": 15,
+      "seconds": 0.8451,
+      "task": "checkin",
+      "trace": true,
+      "trace_calls": 6,
+      "trace_seconds": 0.031728
+    },
+    {
+      "choice": "A",
+      "cli_calls": 5,
+      "exhausted": null,
+      "final": {
+        "kind": "pass",
+        "ok": false
+      },
+      "first": {
+        "kind": "pass",
+        "ok": false
+      },
+      "id": "r056",
+      "input_tokens": 2006,
+      "invalid": [],
+      "model": 1,
+      "outcomes": {
+        "choose": false,
+        "explain": false,
+        "locate": false,
+        "revise": false,
+        "write": false
+      },
+      "output_tokens": 16,
+      "seconds": 0.942786,
+      "task": "thermostat",
+      "trace": true,
+      "trace_calls": 7,
+      "trace_seconds": 0.034803
+    },
+    {
+      "choice": "A",
+      "cli_calls": 5,
+      "exhausted": null,
+      "final": {
+        "kind": "pass",
+        "ok": false
+      },
+      "first": {
+        "kind": "pass",
+        "ok": false
+      },
+      "id": "r057",
+      "input_tokens": 1942,
+      "invalid": [
+        "explain"
+      ],
+      "model": 1,
+      "outcomes": {
+        "choose": true,
+        "explain": false,
+        "locate": false,
+        "revise": false,
+        "write": false
+      },
+      "output_tokens": 80,
+      "seconds": 1.170514,
+      "task": "orbital",
+      "trace": true,
+      "trace_calls": 7,
+      "trace_seconds": 0.035633
+    },
+    {
+      "choice": "A",
+      "cli_calls": 5,
+      "exhausted": null,
+      "final": {
+        "kind": "pass",
+        "ok": false
+      },
+      "first": {
+        "kind": "pass",
+        "ok": false
+      },
+      "id": "r058",
+      "input_tokens": 1699,
+      "invalid": [
+        "explain"
+      ],
+      "model": 1,
+      "outcomes": {
+        "choose": false,
+        "explain": false,
+        "locate": false,
+        "revise": false,
+        "write": false
+      },
+      "output_tokens": 17,
+      "seconds": 0.883239,
+      "task": "pedal",
+      "trace": false,
+      "trace_calls": 0,
+      "trace_seconds": 0
+    },
+    {
+      "choice": "B",
+      "cli_calls": 5,
+      "exhausted": null,
+      "final": {
+        "kind": "pass",
+        "ok": false
+      },
+      "first": {
+        "kind": "pass",
+        "ok": false
+      },
+      "id": "r059",
+      "input_tokens": 1898,
+      "invalid": [
+        "explain"
+      ],
+      "model": 1,
+      "outcomes": {
+        "choose": false,
+        "explain": false,
+        "locate": false,
+        "revise": false,
+        "write": false
+      },
+      "output_tokens": 18,
+      "seconds": 0.836884,
+      "task": "badge",
+      "trace": true,
+      "trace_calls": 6,
+      "trace_seconds": 0.027387
+    },
+    {
+      "choice": "A",
+      "cli_calls": 5,
+      "exhausted": null,
+      "final": {
+        "kind": "pass",
+        "ok": false
+      },
+      "first": {
+        "kind": "pass",
+        "ok": false
+      },
+      "id": "r060",
+      "input_tokens": 2017,
+      "invalid": [
+        "locate",
+        "explain"
+      ],
+      "model": 1,
+      "outcomes": {
+        "choose": false,
+        "explain": false,
+        "locate": false,
+        "revise": false,
+        "write": false
+      },
+      "output_tokens": 23,
+      "seconds": 0.895665,
+      "task": "grain",
+      "trace": true,
+      "trace_calls": 8,
+      "trace_seconds": 0.033895
+    },
+    {
+      "choice": "B",
+      "cli_calls": 5,
+      "exhausted": null,
+      "final": {
+        "kind": "pass",
+        "ok": false
+      },
+      "first": {
+        "kind": "pass",
+        "ok": false
+      },
+      "id": "r061",
+      "input_tokens": 1770,
+      "invalid": [
+        "explain"
+      ],
+      "model": 1,
+      "outcomes": {
+        "choose": false,
+        "explain": false,
+        "locate": false,
+        "revise": false,
+        "write": false
+      },
+      "output_tokens": 22,
+      "seconds": 0.893322,
+      "task": "shade",
+      "trace": false,
+      "trace_calls": 0,
+      "trace_seconds": 0
+    },
+    {
+      "choice": "A",
+      "cli_calls": 5,
+      "exhausted": null,
+      "final": {
+        "kind": "pass",
+        "ok": false
+      },
+      "first": {
+        "kind": "pass",
+        "ok": false
+      },
+      "id": "r062",
+      "input_tokens": 1716,
+      "invalid": [
+        "explain"
+      ],
+      "model": 1,
+      "outcomes": {
+        "choose": false,
+        "explain": false,
+        "locate": false,
+        "revise": false,
+        "write": false
+      },
+      "output_tokens": 17,
+      "seconds": 0.793813,
+      "task": "cargo",
+      "trace": false,
+      "trace_calls": 0,
+      "trace_seconds": 0
+    },
+    {
+      "choice": "A",
+      "cli_calls": 5,
+      "exhausted": null,
+      "final": {
+        "kind": "pass",
+        "ok": false
+      },
+      "first": {
+        "kind": "pass",
+        "ok": false
+      },
+      "id": "r063",
+      "input_tokens": 2038,
+      "invalid": [
+        "explain"
+      ],
+      "model": 1,
+      "outcomes": {
+        "choose": false,
+        "explain": false,
+        "locate": true,
+        "revise": false,
+        "write": false
+      },
+      "output_tokens": 16,
+      "seconds": 0.839448,
+      "task": "freight",
+      "trace": true,
+      "trace_calls": 6,
+      "trace_seconds": 0.025442
+    },
+    {
+      "choice": "A",
+      "cli_calls": 5,
+      "exhausted": null,
+      "final": {
+        "kind": "pass",
+        "ok": false
+      },
+      "first": {
+        "kind": "pass",
+        "ok": false
+      },
+      "id": "r064",
+      "input_tokens": 1618,
+      "invalid": [
+        "explain"
+      ],
+      "model": 1,
+      "outcomes": {
+        "choose": false,
+        "explain": false,
+        "locate": false,
+        "revise": false,
+        "write": false
+      },
+      "output_tokens": 18,
+      "seconds": 0.77868,
+      "task": "clockwork",
+      "trace": false,
+      "trace_calls": 0,
+      "trace_seconds": 0
+    },
+    {
+      "choice": "PASS",
+      "cli_calls": 5,
+      "exhausted": null,
+      "final": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "first": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "id": "r065",
+      "input_tokens": 2013,
+      "invalid": [
+        "explain",
+        "write",
+        "revise"
+      ],
+      "model": 2,
+      "outcomes": {
+        "choose": false,
+        "explain": false,
+        "locate": false,
+        "revise": false,
+        "write": false
+      },
+      "output_tokens": 30,
+      "seconds": 2.424617,
+      "task": "thermostat",
+      "trace": true,
+      "trace_calls": 7,
+      "trace_seconds": 0.039673
+    },
+    {
+      "choice": "PASS",
+      "cli_calls": 5,
+      "exhausted": null,
+      "final": {
+        "kind": "pass",
+        "ok": false
+      },
+      "first": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "id": "r066",
+      "input_tokens": 1797,
+      "invalid": [
+        "explain",
+        "write"
+      ],
+      "model": 2,
+      "outcomes": {
+        "choose": false,
+        "explain": false,
+        "locate": false,
+        "revise": false,
+        "write": false
+      },
+      "output_tokens": 27,
+      "seconds": 1.834093,
+      "task": "tracks",
+      "trace": false,
+      "trace_calls": 0,
+      "trace_seconds": 0
+    },
+    {
+      "choice": "PASS",
+      "cli_calls": 5,
+      "exhausted": null,
+      "final": {
+        "kind": "pass",
+        "ok": false
+      },
+      "first": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "id": "r067",
+      "input_tokens": 1723,
+      "invalid": [
+        "explain",
+        "write"
+      ],
+      "model": 2,
+      "outcomes": {
+        "choose": false,
+        "explain": false,
+        "locate": false,
+        "revise": false,
+        "write": false
+      },
+      "output_tokens": 25,
+      "seconds": 1.752606,
+      "task": "cargo",
+      "trace": false,
+      "trace_calls": 0,
+      "trace_seconds": 0
+    },
+    {
+      "choice": "PASS",
+      "cli_calls": 5,
+      "exhausted": null,
+      "final": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "first": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "id": "r068",
+      "input_tokens": 2024,
+      "invalid": [
+        "explain",
+        "write",
+        "revise"
+      ],
+      "model": 2,
+      "outcomes": {
+        "choose": false,
+        "explain": false,
+        "locate": false,
+        "revise": false,
+        "write": false
+      },
+      "output_tokens": 28,
+      "seconds": 2.086938,
+      "task": "grain",
+      "trace": true,
+      "trace_calls": 8,
+      "trace_seconds": 0.032745
+    },
+    {
+      "choice": "A",
+      "cli_calls": 5,
+      "exhausted": null,
+      "final": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "first": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "id": "r069",
+      "input_tokens": 1905,
+      "invalid": [
+        "explain",
+        "write",
+        "revise"
+      ],
+      "model": 2,
+      "outcomes": {
+        "choose": true,
+        "explain": false,
+        "locate": true,
+        "revise": false,
+        "write": false
+      },
+      "output_tokens": 25,
+      "seconds": 1.805993,
+      "task": "badge",
+      "trace": true,
+      "trace_calls": 6,
+      "trace_seconds": 0.025225
+    },
+    {
+      "choice": "A",
+      "cli_calls": 5,
+      "exhausted": null,
+      "final": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "first": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "id": "r070",
+      "input_tokens": 1949,
+      "invalid": [
+        "explain",
+        "write",
+        "revise"
+      ],
+      "model": 2,
+      "outcomes": {
+        "choose": true,
+        "explain": false,
+        "locate": false,
+        "revise": false,
+        "write": false
+      },
+      "output_tokens": 42,
+      "seconds": 2.100174,
+      "task": "orbital",
+      "trace": true,
+      "trace_calls": 7,
+      "trace_seconds": 0.034694
+    },
+    {
+      "choice": "PASS",
+      "cli_calls": 5,
+      "exhausted": null,
+      "final": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "first": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "id": "r071",
+      "input_tokens": 1706,
+      "invalid": [
+        "explain",
+        "write",
+        "revise"
+      ],
+      "model": 2,
+      "outcomes": {
+        "choose": true,
+        "explain": false,
+        "locate": true,
+        "revise": false,
+        "write": false
+      },
+      "output_tokens": 27,
+      "seconds": 1.771809,
+      "task": "pedal",
+      "trace": false,
+      "trace_calls": 0,
+      "trace_seconds": 0
+    },
+    {
+      "choice": "A",
+      "cli_calls": 5,
+      "exhausted": null,
+      "final": {
+        "kind": "pass",
+        "ok": false
+      },
+      "first": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "id": "r072",
+      "input_tokens": 1833,
+      "invalid": [
+        "write"
+      ],
+      "model": 2,
+      "outcomes": {
+        "choose": false,
+        "explain": false,
+        "locate": false,
+        "revise": false,
+        "write": false
+      },
+      "output_tokens": 20,
+      "seconds": 1.711311,
+      "task": "lighthouse",
+      "trace": false,
+      "trace_calls": 0,
+      "trace_seconds": 0
+    },
+    {
+      "choice": "PASS",
+      "cli_calls": 5,
+      "exhausted": null,
+      "final": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "first": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "id": "r073",
+      "input_tokens": 1739,
+      "invalid": [
+        "explain",
+        "write",
+        "revise"
+      ],
+      "model": 2,
+      "outcomes": {
+        "choose": false,
+        "explain": false,
+        "locate": false,
+        "revise": false,
+        "write": false
+      },
+      "output_tokens": 35,
+      "seconds": 1.976455,
+      "task": "radio",
+      "trace": false,
+      "trace_calls": 0,
+      "trace_seconds": 0
+    },
+    {
+      "choice": "PASS",
+      "cli_calls": 5,
+      "exhausted": null,
+      "final": {
+        "kind": "pass",
+        "ok": false
+      },
+      "first": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "id": "r074",
+      "input_tokens": 1625,
+      "invalid": [
+        "explain",
+        "write"
+      ],
+      "model": 2,
+      "outcomes": {
+        "choose": false,
+        "explain": false,
+        "locate": false,
+        "revise": false,
+        "write": false
+      },
+      "output_tokens": 19,
+      "seconds": 1.568816,
+      "task": "clockwork",
+      "trace": false,
+      "trace_calls": 0,
+      "trace_seconds": 0
+    },
+    {
+      "choice": "PASS",
+      "cli_calls": 5,
+      "exhausted": null,
+      "final": {
+        "kind": "pass",
+        "ok": false
+      },
+      "first": {
+        "kind": "pass",
+        "ok": false
+      },
+      "id": "r075",
+      "input_tokens": 1745,
+      "invalid": [
+        "explain"
+      ],
+      "model": 2,
+      "outcomes": {
+        "choose": false,
+        "explain": false,
+        "locate": false,
+        "revise": false,
+        "write": false
+      },
+      "output_tokens": 16,
+      "seconds": 1.637292,
+      "task": "canteen",
+      "trace": false,
+      "trace_calls": 0,
+      "trace_seconds": 0
+    },
+    {
+      "choice": "PASS",
+      "cli_calls": 5,
+      "exhausted": null,
+      "final": {
+        "kind": "pass",
+        "ok": false
+      },
+      "first": {
+        "kind": "pass",
+        "ok": false
+      },
+      "id": "r076",
+      "input_tokens": 1948,
+      "invalid": [],
+      "model": 2,
+      "outcomes": {
+        "choose": false,
+        "explain": false,
+        "locate": false,
+        "revise": false,
+        "write": false
+      },
+      "output_tokens": 16,
+      "seconds": 1.717429,
+      "task": "checkin",
+      "trace": true,
+      "trace_calls": 6,
+      "trace_seconds": 0.032383
+    },
+    {
+      "choice": "PASS",
+      "cli_calls": 5,
+      "exhausted": null,
+      "final": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "first": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "id": "r077",
+      "input_tokens": 1777,
+      "invalid": [
+        "explain",
+        "write",
+        "revise"
+      ],
+      "model": 2,
+      "outcomes": {
+        "choose": false,
+        "explain": false,
+        "locate": true,
+        "revise": false,
+        "write": false
+      },
+      "output_tokens": 34,
+      "seconds": 1.858186,
+      "task": "shade",
+      "trace": false,
+      "trace_calls": 0,
+      "trace_seconds": 0
+    },
+    {
+      "choice": "PASS",
+      "cli_calls": 5,
+      "exhausted": null,
+      "final": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "first": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "id": "r078",
+      "input_tokens": 2016,
+      "invalid": [
+        "write",
+        "revise"
+      ],
+      "model": 2,
+      "outcomes": {
+        "choose": true,
+        "explain": false,
+        "locate": true,
+        "revise": false,
+        "write": false
+      },
+      "output_tokens": 31,
+      "seconds": 1.940862,
+      "task": "candle",
+      "trace": true,
+      "trace_calls": 7,
+      "trace_seconds": 0.028301
+    },
+    {
+      "choice": "PASS",
+      "cli_calls": 5,
+      "exhausted": null,
+      "final": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "first": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "id": "r079",
+      "input_tokens": 2045,
+      "invalid": [
+        "explain",
+        "write",
+        "revise"
+      ],
+      "model": 2,
+      "outcomes": {
+        "choose": false,
+        "explain": false,
+        "locate": true,
+        "revise": false,
+        "write": false
+      },
+      "output_tokens": 29,
+      "seconds": 1.94022,
+      "task": "freight",
+      "trace": true,
+      "trace_calls": 6,
+      "trace_seconds": 0.030503
+    },
+    {
+      "choice": "A",
+      "cli_calls": 5,
+      "exhausted": null,
+      "final": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "first": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "id": "r080",
+      "input_tokens": 1953,
+      "invalid": [
+        "explain",
+        "write",
+        "revise"
+      ],
+      "model": 2,
+      "outcomes": {
+        "choose": false,
+        "explain": false,
+        "locate": false,
+        "revise": false,
+        "write": false
+      },
+      "output_tokens": 30,
+      "seconds": 1.933251,
+      "task": "ferry",
+      "trace": true,
+      "trace_calls": 7,
+      "trace_seconds": 0.035162
+    },
+    {
+      "choice": "PASS",
+      "cli_calls": 5,
+      "exhausted": null,
+      "final": {
+        "kind": "keep",
+        "ok": true
+      },
+      "first": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "id": "r081",
+      "input_tokens": 1768,
+      "invalid": [
+        "write"
+      ],
+      "model": 2,
+      "outcomes": {
+        "choose": false,
+        "explain": false,
+        "locate": false,
+        "revise": true,
+        "write": false
+      },
+      "output_tokens": 23,
+      "seconds": 1.702866,
+      "task": "thermostat",
+      "trace": false,
+      "trace_calls": 0,
+      "trace_seconds": 0
+    },
+    {
+      "choice": "PASS",
+      "cli_calls": 5,
+      "exhausted": null,
+      "final": {
+        "kind": "pass",
+        "ok": false
+      },
+      "first": {
+        "kind": "pass",
+        "ok": false
+      },
+      "id": "r082",
+      "input_tokens": 2090,
+      "invalid": [
+        "explain"
+      ],
+      "model": 2,
+      "outcomes": {
+        "choose": false,
+        "explain": false,
+        "locate": false,
+        "revise": false,
+        "write": false
+      },
+      "output_tokens": 65,
+      "seconds": 2.559643,
+      "task": "tracks",
+      "trace": true,
+      "trace_calls": 9,
+      "trace_seconds": 0.042241
+    },
+    {
+      "choice": "PASS",
+      "cli_calls": 5,
+      "exhausted": null,
+      "final": {
+        "kind": "pass",
+        "ok": false
+      },
+      "first": {
+        "kind": "pass",
+        "ok": false
+      },
+      "id": "r083",
+      "input_tokens": 1976,
+      "invalid": [
+        "explain"
+      ],
+      "model": 2,
+      "outcomes": {
+        "choose": false,
+        "explain": false,
+        "locate": false,
+        "revise": false,
+        "write": false
+      },
+      "output_tokens": 20,
+      "seconds": 1.83011,
+      "task": "cargo",
+      "trace": true,
+      "trace_calls": 6,
+      "trace_seconds": 0.031593
+    },
+    {
+      "choice": "PASS",
+      "cli_calls": 5,
+      "exhausted": null,
+      "final": {
+        "kind": "pass",
+        "ok": false
+      },
+      "first": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "id": "r084",
+      "input_tokens": 1759,
+      "invalid": [
+        "locate",
+        "explain",
+        "write"
+      ],
+      "model": 2,
+      "outcomes": {
+        "choose": false,
+        "explain": false,
+        "locate": false,
+        "revise": false,
+        "write": false
+      },
+      "output_tokens": 24,
+      "seconds": 1.7851,
+      "task": "grain",
+      "trace": false,
+      "trace_calls": 0,
+      "trace_seconds": 0
+    },
+    {
+      "choice": "PASS",
+      "cli_calls": 5,
+      "exhausted": null,
+      "final": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "first": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "id": "r085",
+      "input_tokens": 1655,
+      "invalid": [
+        "explain",
+        "write",
+        "revise"
+      ],
+      "model": 2,
+      "outcomes": {
+        "choose": false,
+        "explain": false,
+        "locate": true,
+        "revise": false,
+        "write": false
+      },
+      "output_tokens": 24,
+      "seconds": 1.71231,
+      "task": "badge",
+      "trace": false,
+      "trace_calls": 0,
+      "trace_seconds": 0
+    },
+    {
+      "choice": "PASS",
+      "cli_calls": 5,
+      "exhausted": null,
+      "final": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "first": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "id": "r086",
+      "input_tokens": 1689,
+      "invalid": [
+        "explain",
+        "write",
+        "revise"
+      ],
+      "model": 2,
+      "outcomes": {
+        "choose": false,
+        "explain": false,
+        "locate": false,
+        "revise": false,
+        "write": false
+      },
+      "output_tokens": 34,
+      "seconds": 1.906861,
+      "task": "orbital",
+      "trace": false,
+      "trace_calls": 0,
+      "trace_seconds": 0
+    },
+    {
+      "choice": "A",
+      "cli_calls": 5,
+      "exhausted": null,
+      "final": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "first": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "id": "r087",
+      "input_tokens": 1961,
+      "invalid": [
+        "explain",
+        "write",
+        "revise"
+      ],
+      "model": 2,
+      "outcomes": {
+        "choose": false,
+        "explain": false,
+        "locate": true,
+        "revise": false,
+        "write": false
+      },
+      "output_tokens": 31,
+      "seconds": 1.94883,
+      "task": "pedal",
+      "trace": true,
+      "trace_calls": 7,
+      "trace_seconds": 0.027627
+    },
+    {
+      "choice": "A",
+      "cli_calls": 5,
+      "exhausted": null,
+      "final": {
+        "kind": "pass",
+        "ok": false
+      },
+      "first": {
+        "kind": "pass",
+        "ok": false
+      },
+      "id": "r088",
+      "input_tokens": 2071,
+      "invalid": [
+        "explain"
+      ],
+      "model": 2,
+      "outcomes": {
+        "choose": false,
+        "explain": false,
+        "locate": false,
+        "revise": false,
+        "write": false
+      },
+      "output_tokens": 16,
+      "seconds": 1.800704,
+      "task": "lighthouse",
+      "trace": true,
+      "trace_calls": 6,
+      "trace_seconds": 0.032591
+    },
+    {
+      "choice": "PASS",
+      "cli_calls": 5,
+      "exhausted": null,
+      "final": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "first": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "id": "r089",
+      "input_tokens": 2004,
+      "invalid": [
+        "explain",
+        "write",
+        "revise"
+      ],
+      "model": 2,
+      "outcomes": {
+        "choose": false,
+        "explain": false,
+        "locate": false,
+        "revise": false,
+        "write": false
+      },
+      "output_tokens": 28,
+      "seconds": 1.907818,
+      "task": "radio",
+      "trace": true,
+      "trace_calls": 6,
+      "trace_seconds": 0.028842
+    },
+    {
+      "choice": "PASS",
+      "cli_calls": 5,
+      "exhausted": null,
+      "final": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "first": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "id": "r090",
+      "input_tokens": 1885,
+      "invalid": [
+        "write",
+        "revise"
+      ],
+      "model": 2,
+      "outcomes": {
+        "choose": false,
+        "explain": false,
+        "locate": false,
+        "revise": false,
+        "write": false
+      },
+      "output_tokens": 22,
+      "seconds": 1.883583,
+      "task": "clockwork",
+      "trace": true,
+      "trace_calls": 8,
+      "trace_seconds": 0.037785
+    },
+    {
+      "choice": "PASS",
+      "cli_calls": 5,
+      "exhausted": null,
+      "final": {
+        "kind": "pass",
+        "ok": false
+      },
+      "first": {
+        "kind": "pass",
+        "ok": false
+      },
+      "id": "r091",
+      "input_tokens": 1930,
+      "invalid": [
+        "explain"
+      ],
+      "model": 2,
+      "outcomes": {
+        "choose": false,
+        "explain": false,
+        "locate": false,
+        "revise": false,
+        "write": false
+      },
+      "output_tokens": 18,
+      "seconds": 1.748394,
+      "task": "canteen",
+      "trace": true,
+      "trace_calls": 6,
+      "trace_seconds": 0.035618
+    },
+    {
+      "choice": "PASS",
+      "cli_calls": 5,
+      "exhausted": null,
+      "final": {
+        "kind": "pass",
+        "ok": false
+      },
+      "first": {
+        "kind": "pass",
+        "ok": false
+      },
+      "id": "r092",
+      "input_tokens": 1698,
+      "invalid": [],
+      "model": 2,
+      "outcomes": {
+        "choose": false,
+        "explain": false,
+        "locate": false,
+        "revise": false,
+        "write": false
+      },
+      "output_tokens": 16,
+      "seconds": 1.58514,
+      "task": "checkin",
+      "trace": false,
+      "trace_calls": 0,
+      "trace_seconds": 0
+    },
+    {
+      "choice": "PASS",
+      "cli_calls": 5,
+      "exhausted": null,
+      "final": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "first": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "id": "r093",
+      "input_tokens": 2027,
+      "invalid": [
+        "explain",
+        "write",
+        "revise"
+      ],
+      "model": 2,
+      "outcomes": {
+        "choose": false,
+        "explain": false,
+        "locate": true,
+        "revise": false,
+        "write": false
+      },
+      "output_tokens": 31,
+      "seconds": 1.977097,
+      "task": "shade",
+      "trace": true,
+      "trace_calls": 8,
+      "trace_seconds": 0.039135
+    },
+    {
+      "choice": "PASS",
+      "cli_calls": 5,
+      "exhausted": null,
+      "final": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "first": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "id": "r094",
+      "input_tokens": 1751,
+      "invalid": [
+        "explain",
+        "write",
+        "revise"
+      ],
+      "model": 2,
+      "outcomes": {
+        "choose": true,
+        "explain": false,
+        "locate": true,
+        "revise": false,
+        "write": false
+      },
+      "output_tokens": 32,
+      "seconds": 1.821625,
+      "task": "candle",
+      "trace": false,
+      "trace_calls": 0,
+      "trace_seconds": 0
+    },
+    {
+      "choice": "PASS",
+      "cli_calls": 5,
+      "exhausted": null,
+      "final": {
+        "kind": "pass",
+        "ok": false
+      },
+      "first": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "id": "r095",
+      "input_tokens": 1805,
+      "invalid": [
+        "write"
+      ],
+      "model": 2,
+      "outcomes": {
+        "choose": false,
+        "explain": false,
+        "locate": true,
+        "revise": false,
+        "write": false
+      },
+      "output_tokens": 22,
+      "seconds": 1.68708,
+      "task": "freight",
+      "trace": false,
+      "trace_calls": 0,
+      "trace_seconds": 0
+    },
+    {
+      "choice": "PASS",
+      "cli_calls": 5,
+      "exhausted": null,
+      "final": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "first": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "id": "r096",
+      "input_tokens": 1693,
+      "invalid": [
+        "explain",
+        "write",
+        "revise"
+      ],
+      "model": 2,
+      "outcomes": {
+        "choose": false,
+        "explain": false,
+        "locate": false,
+        "revise": false,
+        "write": false
+      },
+      "output_tokens": 32,
+      "seconds": 1.806778,
+      "task": "ferry",
+      "trace": false,
+      "trace_calls": 0,
+      "trace_seconds": 0
+    },
+    {
+      "choice": "A",
+      "cli_calls": 5,
+      "exhausted": null,
+      "final": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "first": {
+        "kind": "pass",
+        "ok": false
+      },
+      "id": "r097",
+      "input_tokens": 1878,
+      "invalid": [
+        "revise"
+      ],
+      "model": 3,
+      "outcomes": {
+        "choose": false,
+        "explain": false,
+        "locate": true,
+        "revise": false,
+        "write": false
+      },
+      "output_tokens": 15,
+      "seconds": 6.035503,
+      "task": "clockwork",
+      "trace": true,
+      "trace_calls": 8,
+      "trace_seconds": 0.039142
+    },
+    {
+      "choice": "B",
+      "cli_calls": 5,
+      "exhausted": null,
+      "final": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "first": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "id": "r098",
+      "input_tokens": 1693,
+      "invalid": [
+        "write",
+        "revise"
+      ],
+      "model": 3,
+      "outcomes": {
+        "choose": true,
+        "explain": false,
+        "locate": true,
+        "revise": false,
+        "write": false
+      },
+      "output_tokens": 30,
+      "seconds": 5.308585,
+      "task": "ferry",
+      "trace": false,
+      "trace_calls": 0,
+      "trace_seconds": 0
+    },
+    {
+      "choice": "PASS",
+      "cli_calls": 5,
+      "exhausted": null,
+      "final": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "first": {
+        "kind": "pass",
+        "ok": false
+      },
+      "id": "r099",
+      "input_tokens": 1798,
+      "invalid": [
+        "revise"
+      ],
+      "model": 3,
+      "outcomes": {
+        "choose": false,
+        "explain": true,
+        "locate": true,
+        "revise": false,
+        "write": false
+      },
+      "output_tokens": 16,
+      "seconds": 5.280752,
+      "task": "freight",
+      "trace": false,
+      "trace_calls": 0,
+      "trace_seconds": 0
+    },
+    {
+      "choice": "PASS",
+      "cli_calls": 5,
+      "exhausted": null,
+      "final": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "first": {
+        "kind": "pass",
+        "ok": false
+      },
+      "id": "r100",
+      "input_tokens": 1752,
+      "invalid": [
+        "revise"
+      ],
+      "model": 3,
+      "outcomes": {
+        "choose": false,
+        "explain": true,
+        "locate": true,
+        "revise": false,
+        "write": false
+      },
+      "output_tokens": 11,
+      "seconds": 5.096821,
+      "task": "grain",
+      "trace": false,
+      "trace_calls": 0,
+      "trace_seconds": 0
+    },
+    {
+      "choice": "PASS",
+      "cli_calls": 5,
+      "exhausted": null,
+      "final": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "first": {
+        "kind": "pass",
+        "ok": false
+      },
+      "id": "r101",
+      "input_tokens": 2090,
+      "invalid": [
+        "revise"
+      ],
+      "model": 3,
+      "outcomes": {
+        "choose": false,
+        "explain": true,
+        "locate": false,
+        "revise": false,
+        "write": false
+      },
+      "output_tokens": 12,
+      "seconds": 5.92124,
+      "task": "tracks",
+      "trace": true,
+      "trace_calls": 9,
+      "trace_seconds": 0.040696
+    },
+    {
+      "choice": "PASS",
+      "cli_calls": 5,
+      "exhausted": null,
+      "final": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "first": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "id": "r102",
+      "input_tokens": 1689,
+      "invalid": [
+        "write",
+        "revise"
+      ],
+      "model": 3,
+      "outcomes": {
+        "choose": false,
+        "explain": false,
+        "locate": true,
+        "revise": false,
+        "write": false
+      },
+      "output_tokens": 38,
+      "seconds": 5.581243,
+      "task": "orbital",
+      "trace": false,
+      "trace_calls": 0,
+      "trace_seconds": 0
+    },
+    {
+      "choice": "PASS",
+      "cli_calls": 5,
+      "exhausted": null,
+      "final": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "first": {
+        "kind": "pass",
+        "ok": false
+      },
+      "id": "r103",
+      "input_tokens": 1954,
+      "invalid": [
+        "revise"
+      ],
+      "model": 3,
+      "outcomes": {
+        "choose": true,
+        "explain": false,
+        "locate": true,
+        "revise": false,
+        "write": false
+      },
+      "output_tokens": 19,
+      "seconds": 5.879001,
+      "task": "pedal",
+      "trace": true,
+      "trace_calls": 7,
+      "trace_seconds": 0.043128
+    },
+    {
+      "choice": "A",
+      "cli_calls": 5,
+      "exhausted": null,
+      "final": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "first": {
+        "kind": "pass",
+        "ok": false
+      },
+      "id": "r104",
+      "input_tokens": 1930,
+      "invalid": [
+        "revise"
+      ],
+      "model": 3,
+      "outcomes": {
+        "choose": true,
+        "explain": true,
+        "locate": true,
+        "revise": false,
+        "write": false
+      },
+      "output_tokens": 18,
+      "seconds": 5.762986,
+      "task": "canteen",
+      "trace": true,
+      "trace_calls": 6,
+      "trace_seconds": 0.033449
+    },
+    {
+      "choice": "PASS",
+      "cli_calls": 5,
+      "exhausted": null,
+      "final": {
+        "kind": "pass",
+        "ok": false
+      },
+      "first": {
+        "kind": "pass",
+        "ok": false
+      },
+      "id": "r105",
+      "input_tokens": 2071,
+      "invalid": [],
+      "model": 3,
+      "outcomes": {
+        "choose": true,
+        "explain": false,
+        "locate": true,
+        "revise": false,
+        "write": false
+      },
+      "output_tokens": 10,
+      "seconds": 5.986911,
+      "task": "lighthouse",
+      "trace": true,
+      "trace_calls": 6,
+      "trace_seconds": 0.031034
+    },
+    {
+      "choice": "PASS",
+      "cli_calls": 5,
+      "exhausted": null,
+      "final": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "first": {
+        "kind": "pass",
+        "ok": false
+      },
+      "id": "r106",
+      "input_tokens": 1648,
+      "invalid": [
+        "revise"
+      ],
+      "model": 3,
+      "outcomes": {
+        "choose": false,
+        "explain": false,
+        "locate": true,
+        "revise": false,
+        "write": false
+      },
+      "output_tokens": 12,
+      "seconds": 4.947099,
+      "task": "badge",
+      "trace": false,
+      "trace_calls": 0,
+      "trace_seconds": 0
+    },
+    {
+      "choice": "PASS",
+      "cli_calls": 5,
+      "exhausted": null,
+      "final": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "first": {
+        "kind": "pass",
+        "ok": false
+      },
+      "id": "r107",
+      "input_tokens": 1997,
+      "invalid": [
+        "revise"
+      ],
+      "model": 3,
+      "outcomes": {
+        "choose": false,
+        "explain": false,
+        "locate": true,
+        "revise": false,
+        "write": false
+      },
+      "output_tokens": 15,
+      "seconds": 5.901945,
+      "task": "radio",
+      "trace": true,
+      "trace_calls": 6,
+      "trace_seconds": 0.032639
+    },
+    {
+      "choice": "PASS",
+      "cli_calls": 5,
+      "exhausted": null,
+      "final": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "first": {
+        "kind": "pass",
+        "ok": false
+      },
+      "id": "r108",
+      "input_tokens": 1761,
+      "invalid": [
+        "revise"
+      ],
+      "model": 3,
+      "outcomes": {
+        "choose": false,
+        "explain": false,
+        "locate": false,
+        "revise": false,
+        "write": false
+      },
+      "output_tokens": 20,
+      "seconds": 5.638303,
+      "task": "thermostat",
+      "trace": false,
+      "trace_calls": 0,
+      "trace_seconds": 0
+    },
+    {
+      "choice": "PASS",
+      "cli_calls": 5,
+      "exhausted": null,
+      "final": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "first": {
+        "kind": "pass",
+        "ok": false
+      },
+      "id": "r109",
+      "input_tokens": 1744,
+      "invalid": [
+        "revise"
+      ],
+      "model": 3,
+      "outcomes": {
+        "choose": true,
+        "explain": false,
+        "locate": true,
+        "revise": false,
+        "write": false
+      },
+      "output_tokens": 19,
+      "seconds": 5.521139,
+      "task": "candle",
+      "trace": false,
+      "trace_calls": 0,
+      "trace_seconds": 0
+    },
+    {
+      "choice": "PASS",
+      "cli_calls": 5,
+      "exhausted": null,
+      "final": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "first": {
+        "kind": "pass",
+        "ok": false
+      },
+      "id": "r110",
+      "input_tokens": 1976,
+      "invalid": [
+        "revise"
+      ],
+      "model": 3,
+      "outcomes": {
+        "choose": false,
+        "explain": true,
+        "locate": false,
+        "revise": false,
+        "write": false
+      },
+      "output_tokens": 17,
+      "seconds": 5.85063,
+      "task": "cargo",
+      "trace": true,
+      "trace_calls": 6,
+      "trace_seconds": 0.034308
+    },
+    {
+      "choice": "PASS",
+      "cli_calls": 5,
+      "exhausted": null,
+      "final": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "first": {
+        "kind": "pass",
+        "ok": false
+      },
+      "id": "r111",
+      "input_tokens": 2020,
+      "invalid": [
+        "revise"
+      ],
+      "model": 3,
+      "outcomes": {
+        "choose": false,
+        "explain": true,
+        "locate": false,
+        "revise": false,
+        "write": false
+      },
+      "output_tokens": 11,
+      "seconds": 5.788161,
+      "task": "shade",
+      "trace": true,
+      "trace_calls": 8,
+      "trace_seconds": 0.042278
+    },
+    {
+      "choice": "PASS",
+      "cli_calls": 5,
+      "exhausted": null,
+      "final": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "first": {
+        "kind": "pass",
+        "ok": false
+      },
+      "id": "r112",
+      "input_tokens": 1698,
+      "invalid": [
+        "revise"
+      ],
+      "model": 3,
+      "outcomes": {
+        "choose": false,
+        "explain": false,
+        "locate": true,
+        "revise": false,
+        "write": false
+      },
+      "output_tokens": 18,
+      "seconds": 5.061748,
+      "task": "checkin",
+      "trace": false,
+      "trace_calls": 0,
+      "trace_seconds": 0
+    },
+    {
+      "choice": "PASS",
+      "cli_calls": 5,
+      "exhausted": null,
+      "final": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "first": {
+        "kind": "pass",
+        "ok": false
+      },
+      "id": "r113",
+      "input_tokens": 1618,
+      "invalid": [
+        "explain",
+        "revise"
+      ],
+      "model": 3,
+      "outcomes": {
+        "choose": false,
+        "explain": false,
+        "locate": true,
+        "revise": false,
+        "write": false
+      },
+      "output_tokens": 26,
+      "seconds": 5.041577,
+      "task": "clockwork",
+      "trace": false,
+      "trace_calls": 0,
+      "trace_seconds": 0
+    },
+    {
+      "choice": "B",
+      "cli_calls": 5,
+      "exhausted": null,
+      "final": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "first": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "id": "r114",
+      "input_tokens": 1953,
+      "invalid": [
+        "write",
+        "revise"
+      ],
+      "model": 3,
+      "outcomes": {
+        "choose": true,
+        "explain": false,
+        "locate": true,
+        "revise": false,
+        "write": false
+      },
+      "output_tokens": 30,
+      "seconds": 5.859884,
+      "task": "ferry",
+      "trace": true,
+      "trace_calls": 7,
+      "trace_seconds": 0.033272
+    },
+    {
+      "choice": "PASS",
+      "cli_calls": 5,
+      "exhausted": null,
+      "final": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "first": {
+        "kind": "pass",
+        "ok": false
+      },
+      "id": "r115",
+      "input_tokens": 2038,
+      "invalid": [
+        "revise"
+      ],
+      "model": 3,
+      "outcomes": {
+        "choose": false,
+        "explain": true,
+        "locate": true,
+        "revise": false,
+        "write": false
+      },
+      "output_tokens": 15,
+      "seconds": 5.925088,
+      "task": "freight",
+      "trace": true,
+      "trace_calls": 6,
+      "trace_seconds": 0.032848
+    },
+    {
+      "choice": "PASS",
+      "cli_calls": 5,
+      "exhausted": null,
+      "final": {
+        "kind": "pass",
+        "ok": false
+      },
+      "first": {
+        "kind": "pass",
+        "ok": false
+      },
+      "id": "r116",
+      "input_tokens": 2017,
+      "invalid": [],
+      "model": 3,
+      "outcomes": {
+        "choose": false,
+        "explain": true,
+        "locate": false,
+        "revise": false,
+        "write": false
+      },
+      "output_tokens": 11,
+      "seconds": 5.769567,
+      "task": "grain",
+      "trace": true,
+      "trace_calls": 8,
+      "trace_seconds": 0.031075
+    },
+    {
+      "choice": "PASS",
+      "cli_calls": 5,
+      "exhausted": null,
+      "final": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "first": {
+        "kind": "pass",
+        "ok": false
+      },
+      "id": "r117",
+      "input_tokens": 1790,
+      "invalid": [
+        "revise"
+      ],
+      "model": 3,
+      "outcomes": {
+        "choose": false,
+        "explain": true,
+        "locate": true,
+        "revise": false,
+        "write": false
+      },
+      "output_tokens": 11,
+      "seconds": 5.188514,
+      "task": "tracks",
+      "trace": false,
+      "trace_calls": 0,
+      "trace_seconds": 0
+    },
+    {
+      "choice": "A",
+      "cli_calls": 5,
+      "exhausted": null,
+      "final": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "first": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "id": "r118",
+      "input_tokens": 1949,
+      "invalid": [
+        "write",
+        "revise"
+      ],
+      "model": 3,
+      "outcomes": {
+        "choose": true,
+        "explain": true,
+        "locate": true,
+        "revise": false,
+        "write": false
+      },
+      "output_tokens": 38,
+      "seconds": 6.064847,
+      "task": "orbital",
+      "trace": true,
+      "trace_calls": 7,
+      "trace_seconds": 0.033665
+    },
+    {
+      "choice": "PASS",
+      "cli_calls": 5,
+      "exhausted": null,
+      "final": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "first": {
+        "kind": "pass",
+        "ok": false
+      },
+      "id": "r119",
+      "input_tokens": 1699,
+      "invalid": [
+        "revise"
+      ],
+      "model": 3,
+      "outcomes": {
+        "choose": true,
+        "explain": false,
+        "locate": true,
+        "revise": false,
+        "write": false
+      },
+      "output_tokens": 20,
+      "seconds": 5.10333,
+      "task": "pedal",
+      "trace": false,
+      "trace_calls": 0,
+      "trace_seconds": 0
+    },
+    {
+      "choice": "PASS",
+      "cli_calls": 5,
+      "exhausted": null,
+      "final": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "first": {
+        "kind": "pass",
+        "ok": false
+      },
+      "id": "r120",
+      "input_tokens": 1745,
+      "invalid": [
+        "revise"
+      ],
+      "model": 3,
+      "outcomes": {
+        "choose": false,
+        "explain": false,
+        "locate": false,
+        "revise": false,
+        "write": false
+      },
+      "output_tokens": 16,
+      "seconds": 5.234055,
+      "task": "canteen",
+      "trace": false,
+      "trace_calls": 0,
+      "trace_seconds": 0
+    },
+    {
+      "choice": "PASS",
+      "cli_calls": 5,
+      "exhausted": null,
+      "final": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "first": {
+        "kind": "pass",
+        "ok": false
+      },
+      "id": "r121",
+      "input_tokens": 1826,
+      "invalid": [
+        "revise"
+      ],
+      "model": 3,
+      "outcomes": {
+        "choose": true,
+        "explain": false,
+        "locate": false,
+        "revise": false,
+        "write": false
+      },
+      "output_tokens": 12,
+      "seconds": 5.380001,
+      "task": "lighthouse",
+      "trace": false,
+      "trace_calls": 0,
+      "trace_seconds": 0
+    },
+    {
+      "choice": "A",
+      "cli_calls": 5,
+      "exhausted": null,
+      "final": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "first": {
+        "kind": "pass",
+        "ok": false
+      },
+      "id": "r122",
+      "input_tokens": 1898,
+      "invalid": [
+        "revise"
+      ],
+      "model": 3,
+      "outcomes": {
+        "choose": true,
+        "explain": false,
+        "locate": true,
+        "revise": false,
+        "write": false
+      },
+      "output_tokens": 11,
+      "seconds": 5.534967,
+      "task": "badge",
+      "trace": true,
+      "trace_calls": 6,
+      "trace_seconds": 0.031287
+    },
+    {
+      "choice": "PASS",
+      "cli_calls": 5,
+      "exhausted": null,
+      "final": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "first": {
+        "kind": "pass",
+        "ok": false
+      },
+      "id": "r123",
+      "input_tokens": 1732,
+      "invalid": [
+        "revise"
+      ],
+      "model": 3,
+      "outcomes": {
+        "choose": false,
+        "explain": false,
+        "locate": true,
+        "revise": false,
+        "write": false
+      },
+      "output_tokens": 16,
+      "seconds": 5.192343,
+      "task": "radio",
+      "trace": false,
+      "trace_calls": 0,
+      "trace_seconds": 0
+    },
+    {
+      "choice": "PASS",
+      "cli_calls": 5,
+      "exhausted": null,
+      "final": {
+        "kind": "pass",
+        "ok": false
+      },
+      "first": {
+        "kind": "pass",
+        "ok": false
+      },
+      "id": "r124",
+      "input_tokens": 2006,
+      "invalid": [],
+      "model": 3,
+      "outcomes": {
+        "choose": false,
+        "explain": false,
+        "locate": false,
+        "revise": false,
+        "write": false
+      },
+      "output_tokens": 16,
+      "seconds": 5.903086,
+      "task": "thermostat",
+      "trace": true,
+      "trace_calls": 7,
+      "trace_seconds": 0.044584
+    },
+    {
+      "choice": "PASS",
+      "cli_calls": 5,
+      "exhausted": null,
+      "final": {
+        "kind": "pass",
+        "ok": false
+      },
+      "first": {
+        "kind": "pass",
+        "ok": false
+      },
+      "id": "r125",
+      "input_tokens": 2009,
+      "invalid": [],
+      "model": 3,
+      "outcomes": {
+        "choose": true,
+        "explain": false,
+        "locate": true,
+        "revise": false,
+        "write": false
+      },
+      "output_tokens": 17,
+      "seconds": 5.835019,
+      "task": "candle",
+      "trace": true,
+      "trace_calls": 7,
+      "trace_seconds": 0.027447
+    },
+    {
+      "choice": "A",
+      "cli_calls": 5,
+      "exhausted": null,
+      "final": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "first": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "id": "r126",
+      "input_tokens": 1723,
+      "invalid": [
+        "write",
+        "revise"
+      ],
+      "model": 3,
+      "outcomes": {
+        "choose": false,
+        "explain": true,
+        "locate": true,
+        "revise": false,
+        "write": false
+      },
+      "output_tokens": 25,
+      "seconds": 5.364211,
+      "task": "cargo",
+      "trace": false,
+      "trace_calls": 0,
+      "trace_seconds": 0
+    },
+    {
+      "choice": "PASS",
+      "cli_calls": 5,
+      "exhausted": null,
+      "final": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "first": {
+        "kind": "pass",
+        "ok": false
+      },
+      "id": "r127",
+      "input_tokens": 1770,
+      "invalid": [
+        "revise"
+      ],
+      "model": 3,
+      "outcomes": {
+        "choose": false,
+        "explain": false,
+        "locate": false,
+        "revise": false,
+        "write": false
+      },
+      "output_tokens": 18,
+      "seconds": 5.255255,
+      "task": "shade",
+      "trace": false,
+      "trace_calls": 0,
+      "trace_seconds": 0
+    },
+    {
+      "choice": "PASS",
+      "cli_calls": 5,
+      "exhausted": null,
+      "final": {
+        "kind": "invalid",
+        "ok": false
+      },
+      "first": {
+        "kind": "pass",
+        "ok": false
+      },
+      "id": "r128",
+      "input_tokens": 1948,
+      "invalid": [
+        "revise"
+      ],
+      "model": 3,
+      "outcomes": {
+        "choose": false,
+        "explain": false,
+        "locate": true,
+        "revise": false,
+        "write": false
+      },
+      "output_tokens": 17,
+      "seconds": 5.717831,
+      "task": "checkin",
+      "trace": true,
+      "trace_calls": 6,
+      "trace_seconds": 0.032559
+    }
+  ],
+  "registration": "44e5a141b2ec5e70621b520e45830c5b0e0043cc2876ffe16543cb3b65bb82d2",
+  "seal": "c4e0e96036ff12cc3e00d963edac6c08c84c600b0e86a3fd55d416e365566053",
+  "tasks": {
+    "badge": {
+      "fault": true,
+      "helpers": 2,
+      "host": "A",
+      "host_correct": true,
+      "offer": "A",
+      "public_choices": [
+        "A"
+      ],
+      "shape": "merge"
+    },
+    "candle": {
+      "fault": true,
+      "helpers": 2,
+      "host": "A",
+      "host_correct": false,
+      "offer": "PASS",
+      "public_choices": [
+        "A"
+      ],
+      "shape": "sum"
+    },
+    "canteen": {
+      "fault": true,
+      "helpers": 1,
+      "host": "A",
+      "host_correct": true,
+      "offer": "A",
+      "public_choices": [
+        "A"
+      ],
+      "shape": "dispatch"
+    },
+    "cargo": {
+      "fault": true,
+      "helpers": 2,
+      "host": "B",
+      "host_correct": true,
+      "offer": "B",
+      "public_choices": [
+        "B"
+      ],
+      "shape": "sum"
+    },
+    "checkin": {
+      "fault": true,
+      "helpers": 2,
+      "host": "C",
+      "host_correct": true,
+      "offer": "C",
+      "public_choices": [
+        "C"
+      ],
+      "shape": "merge"
+    },
+    "clockwork": {
+      "fault": true,
+      "helpers": 3,
+      "host": "C",
+      "host_correct": true,
+      "offer": "C",
+      "public_choices": [
+        "C"
+      ],
+      "shape": "pipeline"
+    },
+    "ferry": {
+      "fault": true,
+      "helpers": 3,
+      "host": "B",
+      "host_correct": true,
+      "offer": "B",
+      "public_choices": [
+        "B"
+      ],
+      "shape": "pipeline"
+    },
+    "freight": {
+      "fault": true,
+      "helpers": 1,
+      "host": "B",
+      "host_correct": true,
+      "offer": "B",
+      "public_choices": [
+        "B"
+      ],
+      "shape": "dispatch"
+    },
+    "grain": {
+      "fault": false,
+      "helpers": 2,
+      "host": "TIE",
+      "host_correct": false,
+      "offer": "KEEP",
+      "public_choices": [
+        "KEEP",
+        "A"
+      ],
+      "shape": "sum"
+    },
+    "lighthouse": {
+      "fault": true,
+      "helpers": 1,
+      "host": "A",
+      "host_correct": false,
+      "offer": "PASS",
+      "public_choices": [
+        "A"
+      ],
+      "shape": "dispatch"
+    },
+    "orbital": {
+      "fault": true,
+      "helpers": 3,
+      "host": "A",
+      "host_correct": true,
+      "offer": "A",
+      "public_choices": [
+        "A"
+      ],
+      "shape": "pipeline"
+    },
+    "pedal": {
+      "fault": true,
+      "helpers": 2,
+      "host": "B",
+      "host_correct": false,
+      "offer": "PASS",
+      "public_choices": [
+        "B"
+      ],
+      "shape": "merge"
+    },
+    "radio": {
+      "fault": true,
+      "helpers": 2,
+      "host": "C",
+      "host_correct": true,
+      "offer": "C",
+      "public_choices": [
+        "C"
+      ],
+      "shape": "sum"
+    },
+    "shade": {
+      "fault": false,
+      "helpers": 2,
+      "host": "KEEP",
+      "host_correct": true,
+      "offer": "KEEP",
+      "public_choices": [
+        "KEEP"
+      ],
+      "shape": "merge"
+    },
+    "thermostat": {
+      "fault": false,
+      "helpers": 1,
+      "host": "TIE",
+      "host_correct": false,
+      "offer": "KEEP",
+      "public_choices": [
+        "KEEP",
+        "B"
+      ],
+      "shape": "dispatch"
+    },
+    "tracks": {
+      "fault": false,
+      "helpers": 3,
+      "host": "KEEP",
+      "host_correct": true,
+      "offer": "KEEP",
+      "public_choices": [
+        "KEEP"
+      ],
+      "shape": "pipeline"
+    }
+  },
+  "v": 1
+}

@@ -99,12 +99,15 @@ jobs:
           python -B integrations/editor/build.py --check
           python -B verification/package.py source --output target/review
           python -B verification/tracked.py
+          python -B verification/routes.py
+          python -B verification/expressions.py
       - name: Compare compiler results and stage Pages
         run: |
           cargo build --release --locked --offline
           cargo build --release --locked --offline --target wasm32-wasip1
           node --test web/runner.test.mjs
           python -B web/pages.py --output target/site/PePoLa
+          python -B web/pages.py --portable --output target/portable/PePoLa
       - name: Upload the reviewed site
         if: github.repository == 'MohaMehrzad/PePoLa' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && github.event.repository.private == false
         uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1

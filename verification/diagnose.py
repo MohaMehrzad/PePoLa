@@ -19,6 +19,8 @@ else:
     import edits
 
 BODY_BYTES = 256
+BRIEF_EVENTS = 12
+BRIEF_BYTES = 768
 
 
 def validate(request):
@@ -77,7 +79,28 @@ def observed_case(tool, directory, root, entry, revision, fuel):
     return "samples_passed", *first, len(root["cases"])
 
 
-def explain(tool, directory, root, fuel, files, full):
+def observed_route(events, functions):
+    """Keep the first bounded prefix of actual calls and branch choices, in order."""
+    route = []
+    decisions = [event for event in events if event["event"] in ("branch", "call")]
+    for event in decisions[:BRIEF_EVENTS]:
+        kind = event["event"]
+        path = ",".join(map(str, event["path"]))
+        site = f'{event["symbol"]}[{path}]'
+        if kind == "branch":
+            fact = f'{site} chose argument {event["argument"]}'
+        else:
+            callee = event["callee"]
+            info = functions[callee]
+            owner = ("built-in " if info.get("embedded") else "") + info["file"]
+            fact = f"{site} called {callee} in {owner}"
+        if len(edits.encoded([*route, fact])) > BRIEF_BYTES:
+            break
+        route.append(fact)
+    return {"route": route, "omitted": len(decisions) - len(route)}
+
+
+def explain(tool, directory, root, fuel, files, full, *, brief=False):
     filename = root["file"]
     graph = edits.inventory(tool, directory, filename)
     revision = graph["source_id"]
@@ -142,6 +165,9 @@ def explain(tool, directory, root, fuel, files, full):
             for (a, path, b), count in calls.items()
         ],
     }
+    if brief:
+        del result["functions"], result["calls"]
+        result.update(observed_route(events, functions))
     if full:
         local_files = [filename] + [
             unit["module"] + ".pep" for unit in graph["modules"][1:] if not unit["embedded"]
@@ -191,9 +217,12 @@ def inspect_focus(folder, detail, tool):
     return record
 
 
-def diagnose(project, request, compiler=edits.TOOL, *, full=False):
+def diagnose(project, request, compiler=edits.TOOL, *, full=False, brief=False):
     """Produce a diagnostic record. A focus adds a review request for exactly this root."""
     root, fuel = validate(request)
+    edits.require(
+        not brief or (not full and "focus" not in request), "brief cannot include focus or full output"
+    )
     start = time.monotonic()
     folder = Path(project).absolute()
     parent = folder.resolve(strict=True)
@@ -226,7 +255,7 @@ def diagnose(project, request, compiler=edits.TOOL, *, full=False):
     with tempfile.TemporaryDirectory(prefix="pepola-trace-") as copy:
         scratch = Path(copy)
         edits.stage(scratch, files)
-        report, entered = explain(tool, scratch, root, fuel, files, full)
+        report, entered = explain(tool, scratch, root, fuel, files, full, brief=brief)
         edits.require(edits.snapshot(scratch) == files, "staged input changed")
     report.update(v=1, revision=stamp, fuel=fuel, file=name)
     if full:
@@ -276,7 +305,13 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("project", type=Path)
     parser.add_argument("--tool", type=Path, default=edits.TOOL)
-    parser.add_argument(
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument(
+        "--brief",
+        action="store_true",
+        help="report the illustrated case and first observed calls and branches only",
+    )
+    modes.add_argument(
         "--full",
         action="store_true",
         help="include the resolved project files and illustrated trace",
@@ -286,7 +321,7 @@ def main():
         data = sys.stdin.buffer.read(edits.MAX_REQUEST + 1)
         edits.require(len(data) <= edits.MAX_REQUEST, "oversize request")
         request = json.loads(data.decode("utf-8"), object_pairs_hook=edits.unique_object)
-        result = diagnose(args.project, request, args.tool, full=args.full)
+        result = diagnose(args.project, request, args.tool, full=args.full, brief=args.brief)
         code = 0 if result["status"] == "samples_passed" else 1
     except (ValueError, RecursionError) as exc:
         result, code = {"v": 1, "status": "rejected", "reason": str(exc)}, 2

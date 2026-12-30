@@ -5,9 +5,9 @@
 
 # Phase 4D · AI-native language validation
 
-**Decision · Keep the caller checks and revise the help agents receive.** None of four local respondents fixed a faulty PePoLa program from the issue alone. When given a location, the strongest local respondent fixed two of six faults with assistance. The evidence falls short of the goal for small agents.
+**Decision · Keep caller checks and offer one expression at a time.** In the first comparison, none of four local respondents fixed a faulty PePoLa program from the issue alone. Execution routes did not produce a repair in a new study. On a separate task with a known location, the 7B respondent fixed four of 12 faults by returning only the expression. The smaller respondents made no repairs on that task.
 
-[See the scores](#what-the-agents-actually-fixed) · [Inspect a failure](../verification/README.md#start-with-a-symptom) · [Review a proposed edit](../verification/README.md#review-an-edit-from-its-callers) · [Read the decisions](#evidence-required-to-move-on)
+[First comparison](#what-the-agents-actually-fixed) · [Execution before location](#execution-before-location) · [One expression](#one-known-expression) · [Inspect a failure](../verification/README.md#start-with-a-symptom) · [Review a proposed edit](../verification/README.md#review-an-edit-from-its-callers) · [Read the decisions](#evidence-required-to-move-on)
 
 [PePoLa 0.2.2](../LANGUAGE.md) remains the working language. The compiler, grammar and generated program runtime are unchanged. Phase 5 awaits review.
 
@@ -182,6 +182,59 @@ Each row includes all eight issue assignments per arm, including failures. **Cos
 
 The local [replay instructions](../verification/README.md#replay-the-phase-4d-comparison) identify the full report, per-skill counts, first and final answers, latency, load costs, tool streams by byte count and exact records. Work was blocked by respondent, so absolute timings may reflect run order. Human effort for problems, menus, testing, review and integration was not fully metered. Energy and equipment were not priced. No remote inference was used. A net cost advantage remains unknown.
 
+## Execution before location
+
+**A trace helped the 7B respondent name a helper on simple branches. It did not produce a repair.** This second study used 16 new two-file programs on the Mac. Four local respondents each worked on the same 12 faults and four healthy controls twice, for 64 matched pairs and 128 sessions. The [short route](../verification/README.md#start-with-a-symptom) was the only extra context before the first answer. It showed calls and branch decisions for the first failing public example, or the first example when all passed. It supplied no blame label or proposed edit.
+
+Each cell reads **without → with** the route. Location and explanation count only the 12 faulty programs. An explanation needs the correct helper and its actual and required output on the call. A final decision counts an exact repair or an explicit correct `KEEP`. The menu is a different question.
+
+| Respondent | Located /12 | Explained /12 | Repaired /12 | Kept /4 | Menu /16 |
+|---|---|---|---|---|---|
+| SmolLM2 135M | 0 → 0 | 0 → 0 | 0 → 0 | 0 → 0 | 0 → 0 |
+| Qwen Coder 0.5B | 3 → 3 | 0 → 0 | 0 → 0 | 0 → 0 | 2 → 1 |
+| Qwen Coder 1.5B | 4 → 4 | 0 → 0 | 0 → 0 | 1 → 0 | 2 → 3 |
+| Qwen Coder 7B, 4-bit | 10 → 11 | 2 → 4 | 0 → 0 | 0 → 0 | 4 → 7 |
+
+**Where location improved.** Three faulty dispatch programs run only one helper on the failing branch. The route and public outputs together expose both the location and the two numbers there. The 7B respondent went from 1/3 to 3/3 on these cases and from 9/9 to 8/9 on the remaining faults, which run two or three helpers. Across all respondents the multi-call result was 13/36 → 12/36. One extra correct name overall is weak evidence for a general improvement.
+
+**Where writing stopped.** A proposed change had to be one line of the form `name=expression`. In each arm the agent could try once and revise once with public feedback. The first 64 answers without a route included 33 invalid replies and 31 abstentions. With the route there were 29 invalid and 35 abstentions. Final replies were 39 invalid in each arm, 24 → 25 abstentions and 1 → 0 correct keeps. The only changed final score was a lost keep on `thermostat`. No replacement reached compilation. This measures a failure to submit an edit under this protocol. It leaves the correctness of any intended expression unknown.
+
+**Controls and cost.** The separate menu had nine valid replacements, four healthy originals and three faults with no adequate offer. Each bad menu had a candidate that passed all three public cases. A deterministic host that kept the sole survivor of those cases scored 11/16, with two ties and three false choices. The validation tables covered all 16 caller inputs and 64 inputs per helper. Native code and the interpreter agreed on the checked originals and alternatives.
+
+| Across 64 sessions per arm | Without route | With route |
+|---|---|---|
+| Input + output tokens | 120,987 | 137,691 |
+| Wall seconds including public probes | 147.744 | 163.517 |
+| Public probe commands | 320 | 320 |
+| Additional trace commands, estimated | 0 | 440 |
+
+The trace calls took 2.153 seconds in total. Each assignment had five fresh questions, 120 seconds, 4,096 tokens combined, 1,536 per prompt and up to 72 generated tokens per question. All 640 questions ran. Of those, 155 hit the generation cap, including 154 of 160 for 135M. Model loading, preflight and scoring were separate. Token and wall cost per actual fix are undefined. Neither small tier reached the registered floor of 12/16 final decisions, 8/12 repairs, 4/4 keeps and 6/12 jointly located, explained and repaired. Keep the route optional.
+
+The [paired ledger](../verification/results/studies/routes.json) and [recount](../verification/README.md#recount-the-follow-up-studies) separate all questions and charge failed assignments. First exposure was balanced across respondents and task shapes. These small, related programs and one greedy answer per question limit generalization. The new results leave the first comparison unchanged.
+
+## One known expression
+
+**The 7B respondent made four real repairs when asked for the expression alone.** The two smallest respondents made none. This third study asked whether the answer format matters after a host has already isolated the expression and specified the rule. The result is limited to that assistance.
+
+The host used [fill.py](../verification/README.md#request-one-expression) to describe an imported function, the visible inputs, result type, existing body and public rule. Each of 16 new programs has two unsigned inputs ranging from 0 to 4. Its caller directly invokes the imported helper. Eight results are unsigned and eight boolean. Each of four task families has three faulty programs and one healthy program.
+
+For each respondent every program appeared once with a named answer such as `cost=add(x,y)` and once with just `add(x,y)`. Both arms allowed explicit `KEEP` and `PASS`. The answer instruction and reminder of the function name change together. There was one fresh attempt, no feedback and no menu. First exposure was balanced within each respondent and task family. Each cell reads **named → expression only**.
+
+| Respondent | Typed attempts on faults /12 | Exact repairs /12 | Correct keeps /4 | Correct decisions /16 |
+|---|---|---|---|---|
+| SmolLM2 135M | 0 → 0 | 0 → 0 | 0 → 0 | 0 → 0 |
+| Qwen Coder 0.5B | 2 → 4 | 0 → 0 | 0 → 3 | 0 → 3 |
+| Qwen Coder 1.5B | 0 → 0 | 0 → 0 | 0 → 0 | 0 → 0 |
+| Qwen Coder 7B, 4-bit | 0 → 9 | 0 → 4 | 0 → 0 | 0 → 4 |
+
+**What changed.** Across 64 matched pairs, the expression-only instruction won seven decisions, lost none and tied 57. The four exact repairs were `distance`, `level`, `budget` and `stair`. All 100 input pairs for those repairs agreed with independent arithmetic. The other three wins were correct keeps by 0.5B. It also called for keeping eight broken programs. Four typed responses copied a healthy original and earned no credit because the rule required an explicit keep. No admitted change damaged a healthy program.
+
+**What the checks caught.** The defective `stair`, `step` and `budget` passed all three built-in tests but missed eight, eight and four inputs respectively. One expression per arm passed all the built-in tests and still failed the table. The interpreter and native builds at both optimization levels checked every one of the 19 typed expressions and 12 keep decisions. A separate replay recomputed all 128 decisions.
+
+**Limits and cost.** The two conditions had 25 → 17 malformed replies and 36 → 19 abstentions. Of 128 generations, 30 hit the 72-token cap, all at 135M. No request exhausted the 30-second limit. The 640-token total per question included input and output. Across all four respondents the named arm used 14,646 tokens and 19.005 seconds. The expression-only arm used 14,809 tokens and 24.216 seconds, including the first host review in each case. Preparation and checking take time even when a model fails. Loading, additional native checks, replay and human authorship of rules were separate.
+
+Neither small tier reached the registered screen of 12/16 correct decisions, 8/12 repairs and 4/4 keeps. The [outcome ledger](../verification/results/studies/expressions.json) and [recount](../verification/README.md#recount-the-follow-up-studies) give costs, abstentions and changed tasks per respondent. These were different tasks and prompts from the route study. Do not attribute a change across studies to a single intervention. This evidence supports offering the small task when a trusted host knows the location. It cannot show that an agent could independently find or specify that edit.
+
 ## Evidence required to move on
 
 | Subject | Decision | Next test or boundary |
@@ -190,11 +243,11 @@ The local [replay instructions](../verification/README.md#replay-the-phase-4d-co
 | Behavior beyond examples | **Keep scoped evidence.** | Use [complete finite tables](../verification/README.md#review-an-edit-from-its-callers) and the [full score contract](../verification/README.md#check-the-full-score-contract) where supported. Return inconclusive outside those bounds. |
 | Dependency edits | **Keep read-only caller review.** | Require all relevant application roots, exact revisions and independent checks. No transaction, write or general refactoring is implied. |
 | Context | **Revise.** | Put the decisive caller fact in the initial task or require retrieval before deciding. Compare full and compact forms on new cases that can be solved with disclosure. |
-| Assistance | **Revise.** | Show execution evidence before demanding a location. Score discovery, selection, refusal, repair and explanation separately. Test whether small agents use the evidence and count host effort. |
+| Assistance | **Keep both tools optional.** | Separate the cost of locating and specifying a change from writing it. Compare an explicit response grammar with unassisted answers on new tasks, preserving a way to keep or decline. |
 | Adoption | **Defer.** | Require fresh tasks, larger and more diverse respondents, practical tool access, economic criteria and independent confirmation. Do not recommend migrating working projects. |
 
-**Changes after the freeze.** The [diagnostic tool](../verification/README.md#start-with-a-symptom) now starts from a public symptom. On the same eight original programs, six traces exposed the mismatch and included the faulty stage. Each trace also included the other two helpers and `main`. The two correct programs passed their examples. This checks reachability and attribution only. The new tool was not part of the trial. The [score proof](../verification/README.md#check-the-full-score-contract) also came afterward. Neither changes a respondent score.
+**Changes after the first freeze.** The [diagnostic tool](../verification/README.md#start-with-a-symptom) now starts from a public symptom. On the same eight original programs, six traces exposed the mismatch and included the faulty stage. Each trace also included the other two helpers and `main`. The two correct programs passed their examples. This checks reachability and attribution only. The new tool was absent from the first trial. The [score proof](../verification/README.md#check-the-full-score-contract) also came afterward. The original scores remain unchanged.
 
-**Compatibility and open work.** The 0.2.2 compiler and runtime retain their original behavior and release identity. The [tool checks](../verification/README.md#review-an-edit-from-its-callers) run separately on Apple silicon and Intel Windows. The paired agent experiment ran on the Mac only. It did not exercise arbitrary source generation, application development, general resources, multithreading, unconstrained ecosystem tools, human experts, larger local checkpoints or frontier services.
+**Compatibility and open work.** The 0.2.2 compiler and runtime retain their original behavior and release identity. The [tool checks](../verification/README.md#review-an-edit-from-its-callers) run separately on Apple silicon and Intel Windows. All three agent studies ran on the Mac only. They did not exercise arbitrary source generation, application development, general resources, multithreading, unconstrained ecosystem tools, human experts, larger local checkpoints or frontier services.
 
-**Review this record before [Phase 5](../ROADMAP.md#what-comes-next).** The first comparison is complete. Ease of use for the weakest agents remains unproven. The next focused question is whether an agent given a real caller failure can use an execution trace to find, explain and safely repair the cause on a new task.
+**Review this record before [Phase 5](../ROADMAP.md#what-comes-next).** Ease of use for the weakest agents remains unproven. The next question is whether restricting the form of an answer lets those agents express a correct decision or merely turns an invalid reply into valid but incorrect code. Retire all three studies’ tasks and close variants from blind testing.

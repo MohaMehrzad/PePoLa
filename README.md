@@ -7,13 +7,15 @@
 
 PePoLa is an experimental systems programming language for AI agents. An agent can inspect one expression, compare proposed changes, run tests and build native code with the same compiler. Everything runs offline on Apple silicon Macs and Intel Windows PCs. No model, API key or training is required.
 
-[Language manual](LANGUAGE.md) · [Working examples](#working-examples) · [Phase 4D results](docs/phase-4d.md) · [Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md)
+[**Download the offline playground**](https://github.com/MohaMehrzad/PePoLa/archive/refs/heads/site-preview.zip) · [Agent quick start](AGENTS.md) · [Language manual](LANGUAGE.md) · [Working examples](#working-examples) · [Phase 4D results](docs/phase-4d.md) · [Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md)
 
 ```text
 fn previous(n:u32)->option(u32)!{}=if(eq(n,0),none,some(sub(n,1)))
 ```
 
 Give [previous.pep](examples/previous.pep) the input `42` and it returns `some(41)`. At `0` it returns `none`. The program has to account for the boundary before subtracting.
+
+To try it without installing a compiler, extract the [website ZIP](https://github.com/MohaMehrzad/PePoLa/archive/refs/heads/site-preview.zip), open `index.html` and choose **Try PePoLa**. Run, check, test and trace code directly in your browser. The source you type stays in the tab.
 
 ## Build from source
 
@@ -24,7 +26,7 @@ git clone https://github.com/MohaMehrzad/PePoLa.git
 cd PePoLa
 ```
 
-Open `index.html` directly to browse the guides offline. To edit and run a program in your browser, follow the [local playground guide](web/README.md#run-the-playground-locally).
+Open `index.html` directly to browse the guides offline. Build the playground to edit and run code [on a local server](web/README.md#run-the-playground-locally) or [directly from disk](web/README.md#open-the-playground-offline).
 
 ## From a source checkout on the Mac
 
@@ -74,7 +76,9 @@ The interpreter and standalone scene should both give `vec3(5.0,2.0,1.0)` in 245
 
 **Find a failure.** Start with an input and an expected result. [See the visited functions](verification/README.md#start-with-a-symptom), [check callers after a change](verification/README.md#review-an-edit-from-its-callers) and [verify a complete score contract](verification/README.md#check-the-full-score-contract). These optional offline tools leave the original source intact.
 
-**Read the evidence.** In the [first Phase 4D comparison](docs/phase-4d.md), none of four local respondents fixed a faulty PePoLa program from the issue alone. With a location supplied, the 7B respondent fixed two of six faults with assistance. The effect of the new diagnostic tool still needs a fresh test.
+**Ask for one expression.** When the location is known, [give an agent a short task](verification/README.md#request-one-expression) and keep the independent checks with the host. A [worked example](docs/agent-adoption.md#when-leaving-the-original-alone-is-better) shows a wrong edit that passes all four built-in tests.
+
+**Read the evidence.** None of four local respondents fixed a faulty PePoLa program from the issue alone in the [first comparison](docs/phase-4d.md#first-blind-comparison). Adding a [short execution route](docs/phase-4d.md#execution-before-location) produced no repairs in a separate trial. In a [known-location task](docs/phase-4d.md#one-known-expression) the 7B respondent repaired four of 12 faults when asked for just the expression. The smaller respondents repaired none.
 
 [Hardening report](HARDENING.md) · [Implementation and ABI](IMPLEMENTATION.md) · [Reproduce the evidence](verification/README.md) · [File icons](integrations/README.md)
 

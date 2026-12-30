@@ -250,12 +250,56 @@ printf '%s\n' '{"file":"main.pep","cases":[{"args":["2","0.5"],"expect":"vec3(3.
 | Step | What the host or agent receives |
 |---|---|
 | Send `file` and one or more public `cases`, with optional `fuel`. | The first mismatch or trap in order. If all pass, the trace illustrates the first case. `checked` and `total` distinguish an early stop. |
+| Add `--brief` or call `diagnose(project, request, brief=True)`. | The ordered `route` gives up to 12 calls and branch choices. Each path in brackets uses zero-based argument indices. `omitted` counts the remaining calls and choices. |
 | Inspect `functions` and `calls`. | Each function’s resolved symbol, file and visit count. Each call edge has the caller’s expression path. Repeated calls share an edge count. A local body over 256 UTF-8 bytes is omitted as a whole. Embedded functions are read only. |
 | Repeat with the same `revision` and `--full` when necessary. | The illustrated trace, declared cases, import graph and complete resolved local sources. Keep private checks out of this input. The revision binds the project directory, exact sibling bytes, obligations, fuel and compiler. |
 | Add `focus` with one recorded `symbol` and a visited `path`. | A typed slot and a `review_request` bound to that revision and one caller. Add `candidates` before sending it to `edits.py`. If sending compact JSON, `candidate_array_bytes` gives space for the encoded array including brackets, reserving a final line feed. |
 | Another application depends on the same function or native checks are required. | Inspect again with **all** relevant `roots` and matching flags as described below. The initial request covers just the named application and the interpreter. |
 
+For a small context, add `--brief` to the command above. The scene starts with `main[0] called simulate in main.pep`. It shows 12 of 16 events and reports `"omitted":4`. The encoded `route` array is limited to 768 bytes. The rest of the record, including the caller arguments, is separate. The tool still requires a complete underlying trace. It never fills gaps by guessing. Omit `--brief` when requesting `--full` or `focus`. Reuse the returned `revision` to bind that follow-up to the same inputs.
+
 Exit 1 means a mismatch or trap, 2 means rejected input, and 3 means inconclusive evidence. A stale revision, a skipped path or an embedded function cannot produce a focused request. A truncated illustrated trace or incomplete execution is inconclusive. Diagnosis and its focused inspection share a 120-second budget. A new review starts its own budget. Run `python3 -B verification/test_diagnose.py -v` for [diagnostic tests](test_diagnose.py).
+
+### Request one expression
+
+When the location is known, [fill.py](fill.py) asks the author for one ordinary PePoLa expression. The trusted host chooses a slot, writes a short public rule and retains the caller checks. Give the author **only** `job["prompt"]`. The current expression and rule must be suitable for that author to see. The task ID, test inputs, answers and full review stay with the host.
+
+Try the [buffer case](../docs/agent-adoption.md#when-leaving-the-original-alone-is-better) with a real repair. This example supplies the answer itself to demonstrate the protocol. It runs in a temporary directory and verifies the proposed bytes.
+
+```python
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from verification.fill import fill
+
+with TemporaryDirectory() as folder:
+    project = Path(folder)
+    original = Path("examples/buffer.pep").read_bytes()
+    edited = original.replace(b"write(v,i,n)", b"write(v,i,38)")
+    (project / "buffer.pep").write_bytes(edited)
+    task = {
+        "file": "buffer.pep", "entry": "replace", "path": [2, 1, 2],
+        "rule": "Write n to index i using the editable view v.",
+        "roots": [{"file": "buffer.pep", "cases": [
+            {"args": ["1", "7"], "expect": "11"}
+        ]}]
+    }
+    job = fill(project, task)
+    print(job["prompt"])
+    result = fill(project, {**task, "task_id": job["task_id"], "reply": "write(v,i,n)"})
+    print(result["decision"], result["review"]["reports"]["0"]["status"])
+    assert result["review"]["source"].encode() == original
+    assert (project / "buffer.pep").read_bytes() == edited
+```
+
+Expect `propose samples_passed`. The four original tests also passed before the repair. The extra input distinguishes 11 from 42. A passing sample establishes only those cases. A complete `domain` table enables the [scoped proof](#review-an-edit-from-its-callers) for supported unsigned inputs.
+
+From a source checkout with a built compiler, send one JSON object to `python3 -B verification/fill.py PROJECT` on standard input. Use the same `--tool` and optional `--native` settings for each call.
+
+1. Send the inspection fields used by [edits.py](edits.py) plus a printable, single-line `rule`. The prompt includes visible variables, access restrictions, mode and type. It is capped at 2,048 UTF-8 bytes. Choose a smaller expression or use the full review if needed.
+2. Repeat the original fields with the returned `task_id` and a `reply`. Pass a single expression, `KEEP` or `PASS`. A changed rule, caller, case, compiler or source invalidates the old ID. The companion never calls a model or applies the proposed edit.
+3. Read the outer `decision` before any nested `review`. Exit 0 means inspection, an explicit supported `keep` or a unique `propose`. Exit 1 covers `declined`, `unsupported`, `ambiguous` and `none`. If a bad expression loses to the original, the host can keep the original while the author receives `unsupported`. Exit 2 means rejected input or expression. Exit 3 means incomplete evidence. Keep the source unchanged on any unresolved outcome.
+
+[Run the integration tests](test_fill.py) with `python3 -B verification/test_fill.py -v`. The [known-location comparison](../docs/phase-4d.md#one-known-expression) measures a narrower task than finding the problem.
 
 ### Review an edit from its callers
 
@@ -328,7 +372,7 @@ The CLI returns 0 for inspection, `keep` or `propose`, 1 for a completed compari
 
 **Scope.** Use trusted tools and a private, stable directory with regular, unlinked sibling `.pep` files. Paths must match case exactly. The companion allows 64 files, 65,535 bytes each and 1 MiB in total. The [compiler’s package limits](../LANGUAGE.md#limits) still apply. The CLI accepts 256 KiB of JSON, with 8 KiB per expression, argument vector and expected spelling. It uses a 120-second wall budget with per-command deadlines of 20 seconds, or up to 90 for a build. Temporary copies, input rechecks and a driver hash do not lock the workspace, pin the whole operating system or isolate an untrusted toolchain.
 
-**Phase 4D tool checks.** All 51 tests passed on the Mac. All 49 applicable tests passed on the Intel PC. The breakdown is 11 diagnosis tests, 30 caller-review tests and 10 score-contract tests. Windows skipped two caller-review tests involving symbolic links and special files. These are separate from the compiler totals. Run the combined suite from the checkout with `python3 -B -m unittest discover -s verification -p 'test_*.py' -v`.
+**Phase 4D tool checks.** The current suite has 75 tests. There are 14 diagnosis tests, 30 caller-review tests, 10 score-contract tests, 11 one-expression tests and 10 follow-up ledger tests. Two caller-review cases involving symbolic links and special files are skipped on Windows. These are separate from the compiler totals. Run the combined suite from the checkout with `python3 -B -m unittest discover -s verification -p 'test_*.py' -v`.
 
 Run `python3 -B verification/test_edits.py -v` for the [integration tests](test_edits.py). Set `PEPOLA_TEST_TOOL` if the binary is outside the default location. The tests use disposable sources. One deliberately breaks the imported motion branch, verifies a byte-exact repair, changes the project and checks that the stale request fails.
 
@@ -358,16 +402,31 @@ Use an explicit `--limit` from 0 to 4294967295. An optional `--fuel` sets the pe
 
 ### Replay the Phase 4D comparison
 
-The [decision record](../docs/phase-4d.md) covers one local trial. The original compiler receipts, tests and runtime kits remain separate. The private trial folder contains the frozen protocol, exact input tables, transcripts, checksums, controller, independent judge, native observations and an offline report. All tasks in it are now spent. Do not reuse them as fresh blind evidence.
+The [first comparison](../docs/phase-4d.md#first-blind-comparison) has a separate local evidence archive. The original compiler receipts, tests and runtime kits remain separate. The private trial folder contains the frozen protocol, exact input tables, transcripts, checksums, controller, independent judge, native observations and an offline report. All tasks in it are now spent. Do not reuse them as fresh blind evidence.
 
-From a checkout with the matching local evidence folder, run the [data replay](phase4d.py) with Python 3.11 or later.
+With the original evidence archive available, set `PEPOLA_EVIDENCE` to its extracted directory. From the matching checkout, run the [data replay](phase4d.py) with Python 3.11 or later.
 
 ```sh
-python3 -B verification/phase4d.py pepola-out/phase-4d-20261230
-python3 -B verification/phase4d.py pepola-out/phase-4d-20261230 --json
+python3 -B verification/phase4d.py "$PEPOLA_EVIDENCE"
+python3 -B verification/phase4d.py "$PEPOLA_EVIDENCE" --json
 ```
 
-The replay verifies the registration, sealed responses and scored records, checks each repair against the observed caller outputs and recomputes the summaries. It executes no trial program or inference. Open `pepola-out/phase-4d-20261230/report.html` locally to inspect a decision, source, prompt and each public or withheld result. The companion `README.md` in that folder explains how to repeat native checks and replay the public sessions from the frozen replies. A source archive alone omits the private evidence folder. No model files are bundled. The [wider pilot and confirmation](../docs/validation.md#pilot-design) remain open.
+The replay verifies the registration, sealed responses and scored records, checks each repair against the observed caller outputs and recomputes the summaries. It executes no trial program or inference. Open `report.html` inside the evidence archive to inspect a decision, source, prompt and each public or withheld result. The companion `README.md` in that folder explains how to repeat native checks and replay the public sessions from the frozen replies. A source archive alone omits the private evidence folder. No model files are bundled. The [wider pilot and confirmation](../docs/validation.md#pilot-design) remain open.
+
+### Recount the follow-up studies
+
+These two independent, locally registered experiments each assigned 16 new programs to four existing respondents in two conditions. Every program has a counterpart under the other condition for the same respondent. Do not combine the studies into one rate. Each [route assignment](results/studies/routes.json) had five questions. Each [known-expression assignment](results/studies/expressions.json) had one.
+
+```sh
+python3 -B verification/routes.py
+python3 -B verification/routes.py --json
+python3 -B verification/expressions.py
+python3 -B verification/expressions.py --json
+```
+
+The [route recount](routes.py) checks pair membership, shape balance, menu outcomes, reply states and costs. The [expression recount](expressions.py) checks the canonical report digest and computes per-respondent repairs, correct keeps, wins, losses and costs. A cost per success of `null` means no success in that group. The [findings](../docs/phase-4d.md#execution-before-location) describe what was shown to the author and what was verified separately.
+
+These public commands analyze outcome records. They cannot authenticate private replies or reproduce model execution. The separate local archives for the route and expression studies contain their own protocols, assignment orders, environments, preflight controls, sealed replies, first grading and replay instructions. Each scored record matched a second replay. Registration and sealing are local integrity checks with no independent timestamp witness. All used problems and close variants are retired from blind testing.
 
 ## Archive checks
 
@@ -387,7 +446,7 @@ Each verifier requires 31 example tests, three scope tests, three boundary tests
 
 All distributed archives use fresh output paths. The [shared reader](evidence.py) rejects links and nonregular outer inputs, checks sizes and reads each requested member with an explicit cap before checking actual length and content. Use trusted local source hashes and the corresponding external archive digests. An internal manifest alone does not establish provenance.
 
-For the **current checkout**, use `python3 -B verification/replay.py` to stage its trusted files, or pass `--archive pepola-out/new-source/PePoLa-0.2.2-source.zip` after creating a matching source archive as above. [Clean replay](replay.py) checks exact names, bytes and file modes against the checkout. It uses a disposable home, empty Cargo and Zig caches and offline Cargo. It cross-checks receipts, rebuilds the compiler and compares the debug and release tests. It runs the three manual programs, example table, eight example suites, both sets of three regression tests and every guide entry. It repeats the 32-module and 4,096-number stress tests and compares their case inventory with the saved run. It also checks a broken score limit, invalid loan, session reuse, tracing, native preflight, a native Mac result and the Windows image format. Only the separate hardware receipts establish Windows execution.
+For the **current checkout**, use `python3 -B verification/replay.py` to stage its trusted files, or pass `--archive pepola-out/new-source/PePoLa-0.2.2-source.zip` after creating a matching source archive as above. [Clean replay](replay.py) checks exact names, bytes and file modes against the checkout. It uses a disposable home, empty Cargo and Zig caches and offline Cargo. It cross-checks hardware receipts, verifies the two separate Phase 4D outcome ledgers, rebuilds the compiler and compares the debug and release tests. It runs the three manual programs, example table, eight example suites, both sets of three regression tests and every guide entry. It repeats the 32-module and 4,096-number stress tests and compares their case inventory with the saved run. It also checks a broken score limit, invalid loan, session reuse, tracing, native preflight, a native Mac result and the Windows image format. Only the separate hardware receipts establish Windows execution.
 
 The local `pepola-out/v0.2.2/replay.json` identifies the **original packaged snapshot**, including its source ZIP, manifest and compiler. That ZIP predates the Phase 4D documentation refresh. Verify it against the trusted original digest and use its matching source tree for a historical replay. A newer checkout’s documentation hashes differ even when the compiler version is unchanged. Do not overwrite an earlier archive or relabel its report.
 

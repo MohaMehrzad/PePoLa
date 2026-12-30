@@ -197,6 +197,12 @@ def replay(root, archive):
     result["version"] = version
     result["tool_version"] = VERSION
     result["archived_receipts_checked"] = checked_receipts(src / "verification/results")
+    result["study_assignments_checked"] = {}
+    for study in ("routes", "expressions"):
+        report = json.loads(invoke(sys.executable, "-B", f"verification/{study}.py", "--json"))
+        data = json.loads((src / f"verification/results/studies/{study}.json").read_bytes())
+        require(data["compiler"] == VERSION and len(report["paired"]) == 4, study)
+        result["study_assignments_checked"][study] = len(data["records"])
     result["compiler_sha256"] = sha((src / "target/release/pepola").read_bytes())
     expected = json.loads((src / "verification/results/compiler.json").read_bytes())
     require(expected["version"] == VERSION, "stale Rust results")

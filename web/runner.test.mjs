@@ -91,3 +91,27 @@ test("preserve the interruption and truncation records", () => {
   assert.equal(compare("trace", text, "").steps, 511)
   assert.equal(invoke(module, "trace", text, "").events.at(-1).event, "truncated")
 })
+
+test("a different caller input exposes the fixed-38 edit", () => {
+  const original = example("buffer")
+  const edited = original.replace("write(v,i,n)", "write(v,i,38)")
+  const witness = "\nfn test_input()->bool!{}=eq(main(1,7),11)\n"
+  assert.equal(compare("test", edited, "").failed, 0)
+  assert.equal(compare("run", edited, "1 7").value, "42")
+  const failed = compare("test", edited.trimEnd() + witness, "")
+  assert.equal(failed.failed, 1)
+  assert.equal(failed.tests.at(-1).symbol, "test_input")
+  assert.equal(failed.tests.at(-1).ok, false)
+  assert.equal(compare("test", original.trimEnd() + witness, "").failed, 0)
+})
+
+test("file attribution for a short trace does not inspect thousands of unvisited slots", () => {
+  let other = "0"
+  for (let i = 0; i < 13; ++i) other = "add(" + other + "," + other + ")"
+  for (let i = 0; i < 8; ++i) other = "add(0," + other + ")"
+  const source = "module demo\nfn main()->u32!{}=if(true,42," + other + ")\n"
+  const result = invoke(module, "trace", source, "")
+  assert.equal(result.reply.value, "42")
+  assert.equal(result.reply.steps, 3)
+  assert.equal(traceFiles(module, source, result).get("main"), "-")
+})

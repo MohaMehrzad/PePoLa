@@ -21,6 +21,7 @@ SITE = "https://mohamehrzad.github.io/PePoLa/"
 VERSION = tomllib.loads((ROOT / "Cargo.toml").read_text(encoding="utf-8"))["package"]["version"]
 GUIDES = {
     "README.md": ("start", "Get started"),
+    "AGENTS.md": ("agents", "Agent quick start"),
     "LANGUAGE.md": ("language", "Language manual"),
     "docs/agent-adoption.md": ("agent-adoption", "Adoption evidence"),
     "docs/phase-4d.md": ("phase-4d", "Phase 4D findings"),
@@ -115,7 +116,8 @@ def homepage():
     signature, expression = escape(source).split("=", 1)
     blurb = {
         "language": "Compare values, check ownership and preview an edit.",
-        "phase-4d": "Compare how agents found faults, fixed code and checked callers.",
+        "agents": "Give an agent a small task with a checkable result.",
+        "phase-4d": "Compare results with a trace or a single expression task.",
         "agent-adoption": "Explore what helped agents and where they went wrong.",
         "roadmap": "Trace the path from bounded programs to applications.",
         "hardening": "Review 43 findings and the limits of the current compiler.",
@@ -151,15 +153,15 @@ def homepage():
 <section class="study" aria-labelledby="study-title">
 <div><p class="label">Native edits · Phase 4D</p>
 <h2 id="study-title">Can an agent tell when a fix is wrong?</h2>
-<p>A proposed edit passed all four buffer tests. A different input exposed the mistake.
-Try the caller review tool and see how four local respondents handled unfamiliar two-file programs.</p>
+<p>A <a href="web/agent-adoption.html#when-leaving-the-original-alone-is-better">proposed edit</a> passed all four buffer tests. A different input exposed the mistake.
+See how four agents handled a failing program, an execution trace and a single expression.</p>
 <a href="web/phase-4d.html">Read the findings →</a></div>
 <div class="case"><p class="label">Observed · v0.2.2</p>
 <a class="filename" href="examples/buffer.pep"><img src="{BRAND}/Editor/pep-small.svg" alt="" width="23" height="23">buffer.pep</a>
 <dl><div><dt>Visible tests</dt><dd>4 of 4 passed</dd></div>
 <div><dt>Expected for <code>main(1,7)</code></dt><dd>11</dd></div>
 <div><dt>Candidate returned</dt><dd>42</dd></div></dl>
-<a href="web/agent-adoption.html#when-leaving-the-original-alone-is-better">See the edit and evidence →</a></div>
+<a href="web/play.html?example=buffer-38">Try the failing edit →</a></div>
 </section>
 <section class="directory"><h2>Documentation</h2><div>{directory}</div></section>
 </main>""")

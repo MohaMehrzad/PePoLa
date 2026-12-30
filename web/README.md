@@ -5,7 +5,7 @@
 
 # PePoLa website
 
-Open [the homepage](../index.html) in a complete checkout or extracted source archive. Keep the folders together. The guides work offline. The [playground](play.html) needs an HTTP server and the WebAssembly build below. External references require a connection.
+Open [the homepage](../index.html) in a complete checkout or extracted source archive. Keep the folders together. The guides work offline. The [playground](play.html) runs in a [portable build](#open-the-playground-offline) or from a local HTTP server. External references require a connection.
 
 ## Which page answers which question
 
@@ -13,7 +13,7 @@ Open [the homepage](../index.html) in a complete checkout or extracted source ar
 |---|---|
 | What works in 0.2.2? | [Manual](../LANGUAGE.md), [implementation](../IMPLEMENTATION.md) and [verification](../verification/README.md) |
 | Why study agent usability now? | [Adoption assessment](../docs/agent-adoption.md) with public examples and limits |
-| What did the first repair trial show? | [Phase 4D findings](../docs/phase-4d.md), [review procedure](../verification/README.md#review-an-edit-from-its-callers) and [roadmap](../ROADMAP.md) |
+| What did the three repair studies show? | [Phase 4D findings](../docs/phase-4d.md), [review procedure](../verification/README.md#review-an-edit-from-its-callers) and [roadmap](../ROADMAP.md) |
 | Where are the earlier studies? | [Research guide](../RESEARCH.md), [offline reader](../PePoLa.html) and [section index](../PePoLa-index.txt) |
 
 ## Edit and rebuild
@@ -47,7 +47,19 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory target/site
 
 Open `http://127.0.0.1:8000/PePoLa/web/play.html`. The browser accepts one file up to 65,535 UTF-8 bytes and 4,096 input characters. Runs and tests have a 100,000-step budget. Traces have 512 steps. The worker also stops after five seconds or 2 MiB of combined output. Use the desktop CLI to load files from disk or build native executables.
 
+To try a change that fools a test suite, open the [buffer exercise](play.html?example=buffer-38) in a built playground. It changes `write(v,i,n)` to `write(v,i,38)` only in the editor. All four existing tests pass. Choose **Run** with `1 7` to see the wrong result, then **Add test for main(1,7) = 11**. Edit the expression yourself and run all five tests, or choose **Use n instead of 38 and retest**. The shortcut appears only for the unchanged exercise with the new test failing. The [original](../examples/buffer.pep) stays intact.
+
 [Pages staging](pages.py) copies only reviewed public resources, links source listings to GitHub and adds the freshly compiled module. The WebAssembly output includes separate notices for the Rust standard library and [WASI components](wasi-notices.txt). GitHub Pages uses the `/PePoLa/` project path. Keep links relative so the same examples work under a local prefix. The [workflow](../.github/workflows/check.yml) verifies the native compiler on macOS and Windows, checks generated files, compares the interpreter with the WebAssembly build and stages links. Only a successful public build of the original repository’s `main` branch can deploy.
+
+## Open the playground offline
+
+[Download the portable site](https://github.com/MohaMehrzad/PePoLa/archive/refs/heads/site-preview.zip), extract the whole ZIP and open `index.html`. The [preview branch](https://github.com/MohaMehrzad/PePoLa/tree/site-preview) is a generated snapshot. Check the compiler version shown in the header. To build a fresh copy, first compile the browser target and check the source manifest as above. Use a new directory.
+
+```sh
+python3 -B web/pages.py --portable --output target/portable/PePoLa
+```
+
+Open `target/portable/PePoLa/index.html` and choose **Try PePoLa**. Keep the folder together. The portable copy bundles the same compiler and worker in a local script. It needs no server or network for editing, tests or traces. Source listings on GitHub and other external references still need a connection. Use the regular Pages build for hosting.
 
 ## Rebuild the research index
 
