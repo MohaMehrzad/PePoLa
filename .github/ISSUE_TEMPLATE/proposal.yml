@@ -1,4 +1,5 @@
 name: Language or tooling proposal
+labels: ["enhancement"]
 description: Describe a concrete task and how to measure an improvement.
 body:
   - type: textarea

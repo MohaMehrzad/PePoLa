@@ -1,4 +1,5 @@
 name: Bug report
+labels: ["bug"]
 description: Show a program, command or page that gives an unexpected result.
 body:
   - type: markdown
