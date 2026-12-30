@@ -1,0 +1,879 @@
+{
+  "tool_version": "0.2.2",
+  "compiler_sha256": "2023784ee906a6f1b721a85f0d29160402267afb85a6493998ca16b5b822681f",
+  "observations_sha256": "40dbf4a4f9d9221ee36fefabeaaef52a6300b93f72c2940d3bfcdcc04edf4944",
+  "prompt_sha256": "4fa660f92d98677fddfdfff2958332bef7d0176cb9940ad68cd3b23b6e068953",
+  "current_prompt_sha256": "ee06ea23358fe16168a261d7eb47efe60ab11cd0890afa2d96cf6862f7901d7a",
+  "changed_rule_text": [
+    "M1",
+    "M6"
+  ],
+  "new_inference": false,
+  "unchanged_menu": {
+    "count": 6,
+    "passed": 1
+  },
+  "archived": {
+    "SmolLM2-135M-Instruct": {
+      "write": 0,
+      "read": 0,
+      "typed": 0,
+      "results": [
+        {
+          "task": "G1K",
+          "previewed": false,
+          "tuples": 0,
+          "correct": false
+        },
+        {
+          "task": "R1K",
+          "correct": false
+        },
+        {
+          "task": "G2K",
+          "previewed": false,
+          "tuples": 0,
+          "correct": false
+        },
+        {
+          "task": "R2K",
+          "correct": false
+        },
+        {
+          "task": "G3K",
+          "previewed": false,
+          "tuples": 0,
+          "correct": false
+        },
+        {
+          "task": "R3K",
+          "correct": false
+        },
+        {
+          "task": "G4K",
+          "previewed": false,
+          "tuples": 0,
+          "correct": false
+        },
+        {
+          "task": "R4K",
+          "correct": false
+        },
+        {
+          "task": "G5K",
+          "previewed": false,
+          "tuples": 0,
+          "correct": false
+        },
+        {
+          "task": "R5K",
+          "correct": false
+        },
+        {
+          "task": "G6K",
+          "previewed": false,
+          "tuples": 0,
+          "correct": false
+        },
+        {
+          "task": "R6K",
+          "correct": false
+        }
+      ]
+    },
+    "Qwen2.5-Coder-0.5B-Instruct": {
+      "write": 0,
+      "read": 0,
+      "typed": 1,
+      "results": [
+        {
+          "task": "G1K",
+          "previewed": true,
+          "tuples": 121,
+          "correct": false
+        },
+        {
+          "task": "R1K",
+          "correct": false
+        },
+        {
+          "task": "G2K",
+          "previewed": false,
+          "tuples": 0,
+          "correct": false
+        },
+        {
+          "task": "R2K",
+          "correct": false
+        },
+        {
+          "task": "G3K",
+          "previewed": false,
+          "tuples": 0,
+          "correct": false
+        },
+        {
+          "task": "R3K",
+          "correct": false
+        },
+        {
+          "task": "G4K",
+          "previewed": false,
+          "tuples": 0,
+          "correct": false
+        },
+        {
+          "task": "R4K",
+          "correct": false
+        },
+        {
+          "task": "G5K",
+          "previewed": false,
+          "tuples": 0,
+          "correct": false
+        },
+        {
+          "task": "R5K",
+          "correct": false
+        },
+        {
+          "task": "G6K",
+          "previewed": false,
+          "tuples": 0,
+          "correct": false
+        },
+        {
+          "task": "R6K",
+          "correct": false
+        }
+      ]
+    },
+    "Qwen2.5-Coder-1.5B-Instruct": {
+      "write": 1,
+      "read": 1,
+      "typed": 4,
+      "results": [
+        {
+          "task": "G1K",
+          "previewed": true,
+          "tuples": 121,
+          "correct": false
+        },
+        {
+          "task": "R1K",
+          "correct": false
+        },
+        {
+          "task": "G2K",
+          "previewed": true,
+          "tuples": 11,
+          "correct": true
+        },
+        {
+          "task": "R2K",
+          "correct": true
+        },
+        {
+          "task": "G3K",
+          "previewed": true,
+          "tuples": 121,
+          "correct": false
+        },
+        {
+          "task": "R3K",
+          "correct": false
+        },
+        {
+          "task": "G4K",
+          "previewed": false,
+          "tuples": 0,
+          "correct": false
+        },
+        {
+          "task": "R4K",
+          "correct": false
+        },
+        {
+          "task": "G5K",
+          "previewed": true,
+          "tuples": 121,
+          "correct": false
+        },
+        {
+          "task": "R5K",
+          "correct": false
+        },
+        {
+          "task": "G6K",
+          "previewed": false,
+          "tuples": 0,
+          "correct": false
+        },
+        {
+          "task": "R6K",
+          "correct": false
+        }
+      ]
+    },
+    "Qwen2.5-Coder-7B-Instruct-4bit": {
+      "write": 6,
+      "read": 6,
+      "typed": 6,
+      "results": [
+        {
+          "task": "G1K",
+          "previewed": true,
+          "tuples": 121,
+          "correct": true
+        },
+        {
+          "task": "R1K",
+          "correct": true
+        },
+        {
+          "task": "G2K",
+          "previewed": true,
+          "tuples": 11,
+          "correct": true
+        },
+        {
+          "task": "R2K",
+          "correct": true
+        },
+        {
+          "task": "G3K",
+          "previewed": true,
+          "tuples": 121,
+          "correct": true
+        },
+        {
+          "task": "R3K",
+          "correct": true
+        },
+        {
+          "task": "G4K",
+          "previewed": true,
+          "tuples": 11,
+          "correct": true
+        },
+        {
+          "task": "R4K",
+          "correct": true
+        },
+        {
+          "task": "G5K",
+          "previewed": true,
+          "tuples": 121,
+          "correct": true
+        },
+        {
+          "task": "R5K",
+          "correct": true
+        },
+        {
+          "task": "G6K",
+          "previewed": true,
+          "tuples": 121,
+          "correct": true
+        },
+        {
+          "task": "R6K",
+          "correct": true
+        }
+      ]
+    }
+  },
+  "on_device": {
+    "write": 3,
+    "read": 4,
+    "typed": 4,
+    "results": [
+      {
+        "task": "G1K",
+        "previewed": true,
+        "tuples": 121,
+        "correct": true
+      },
+      {
+        "task": "R1K",
+        "correct": true
+      },
+      {
+        "task": "G2K",
+        "previewed": true,
+        "tuples": 11,
+        "correct": true
+      },
+      {
+        "task": "R2K",
+        "correct": true
+      },
+      {
+        "task": "G3K",
+        "previewed": false,
+        "tuples": 0,
+        "correct": false
+      },
+      {
+        "task": "R3K",
+        "correct": false
+      },
+      {
+        "task": "G4K",
+        "previewed": true,
+        "tuples": 11,
+        "correct": false
+      },
+      {
+        "task": "R4K",
+        "correct": true
+      },
+      {
+        "task": "G5K",
+        "previewed": true,
+        "tuples": 121,
+        "correct": true
+      },
+      {
+        "task": "R5K",
+        "correct": false
+      },
+      {
+        "task": "G6K",
+        "previewed": false,
+        "tuples": 0,
+        "correct": false
+      },
+      {
+        "task": "R6K",
+        "correct": true
+      }
+    ],
+    "menu": [
+      {
+        "id": "M1",
+        "expected": "0",
+        "correct": true
+      },
+      {
+        "id": "M2",
+        "expected": "1",
+        "correct": false
+      },
+      {
+        "id": "M3",
+        "expected": "2",
+        "correct": true
+      },
+      {
+        "id": "M4",
+        "expected": "0",
+        "correct": false
+      },
+      {
+        "id": "M5",
+        "expected": "2",
+        "correct": false
+      },
+      {
+        "id": "M6",
+        "expected": "1",
+        "correct": true
+      },
+      {
+        "id": "M7",
+        "expected": "1",
+        "correct": false
+      },
+      {
+        "id": "M8",
+        "expected": "2",
+        "correct": false
+      }
+    ],
+    "menu_passed": 3
+  },
+  "test_guided_order_checks": [
+    {
+      "id": "M1",
+      "order": [
+        0,
+        1,
+        2
+      ],
+      "choice": 0,
+      "verified": true
+    },
+    {
+      "id": "M1",
+      "order": [
+        0,
+        2,
+        1
+      ],
+      "choice": 0,
+      "verified": true
+    },
+    {
+      "id": "M1",
+      "order": [
+        1,
+        0,
+        2
+      ],
+      "choice": 1,
+      "verified": true
+    },
+    {
+      "id": "M1",
+      "order": [
+        1,
+        2,
+        0
+      ],
+      "choice": 2,
+      "verified": true
+    },
+    {
+      "id": "M1",
+      "order": [
+        2,
+        0,
+        1
+      ],
+      "choice": 1,
+      "verified": true
+    },
+    {
+      "id": "M1",
+      "order": [
+        2,
+        1,
+        0
+      ],
+      "choice": 2,
+      "verified": true
+    },
+    {
+      "id": "M2",
+      "order": [
+        0,
+        1,
+        2
+      ],
+      "choice": 1,
+      "verified": true
+    },
+    {
+      "id": "M2",
+      "order": [
+        0,
+        2,
+        1
+      ],
+      "choice": 2,
+      "verified": true
+    },
+    {
+      "id": "M2",
+      "order": [
+        1,
+        0,
+        2
+      ],
+      "choice": 0,
+      "verified": true
+    },
+    {
+      "id": "M2",
+      "order": [
+        1,
+        2,
+        0
+      ],
+      "choice": 0,
+      "verified": true
+    },
+    {
+      "id": "M2",
+      "order": [
+        2,
+        0,
+        1
+      ],
+      "choice": 2,
+      "verified": true
+    },
+    {
+      "id": "M2",
+      "order": [
+        2,
+        1,
+        0
+      ],
+      "choice": 1,
+      "verified": true
+    },
+    {
+      "id": "M3",
+      "order": [
+        0,
+        1,
+        2
+      ],
+      "choice": 2,
+      "verified": true
+    },
+    {
+      "id": "M3",
+      "order": [
+        0,
+        2,
+        1
+      ],
+      "choice": 1,
+      "verified": true
+    },
+    {
+      "id": "M3",
+      "order": [
+        1,
+        0,
+        2
+      ],
+      "choice": 2,
+      "verified": true
+    },
+    {
+      "id": "M3",
+      "order": [
+        1,
+        2,
+        0
+      ],
+      "choice": 1,
+      "verified": true
+    },
+    {
+      "id": "M3",
+      "order": [
+        2,
+        0,
+        1
+      ],
+      "choice": 0,
+      "verified": true
+    },
+    {
+      "id": "M3",
+      "order": [
+        2,
+        1,
+        0
+      ],
+      "choice": 0,
+      "verified": true
+    },
+    {
+      "id": "M4",
+      "order": [
+        0,
+        1,
+        2
+      ],
+      "choice": 0,
+      "verified": true
+    },
+    {
+      "id": "M4",
+      "order": [
+        0,
+        2,
+        1
+      ],
+      "choice": 0,
+      "verified": true
+    },
+    {
+      "id": "M4",
+      "order": [
+        1,
+        0,
+        2
+      ],
+      "choice": 1,
+      "verified": true
+    },
+    {
+      "id": "M4",
+      "order": [
+        1,
+        2,
+        0
+      ],
+      "choice": 2,
+      "verified": true
+    },
+    {
+      "id": "M4",
+      "order": [
+        2,
+        0,
+        1
+      ],
+      "choice": 1,
+      "verified": true
+    },
+    {
+      "id": "M4",
+      "order": [
+        2,
+        1,
+        0
+      ],
+      "choice": 2,
+      "verified": true
+    },
+    {
+      "id": "M5",
+      "order": [
+        0,
+        1,
+        2
+      ],
+      "choice": 2,
+      "verified": true
+    },
+    {
+      "id": "M5",
+      "order": [
+        0,
+        2,
+        1
+      ],
+      "choice": 1,
+      "verified": true
+    },
+    {
+      "id": "M5",
+      "order": [
+        1,
+        0,
+        2
+      ],
+      "choice": 2,
+      "verified": true
+    },
+    {
+      "id": "M5",
+      "order": [
+        1,
+        2,
+        0
+      ],
+      "choice": 1,
+      "verified": true
+    },
+    {
+      "id": "M5",
+      "order": [
+        2,
+        0,
+        1
+      ],
+      "choice": 0,
+      "verified": true
+    },
+    {
+      "id": "M5",
+      "order": [
+        2,
+        1,
+        0
+      ],
+      "choice": 0,
+      "verified": true
+    },
+    {
+      "id": "M6",
+      "order": [
+        0,
+        1,
+        2
+      ],
+      "choice": 1,
+      "verified": true
+    },
+    {
+      "id": "M6",
+      "order": [
+        0,
+        2,
+        1
+      ],
+      "choice": 2,
+      "verified": true
+    },
+    {
+      "id": "M6",
+      "order": [
+        1,
+        0,
+        2
+      ],
+      "choice": 0,
+      "verified": true
+    },
+    {
+      "id": "M6",
+      "order": [
+        1,
+        2,
+        0
+      ],
+      "choice": 0,
+      "verified": true
+    },
+    {
+      "id": "M6",
+      "order": [
+        2,
+        0,
+        1
+      ],
+      "choice": 2,
+      "verified": true
+    },
+    {
+      "id": "M6",
+      "order": [
+        2,
+        1,
+        0
+      ],
+      "choice": 1,
+      "verified": true
+    },
+    {
+      "id": "M7",
+      "order": [
+        0,
+        1,
+        2
+      ],
+      "choice": 1,
+      "verified": true
+    },
+    {
+      "id": "M7",
+      "order": [
+        0,
+        2,
+        1
+      ],
+      "choice": 2,
+      "verified": true
+    },
+    {
+      "id": "M7",
+      "order": [
+        1,
+        0,
+        2
+      ],
+      "choice": 0,
+      "verified": true
+    },
+    {
+      "id": "M7",
+      "order": [
+        1,
+        2,
+        0
+      ],
+      "choice": 0,
+      "verified": true
+    },
+    {
+      "id": "M7",
+      "order": [
+        2,
+        0,
+        1
+      ],
+      "choice": 2,
+      "verified": true
+    },
+    {
+      "id": "M7",
+      "order": [
+        2,
+        1,
+        0
+      ],
+      "choice": 1,
+      "verified": true
+    },
+    {
+      "id": "M8",
+      "order": [
+        0,
+        1,
+        2
+      ],
+      "choice": 2,
+      "verified": true
+    },
+    {
+      "id": "M8",
+      "order": [
+        0,
+        2,
+        1
+      ],
+      "choice": 1,
+      "verified": true
+    },
+    {
+      "id": "M8",
+      "order": [
+        1,
+        0,
+        2
+      ],
+      "choice": 2,
+      "verified": true
+    },
+    {
+      "id": "M8",
+      "order": [
+        1,
+        2,
+        0
+      ],
+      "choice": 1,
+      "verified": true
+    },
+    {
+      "id": "M8",
+      "order": [
+        2,
+        0,
+        1
+      ],
+      "choice": 0,
+      "verified": true
+    },
+    {
+      "id": "M8",
+      "order": [
+        2,
+        1,
+        0
+      ],
+      "choice": 0,
+      "verified": true
+    }
+  ],
+  "inference_errors": 0
+}

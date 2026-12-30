@@ -1,0 +1,12 @@
+module boundaries
+use math
+use geometry
+struct packet(byte:u8,bytes:array(u8,3),picked:option(u8),wide:u32,wrap:u32,a:f32,b:f32,c:f32,zero:bool,negative:bool,tag:unit)
+fn main(b:u8,xs:array(u8,3),opt_b:option(u8),token:unit,i:i32,n:u32,f:f32)->packet!{}=packet(wrap_add(b,u8(1)),xs,at(xs,1),widen(opt(opt_b,u8(0),v,v)),wrap_add(n,1),to_f32(b),to_f32(i),to_f32(n),eq(f,0.0),eq(i,i32(-1)),token)
+fn blend(a:f32,b:f32,t:f32)->f32!{}=lerp(a,b,t)
+fn norm(v:vec3)->option(vec3)!{}=normalize(v)
+fn magnitude(v:vec3)->f32!{}=length(v)
+fn snapshot()->option(u32)!{}=own(buf,list(10,20),edit(buf,v,at(v,if(write(v,0,99),0,1))))
+fn test_blend()->bool!{}=eq(blend(-2.0e38,2.0e38,0.5),0.0)
+fn test_axis()->bool!{}=eq(norm(vec3(2.7e-23,0.0,0.0)),some(vec3(1.0,0.0,0.0)))
+fn test_snapshot()->bool!{}=eq(snapshot(),some(10))

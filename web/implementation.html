@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#14132c">
+<title>Toolchain &amp; ABI · PePoLa</title>
+<meta name="description" content="PePoLa is an experimental systems language for AI agents. Write, test and compile programs offline on macOS and Windows.">
+<meta property="og:title" content="PePoLa · Toolchain &amp; ABI">
+<link rel="canonical" href="https://mohamehrzad.github.io/PePoLa/web/implementation.html">
+<meta property="og:url" content="https://mohamehrzad.github.io/PePoLa/web/implementation.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="PePoLa">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:image" content="https://mohamehrzad.github.io/PePoLa/brand/PePoLa/Social/PePoLa-card.png">
+<meta property="og:image:alt" content="PePoLa">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<link rel="icon" type="image/x-icon" href="../brand/PePoLa/Web/favicon.ico">
+<link rel="icon" type="image/svg+xml" sizes="any" href="../brand/PePoLa/Web/favicon.svg">
+<link rel="apple-touch-icon" href="../brand/PePoLa/Web/apple-touch-icon.png">
+<script>
+// File URLs cannot load a web app manifest in WebKit.
+if (location.protocol === "https:" || location.protocol === "http:") {
+  const manifest = document.createElement("link")
+  manifest.rel = "manifest"
+  manifest.href = "../brand/PePoLa/Web/site.webmanifest"
+  document.head.append(manifest)
+}
+</script>
+<link rel="stylesheet" href="../web/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap bar">
+<a class="logo" href="../index.html" aria-label="PePoLa home"><picture>
+<source media="screen and (prefers-color-scheme: dark)" srcset="../brand/PePoLa/Logo/PePoLa-reversed.svg">
+<img src="../brand/PePoLa/Logo/PePoLa.svg" width="165" height="30" alt="PePoLa">
+</picture></a>
+<nav aria-label="Main"><a href="../web/play.html">Try it</a><a href="../web/start.html">Docs</a><a href="../web/language.html">Language</a><a href="../PePoLa.html">Research</a><a href="https://github.com/MohaMehrzad/PePoLa">GitHub</a></nav>
+<a class="version" href="../web/hardening.html">v0.2.2</a>
+</div></header>
+<main class="wrap docs" id="main">
+<aside><nav aria-label="Documentation"><strong>Documentation</strong><a href="start.html">Get started</a><a href="agents.html">Agent quick start</a><a href="language.html">Language manual</a><a href="agent-adoption.html">Adoption evidence</a><a href="phase-4d.html">Phase 4D findings</a><a href="roadmap.html">Roadmap</a><a aria-current="page" href="implementation.html">Toolchain &amp; ABI</a><a href="verification.html">Verification</a><a href="hardening.html">0.2.2 hardening</a><a href="icons.html">File icons</a><a href="editor.html">Editor integration</a><a href="website.html">Website build</a><a href="contributing.html">Contributing</a></nav>
+<nav class="outline" aria-label="On this page"><strong>On this page</strong><a href="#execution-paths">Execution paths</a><a href="#original-k-program-rules">Original K program rules</a><a href="#native-execution-on-the-two-computers">Native execution on the two computers</a><a href="#publication-and-boundaries">Publication and boundaries</a></nav></aside>
+<details class="mobile"><summary>Guides and sections</summary><nav aria-label="Documentation"><strong>Documentation</strong><a href="start.html">Get started</a><a href="agents.html">Agent quick start</a><a href="language.html">Language manual</a><a href="agent-adoption.html">Adoption evidence</a><a href="phase-4d.html">Phase 4D findings</a><a href="roadmap.html">Roadmap</a><a aria-current="page" href="implementation.html">Toolchain &amp; ABI</a><a href="verification.html">Verification</a><a href="hardening.html">0.2.2 hardening</a><a href="icons.html">File icons</a><a href="editor.html">Editor integration</a><a href="website.html">Website build</a><a href="contributing.html">Contributing</a></nav>
+<nav class="outline" aria-label="On this page"><strong>On this page</strong><a href="#execution-paths">Execution paths</a><a href="#original-k-program-rules">Original K program rules</a><a href="#native-execution-on-the-two-computers">Native execution on the two computers</a><a href="#publication-and-boundaries">Publication and boundaries</a></nav></details>
+<article><h1 id="pepola-toolchain-and-native-interfaces">PePoLa toolchain and native interfaces</h1>
+<p><a href="start.html">Run PePoLa</a> · <a href="language.html">Language manual</a> · <a href="verification.html">Verification</a> · <a href="hardening.html">Phase 4 hardening</a> · <a href="roadmap.html">Current roadmap</a></p>
+<p>Version 0.2.2 supports the original K core and the named module language. The compiler uses Rust 2024, forbids unsafe Rust and has no third-party Rust dependencies. It emits C11 and builds ordinary executables for the selected operating system. Compiled programs require neither a model nor a virtual machine.</p>
+<p>The <a href="agent-adoption.html">adoption review</a> tests what this interface tells an agent. <a href="phase-4d.html">Phase 4D</a> adds optional host tools around the existing commands. Its evidence and JSON requests are separate from the 0.2.2 compiler protocol.</p>
+<h2 id="execution-paths">Execution paths</h2>
+<pre class="text"><code>source bytes and direct imports
+  → parse raw spans and print canonical spans
+  → validate definitions, forms, bindings and the acyclic call graph
+  → check types, assignment, ownership and all possible branches
+      → explicit-stack interpreter → value, first trap or exhausted budget
+      → sequenced C11 → Apple Clang or Zig cc → native executable</code></pre>
+<p>The interpreter and generator share the front end. They implement control flow, arithmetic, tags and step accounting separately. Agreement can expose a lowering error. Negative examples, independent arithmetic and frame calculations and code review check behavior that both routes could get wrong together.</p>
+<div class="table" role="region" aria-label="Responsibility / Files / Invariant" tabindex="0"><table role="table">
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader" scope="col">Responsibility</th>
+<th role="columnheader" scope="col">Files</th>
+<th role="columnheader" scope="col">Invariant</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td role="cell" data-column="Responsibility">Grammar and packages</td>
+<td role="cell" data-column="Files"><a href="https://github.com/MohaMehrzad/PePoLa/blob/main/src/syntax.rs">syntax</a>, <a href="https://github.com/MohaMehrzad/PePoLa/blob/main/src/package.rs">package</a>, <a href="https://github.com/MohaMehrzad/PePoLa/blob/main/src/link.rs">module names</a>, <a href="https://github.com/MohaMehrzad/PePoLa/blob/main/src/data.rs">data</a></td>
+<td role="cell" data-column="Invariant">Keep original and printed spans. Load the declared graph once. Bind functions and nominal types in their defining modules.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Responsibility">Binding and typing</td>
+<td role="cell" data-column="Files"><a href="https://github.com/MohaMehrzad/PePoLa/blob/main/src/resolve.rs">resolve</a>, <a href="https://github.com/MohaMehrzad/PePoLa/blob/main/src/check.rs">check</a>, <a href="https://github.com/MohaMehrzad/PePoLa/blob/main/src/check_data.rs">module checks</a></td>
+<td role="cell" data-column="Invariant">Resolve lexical scopes, call cycles, type layouts and ownership on every arm.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Responsibility">Reference execution</td>
+<td role="cell" data-column="Files"><a href="https://github.com/MohaMehrzad/PePoLa/blob/main/src/value.rs">values</a>, <a href="https://github.com/MohaMehrzad/PePoLa/blob/main/src/inputs.rs">inputs</a>, <a href="https://github.com/MohaMehrzad/PePoLa/blob/main/src/eval.rs">evaluator</a>, <a href="https://github.com/MohaMehrzad/PePoLa/blob/main/src/eval_data.rs">module values</a></td>
+<td role="cell" data-column="Invariant">Give calls their own frames. Evaluate only the selected branch.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Responsibility">Agent commands</td>
+<td role="cell" data-column="Files"><a href="https://github.com/MohaMehrzad/PePoLa/blob/main/src/cli.rs">CLI</a>, <a href="https://github.com/MohaMehrzad/PePoLa/blob/main/src/editor.rs">editor</a>, <a href="https://github.com/MohaMehrzad/PePoLa/blob/main/src/repair.rs">repair</a>, <a href="https://github.com/MohaMehrzad/PePoLa/blob/main/src/guide.rs">guide</a>, <a href="https://github.com/MohaMehrzad/PePoLa/blob/main/src/report.rs">diagnostics</a></td>
+<td role="cell" data-column="Invariant">Check the entire candidate and preserve typing mode. Do not write proposed edits.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Responsibility">Native lowering</td>
+<td role="cell" data-column="Files"><a href="https://github.com/MohaMehrzad/PePoLa/blob/main/src/codegen.rs">K</a>, <a href="https://github.com/MohaMehrzad/PePoLa/blob/main/src/module_c.rs">modules</a>, <a href="https://github.com/MohaMehrzad/PePoLa/blob/main/native/runtime.c">K runtime</a>, <a href="https://github.com/MohaMehrzad/PePoLa/blob/main/native/module.c">module runtime</a></td>
+<td role="cell" data-column="Invariant">Sequence operands, copy arguments before a new call and report the first reached failure.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Responsibility">Reuse and publication</td>
+<td role="cell" data-column="Files"><a href="https://github.com/MohaMehrzad/PePoLa/blob/main/src/session.rs">session</a>, <a href="https://github.com/MohaMehrzad/PePoLa/blob/main/src/build.rs">builder</a></td>
+<td role="cell" data-column="Invariant">Recheck changed facts and publish only to a new name.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="module-identity">Module identity</h3>
+<p>The loader checks declarations within each module before resolving shared spellings. A local declaration conflicting with a direct import is diagnosed at that declaration. Among sibling modules, a shared name gets a module-qualified internal key. A reference resolves against its own module and its direct imports before the checker looks at arity or payloads. Multiple matching imports are ambiguous at the use. Imported types register before layout so a forward field reference gets a different message from an unknown type.</p>
+<p><code>inspect --entry module::function</code> can select any loaded function. A local root named like a standard library always uses <code>root::math</code>, <code>root::strings</code> or <code>root::geometry</code> as its qualifier. This keeps a saved selector stable when imports change. Use <code>embedded</code> and <code>module_source_id</code> with <code>file</code> in tool output. A local file and an embedded library can both display <code>std/math.pep</code>. The parse cache keys them separately by origin and name.</p>
+<h3 id="local-build-reuse">Local build reuse</h3>
+<p>The <a href="https://github.com/MohaMehrzad/PePoLa/blob/main/pepola">launcher</a> checks a manifest covering the compiler executable, Rust sources, C templates, header, embedded <code>stdlib/*.pep</code>, Cargo manifest and lockfile. It uses <code>sha256sum</code> or <code>shasum</code>. A warm start requires both an exact manifest match and a link to the same executable. File timestamps alone cannot select a cached build.</p>
+<p>For a rebuild, the launcher copies the compiler inputs to a fresh directory and compares that snapshot with the original manifest. It asks <a href="https://doc.rust-lang.org/1.92.0/rustc/command-line-arguments/print-options.html">rustc for the host</a> and invokes <a href="https://doc.rust-lang.org/1.92.0/cargo/commands/cargo-build.html">Cargo</a> offline with a locked dependency set, explicit host and private target directory. It checks for edits again after compilation. Without a SHA tool it builds on every invocation and compares the source bytes before publishing. A checksum in this fallback is only a lookup hint.</p>
+<p>The source launcher resolves symbolic links before locating the project. Missing or unreadable cache state takes the rebuild path. A cold publisher uses <code>lockf</code> on the Mac or <code>flock</code> where available, then checks again in case another process just finished. It links the verified image under <code>target/.pepola-images</code>, replaces the public binary and stamp separately and checks both before launching the image. A mismatch stops the launch or triggers a rebuild. An interrupted publisher cannot designate an unchecked binary as current.</p>
+<p>This workflow uses local hard links, a shell with <code>test -ef</code> and a supported lock command. It does not promise portability to every POSIX shell. On a cold build the launcher may prune recognized, single-link cache files whose access and modification ages both exceed seven days. That is best-effort maintenance with no hard disk quota.</p>
+<p>The checkout, build tools and local cache are trusted. A digest detects changes. Someone able to replace the files and their manifest can change the result. Rebuild after a toolchain or environment change. Running <code>target/release/pepola</code> directly skips these checks. The compiler uses a nonempty <code>ZIG</code> or searches for <code>zig</code> on <code>PATH</code>. If both are absent, the source launcher also checks <code>$HOME/Library/Caches/PePoLa/tools-0.1.0/ziglang/zig</code>. Each command reads the current PePoLa program.</p>
+<h3 id="live-sessions">Live sessions</h3>
+<p>A session resolves the original file or directory argument anew for each request and compares full bytes for cached parses. On each request it reloads the graph, resolves names and checks signatures, module identities, origins, import edges and type definitions. A changed interface discards all checked bodies. Within a compatible graph, a raw body including its source locations must equal the previous one for reuse. Even a whitespace change can invalidate later positions. The parser and checker share immutable expression bodies within a process. Failed compilations leave the last successful checked snapshot intact. A one-shot command keeps no parse cache. A session keeps only reachable parses after success. Even across failed loads the parse cache holds at most 32 files and 256 KiB of raw input. Allocated trees, the last checked program and native artifacts have separate costs.</p>
+<p>The checker walks reverse call edges from every changed body, including calls in unselected branches. Only previous successful tests outside this set can be reused. Reuse still consumes the original number of logical steps. A test whose cached cost exceeds the remaining budget runs again to locate the exact interruption. Failed tests are never cached. These rules apply even with an intervening <code>check</code> between a dependency edit and <code>test</code>.</p>
+<p>A session remembers at most one binary up to 8 MiB for an exact match of generated C, target and optimization. It retains the bytes and, on Unix, the original permission bits. Reuse publishes to a fresh path and never copies a user-modified output. Restart after a compiler or environment change. Changed generated C still triggers whole-translation-unit recompilation. Caches end with the process.</p>
+<h3 id="agent-assistance">Agent assistance</h3>
+<p><code>doc</code> serves local rules, compiler limits, error help and the exact embedded library sources. Type mismatches expose <code>expected_type</code> and <code>actual_type</code> when known. <code>fix</code> uses typed mismatch data and a bounded set of possible local repairs. Only candidates passing a fresh whole-program check appear in <code>suggestions</code>. A unique candidate leaves the original whitespace outside its edit unchanged. Spelling corrections use the same declarations and imported bytes that produced the diagnostic. A delimiter repair may be the first parseable source. In that case the checker retains the dependencies of the successful correction. Changed inputs suppress stale suggestions.</p>
+<p><code>choose</code> checks all test signatures before comparing alternatives. Each proposal uses the original imported bytes. It retains the first passing source and discards it on a second pass. Every alternative receives a verdict. One candidate wins only if its full suite passes, execution reaches the selected expression, all comparisons finish, and every other candidate is ineligible. Tests may still omit requirements.</p>
+<p>Before reporting an edit, <code>choose</code>, <code>preview</code>, <code>inspect</code> and a valid-input <code>fix</code> compare regular file bytes and local imports again. A mismatch returns <code>V001</code>. On invalid input, changed bytes suppress stale repair suggestions. One-shot stdin, descriptors and nonregular inputs use the bytes already read. Local dependencies are still checked. Sessions require repeatable inputs. Imported siblings must be regular files. On macOS the loader uses nonblocking, no-follow opens and compares the device and inode with the opened handle. On Windows it opens the reparse point itself and rejects reparse attributes. These checks cannot make concurrent filesystem edits transactional.</p>
+<h2 id="original-k-program-rules">Original K program rules</h2>
+<p>The running K rules apply to files starting with <code>fn</code>. The <a href="../PePoLa.html#kernel">research K tables</a> record the original paper rules. The running compiler’s limits, diagnostics and trap names on this page take precedence. K files have ASCII tokens, no comments, an explicit return type and one expression per function. Parameters and locals have unique names within each function. No binding shadows a function. Forward calls are allowed. Even a cycle in an unused branch is rejected.</p>
+<ul>
+<li>A decimal is <code>u32</code>. Use <code>u8(3)</code> for a byte in source and <code>widen(b)</code> to convert a byte to a word. <code>add</code>, <code>sub</code> and <code>mul</code> check the unsigned range. <code>wrap_add</code> requests modular addition. Zero divisors trap in <code>div</code> and <code>rem</code>.</li>
+<li><code>array(u8,N)</code> is supplied by the caller. <code>at(a,i)</code> returns <code>option(u8)</code> without narrowing the index. <code>len(a)</code> returns a word. There are no array literals in a K body.</li>
+<li><code>if</code>, <code>opt</code> and <code>res</code> evaluate the selector once. <code>let</code> always evaluates its initializer. <code>fold(n,i,a,seed,step)</code> evaluates the count and seed once, then binds a zero-based index and accumulator only in the step.</li>
+<li>Bare <code>none</code>, <code>ok</code> with a payload and <code>err</code> with a payload need a known target type. In a synthesizing position, <code>some(x)</code> requires that <code>x</code> synthesize its own type. A later branch or use cannot retroactively supply that type.</li>
+<li>Inputs to the command line are a separate value notation. A byte can be supplied as <code>7</code> or <code>u8(7)</code>. Array elements are plain decimal bytes. Tags must include their whole active payload. Decimal signs, leading zeroes and values outside the selected width fail before execution.</li>
+</ul>
+<h3 id="limits-and-accounting">Limits and accounting</h3>
+<div class="table" role="region" aria-label="Limit / Behavior" tabindex="0"><table role="table">
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader" scope="col">Limit</th>
+<th role="columnheader" scope="col">Behavior</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td role="cell" data-column="Limit">65,535 input bytes and 65,535 printed bytes</td>
+<td role="cell" data-column="Behavior">The reader takes at most one byte past the input limit. The canonical form ends each declaration with LF.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Limit">64-byte names, 64 parameters, 64 open delimiters, depth 64</td>
+<td role="cell" data-column="Behavior">Apply depth to normalized expressions, declared types and inferred types. A byte literal counts once. A binding name occupies a path position without adding an expression level.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Limit">Fixed arrays of 0 through 65,535 bytes</td>
+<td role="cell" data-column="Behavior">Data is immutable. Empty arrays allow no successful element lookup.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Limit">1,000,000 default entries</td>
+<td role="cell" data-column="Behavior"><code>--fuel N</code> accepts a canonical decimal from 0 to 4,294,967,295. Each top-level run starts inside the entry body. The test driver shares one budget across the suite.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Limit">1,024 trace events</td>
+<td role="cell" data-column="Behavior">If additional events occur, append one <code>truncated</code> record. Evaluation continues within its fuel.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Limit">4 MiB per full node listing or slot description</td>
+<td role="cell" data-column="Behavior">Return a limit failure instead of silently omitting constraints.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Limit">128 active functions and 4,096 expression nodes in native generation</td>
+<td role="cell" data-column="Behavior">Count the longest static call path including the entry and all nodes of reachable functions, with each function counted once. All declarations still pass through the checker. The reference evaluator has no corresponding native code-size cutoff.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Charge on entry to every evaluated expression. A user call pays for the call node, argument expressions and callee body. Skip binder labels. If the budget is zero before the next entry, return <code>L001</code> there. If the final operand took the last unit, the parent operation can still return or trap. For <code>div(1,0)</code>, two units exhaust at <code>[1]</code> and three trap at <code>[]</code>. These units measure language work. Physical time, compiler resources, memory and stack depth require separate budgets.</p>
+<h3 id="diagnostics-and-traces">Diagnostics and traces</h3>
+<p>All data commands accept <code>--json</code>. Each top-level result has <code>v</code>, <code>tool_version</code> and <code>ok</code>. A complete source read adds a <code>source_id</code>. A direct <code>doc</code> query has no source. Successful runs also have <code>symbol</code>, <code>type</code>, <code>value</code> and <code>steps</code>. Values are strings in PePoLa's external notation, including lists and tags. An <code>err(...)</code> value is a regular return.</p>
+<p>For K, <code>source_id</code> combines the raw byte count and a 64-bit <a href="https://www.rfc-editor.org/rfc/rfc9923.html">FNV-1a</a> fingerprint. It helps correlate files, diagnostics, traces and builds. Different raw whitespace can change it. Collisions are possible. It supplies no authentication, transaction history, edit lock or publication guarantee. Errors before a full read can omit it. A standalone executable has its compiled source label even on bad flags.</p>
+<p>A checked module uses an <code>m-</code> label over loaded file bytes, each preceded by its little-endian 32-bit length in first-visit order. A failure before full package checking can carry the raw root label. For a repair, <code>fix --json</code> retains that label for the broken original and gives the checked candidate its own <code>edit.result_id</code>. The candidate becomes the current identity only after applying and checking those bytes with the same dependencies. Use <code>inspect FILE --entry NAME --json</code> to locate the symbol of a compiled diagnostic in its own module.</p>
+<div class="table" role="region" aria-label="Exit / Code or result / Meaning" tabindex="0"><table role="table">
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader" scope="col">Exit</th>
+<th role="columnheader" scope="col">Code or result</th>
+<th role="columnheader" scope="col">Meaning</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td role="cell" data-column="Exit">0</td>
+<td role="cell" data-column="Code or result"><code>ok</code></td>
+<td role="cell" data-column="Meaning">Command succeeded.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Exit">1</td>
+<td role="cell" data-column="Code or result"><code>P001</code>, <code>S001</code>, <code>N001</code>, <code>T001</code></td>
+<td role="cell" data-column="Meaning">Syntax, structural form, name or cycle, type or literal rejection.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Exit">1</td>
+<td role="cell" data-column="Code or result"><code>M001</code>, <code>R001</code>, <code>V002</code></td>
+<td role="cell" data-column="Meaning">Invalid imports, ownership errors or unresolved candidate choice.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Exit">1</td>
+<td role="cell" data-column="Code or result"><code>FMT001</code>, <code>V001</code> or failed tests</td>
+<td role="cell" data-column="Meaning">Noncanonical input, stale or absent slot, or a completed suite with failures.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Exit">2</td>
+<td role="cell" data-column="Code or result"><code>usage</code>, <code>input</code></td>
+<td role="cell" data-column="Meaning">Command, entry, test shape or supplied value is invalid.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Exit">3</td>
+<td role="cell" data-column="Code or result"><code>trap.overflow</code>, <code>trap.divide_zero</code></td>
+<td role="cell" data-column="Meaning">The selected operation trapped.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Exit">3</td>
+<td role="cell" data-column="Code or result"><code>trap.domain</code>, <code>trap.nonfinite</code>, <code>trap.capacity</code></td>
+<td role="cell" data-column="Meaning">Negative square root, nonfinite float or text overflow.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Exit">4</td>
+<td role="cell" data-column="Code or result"><code>L001</code></td>
+<td role="cell" data-column="Meaning">An intake, structural, inspection, execution or target budget was exceeded.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Exit">5</td>
+<td role="cell" data-column="Code or result"><code>H001</code> or output failure</td>
+<td role="cell" data-column="Meaning">Host I/O, compilation or publication failed. A broken output sink can prevent a diagnostic.</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>span</code> counts bytes in canonical source. <code>source_span</code> counts bytes in the original input. Both use zero-based half-open ranges. Line and column, where present, are one-based in raw source. Columns count bytes. <code>path</code> counts child arguments from zero including binder positions. A binder has no expression slot. The decimal in <code>u8(7)</code> is data. <code>[]</code> addresses the function body.</p>
+<p>Reference <code>run --trace</code> writes JSON Lines to standard error. An <code>enter</code> event spends one step. <code>branch</code> gives the chosen argument index. <code>iteration</code> gives the zero-based loop index. <code>call</code> and <code>return</code> identify caller site and callee. A failing child aborts the call before a return event. Pair <code>--trace</code> with <code>--json</code> to keep the terminal diagnostic on standard output. Without <code>--json</code> the final error joins the structured trace on standard error.</p>
+<p><code>test</code> validates every <code>test_*</code> signature first. A returned <code>false</code> or trap fails that test. A suite that exhausts reports completed rows, total steps, interrupted test, inner location and count yet to start. It cannot report a pass.</p>
+<h3 id="agent-editing">Agent editing</h3>
+<p><code>inspect --path</code> shows the current expression, immediate parent, expected type, incoming mode, visible local values and effects. Use <code>inspect FILE</code> separately for callable signatures. In <code>preview</code>, <code>--before</code> must be the exact canonical subtree. An optional <code>--base</code> compares the loaded source label. The candidate must parse in isolation, satisfy the replacement slot's type and incoming mode, and pass all whole-package checks. Even a change to an unused initializer cannot silently alter the slot type.</p>
+<p>A successful preview prints a complete canonical candidate. With JSON, <code>base</code> labels the original and <code>source_id</code> labels the proposed source. A parse error within the proposed expression uses <code>&lt;expression&gt;</code>. An error after substitution uses <code>&lt;preview&gt;</code>. The tool never modifies the working file. Run independent tests on the candidate before adopting it. A type-correct edit can still give the wrong answer.</p>
+<h3 id="the-scope-of-an-edit">The scope of an edit</h3>
+<p>The <a href="https://github.com/MohaMehrzad/PePoLa/blob/main/src/cli.rs">slot check, line 788</a> accepts a replacement only for a function owned by the selected entry. A qualified inspection can locate an imported function. Editing it requires opening the dependency itself, which loads its dependencies but omits callers outside that graph. Session test invalidation within a loaded graph and validation of a separately opened dependency solve different problems.</p>
+<p>For example, a replacement in <a href="../examples/scene/motion.pep">motion</a> can pass the type checker and native generation while breaking <a href="../examples/scene/main.pep">scene</a>. The host must keep the original project layout, check the candidate from the application root, test the callers and compare the exact inputs before using a proposal. The <a href="language.html#editing-an-imported-file">current manual</a> gives the procedure.</p>
+<p><a href="verification.html#start-with-a-symptom">Diagnosis</a> runs the declared caller in an isolated copy. It connects each observed call and entered expression to a compiler-resolved symbol. A focus request must match the earlier project and public obligations, identify a visited path and resolve to a local file. Its inspection uses the time left in the diagnostic budget. The <a href="verification.html#check-the-full-score-contract">score contract checker</a> separately verifies a restricted typed body using intervals of unsigned inputs.</p>
+<p>The optional <a href="verification.html#review-an-edit-from-its-callers">review companion</a> uses the existing compiler to locate the same expression in the edited module and each declared caller. It verifies the formatted preview against a single raw-byte replacement in a temporary project, then checks the caller suites and independent cases. Its base digest covers the declared sources, tool and settings. A final recheck detects changes to those inputs. It offers no atomic publication or write lock. See <a href="phase-4d.html#behavior-beyond-examples">how the report limits each claim</a>.</p>
+<h2 id="native-execution-on-the-two-computers">Native execution on the two computers</h2>
+<p><code>build</code> uses the host's C compiler at <code>-O2</code> by default on macOS. <code>--target mac-arm64</code> selects <code>clang -arch arm64</code>. <code>--target windows-x86_64</code> selects <code>zig cc -target x86_64-windows-gnu</code> and links Shell32 for the wide command line. The Windows x64 compiler selects that Zig route for <code>host</code> too. <code>--opt 0</code> and <code>--opt 2</code> select the tested optimization levels. Generated programs use C11 and disable floating-point contraction. Avoid fast-math transformations when compiling emitted C independently.</p>
+<p>The <a href="https://github.com/MohaMehrzad/PePoLa/blob/main/src/images.rs">image checks</a> use the <a href="https://raw.githubusercontent.com/apple-oss-distributions/xnu/main/EXTERNAL_HEADERS/mach-o/loader.h">Mach-O header</a> and <a href="https://learn.microsoft.com/en-us/windows/win32/debug/pe-format">PE format</a>. They check CPU and executable kind, bounded load commands or section tables, file extents, and a file-backed executable entry point. They apply to the two explicit targets and to a native host build on the corresponding machines. These structural checks catch incomplete compiler output. They cannot establish that a loader accepted an image or that a CPU ran it. The <a href="https://github.com/MohaMehrzad/PePoLa/blob/main/verification/chips.py">chip harness</a> checks actual results separately.</p>
+<p>The Windows tool itself is built with the <a href="https://doc.rust-lang.org/rustc/platform-support/windows-gnullvm.html">Rust Windows gnullvm target</a> and <a href="https://ziglang.org/learn/overview/">Zig's C toolchain</a>. The linker wrapper uses Zig's startup objects and UCRT imports. Generated debug checks retain source file names while <a href="https://clang.llvm.org/docs/UndefinedBehaviorSanitizer.html">stripping local parent paths</a>. Both OS builds depend on their system runtimes.</p>
+<p><code>check FILE --native [--entry NAME]</code> follows the hosted generator in memory and returns the selected <code>symbol</code> and <code>c_bytes</code> under <code>native</code> in JSON. A successful preflight establishes this generator’s limits only. Toolchain availability, linking, image validation, destination permissions and actual execution still require <code>build</code> and a run. The legacy <code>cortex-m4</code> and <code>rv32imac</code> targets produce K-only objects. Neither is part of the active hardware checks.</p>
+<h3 id="named-module-lowering">Named module lowering</h3>
+<p><code>emit-c</code> on a named module prints one complete host translation unit with <code>main</code>. The module backend gives each reachable function a disjoint bank of 32-bit cells sized to its peak reservation. A result stays live while its children use temporary cells. Those cells become available again when the expression finishes. Branches share temporary space above the live selector. Function arguments retain separate values until all are evaluated. Initializer storage can become a local binding, and a move can reuse the consumed owner’s cells. Acyclic calls permit one bank per function. Even nested calls to the same function in argument positions finish and copy results before the outer invocation fills its parameter slots. Zero-filled unused payloads, normalized floating zero and value copies make same-type structural comparison possible.</p>
+<p>A borrowed or editable list read is an expression in <code>view</code> mode. It preserves the depth, fuel, trace event and span of the read. A bare target binding in <code>write</code> or <code>freeze</code> is a label. In C, <code>len</code> and ordinary <code>at</code> read the owner’s cells directly. If an index contains a write to that same owner, the generator snapshots the list before evaluating the index. This preserves left-to-right order. A replacement slot must keep its mode. The interpreter shares an immutable reference until a write needs a separate version.</p>
+<p>An enum occupies one cell for its variant index. Records concatenate field layouts. Lists repeat one element layout. Options and results store a discriminator followed by their largest payload. Text stores a length and 255 byte cells. The compiler memoizes shared type descriptors. The static cell budget is 4 MiB per generated entry. Metadata, code, host stack, I/O and system libraries are separate. The generated CLI uses static state for one process invocation. It has no public reentrant module ABI.</p>
+<p><a href="https://github.com/MohaMehrzad/PePoLa/blob/main/native/module.c">Value operations</a> check signed arithmetic using wider intermediates and use <code>memcpy</code> for floating bit conversion. <a href="https://github.com/MohaMehrzad/PePoLa/blob/main/native/module_host.c">Stream input</a> maintains one growable line buffer with a 16 MiB data ceiling plus framing space. It frees that buffer on success, malformed input, allocation failure and before expression execution. On Windows binary stdin avoids interpreting Ctrl-Z as EOF. Hosted programs also select binary stdout and stderr to keep LF endings. Both streams are flushed and checked before exit. <a href="https://github.com/MohaMehrzad/PePoLa/blob/main/native/arguments.c">Argument handling</a> converts Windows UTF-16 through <a href="https://learn.microsoft.com/en-us/windows/win32/api/shellapi/nf-shellapi-commandlinetoargvw">CommandLineToArgvW</a> and <a href="https://learn.microsoft.com/en-us/windows/win32/api/stringapiset/nf-stringapiset-widechartomultibyte">WideCharToMultiByte</a>. It rejects malformed UTF-8 on Unix and handles a closed output pipe as a host error.</p>
+<h3 id="k-calling-convention">K calling convention</h3>
+<p><code>build</code> on K links a command-line wrapper accepting the selected entry's typed values, <code>--fuel</code> and <code>--json</code>. Its fixed array input storage is sized for the largest active array per parameter. OS argument lengths may be smaller than an encoded array. <code>emit-c</code> on K prints a separate C11 translation unit exposing the following interface without a CLI. Use one generated entry per link unit. Entry selection occurs at compile time. Use the reference runner for traces.</p>
+<p>For <a href="https://github.com/MohaMehrzad/PePoLa/blob/main/native/pepola.h"><code>pepola_run</code></a>, use the target C compiler's natural layout and alignment. Pass an argument vector in signature order, its count, a <code>uint32_t</code> budget and writable result storage. The return is a status word, also stored in <code>out-&gt;status</code> when <code>out</code> is non-null. The call has no allocation API.</p>
+<div class="table" role="region" aria-label="pp_value field / Encoding" tabindex="0"><table role="table">
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader" scope="col"><code>pp_value</code> field</th>
+<th role="columnheader" scope="col">Encoding</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td role="cell" data-column="pp_value field"><code>tags</code></td>
+<td role="cell" data-column="Encoding">Read the low bit first. A 1 selects <code>some</code> or <code>ok</code>. A 0 selects <code>none</code> or <code>err</code>. Use the signature to interpret each layer. Stop at <code>none</code> or a leaf. All unused bits must be zero. Depth 64 allows at most 63 active tags.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="pp_value field"><code>data</code></td>
+<td role="cell" data-column="Encoding">Immutable byte pointer for an active array. Null is permitted for an empty array and required for scalar and absent payloads.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="pp_value field"><code>n</code></td>
+<td role="cell" data-column="Encoding">Exact array length, scalar magnitude, boolean 0 or 1, or zero for <code>unit</code> and <code>none</code>.</td>
+</tr>
+</tbody>
+</table></div>
+<p>For <code>result(option(u32),u8)</code> the representations of <code>ok(some(42))</code>, <code>ok(none)</code> and <code>err(u8(7))</code> have <code>(tags,n)</code> equal to <code>(3,42)</code>, <code>(1,0)</code> and <code>(0,7)</code>, respectively. All have a null data pointer.</p>
+<div class="table" role="region" aria-label="C status / Value / Output" tabindex="0"><table role="table">
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader" scope="col">C status</th>
+<th role="columnheader" scope="col" style="text-align: right;">Value</th>
+<th role="columnheader" scope="col">Output</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td role="cell" data-column="C status"><code>PP_OK</code></td>
+<td role="cell" data-column="Value" style="text-align: right;">0</td>
+<td role="cell" data-column="Output">Valid result and spent steps.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="C status"><code>PP_INVALID</code></td>
+<td role="cell" data-column="Value" style="text-align: right;">1</td>
+<td role="cell" data-column="Output">Invalid descriptor, count or required pointer. No body execution.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="C status"><code>PP_OVERFLOW</code></td>
+<td role="cell" data-column="Value" style="text-align: right;">2</td>
+<td role="cell" data-column="Output">First reached checked overflow or underflow.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="C status"><code>PP_DIVIDE_ZERO</code></td>
+<td role="cell" data-column="Value" style="text-align: right;">3</td>
+<td role="cell" data-column="Output">First reached zero divisor.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="C status"><code>PP_EXHAUSTED</code></td>
+<td role="cell" data-column="Value" style="text-align: right;">4</td>
+<td role="cell" data-column="Output">Next entry could not be paid.</td>
+</tr>
+</tbody>
+</table></div>
+<p>The status table is separate from shell exit codes. Check the status before reading a value. <code>site</code> is the zero-based starting byte of a trap or unpaid expression in the <strong>entire canonical K source</strong>. Otherwise it is <code>UINT32_MAX</code>. The bare C result has no symbol. <code>inspect FILE --entry main --json</code> lists only <code>main</code>’s nodes. Inspect each reachable function separately and match the start of <code>span</code> to <code>site</code>. Its <code>source_span</code> maps back to the original bytes.</p>
+<p>The <a href="https://github.com/MohaMehrzad/PePoLa/blob/main/verification/host.py">host regression</a> compiles <code>fn main(n:u32)-&gt;u32!{}=smaller(n)</code> followed by <code>fn smaller(n:u32)-&gt;u32!{}=sub(n,1)</code>, with extra whitespace in the input. Running the ABI with argument 0 and budget 5 reports <code>PP_OVERFLOW</code> at site 60. The node occurs only in <code>smaller</code> at path <code>[]</code>. Its canonical span is <code>[60,68)</code> and its original span is <code>[68,76)</code>. Both optimization levels returned the <a href="../verification/results/host.json">same mapping</a>.</p>
+<p>The caller must supply properly aligned, initialized and accessible objects. During evaluation the byte buffers must stay valid, readable and immutable. They must be disjoint from output storage. A result may refer to an input buffer, so keep it alive through the last result use. Reusing <code>out-&gt;value</code> as an argument descriptor works because all argument reads finish before output publication. The compiler cannot establish the validity of an arbitrary foreign pointer.</p>
+<h2 id="publication-and-boundaries">Publication and boundaries</h2>
+<p>A private staging directory in the canonical destination parent holds generated code. Both <code>/.</code> and <code>\.</code> endings are invalid output names. Windows-local Zig accepted the canonical paths in the tested directories containing spaces. No claim covers arbitrary network shares or path lengths. A <a href="https://doc.rust-lang.org/std/fs/fn.hard_link.html">hard link</a> publishes without replacing a file. Use a trusted toolchain, environment and output directory on a filesystem with hard-link support. Concurrent publication has one winner. There is no guarantee of crash durability, authentication or sandboxing.</p>
+<p>The reference tool uses host memory for parsed trees, frames, local values and traces. It clears a completed binding, chosen payload or fold accumulator while leaving the expression result on the value stack. Cleanup spends no language steps. Early failures drop the active evaluation state. Native call-depth and layout limits bound particular structures. They are insufficient to prove a general memory bound. The <a href="verification.html">verification suite</a> records which paths were exercised, including injected input-buffer failures. Safe resource lifecycles and scoped parallelism remain <a href="roadmap.html">future language work</a>.</p>
+<p class="source"><a href="https://github.com/MohaMehrzad/PePoLa/blob/main/IMPLEMENTATION.md">View Markdown source</a></p></article>
+</main>
+<footer class="wrap">
+<a href="../index.html"><img src="../brand/PePoLa/Web/favicon.svg" width="24" height="24" alt=""> PePoLa</a>
+<a href="../web/roadmap.html">Roadmap</a><a href="../web/agent-adoption.html">Adoption evidence</a>
+<a href="../web/verification.html">Verification</a>
+<a href="../web/website.html">Build the site</a>
+<a href="../web/contributing.html">Contributing</a>
+<a href="https://github.com/MohaMehrzad/PePoLa">GitHub</a>
+</footer>
+</body></html>

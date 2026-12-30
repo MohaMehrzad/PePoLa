@@ -1,0 +1,6 @@
+fn main(funds:u32,credit:u32,amount:u32)->result(u32,u8)!{}=if(eq(amount,0),err(u8(1)),if(lt(funds,amount),err(u8(2)),if(lt(sub(4294967295,credit),amount),err(u8(3)),ok(sub(funds,amount)))))
+fn test_payment()->bool!{}=res(main(100,40,30),left,eq(left,70),e,false)
+fn test_zero()->bool!{}=res(main(100,40,0),left,false,e,eq(e,u8(1)))
+fn test_both_fail()->bool!{}=res(main(1,4294967295,2),left,false,e,eq(e,u8(2)))
+fn test_no_room()->bool!{}=res(main(10,4294967295,2),left,false,e,eq(e,u8(3)))
+fn test_limit()->bool!{}=res(main(5,4294967290,5),left,eq(left,0),e,false)

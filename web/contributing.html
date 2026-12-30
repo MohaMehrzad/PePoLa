@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#14132c">
+<title>Contributing · PePoLa</title>
+<meta name="description" content="PePoLa is an experimental systems language for AI agents. Write, test and compile programs offline on macOS and Windows.">
+<meta property="og:title" content="PePoLa · Contributing">
+<link rel="canonical" href="https://mohamehrzad.github.io/PePoLa/web/contributing.html">
+<meta property="og:url" content="https://mohamehrzad.github.io/PePoLa/web/contributing.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="PePoLa">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:image" content="https://mohamehrzad.github.io/PePoLa/brand/PePoLa/Social/PePoLa-card.png">
+<meta property="og:image:alt" content="PePoLa">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<link rel="icon" type="image/x-icon" href="../brand/PePoLa/Web/favicon.ico">
+<link rel="icon" type="image/svg+xml" sizes="any" href="../brand/PePoLa/Web/favicon.svg">
+<link rel="apple-touch-icon" href="../brand/PePoLa/Web/apple-touch-icon.png">
+<script>
+// File URLs cannot load a web app manifest in WebKit.
+if (location.protocol === "https:" || location.protocol === "http:") {
+  const manifest = document.createElement("link")
+  manifest.rel = "manifest"
+  manifest.href = "../brand/PePoLa/Web/site.webmanifest"
+  document.head.append(manifest)
+}
+</script>
+<link rel="stylesheet" href="../web/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap bar">
+<a class="logo" href="../index.html" aria-label="PePoLa home"><picture>
+<source media="screen and (prefers-color-scheme: dark)" srcset="../brand/PePoLa/Logo/PePoLa-reversed.svg">
+<img src="../brand/PePoLa/Logo/PePoLa.svg" width="165" height="30" alt="PePoLa">
+</picture></a>
+<nav aria-label="Main"><a href="../web/play.html">Try it</a><a href="../web/start.html">Docs</a><a href="../web/language.html">Language</a><a href="../PePoLa.html">Research</a><a href="https://github.com/MohaMehrzad/PePoLa">GitHub</a></nav>
+<a class="version" href="../web/hardening.html">v0.2.2</a>
+</div></header>
+<main class="wrap docs" id="main">
+<aside><nav aria-label="Documentation"><strong>Documentation</strong><a href="start.html">Get started</a><a href="agents.html">Agent quick start</a><a href="language.html">Language manual</a><a href="agent-adoption.html">Adoption evidence</a><a href="phase-4d.html">Phase 4D findings</a><a href="roadmap.html">Roadmap</a><a href="implementation.html">Toolchain &amp; ABI</a><a href="verification.html">Verification</a><a href="hardening.html">0.2.2 hardening</a><a href="icons.html">File icons</a><a href="editor.html">Editor integration</a><a href="website.html">Website build</a><a aria-current="page" href="contributing.html">Contributing</a></nav>
+<nav class="outline" aria-label="On this page"><strong>On this page</strong><a href="#choose-the-scope">Choose the scope</a><a href="#check-a-change">Check a change</a><a href="#keep-source-and-outputs-together">Keep source and outputs together</a><a href="#open-a-pull-request">Open a pull request</a></nav></aside>
+<details class="mobile"><summary>Guides and sections</summary><nav aria-label="Documentation"><strong>Documentation</strong><a href="start.html">Get started</a><a href="agents.html">Agent quick start</a><a href="language.html">Language manual</a><a href="agent-adoption.html">Adoption evidence</a><a href="phase-4d.html">Phase 4D findings</a><a href="roadmap.html">Roadmap</a><a href="implementation.html">Toolchain &amp; ABI</a><a href="verification.html">Verification</a><a href="hardening.html">0.2.2 hardening</a><a href="icons.html">File icons</a><a href="editor.html">Editor integration</a><a href="website.html">Website build</a><a aria-current="page" href="contributing.html">Contributing</a></nav>
+<nav class="outline" aria-label="On this page"><strong>On this page</strong><a href="#choose-the-scope">Choose the scope</a><a href="#check-a-change">Check a change</a><a href="#keep-source-and-outputs-together">Keep source and outputs together</a><a href="#open-a-pull-request">Open a pull request</a></nav></details>
+<article><h1 id="contributing-to-pepola">Contributing to PePoLa</h1>
+<p>Start with a small program that shows a specific result. Explain what you expected and why. A test that fails on the current compiler makes a useful first contribution.</p>
+<h2 id="choose-the-scope">Choose the scope</h2>
+<ul>
+<li>For compiler behavior, use the <a href="language.html">language manual</a> and the actual <code>pepola --version</code> output. Include a minimal <code>.pep</code> file, input, expected value and the observed JSON or exit code.</li>
+<li>For agent workflows, show the task, the context an agent received and what it could verify independently. Count changes to already-correct programs as well as repairs. See the <a href="phase-4d.html">Phase 4D evidence</a>.</li>
+<li>For a new language feature, explain what code becomes simpler or safer. Give an example that should work, one that should fail and a compatibility plan. Check the <a href="roadmap.html">roadmap</a> first.</li>
+<li>For issues involving private data or potential security impact, follow the <a href="https://github.com/MohaMehrzad/PePoLa/blob/main/SECURITY.md">reporting guidance</a>.</li>
+</ul>
+<h2 id="check-a-change">Check a change</h2>
+<p><a href="start.html#build-from-source">Build from source</a> with Rust 1.92 or newer. The Mac native tests use the Apple Command Line Tools. Run the following from the project root on an Apple silicon Mac with Python 3.11 or newer.</p>
+<pre class="sh"><code>cargo fmt --all -- --check
+cargo clippy --locked --offline --all-targets -- -D warnings
+cargo test --locked --offline
+cargo test --locked --offline --release
+./pepola --version
+python3 -B -m unittest discover -s verification -p &#39;test_*.py&#39;</code></pre>
+<p>On Windows use <a href="start.html#from-a-source-checkout-on-windows">the Windows source instructions</a> and <code>cargo test --release --locked --offline --bin pepola --test commands</code> for compiler and CLI tests. For native code generation, also verify a standalone executable against the interpreter on the affected platform. The <a href="verification.html">verification guide</a> distinguishes compiler checks, native execution, the local kits and historical runs.</p>
+<h2 id="keep-source-and-outputs-together">Keep source and outputs together</h2>
+<p>Edit the Markdown or generator, then <a href="website.html">rebuild the site</a>. Check the <a href="editor.html">editor package</a> if its sources changed. A playground change also needs the <a href="website.html#run-the-playground-locally">browser comparison</a>. Keep the <a href="../PePoLa-observations.txt">original observations</a> and historical receipts intact.</p>
+<p>Review the list of inputs in <a href="https://github.com/MohaMehrzad/PePoLa/blob/main/verification/package.py">the packager</a>. After reviewing your changes, refresh the source manifest once, then verify in another unused directory. These artifacts stay under <code>target/</code>.</p>
+<pre class="sh"><code>python3 -B web/build.py --check
+python3 -B verification/package.py source --output target/review --refresh-manifest
+python3 -B verification/package.py source --output target/recheck</code></pre>
+<p>Inspect the changed file list and hashes before submitting. Keep build trees, local kits, credentials, model files, unpublished examples and private transcripts out of Git. Source archives from GitHub use a different enclosing directory from <a href="verification.html#archive-checks">PePoLa's replay archive</a>.</p>
+<h2 id="open-a-pull-request">Open a pull request</h2>
+<p>Keep one change per proposal. Include the smallest reproducer, the commands you ran, results on each platform and anything still untested. For a behavior change, include an independent case that a plausible wrong solution would fail. Credit any third-party material and identify its terms.</p>
+<p class="source"><a href="https://github.com/MohaMehrzad/PePoLa/blob/main/CONTRIBUTING.md">View Markdown source</a></p></article>
+</main>
+<footer class="wrap">
+<a href="../index.html"><img src="../brand/PePoLa/Web/favicon.svg" width="24" height="24" alt=""> PePoLa</a>
+<a href="../web/roadmap.html">Roadmap</a><a href="../web/agent-adoption.html">Adoption evidence</a>
+<a href="../web/verification.html">Verification</a>
+<a href="../web/website.html">Build the site</a>
+<a href="../web/contributing.html">Contributing</a>
+<a href="https://github.com/MohaMehrzad/PePoLa">GitHub</a>
+</footer>
+</body></html>

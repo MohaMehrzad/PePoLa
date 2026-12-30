@@ -1,0 +1,6 @@
+fn tick(position:u32,speed:u32,limit:u32)->u32!{}=if(lt(limit,position),limit,if(lt(sub(limit,position),speed),limit,add(position,speed)))
+fn main(ticks:u32,position:u32,speed:u32,limit:u32)->u32!{}=fold(ticks,i,x,position,tick(x,speed,limit))
+fn test_pause()->bool!{}=eq(main(0,6,4,10),6)
+fn test_move()->bool!{}=eq(main(5,2,8,100),42)
+fn test_wall()->bool!{}=eq(main(5,2,8,40),40)
+fn test_max()->bool!{}=eq(main(2,4294967294,20,4294967295),4294967295)

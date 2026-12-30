@@ -1,0 +1,242 @@
+"use strict"
+
+const byId = id => document.getElementById(id)
+const source = byId("source")
+const values = byId("values")
+const example = byId("example")
+const commands = [...document.querySelectorAll("[data-action]")]
+const version = byId("main").dataset.version
+const portable = globalThis.pepolaPortable
+const drafts = new Map()
+const original = () => example.selectedOptions[0].dataset
+const missingTest = "\nfn test_input()->bool!{}=eq(main(1,7),11)\n"
+const canRepair = () => current === "buffer-38" && source.value === original().source.trimEnd() + missingTest
+const requested = new URLSearchParams(location.search).get("example")
+example.value = [...example.options].find(option => option.value === requested)?.value ?? example.options[0].value
+let current = example.value
+source.value = original().source
+values.value = original().values
+byId("hint").textContent = original().hint
+let engine
+let active
+let events = []
+let files = new Map()
+let pendingAction = current === "buffer-38" ? "test" : "trace"
+
+function stop() {
+  if (!active) return
+  clearTimeout(active.timeout)
+  active.worker.terminate()
+  if (active.url) URL.revokeObjectURL(active.url)
+  active = undefined
+}
+
+function clear(state, detail, value = "") {
+  stop()
+  events = []
+  files = new Map()
+  byId("value").textContent = value
+  byId("state").textContent = state
+  byId("detail").textContent = detail
+  for (const name of ["tests", "trace", "locate", "record", "error-location", "witness", "repair"]) byId(name).hidden = true
+  byId("record").open = false
+  byId("json").textContent = ""
+}
+
+function changed() {
+  pendingAction = null
+  drafts.set(current, {source: source.value, values: values.value})
+  byId("reset").disabled = source.value === original().source && values.value === original().values
+  if (engine) clear("Edited", "Run, check, test or trace this version.")
+}
+
+// CLI offsets count UTF-8 bytes. Textarea selection counts UTF-16 units.
+function selectSpan(button, span, file) {
+  const control = byId(button)
+  control.hidden = true
+  control.onclick = null
+  if (!span || file !== "-") return
+  const bytes = new TextEncoder().encode(source.value)
+  let [start, end] = span
+  if (start < 0 || end < start || end > bytes.length) return
+  // A lexer error can cover a single byte of an invalid token.
+  const continuation = i => (bytes[i] & 0xc0) === 0x80
+  while (start > 0 && continuation(start)) start--
+  while (end < bytes.length && continuation(end)) end++
+  const decode = new TextDecoder("utf-8", {ignoreBOM: true})
+  const offsets = [start, end].map(i => decode.decode(bytes.subarray(0, i)).length)
+  control.hidden = false
+  control.onclick = () => {
+    source.focus()
+    source.setSelectionRange(...offsets)
+  }
+  return source.value.slice(...offsets)
+}
+
+function step() {
+  const n = byId("position").valueAsNumber
+  const row = events[n - 1]
+  if (!row) return
+  byId("back").disabled = n === 1
+  byId("next").disabled = n === events.length
+  byId("count").textContent = `Event ${n} of ${events.length}`
+  const file = files.get(row.symbol)
+  const expression = selectSpan("locate", row.source_span, file)
+  const label = [row.event, row.callee, row.index, row.argument].filter(x => x !== undefined).join(" ")
+  byId("event").textContent = [row.symbol, label, row.steps && "step " + row.steps].filter(Boolean).join(" · ")
+  byId("expression").textContent = expression ??
+    (file ? "Built-in module · " + file : "No local expression.")
+}
+
+byId("back").onclick = () => { byId("position").stepDown(); step() }
+byId("next").onclick = () => { byId("position").stepUp(); step() }
+byId("position").oninput = step
+
+function show({reply, events: rows, files: origins, error}) {
+  if (error) return clear("Stopped", error)
+  if (reply.tool_version !== version) {
+    return clear("Version mismatch", "Reload the page to get the matching compiler.")
+  }
+  const state = reply.ok ? "Passed" : "Failed"
+  if (reply.tests) {
+    const count = reply.tests.length
+    const passed = count - reply.failed
+    if (reply.complete) {
+      clear(state, reply.steps + " steps", `${passed} of ${count} passed`)
+    } else {
+      const progress = `${passed} passed · ${reply.failed} failed · ${reply.unstarted} unstarted`
+      clear("Incomplete", progress + ". " + reply.failure.message, reply.interrupted + " interrupted")
+      selectSpan("error-location", reply.failure.source_span, reply.failure.file)
+    }
+    const list = byId("tests")
+    list.replaceChildren()
+    for (const test of reply.tests) {
+      const item = document.createElement("li")
+      item.textContent = (test.ok ? "Pass" : "Fail") + " · " + test.symbol
+      list.append(item)
+    }
+    list.hidden = false
+    if (canRepair() && reply.tests.some(test => test.symbol === "test_input" && !test.ok)) {
+      byId("repair").hidden = false
+    }
+  } else if (reply.code === "usage" && reply.message === "no test_* functions declared") {
+    clear("No suite", "Add a test_* function that returns bool, or try the tests in ticks.pep.", "No tests")
+  } else if (!reply.ok) {
+    const location = reply.file && reply.file !== "-" ? " · " + reply.file : ""
+    const where = reply.line ? ` · line ${reply.line}, byte column ${reply.column}` : ""
+    clear(state, reply.message + location + where, reply.code)
+    selectSpan("error-location", reply.source_span, reply.file)
+  } else if (reply.value !== undefined) {
+    clear("Result", `${reply.symbol} → ${reply.type} · ${reply.steps} steps`, reply.value)
+  } else {
+    const functions = reply.functions === 1 ? "1 function" : reply.functions + " functions"
+    clear(state, functions + " · " + reply.bytes + " canonical bytes", "Checked")
+  }
+  if ((current === "buffer" || current === "buffer-38") &&
+      (source.value === original().source ||
+       source.value === original().source.replace("write(v,i,38)", "write(v,i,n)"))) {
+    byId("witness").hidden = false
+  }
+  files = origins
+  events = rows.filter(row => row.event !== "truncated")
+  if (events.length !== rows.length) {
+    byId("detail").textContent += " · Trace truncated after " + events.length + " events."
+  }
+  if (events.length) {
+    byId("trace").hidden = false
+    byId("position").max = events.length
+    byId("position").value = 1
+    step()
+  }
+  byId("json").textContent = JSON.stringify(rows.length ? {events: rows, reply} : reply, null, 2)
+  byId("record").hidden = false
+}
+
+function run(action) {
+  if (!engine) return
+  clear("Running", "Waiting for PePoLa…")
+  let url
+  try {
+    if (portable) url = URL.createObjectURL(new Blob([portable.worker], {type: "text/javascript"}))
+    const worker = url ? new Worker(url) : new Worker("worker.mjs", {type: "module"})
+    const timeout = setTimeout(() => clear("Stopped", "Time limit reached. Try a smaller program."), 5000)
+    active = {worker, timeout, url}
+    worker.onmessage = event => {
+      if (worker === active?.worker) show(event.data)
+    }
+    worker.onerror = () => {
+      if (worker === active?.worker) clear("Unavailable", "Could not start the compiler worker. Reload or use the CLI.")
+    }
+    worker.postMessage({module: engine, action, source: source.value, values: values.value})
+  } catch {
+    if (url && !active) URL.revokeObjectURL(url)
+    clear("Unavailable", "This browser could not run the compiler worker. Try the CLI.")
+  }
+}
+
+function loadExample() {
+  current = example.value
+  const program = drafts.get(current) || original()
+  source.value = program.source
+  values.value = program.values
+  byId("hint").textContent = original().hint
+  changed()
+  const action = current === "buffer-38" ? "test" : "run"
+  if (engine) run(action)
+  else if (byId("reset").disabled) pendingAction = action
+}
+
+source.oninput = values.oninput = changed
+commands.forEach(button => { button.onclick = () => run(button.dataset.action) })
+byId("witness").onclick = () => {
+  source.value = source.value.trimEnd() + missingTest
+  source.scrollTop = source.scrollHeight
+  changed()
+  run("test")
+}
+byId("repair").onclick = () => {
+  if (!canRepair()) return
+  source.value = source.value.replace("write(v,i,38)", "write(v,i,n)")
+  source.scrollTop = 0
+  changed()
+  run("test")
+}
+example.onchange = loadExample
+example.disabled = false
+byId("reset").onclick = () => {
+  drafts.delete(current)
+  loadExample()
+}
+for (const element of [source, values]) {
+  element.onkeydown = event => {
+    if (event.key === "Enter" && (event.ctrlKey || event.metaKey || element === values) && !event.isComposing) {
+      event.preventDefault()
+      run("run")
+    }
+  }
+}
+
+async function start() {
+  if (!portable && location.protocol === "file:") {
+    clear("Offline", "Serve the playground locally using the build guide below, or run this example with the CLI.")
+    return
+  }
+  clear("Loading", "Loading the PePoLa compiler…")
+  try {
+    if (portable) {
+      const bytes = Uint8Array.from(atob(portable.wasm), ch => ch.charCodeAt(0))
+      engine = await WebAssembly.compile(bytes)
+    } else {
+      const response = await fetch("pepola.wasm", {signal: AbortSignal.timeout(20000)})
+      if (!response.ok) throw new Error("Missing compiler")
+      engine = await WebAssembly.compile(await response.arrayBuffer())
+    }
+    for (const button of commands) button.disabled = false
+    if (pendingAction) run(pendingAction)
+    else clear("Ready", "Run your edited program when ready.")
+  } catch {
+    clear("Unavailable", "The WebAssembly compiler did not load. Reload or use the CLI.")
+  }
+}
+
+start()

@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#14132c">
+<title>Language manual · PePoLa</title>
+<meta name="description" content="PePoLa is an experimental systems language for AI agents. Write, test and compile programs offline on macOS and Windows.">
+<meta property="og:title" content="PePoLa · Language manual">
+<link rel="canonical" href="https://mohamehrzad.github.io/PePoLa/web/language.html">
+<meta property="og:url" content="https://mohamehrzad.github.io/PePoLa/web/language.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="PePoLa">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:image" content="https://mohamehrzad.github.io/PePoLa/brand/PePoLa/Social/PePoLa-card.png">
+<meta property="og:image:alt" content="PePoLa">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<link rel="icon" type="image/x-icon" href="../brand/PePoLa/Web/favicon.ico">
+<link rel="icon" type="image/svg+xml" sizes="any" href="../brand/PePoLa/Web/favicon.svg">
+<link rel="apple-touch-icon" href="../brand/PePoLa/Web/apple-touch-icon.png">
+<script>
+// File URLs cannot load a web app manifest in WebKit.
+if (location.protocol === "https:" || location.protocol === "http:") {
+  const manifest = document.createElement("link")
+  manifest.rel = "manifest"
+  manifest.href = "../brand/PePoLa/Web/site.webmanifest"
+  document.head.append(manifest)
+}
+</script>
+<link rel="stylesheet" href="../web/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap bar">
+<a class="logo" href="../index.html" aria-label="PePoLa home"><picture>
+<source media="screen and (prefers-color-scheme: dark)" srcset="../brand/PePoLa/Logo/PePoLa-reversed.svg">
+<img src="../brand/PePoLa/Logo/PePoLa.svg" width="165" height="30" alt="PePoLa">
+</picture></a>
+<nav aria-label="Main"><a href="../web/play.html">Try it</a><a href="../web/start.html">Docs</a><a aria-current="page" href="../web/language.html">Language</a><a href="../PePoLa.html">Research</a><a href="https://github.com/MohaMehrzad/PePoLa">GitHub</a></nav>
+<a class="version" href="../web/hardening.html">v0.2.2</a>
+</div></header>
+<main class="wrap docs" id="main">
+<aside><nav aria-label="Documentation"><strong>Documentation</strong><a href="start.html">Get started</a><a href="agents.html">Agent quick start</a><a aria-current="page" href="language.html">Language manual</a><a href="agent-adoption.html">Adoption evidence</a><a href="phase-4d.html">Phase 4D findings</a><a href="roadmap.html">Roadmap</a><a href="implementation.html">Toolchain &amp; ABI</a><a href="verification.html">Verification</a><a href="hardening.html">0.2.2 hardening</a><a href="icons.html">File icons</a><a href="editor.html">Editor integration</a><a href="website.html">Website build</a><a href="contributing.html">Contributing</a></nav>
+<nav class="outline" aria-label="On this page"><strong>On this page</strong><a href="#first-read">First read</a><a href="#files-and-packages">Files and packages</a><a href="#values">Values</a><a href="#embedded-modules">Embedded modules</a><a href="#command-and-data-protocol">Command and data protocol</a><a href="#editing-with-an-agent">Editing with an agent</a><a href="#limits">Limits</a></nav></aside>
+<details class="mobile"><summary>Guides and sections</summary><nav aria-label="Documentation"><strong>Documentation</strong><a href="start.html">Get started</a><a href="agents.html">Agent quick start</a><a aria-current="page" href="language.html">Language manual</a><a href="agent-adoption.html">Adoption evidence</a><a href="phase-4d.html">Phase 4D findings</a><a href="roadmap.html">Roadmap</a><a href="implementation.html">Toolchain &amp; ABI</a><a href="verification.html">Verification</a><a href="hardening.html">0.2.2 hardening</a><a href="icons.html">File icons</a><a href="editor.html">Editor integration</a><a href="website.html">Website build</a><a href="contributing.html">Contributing</a></nav>
+<nav class="outline" aria-label="On this page"><strong>On this page</strong><a href="#first-read">First read</a><a href="#files-and-packages">Files and packages</a><a href="#values">Values</a><a href="#embedded-modules">Embedded modules</a><a href="#command-and-data-protocol">Command and data protocol</a><a href="#editing-with-an-agent">Editing with an agent</a><a href="#limits">Limits</a></nav></details>
+<article><h1 id="pepola-022-language-manual">PePoLa 0.2.2 language manual</h1>
+<p><a href="start.html">Run the examples</a> · <a href="implementation.html">Toolchain and ABI</a> · <a href="verification.html">Checks</a></p>
+<p>PePoLa programs compute typed results from typed inputs. A calling process supplies arguments, limits work and reads the result. Files use UTF-8 with the extension <code>.pep</code>. Use <code>pepola doc --json</code> for the installed compiler’s forms, embedded libraries, diagnostic codes and limits.</p>
+<p><strong>Scope.</strong> This manual describes what 0.2.2 accepts on Apple silicon macOS and Intel Windows. Source has the same meaning whether an agent writes it directly or proposes one replacement. <a href="phase-4d.html">Phase 4D</a> adds optional diagnostic and review tools in the source checkout. The grammar and compiler protocol are unchanged.</p>
+<h2 id="first-read">First read</h2>
+<pre class="pepola"><code>module fare
+enum kind(child,adult)
+struct ticket(price:u32,paid:bool)
+fn fare_for(k:kind)-&gt;u32!{}=match(k,child,3,adult,7)
+fn main(k:kind,cash:u32)-&gt;ticket!{}=let(cost,fare_for(k),ticket(cost,if(lt(cash,cost),false,true)))
+fn test_exact()-&gt;bool!{}=eq(main(kind(adult),7),ticket(7,true))
+fn test_short()-&gt;bool!{}=eq(main(kind(child),2),ticket(3,false))</code></pre>
+<p>Save as <code>fare.pep</code>. Calling <code>./pepola run fare.pep 'kind(adult)' 7</code> returns <code>ticket(7,true)</code>. The <code>!{}</code> declares an empty set of external effects. Functions may use local variables and can trap. Each body consists of one expression. A test is a function beginning with <code>test_</code> that takes zero arguments and returns <code>bool</code>.</p>
+<h2 id="files-and-packages">Files and packages</h2>
+<p>The first token selects the grammar. <code>fn</code> selects K. <code>module name</code> enables the extensions below. A K function named <code>set</code> retains its original meaning. The <a href="implementation.html#original-k-program-rules">K program rules</a> describe the running compiler. <a href="../PePoLa.html#kernel">Research Edition 01</a> preserves the earlier design, including historical status and trap names.</p>
+<pre class="text"><code>file         = function+ | module
+module       = &quot;module&quot; name import* definition* function*
+import       = &quot;use&quot; name
+definition   = &quot;struct&quot; name &quot;(&quot; field (&quot;,&quot; field)* &quot;)&quot;
+             | &quot;enum&quot; name &quot;(&quot; name (&quot;,&quot; name)* &quot;)&quot;
+field        = name &quot;:&quot; type
+function     = &quot;fn&quot; name &quot;(&quot; [field (&quot;,&quot; field)*] &quot;)&quot; &quot;-&gt;&quot; type &quot;!&quot; &quot;{&quot; &quot;}&quot; &quot;=&quot; expression
+type         = &quot;u8&quot; | &quot;u32&quot; | &quot;i32&quot; | &quot;f32&quot; | &quot;bool&quot; | &quot;unit&quot; | &quot;text&quot; | name
+             | &quot;array&quot; &quot;(&quot; &quot;u8&quot; &quot;,&quot; unsigned &quot;)&quot;
+             | &quot;list&quot; &quot;(&quot; type &quot;,&quot; unsigned &quot;)&quot;
+             | &quot;option&quot; &quot;(&quot; type &quot;)&quot; | &quot;result&quot; &quot;(&quot; type &quot;,&quot; type &quot;)&quot;
+expression   = literal | name | name &quot;(&quot; [expression (&quot;,&quot; expression)*] &quot;)&quot;</code></pre>
+<p>This describes the outer syntax of a named module. The checker gives each form its arity, binder positions, labels and types. A name starts with <code>a</code> through <code>z</code> and continues with lowercase ASCII letters, digits or underscore. Use spaces, tabs, CR or LF between tokens as needed. There are no comments, infix operators, implicit returns from blocks or trailing commas. The canonical formatter writes one declaration per line with LF and retains literal spelling. Formatting a package prints the entry file only.</p>
+<ul>
+<li>A directory resolves to <code>main.pep</code>. The root module’s name can differ from its file name. <code>fn</code>, <code>module</code>, <code>use</code>, <code>enum</code> and <code>struct</code> cannot be module names. A package contains the root and its reachable imports.</li>
+<li><code>use motion</code> resolves a regular, non-symlink sibling <code>motion.pep</code> declaring <code>module motion</code>. Local imports require a file entry. <code>use math</code>, <code>use geometry</code> and <code>use strings</code> always load embedded source, even if the root has the same name. <code>inspect</code> identifies embedded source with <code>embedded: true</code>. There is no registry or search path.</li>
+<li>Import a module directly to spell its types, call its functions, construct its data or select its fields and variants. A transitive import does not grant that access. A shared dependency is loaded once. Duplicate imports and cycles fail.</li>
+<li>Define a field’s named type before using it. Types are nominal. Two sibling modules may both define <code>state</code> and <code>helper</code>. Their records are distinct even with identical fields. Each module rejects duplicate or reserved declarations and declarations that conflict with a direct import. Duplicate field or variant labels also fail. Function parameters and local bindings are distinct across the whole function, including different arms. They cannot shadow visible functions or types.</li>
+<li>If two direct imports supply <code>helper</code>, both imports can coexist. A reference to <code>helper()</code> in that module fails with <code>N001</code> and names both modules. Use a distinct exported name or remove an import. A dependency’s indirect import does not reserve the spelling.</li>
+<li>Forward calls are allowed. The entire call graph must be acyclic, including dead arms. The runner defaults to the root <code>main</code> or the sole root function. <code>test</code> runs all loaded tests, including imported ones.</li>
+</ul>
+<p>For tools, <code>--entry motion::advance</code> selects an exact function in the loaded graph. Use a qualified selector when a short name is shared. If the root is named <code>math</code>, its selector is <code>root::math::NAME</code> and the embedded library owns <code>math::NAME</code>. This also applies to <code>geometry</code> and <code>strings</code>. These selectors belong to the command line. Calls and constructor values in PePoLa keep their short spelling. Printed types and test or diagnostic symbols can be qualified to distinguish declarations.</p>
+<h2 id="values">Values</h2>
+<div class="table" role="region" aria-label="Type / Source example / Rule" tabindex="0"><table role="table">
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader" scope="col">Type</th>
+<th role="columnheader" scope="col">Source example</th>
+<th role="columnheader" scope="col">Rule</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td role="cell" data-column="Type"><code>u32</code></td>
+<td role="cell" data-column="Source example"><code>42</code></td>
+<td role="cell" data-column="Rule">0 through 4,294,967,295</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Type"><code>u8</code></td>
+<td role="cell" data-column="Source example"><code>u8(255)</code></td>
+<td role="cell" data-column="Rule">0 through 255, literal payload only</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Type"><code>i32</code></td>
+<td role="cell" data-column="Source example"><code>i32(-7)</code></td>
+<td role="cell" data-column="Rule">−2,147,483,648 through 2,147,483,647, literal payload only</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Type"><code>f32</code></td>
+<td role="cell" data-column="Source example"><code>-1.25e-3</code></td>
+<td role="cell" data-column="Rule">Finite binary32 with a decimal point</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Type"><code>bool</code>, <code>unit</code></td>
+<td role="cell" data-column="Source example"><code>true</code>, <code>false</code>, <code>unit</code></td>
+<td role="cell" data-column="Rule">Conditions require booleans</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Type"><code>text</code></td>
+<td role="cell" data-column="Source example"><code>"世界"</code></td>
+<td role="cell" data-column="Rule">At most 255 UTF-8 bytes after decoding</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Type"><code>array(u8,N)</code></td>
+<td role="cell" data-column="Source example">Parameter supplied as <code>[1,2,3]</code> for N = 3</td>
+<td role="cell" data-column="Rule">Immutable caller-provided bytes, exact length</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Type"><code>list(T,N)</code></td>
+<td role="cell" data-column="Source example"><code>list(1,2,3)</code></td>
+<td role="cell" data-column="Rule">One through 256 elements, all one type, length is part of the type</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Type"><code>option(T)</code></td>
+<td role="cell" data-column="Source example"><code>none</code>, <code>some(7)</code></td>
+<td role="cell" data-column="Rule">Absence or one payload</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Type"><code>result(T,E)</code></td>
+<td role="cell" data-column="Source example"><code>ok(7)</code>, <code>err(u8(1))</code></td>
+<td role="cell" data-column="Rule">Success or domain error, both ordinary values</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Type">Record</td>
+<td role="cell" data-column="Source example"><code>ticket(7,true)</code></td>
+<td role="cell" data-column="Rule">Positional construction in field order. <code>field(t,price)</code> reads by label.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Type">Enum</td>
+<td role="cell" data-column="Source example"><code>kind(adult)</code></td>
+<td role="cell" data-column="Rule">One label, no associated payload. <code>match(k,child,3,adult,7)</code> covers every variant in order.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Use an unsigned decimal for a list or array length. A name or fractional length is a syntax error (<code>P001</code>, exit 1). A valid integer outside the allowed range gives <code>L001</code>, exit 4. K arrays accept 0 through 65,535 bytes. A named module must also fit the 4,096-cell layout limit. A field or variant from an indirect import requires a direct <code>use</code> of its defining module (<code>N001</code>).</p>
+<p>Unsigned decimal spellings have no sign or leading zeroes, except <code>0</code> itself. Signed integer source uses <code>i32(n)</code> with a canonical signed decimal. <code>i32(-0)</code> is invalid. A float has an optional minus, an integer part with no redundant leading zeroes, a point and at least one fractional digit. An optional lowercase <code>e</code> takes an optional minus and an unsigned decimal exponent. No plus sign, NaN or infinity is accepted. Float literals are at most 64 bytes. A nonzero decimal may round to zero. Signed floating zero is normalized to positive zero.</p>
+<p>The printer uses <code>.0</code> for integral floats of magnitude at most 16,777,216. Otherwise it prints up to nine significant decimal digits with a decimal point, dropping redundant trailing fractional zeroes and omitting exponent zero. A valid spelling may change when printed as a value. <code>1.0e-45</code> prints <code>1.40129846e-45</code>.</p>
+<h3 id="operators-and-evaluation">Operators and evaluation</h3>
+<div class="table" role="region" aria-label="Form / Meaning" tabindex="0"><table role="table">
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader" scope="col">Form</th>
+<th role="columnheader" scope="col">Meaning</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td role="cell" data-column="Form"><code>add(a,b)</code>, <code>sub(a,b)</code>, <code>mul(a,b)</code>, <code>div(a,b)</code></td>
+<td role="cell" data-column="Meaning">Equal numeric types. Integer arithmetic is checked. Integer division truncates toward zero.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Form"><code>rem(a,b)</code>, <code>wrap_add(a,b)</code></td>
+<td role="cell" data-column="Meaning">Integer remainder with the sign of the dividend. Wrapping addition is unsigned only.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Form"><code>lt(a,b)</code>, <code>eq(a,b)</code></td>
+<td role="cell" data-column="Meaning">Numeric ordering. Named modules support structural equality of any two values of one type. K equality accepts unsigned integers or booleans.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Form"><code>widen(b)</code>, <code>to_f32(n)</code>, <code>sqrt(x)</code></td>
+<td role="cell" data-column="Meaning">Exact byte-to-word widening, possibly rounded integer-to-binary32 conversion and nonnegative binary32 square root</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Form"><code>let(x,a,b)</code></td>
+<td role="cell" data-column="Meaning">Evaluate <code>a</code> once and bind its value to <code>x</code> for <code>b</code>. The initializer must establish its own type.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Form"><code>if(c,a,b)</code></td>
+<td role="cell" data-column="Meaning">Evaluate the condition once. Execute exactly one arm.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Form"><code>opt(o,absent,x,present)</code></td>
+<td role="cell" data-column="Meaning">Choose the absent arm or bind the payload as <code>x</code> in the present arm.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Form"><code>res(r,x,good,e,bad)</code></td>
+<td role="cell" data-column="Meaning">Choose one arm and bind only its payload.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Form"><code>fold(n,i,a,seed,step)</code></td>
+<td role="cell" data-column="Meaning">Evaluate the <code>u32</code> count then seed once. For each index from zero to <code>n-1</code>, replace the accumulator with <code>step</code>. Zero iterations return the seed.</td>
+</tr>
+</tbody>
+</table></div>
+<p>All declarations and branches must check. A known result type can supply the type of <code>none</code>, <code>ok</code> or <code>err</code>. In a position that must infer a type, <code>some(x)</code> needs an independently typed payload. For example, <code>let(x,none,...)</code> supplies no type for <code>x</code>. Put the absence in a typed function result or argument. When a branch expression has no surrounding type, its first arm determines the type for later arms.</p>
+<p>Ordinary operands and calls evaluate left to right. The first reached trap stops execution. An unchosen arm cannot trap at runtime. Any division or remainder by zero traps. Dividing or taking the remainder of the signed minimum by −1 traps as overflow. A negative square root traps with <code>trap.domain</code>. A nonfinite result traps with <code>trap.nonfinite</code>. Use a result or option and an explicit guard to handle expected failures in the program.</p>
+<h3 id="read-a-comparison-at-the-boundary">Read a comparison at the boundary</h3>
+<p>For already-bound <code>u32</code> values <code>a</code> and <code>b</code>, use the following expressions. Check the equal case first when the requirement says “at least”, “at most” or “exceeds”.</p>
+<div class="table" role="region" aria-label="Required result / Current expression / a &lt; b / a = b / a &gt; b" tabindex="0"><table role="table">
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader" scope="col">Required result</th>
+<th role="columnheader" scope="col">Current expression</th>
+<th role="columnheader" scope="col"><code>a &lt; b</code></th>
+<th role="columnheader" scope="col"><code>a = b</code></th>
+<th role="columnheader" scope="col"><code>a &gt; b</code></th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td role="cell" data-column="Required result">Less than</td>
+<td role="cell" data-column="Current expression"><code>lt(a,b)</code></td>
+<td role="cell" data-column="a &lt; b">true</td>
+<td role="cell" data-column="a = b">false</td>
+<td role="cell" data-column="a &gt; b">false</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Required result">At most</td>
+<td role="cell" data-column="Current expression"><code>if(lt(b,a),false,true)</code></td>
+<td role="cell" data-column="a &lt; b">true</td>
+<td role="cell" data-column="a = b">true</td>
+<td role="cell" data-column="a &gt; b">false</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Required result">Equal</td>
+<td role="cell" data-column="Current expression"><code>eq(a,b)</code></td>
+<td role="cell" data-column="a &lt; b">false</td>
+<td role="cell" data-column="a = b">true</td>
+<td role="cell" data-column="a &gt; b">false</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Required result">Different</td>
+<td role="cell" data-column="Current expression"><code>if(eq(a,b),false,true)</code></td>
+<td role="cell" data-column="a &lt; b">true</td>
+<td role="cell" data-column="a = b">false</td>
+<td role="cell" data-column="a &gt; b">true</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Required result">Greater than</td>
+<td role="cell" data-column="Current expression"><code>lt(b,a)</code></td>
+<td role="cell" data-column="a &lt; b">false</td>
+<td role="cell" data-column="a = b">false</td>
+<td role="cell" data-column="a &gt; b">true</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Required result">At least</td>
+<td role="cell" data-column="Current expression"><code>if(lt(a,b),false,true)</code></td>
+<td role="cell" data-column="a &lt; b">false</td>
+<td role="cell" data-column="a = b">true</td>
+<td role="cell" data-column="a &gt; b">true</td>
+</tr>
+</tbody>
+</table></div>
+<p>In <code>fare_for</code>’s caller, paying exactly the fare succeeds. A requirement for <strong>more</strong> than the fare would exclude equality. The relation columns describe inputs. Use named calls in source. Reversing two arbitrary expressions can change the first trap or the order of mutation. Evaluate each operand once in the required order before comparing the bound values. Include any new <code>let</code> and expression entries in the fuel budget.</p>
+<h3 id="text-and-collections">Text and collections</h3>
+<p>The five string escapes are <code>\"</code>, <code>\\</code>, <code>\n</code>, <code>\r</code> and <code>\t</code>. Raw control characters below U+0020 are forbidden inside a literal. There is no Unicode normalization. <code>len(s)</code> counts bytes, <code>chars(s)</code> counts Unicode scalars, and <code>at(s,i)</code> returns the scalar at index <code>i</code> as <code>option(u32)</code>. For <code>"A🌍"</code> the three answers at index 1 are <code>5</code>, <code>2</code> and <code>some(127757)</code>. A displayed grapheme can contain several scalars.</p>
+<p><code>concat(a,b)</code> traps with <code>trap.capacity</code> above 255 combined bytes. Import <code>strings</code> and call <code>try_concat(a,b)</code> to obtain <code>none</code> on overflow. For arrays and lists <code>len</code> counts elements and <code>at</code> returns an optional element. All indices are zero-based <code>u32</code>. <code>updated(xs,i,v)</code> produces an optional new list. Out-of-range indices give <code>none</code> and the original list stays unchanged.</p>
+<h3 id="variables-and-owned-lists">Variables and owned lists</h3>
+<pre class="pepola"><code>module sample
+fn main(i:u32)-&gt;list(u32,2)!{}=own(buf,list(1,2),let(changed,edit(buf,v,write(v,i,42)),move(buf,next,freeze(next))))
+fn test_written()-&gt;bool!{}=eq(main(1),list(1,42))
+fn test_no_write()-&gt;bool!{}=eq(main(2),list(1,2))</code></pre>
+<ul>
+<li><code>var(x,init,body)</code> creates a local mutable value. <code>set(x,value)</code> preserves its type and returns <code>unit</code>. <code>seq(a,b,...)</code> takes 2 through 64 expressions. All but the last yield <code>unit</code>. The result is the final value.</li>
+<li><code>own(buf,list(...),body)</code> gives a local name exclusive control of a fixed list. The owner is separate from ordinary, copyable value expressions. It expires at scope exit.</li>
+<li><code>borrow(buf,v,body)</code> locks the owner while <code>v</code> allows <code>len</code> and <code>at</code>. <code>edit</code> also allows <code>write(v,i,value)</code>, which returns <code>false</code> and changes nothing outside the bounds. There is at most one outstanding view per owner. A view cannot be copied, passed as an ordinary value or returned.</li>
+<li><code>at(v,i)</code> observes the list before evaluating <code>i</code>. Inside an edit of <code>list(10,20)</code>, <code>at(v,if(write(v,0,99),0,1))</code> returns <code>some(10)</code> and leaves element 0 equal to <code>99</code>. Reading <code>v</code> in <code>at</code> or <code>len</code> costs one expression entry and one depth level. The binding targeted by <code>write</code> or <code>freeze</code> is a label with no separate cost. The <a href="../verification/boundaries.pep">snapshot regression</a> pins the order.</li>
+<li><code>move(buf,next,body)</code> consumes <code>buf</code> and introduces the new owner <code>next</code>. <code>freeze(buf)</code> consumes the owner and returns an immutable list value. A subsequent use of the old name is an ownership error.</li>
+<li>Every arm of an expression must leave outer owners in the same state. A fold step must preserve the incoming state of every outer owner. The checker applies these rules even to a branch that seems unreachable.</li>
+</ul>
+<p>To try a rejected case, replace <code>write(v,i,42)</code> with <code>eq(freeze(buf),list(1,2))</code> in the sample. The owner is locked during <code>edit</code>, so checking fails with <code>R001</code>. This initial ownership system covers local lists. It supplies no general pointer, allocator, file or thread ownership interface.</p>
+<h2 id="embedded-modules">Embedded modules</h2>
+<div class="table" role="region" aria-label="Import / Definitions" tabindex="0"><table role="table">
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader" scope="col">Import</th>
+<th role="columnheader" scope="col">Definitions</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td role="cell" data-column="Import"><a href="../stdlib/math.pep">math</a></td>
+<td role="cell" data-column="Definitions"><code>abs_f32</code>, <code>clamp_f32</code>, <code>lerp</code>, <code>min_u32</code>, <code>max_u32</code>. <code>clamp_f32(x,low,high)</code> requires <code>low &lt;= high</code>. The caller must check that precondition.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Import"><a href="../stdlib/geometry.pep">geometry</a></td>
+<td role="cell" data-column="Definitions"><code>vec3</code>, <code>dot</code>, <code>length</code>, <code>scale</code>, <code>translate</code>, <code>normalize</code>. <code>normalize</code> gives <code>none</code> for the zero vector and an approximate unit direction otherwise.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Import"><a href="../stdlib/strings.pep">strings</a></td>
+<td role="cell" data-column="Definitions"><code>is_empty</code>, <code>is_ascii</code>, <code>try_concat</code></td>
+</tr>
+</tbody>
+</table></div>
+<p><code>lerp(a,b,t)</code> returns the exact input at <code>t = 0.0</code> or <code>1.0</code>. Between them it keeps the result in the closed interval. Opposite signs use a weighted sum so the difference need not fit in a float. For equal signs the expression starts at the nearer endpoint. Extrapolation can trap with <code>trap.nonfinite</code>.</p>
+<p><code>length</code> and <code>normalize</code> first divide a nonzero vector by its largest absolute component. <code>normalize</code> divides each scaled component by the scaled length, so it can work even if the original length would overflow. A length that rounds beyond finite binary32 still traps. <code>dot</code>, <code>translate</code> and <code>scale</code> use ordinary binary32 arithmetic. Small components may round to zero.</p>
+<p>Run <code>pepola doc geometry</code> for the installed source and guidance. Checkout edits take effect after rebuilding the compiler. Existing executables keep the code they were built with.</p>
+<h2 id="command-and-data-protocol">Command and data protocol</h2>
+<pre class="text"><code>pepola check FILE [--native [--entry NAME]]
+pepola fmt FILE [--check]
+pepola run FILE [--entry NAME] [--fuel N] [--trace] [--stdin | ARG ...]
+pepola test FILE [--fuel N]
+pepola inspect FILE [--entry NAME] [--path PATH]
+pepola preview FILE [--entry NAME] --path PATH --before OLD --expr NEW [--base ID]
+pepola choose FILE [--entry NAME] --path PATH --before OLD --candidate A --candidate B [--base ID] [--fuel N]
+pepola fix FILE
+pepola doc [NAME]
+pepola session FILE [--json]
+pepola emit-c FILE [--entry NAME]
+pepola build FILE -o OUTPUT [--entry NAME] [--opt 0|2] [--target host|mac-arm64|windows-x86_64]</code></pre>
+<p>Append <code>--json</code> for one versioned record. Session output is always JSON Lines. <code>check</code> validates a whole program. <code>check --native</code> also generates hosted C in memory for the selected entry and reports its symbol and C byte count. It runs no external compiler or linker. <code>--entry</code> on <code>check</code> requires <code>--native</code>. The original K-only <code>build</code> targets <code>cortex-m4</code> and <code>rv32imac</code> remain legacy object selectors outside current testing.</p>
+<p>Use <code>-</code> for source on stdin in one-shot commands. <code>session -</code> and <code>run - --stdin</code> are invalid because stdin already has another job. Supply values in data notation, including plain decimal for a parameter already typed <code>u8</code> or <code>i32</code>. Whitespace around constructor parentheses and inner values is allowed, as in <code>ok (some (u8 (5)))</code>. Use <code>--</code> before negative positional arguments and quote punctuation in a shell. Passing <code>add(1,2)</code> to a <code>u32</code> parameter fails.</p>
+<p>For a named module from disk, <code>run FILE --stdin</code> reads one UTF-8 value per line, in parameter order. Use LF or CRLF and EOF after the last value. The final line can omit its terminator. Blank or extra records, embedded NUL, malformed UTF-8 and values over 16 MiB per line fail. The native module executable supports the same mode. It accommodates values that exceed the operating system's command-line length.</p>
+<pre class="sh"><code>printf &#39;&quot;世界&quot;\n&#39; | ./pepola run examples/message.pep --stdin --json
+./pepola run examples/real.pep --json -- -3.45678</code></pre>
+<p>Expect <code>greeting("Hi, 世界",10,6)</code> and <code>-3.45677996</code>. In JSON the <code>value</code> field contains the complete PePoLa spelling as a string. An ordinary <code>err(...)</code> value returns successfully. A trapped program has no value. Exit statuses and byte ranges are explained in <a href="implementation.html#diagnostics-and-traces">the implementation notes</a>.</p>
+<h2 id="editing-with-an-agent">Editing with an agent</h2>
+<ol type="1">
+<li>Give the agent the goal, examples, a few relevant <code>doc NAME</code> entries and the selected <code>inspect FILE --path PATH --json</code> result. <code>[]</code> is the body. Child indices include label and binder positions. Only expression positions can be edited. Use <code>--entry</code> to select the enclosing function.</li>
+<li><code>before</code> contains the canonical spelling. <code>mode</code> is <code>check</code> when context supplies a type, <code>synthesize</code> when the expression establishes its own, or <code>view</code> for a loan read. A view slot must remain a permitted view of the same type. <code>inputs</code> lists readable values. <code>bindings</code> records variable, owner, locked, moved, borrow and edit states. Pass the package <code>source_id</code> as <code>--base</code>.</li>
+<li>Use <code>preview</code> for one complete expression. The replacement must preserve the selected type and mode. The command rechecks the package and prints the canonical entry source. It does not run tests or write files. A dependency needs its own entry, as described below.</li>
+<li>Use <code>choose</code> for 2 through 16 supplied expressions. A unique winner must pass the checker and the entire available interpreted suite. Those tests must execute the edit at least once. The command refuses ties, no passing candidate, tests missing the slot and any incomplete comparison due to test fuel. The <code>choice</code> index is zero-based. <code>result_id</code> labels the proposed source. It cannot edit a <code>test_</code> function. Even the only covered winner can <a href="agent-adoption.html#when-leaving-the-original-alone-is-better">break untested behavior</a>.</li>
+<li>For broken source, read <code>code</code>, <code>stage</code>, <code>file</code>, <code>symbol</code>, <code>path</code>, byte spans and <code>expected_type</code> or <code>actual_type</code> when available. Run <code>doc CODE</code> for targeted guidance. <code>fix</code> prints the original source for valid input. For an error it previews one rechecked local correction if unique among its suggestions. It tries some delimiter insertions, explicit numeric conversions and single-edit names. Above 12 spelling alternatives it declines to choose. It does not infer intent or run tests.</li>
+<li>For <code>fix --json</code> on broken source, <code>source_id</code> labels the original raw entry (<code>k-</code>). <code>edit.result_id</code> labels the checked candidate, including imports for a named module (<code>m-</code>). For unchanged valid input, <code>source_id</code> already labels the checked program. Recheck the returned source in the same package to compare identities.</li>
+<li><code>inspect</code>, <code>preview</code>, <code>choose</code> and <code>fix</code> on valid source can report <code>V001</code> if disk bytes change during validation. For invalid source, <code>fix</code> withholds stale suggestions. One-shot stdin, descriptor and pipe entries keep their original bytes and still recheck any regular local imports. Refresh <code>source_id</code> and compare original bytes before applying an edit. Recheck and retest the resulting package. A preview holds no write lock.</li>
+</ol>
+<h3 id="editing-an-imported-file">Editing an imported file</h3>
+<p>Start at the root that owns the behavior. If you have a failing example but no location, the <a href="verification.html#start-with-a-symptom">diagnostic tool</a> lists which functions ran and checks whether a requested slot was visited. If you already know the location, use <code>inspect</code>. For example, <code>./pepola inspect examples/scene --entry motion::advance --path '[0]' --json</code> finds <code>state</code>. A preview or choice targeting that imported function from the scene entry returns <code>V001</code>. Open <code>examples/scene/motion.pep</code> directly with <code>--entry advance</code> for a preview. This changes the scope of the check. The five caller tests in <code>examples/scene/main.pep</code> are outside that entry. A <code>choose</code> request with no tests is an error.</p>
+<p>Preserve the layout in an isolated copy, place the proposal in its original relative location, then run <code>./pepola test examples/scene</code> and <code>./pepola check examples/scene --native</code> from that copy’s project root. Check independent cases and any other callers. If an input changed, start from fresh bytes. <a href="agent-adoption.html#where-the-caller-disappears">The paused-state example</a> passes native preflight and fails two caller tests. The optional <a href="verification.html#review-an-edit-from-its-callers">review companion</a> coordinates these checks in private copies, returns a proposal or an explicit decision to withhold one, and leaves your source intact. When the host already knows the location, <a href="verification.html#request-one-expression">request just the replacement expression</a>. The host retains responsibility for the rule, location and caller checks.</p>
+<h3 id="reuse-an-open-session">Reuse an open session</h3>
+<p>For repeated requests, run <code>pepola session FILE</code> on a repeatable file or directory. <code>session --json FILE</code>, <code>session FILE --json</code> and <code>session -- -name.pep</code> are also accepted. Send <code>check</code>, <code>test</code>, <code>run</code>, <code>inspect</code> or <code>build</code>, then tab-separated option and argument tokens on the same line. Omit the file. One explicit <code>--json</code> is optional. No shell quoting is involved. Each reply adds <code>exit</code> and <code>reused</code>. Send <code>quit</code> or EOF to finish.</p>
+<p>Use LF or CRLF for requests. A final unterminated line is accepted. A bare CR is data and counts against the 65,535-byte limit. Invalid UTF-8 or an oversized request ends the session. An ordinary command error lets it continue. Use standalone commands for tracing, piped source or streamed values. The session resolves the entry on every request, including after a missing path becomes a directory containing <code>main.pep</code>.</p>
+<h2 id="limits">Limits</h2>
+<div class="table" role="region" aria-label="Resource / Limit" tabindex="0"><table role="table">
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader" scope="col">Resource</th>
+<th role="columnheader" scope="col">Limit</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td role="cell" data-column="Resource">Raw and canonical source</td>
+<td role="cell" data-column="Limit">65,535 UTF-8 bytes each, per file</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Resource">Named package</td>
+<td role="cell" data-column="Limit">32 modules, 256 KiB combined raw source, including embedded imports</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Resource">Names and shapes</td>
+<td role="cell" data-column="Limit">64 bytes per name, 64 parameters, 1–64 fields or labels per definition</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Resource">Expressions and types</td>
+<td role="cell" data-column="Limit">64 open delimiters and 64 expression levels. Binding names are labels and add no expression level. K type depth 64. Named module value layout depth 32.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Resource">Module value</td>
+<td role="cell" data-column="Limit">Up to 4,096 32-bit cells. Text uses 256, arrays use at least one and otherwise their length, and tagged types use one plus the largest payload.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Resource">Native entry</td>
+<td role="cell" data-column="Limit">At most 128 active functions and 4,096 reachable expression nodes. Named modules also cap value cells at 4 MiB and generated C at 8 MiB.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Resource">Work and trace</td>
+<td role="cell" data-column="Limit">Default 1,000,000 expression entries per run or suite. <code>--fuel</code> accepts 0 through 4,294,967,295. One candidate gets one suite budget. Traces retain 1,024 events plus a truncation marker when needed.</td>
+</tr>
+</tbody>
+</table></div>
+<p>A valid source can exceed native limits. Use <code>check --native</code> before building. Each nested binder adds depth. A flat <code>seq</code> can reduce nesting but still consumes nodes. The <a href="../verification/results/corrective.json">capacity example</a> runs 1,100 assignments in 4,448 steps and fails native generation at the 4,096-node ceiling. Split or simplify the expression, or use <code>fold</code> for repeated work. A fuel budget counts expression entries, including selected function bodies. It cannot bound physical execution time or compiler memory.</p>
+<p>Use the diagnostic stage to choose a repair. A malformed or overlong float gives <code>P001</code>. A 65-operand <code>seq</code>, a 257-element <code>list</code> expression and an invalid <code>i32(...)</code> payload give <code>S001</code>. Overlong decoded text and out-of-range unsigned literals give <code>T001</code>. These source errors exit 1. A well-formed length outside the type limit, excess nesting, exhausted fuel and excessive native code size give <code>L001</code> and exit 4.</p>
+<p class="source"><a href="https://github.com/MohaMehrzad/PePoLa/blob/main/LANGUAGE.md">View Markdown source</a></p></article>
+</main>
+<footer class="wrap">
+<a href="../index.html"><img src="../brand/PePoLa/Web/favicon.svg" width="24" height="24" alt=""> PePoLa</a>
+<a href="../web/roadmap.html">Roadmap</a><a href="../web/agent-adoption.html">Adoption evidence</a>
+<a href="../web/verification.html">Verification</a>
+<a href="../web/website.html">Build the site</a>
+<a href="../web/contributing.html">Contributing</a>
+<a href="https://github.com/MohaMehrzad/PePoLa">GitHub</a>
+</footer>
+</body></html>

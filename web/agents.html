@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#14132c">
+<title>Agent quick start · PePoLa</title>
+<meta name="description" content="PePoLa is an experimental systems language for AI agents. Write, test and compile programs offline on macOS and Windows.">
+<meta property="og:title" content="PePoLa · Agent quick start">
+<link rel="canonical" href="https://mohamehrzad.github.io/PePoLa/web/agents.html">
+<meta property="og:url" content="https://mohamehrzad.github.io/PePoLa/web/agents.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="PePoLa">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:image" content="https://mohamehrzad.github.io/PePoLa/brand/PePoLa/Social/PePoLa-card.png">
+<meta property="og:image:alt" content="PePoLa">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<link rel="icon" type="image/x-icon" href="../brand/PePoLa/Web/favicon.ico">
+<link rel="icon" type="image/svg+xml" sizes="any" href="../brand/PePoLa/Web/favicon.svg">
+<link rel="apple-touch-icon" href="../brand/PePoLa/Web/apple-touch-icon.png">
+<script>
+// File URLs cannot load a web app manifest in WebKit.
+if (location.protocol === "https:" || location.protocol === "http:") {
+  const manifest = document.createElement("link")
+  manifest.rel = "manifest"
+  manifest.href = "../brand/PePoLa/Web/site.webmanifest"
+  document.head.append(manifest)
+}
+</script>
+<link rel="stylesheet" href="../web/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap bar">
+<a class="logo" href="../index.html" aria-label="PePoLa home"><picture>
+<source media="screen and (prefers-color-scheme: dark)" srcset="../brand/PePoLa/Logo/PePoLa-reversed.svg">
+<img src="../brand/PePoLa/Logo/PePoLa.svg" width="165" height="30" alt="PePoLa">
+</picture></a>
+<nav aria-label="Main"><a href="../web/play.html">Try it</a><a href="../web/start.html">Docs</a><a href="../web/language.html">Language</a><a href="../PePoLa.html">Research</a><a href="https://github.com/MohaMehrzad/PePoLa">GitHub</a></nav>
+<a class="version" href="../web/hardening.html">v0.2.2</a>
+</div></header>
+<main class="wrap docs" id="main">
+<aside><nav aria-label="Documentation"><strong>Documentation</strong><a href="start.html">Get started</a><a aria-current="page" href="agents.html">Agent quick start</a><a href="language.html">Language manual</a><a href="agent-adoption.html">Adoption evidence</a><a href="phase-4d.html">Phase 4D findings</a><a href="roadmap.html">Roadmap</a><a href="implementation.html">Toolchain &amp; ABI</a><a href="verification.html">Verification</a><a href="hardening.html">0.2.2 hardening</a><a href="icons.html">File icons</a><a href="editor.html">Editor integration</a><a href="website.html">Website build</a><a href="contributing.html">Contributing</a></nav>
+<nav class="outline" aria-label="On this page"><strong>On this page</strong><a href="#check-one-program">Check one program</a><a href="#write-an-expression">Write an expression</a><a href="#verify-the-caller">Verify the caller</a></nav></aside>
+<details class="mobile"><summary>Guides and sections</summary><nav aria-label="Documentation"><strong>Documentation</strong><a href="start.html">Get started</a><a aria-current="page" href="agents.html">Agent quick start</a><a href="language.html">Language manual</a><a href="agent-adoption.html">Adoption evidence</a><a href="phase-4d.html">Phase 4D findings</a><a href="roadmap.html">Roadmap</a><a href="implementation.html">Toolchain &amp; ABI</a><a href="verification.html">Verification</a><a href="hardening.html">0.2.2 hardening</a><a href="icons.html">File icons</a><a href="editor.html">Editor integration</a><a href="website.html">Website build</a><a href="contributing.html">Contributing</a></nav>
+<nav class="outline" aria-label="On this page"><strong>On this page</strong><a href="#check-one-program">Check one program</a><a href="#write-an-expression">Write an expression</a><a href="#verify-the-caller">Verify the caller</a></nav></details>
+<article><h1 id="pepola-for-coding-agents">PePoLa for coding agents</h1>
+<p>PePoLa 0.2.2 compiles bounded <code>.pep</code> programs. Start with the <a href="start.html#build-from-source">build instructions</a>. No model, account or online service is required to run the compiler.</p>
+<h2 id="check-one-program">Check one program</h2>
+<p>Run from the repository root. On Intel Windows use <code>.\target\release\pepola.exe</code> in place of <code>./pepola</code> after the <a href="start.html#from-a-source-checkout-on-windows">Windows build</a>.</p>
+<pre class="sh"><code>./pepola check examples/previous.pep --json
+./pepola inspect examples/previous.pep --path &#39;[2]&#39; --json
+./pepola run examples/previous.pep --json -- 42
+./pepola run examples/previous.pep --json -- 0</code></pre>
+<p>The selected expression is <code>some(sub(n,1))</code>. The two runs return <code>some(41)</code> and <code>none</code>. Paths count arguments from zero. Read <code>ok</code> and the process exit code. For tests, also check <code>complete</code>, <code>failed</code> and the individual results.</p>
+<h2 id="write-an-expression">Write an expression</h2>
+<p>Use named calls. <code>lt(a,b)</code> means a is strictly less than b. <code>eq(a,b)</code> tests equality. <code>if(c,t,f)</code> evaluates only the chosen branch. Unsigned subtraction below zero traps. Guard the boundary before subtracting.</p>
+<pre class="pepola"><code>fn previous(n:u32)-&gt;option(u32)!{}=if(eq(n,0),none,some(sub(n,1)))</code></pre>
+<p>For a <a href="verification.html#request-one-expression">single-expression assignment</a>, return the expression alone. Use <code>KEEP</code> for a correct original or <code>PASS</code> to decline. The host retains the rule, task ID and independent caller checks. A whole file uses the normal <a href="language.html">language syntax</a>.</p>
+<h2 id="verify-the-caller">Verify the caller</h2>
+<ul>
+<li>With a failing input and no location, <a href="verification.html#start-with-a-symptom">trace the symptom</a>. A visit shows execution. It does not assign blame.</li>
+<li>After changing an import, test the application that uses it. For <a href="../examples/scene/motion.pep">motion.pep</a>, run <code>./pepola test examples/scene --json</code> and expect five tests. Run <code>./pepola run examples/scene --json -- 4 0.5</code> and expect <code>vec3(5.0,2.0,1.0)</code> in 245 steps.</li>
+<li>Check an independent case that would fail a plausible wrong edit. <a href="verification.html#review-an-edit-from-its-callers">Compare against the unchanged source</a> before applying a proposal. Refresh stale inspections after any source or settings change.</li>
+</ul>
+<p>For changes to this repository, follow <a href="contributing.html">Contributing</a>. Edit site sources and regenerate HTML. Keep build products, private inputs and local trial transcripts out of the source inventory.</p>
+<p class="source"><a href="https://github.com/MohaMehrzad/PePoLa/blob/main/AGENTS.md">View Markdown source</a></p></article>
+</main>
+<footer class="wrap">
+<a href="../index.html"><img src="../brand/PePoLa/Web/favicon.svg" width="24" height="24" alt=""> PePoLa</a>
+<a href="../web/roadmap.html">Roadmap</a><a href="../web/agent-adoption.html">Adoption evidence</a>
+<a href="../web/verification.html">Verification</a>
+<a href="../web/website.html">Build the site</a>
+<a href="../web/contributing.html">Contributing</a>
+<a href="https://github.com/MohaMehrzad/PePoLa">GitHub</a>
+</footer>
+</body></html>

@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#14132c">
+<title>Try PePoLa · PePoLa</title>
+<meta name="description" content="PePoLa is an experimental systems language for AI agents. Write, test and compile programs offline on macOS and Windows.">
+<meta property="og:title" content="PePoLa · Try PePoLa">
+<link rel="canonical" href="https://mohamehrzad.github.io/PePoLa/web/play.html">
+<meta property="og:url" content="https://mohamehrzad.github.io/PePoLa/web/play.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="PePoLa">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:image" content="https://mohamehrzad.github.io/PePoLa/brand/PePoLa/Social/PePoLa-card.png">
+<meta property="og:image:alt" content="PePoLa">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<link rel="icon" type="image/x-icon" href="../brand/PePoLa/Web/favicon.ico">
+<link rel="icon" type="image/svg+xml" sizes="any" href="../brand/PePoLa/Web/favicon.svg">
+<link rel="apple-touch-icon" href="../brand/PePoLa/Web/apple-touch-icon.png">
+<script>
+// File URLs cannot load a web app manifest in WebKit.
+if (location.protocol === "https:" || location.protocol === "http:") {
+  const manifest = document.createElement("link")
+  manifest.rel = "manifest"
+  manifest.href = "../brand/PePoLa/Web/site.webmanifest"
+  document.head.append(manifest)
+}
+</script>
+<link rel="stylesheet" href="../web/site.css"><link rel="stylesheet" href="play.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap bar">
+<a class="logo" href="../index.html" aria-label="PePoLa home"><picture>
+<source media="screen and (prefers-color-scheme: dark)" srcset="../brand/PePoLa/Logo/PePoLa-reversed.svg">
+<img src="../brand/PePoLa/Logo/PePoLa.svg" width="165" height="30" alt="PePoLa">
+</picture></a>
+<nav aria-label="Main"><a aria-current="page" href="../web/play.html">Try it</a><a href="../web/start.html">Docs</a><a href="../web/language.html">Language</a><a href="../PePoLa.html">Research</a><a href="https://github.com/MohaMehrzad/PePoLa">GitHub</a></nav>
+<a class="version" href="../web/hardening.html">v0.2.2</a>
+</div></header>
+<main class="wrap play" id="main" data-version="0.2.2">
+<div class="play-intro">
+<div><h1>Try PePoLa</h1>
+<p>Edit a program, run its tests or step through an expression. Your code stays in this tab.</p></div>
+<a href="language.html">Language manual →</a>
+</div>
+<div class="workbench">
+<section class="editor" aria-label="Program">
+<div class="tools"><label for="example"><img src="../brand/PePoLa/Editor/pep-small.svg" alt="" width="22" height="22">Example</label>
+<select id="example" disabled><option value="previous" data-values="42" data-hint="Try 0 to see what happens when the input has no predecessor." data-source="fn previous(n:u32)-&gt;option(u32)!{}=if(eq(n,0),none,some(sub(n,1)))
+">previous.pep</option><option value="ticks" data-values="5 2 8 100" data-hint="Change the last input to 40. Trace the steps to see where motion stops." data-source="fn tick(position:u32,speed:u32,limit:u32)-&gt;u32!{}=if(lt(limit,position),limit,if(lt(sub(limit,position),speed),limit,add(position,speed)))
+fn main(ticks:u32,position:u32,speed:u32,limit:u32)-&gt;u32!{}=fold(ticks,i,x,position,tick(x,speed,limit))
+fn test_pause()-&gt;bool!{}=eq(main(0,6,4,10),6)
+fn test_move()-&gt;bool!{}=eq(main(5,2,8,100),42)
+fn test_wall()-&gt;bool!{}=eq(main(5,2,8,40),40)
+fn test_max()-&gt;bool!{}=eq(main(2,4294967294,20,4294967295),4294967295)
+">ticks.pep</option><option value="transfer" data-values="100 20 35" data-hint="Increase the amount to 101 to try a transfer that exceeds the balance." data-source="fn main(funds:u32,credit:u32,amount:u32)-&gt;result(u32,u8)!{}=if(eq(amount,0),err(u8(1)),if(lt(funds,amount),err(u8(2)),if(lt(sub(4294967295,credit),amount),err(u8(3)),ok(sub(funds,amount)))))
+fn test_payment()-&gt;bool!{}=res(main(100,40,30),left,eq(left,70),e,false)
+fn test_zero()-&gt;bool!{}=res(main(100,40,0),left,false,e,eq(e,u8(1)))
+fn test_both_fail()-&gt;bool!{}=res(main(1,4294967295,2),left,false,e,eq(e,u8(2)))
+fn test_no_room()-&gt;bool!{}=res(main(10,4294967295,2),left,false,e,eq(e,u8(3)))
+fn test_limit()-&gt;bool!{}=res(main(5,4294967290,5),left,eq(left,0),e,false)
+">transfer.pep</option><option value="message" data-values="&quot;世界&quot;" data-hint="Try a quoted name or emoji. Compare the byte and character counts." data-source="module message
+use strings
+struct greeting(line:text,bytes:u32,scalars:u32)
+fn main(name:text)-&gt;greeting!{}=let(line,concat(&quot;Hi, &quot;,name),greeting(line,len(line),chars(line)))
+fn test_unicode()-&gt;bool!{}=eq(main(&quot;世界&quot;),greeting(&quot;Hi, 世界&quot;,10,6))
+fn test_emoji()-&gt;bool!{}=opt(at(&quot;🌍&quot;,0),false,cp,eq(cp,127757))
+fn test_escapes()-&gt;bool!{}=eq(len(&quot;\&quot;\\\n\r\t&quot;),5)
+fn test_ascii()-&gt;bool!{}=is_ascii(&quot;PePoLa&quot;)
+">message.pep</option><option value="buffer" data-values="1 7" data-hint="Replace the second element, then sum the list. Try 3 as the first input." data-source="module buffer
+fn replace(i:u32,n:u32)-&gt;list(u32,3)!{}=own(buf,list(1,2,3),let(changed,edit(buf,v,write(v,i,n)),move(buf,next,freeze(next))))
+fn main(i:u32,n:u32)-&gt;u32!{}=let(xs,replace(i,n),fold(len(xs),j,total,0,opt(at(xs,j),total,item,add(total,item))))
+fn test_written()-&gt;bool!{}=eq(main(1,38),42)
+fn test_missed()-&gt;bool!{}=eq(main(3,38),6)
+fn test_copy()-&gt;bool!{}=let(xs,list(1,2),opt(updated(xs,1,9),false,ys,if(eq(xs,list(1,2)),eq(ys,list(1,9)),false)))
+fn test_view()-&gt;bool!{}=own(buf,list(42),borrow(buf,view,opt(at(view,0),false,n,eq(n,42))))
+">buffer.pep</option><option value="buffer-38" data-values="1 7" data-hint="The starting edit writes 38 at any valid index. Run with 1 7 and compare the result to 11. Add the missing test, then replace 38 with n in write(v,i,38)." data-source="module buffer
+fn replace(i:u32,n:u32)-&gt;list(u32,3)!{}=own(buf,list(1,2,3),let(changed,edit(buf,v,write(v,i,38)),move(buf,next,freeze(next))))
+fn main(i:u32,n:u32)-&gt;u32!{}=let(xs,replace(i,n),fold(len(xs),j,total,0,opt(at(xs,j),total,item,add(total,item))))
+fn test_written()-&gt;bool!{}=eq(main(1,38),42)
+fn test_missed()-&gt;bool!{}=eq(main(3,38),6)
+fn test_copy()-&gt;bool!{}=let(xs,list(1,2),opt(updated(xs,1,9),false,ys,if(eq(xs,list(1,2)),eq(ys,list(1,9)),false)))
+fn test_view()-&gt;bool!{}=own(buf,list(42),borrow(buf,view,opt(at(view,0),false,n,eq(n,42))))
+">buffer-38.pep</option><option value="counter" data-values="-2 4" data-hint="Add the signed change, then increment the counter once more." data-source="module counter
+fn main(start:i32,delta:i32)-&gt;i32!{}=var(n,start,seq(set(n,add(n,delta)),set(n,add(n,i32(1))),n))
+fn test_steps()-&gt;bool!{}=eq(main(i32(42),i32(-1)),i32(42))
+fn test_negative()-&gt;bool!{}=eq(main(i32(-3),i32(1)),i32(-1))
+">counter.pep</option><option value="core" data-values="" data-hint="No arguments needed. Run the tests to exercise the zero divisor case." data-source="fn cap(x:u32,limit:u32)-&gt;u32!{}=if(lt(x,limit),x,limit)
+fn total(data:array(u8,4))-&gt;u32!{}=fold(len(data),i,a,0,opt(at(data,i),a,b,add(a,widen(b))))
+fn quotient(x:u32,d:u32)-&gt;result(u32,u8)!{}=if(eq(d,0),err(u8(1)),ok(div(x,d)))
+fn fallback(x:u32,d:u32)-&gt;u32!{}=res(quotient(x,d),q,q,e,0)
+fn main()-&gt;u32!{}=fallback(84,2)
+fn test_cap()-&gt;bool!{}=eq(cap(19,7),7)
+fn test_quotient()-&gt;bool!{}=eq(fallback(9,2),4)
+fn test_zero_divisor()-&gt;bool!{}=eq(fallback(9,0),0)
+fn test_wrap()-&gt;bool!{}=eq(wrap_add(u8(255),u8(1)),u8(0))
+">core.pep</option></select>
+<button id="reset" disabled>Reset</button></div>
+<label for="source" class="visually-hidden">PePoLa source</label>
+<textarea id="source" rows="9" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off">fn previous(n:u32)-&gt;option(u32)!{}=if(eq(n,0),none,some(sub(n,1)))
+</textarea>
+<div class="inputs"><label for="values">Inputs</label>
+<input id="values" value="42" type="text" aria-describedby="hint" autocomplete="off" spellcheck="false" autocapitalize="off" autocorrect="off">
+</div>
+<p id="hint">Try 0 to see what happens when the input has no predecessor.</p>
+<div class="commands">
+<button data-action="run" aria-keyshortcuts="Control+Enter Meta+Enter" disabled><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M3 1l11 7-11 7z"/></svg>Run</button>
+<button data-action="check" disabled>Check</button>
+<button data-action="test" disabled>Test</button>
+<button data-action="trace" disabled>Trace</button>
+</div>
+</section>
+<section class="result" aria-label="Compiler output">
+<div class="tools"><h2>Output</h2><span id="state">v0.2.2</span></div>
+<div class="response">
+<div role="status" aria-atomic="true">
+<samp id="value"></samp><p id="detail">The interactive editor requires JavaScript and the WebAssembly build. You can also use the desktop CLI.</p>
+</div>
+<ul id="tests" hidden></ul>
+<button id="witness" hidden>Add test for main(1,7) = 11</button>
+<button id="repair" hidden>Use n instead of 38 and retest</button>
+<button id="error-location" hidden>Show error in source</button>
+<div id="trace" hidden>
+<div class="stepper"><button id="back" aria-label="Previous event">←</button>
+<label for="position" id="count"></label>
+<button id="next" aria-label="Next event">→</button></div>
+<input type="range" id="position" min="1" value="1">
+<p id="event" aria-live="polite"></p><pre id="expression"></pre>
+<button id="locate" hidden>Show event in source</button>
+</div>
+<details id="record" hidden><summary>Compiler JSON</summary>
+<pre id="json" tabindex="0"></pre></details>
+</div></section></div>
+<div class="play-notes">
+<p>Use <kbd>Ctrl</kbd> or <kbd>⌘</kbd> + <kbd>Enter</kbd> to run. Separate inputs with spaces. Keep double quotes around text. Switching examples keeps edits until you leave the page.</p>
+<p>Works with one file and built-in modules. Run and Test allow 100,000 expression entries. Trace allows 512. For local dependencies and native builds, <a href="start.html">use the CLI</a>.</p>
+<p><a href="website.html#run-the-playground-locally">How the browser build works</a></p>
+</div>
+<script defer src="portable.js"></script>
+<script defer src="play.js"></script>
+<p class="play-notes"><a href="rust-library.html">Rust library notices</a> · <a href="wasi-notices.txt">WASI notices</a></p></main>
+<footer class="wrap">
+<a href="../index.html"><img src="../brand/PePoLa/Web/favicon.svg" width="24" height="24" alt=""> PePoLa</a>
+<a href="../web/roadmap.html">Roadmap</a><a href="../web/agent-adoption.html">Adoption evidence</a>
+<a href="../web/verification.html">Verification</a>
+<a href="../web/website.html">Build the site</a>
+<a href="../web/contributing.html">Contributing</a>
+<a href="https://github.com/MohaMehrzad/PePoLa">GitHub</a>
+</footer>
+</body></html>

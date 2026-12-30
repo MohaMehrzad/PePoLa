@@ -1,0 +1,511 @@
+{
+  "tool_version": "0.2.2",
+  "host": "Apple M4 Pro",
+  "compiler_sha256": {
+    "0.2.0": "269220ee7dabba6475477586510fa8a8f916fd1d1085aaffb7f8e73fbeb194e5",
+    "0.2.2": "2023784ee906a6f1b721a85f0d29160402267afb85a6493998ca16b5b822681f"
+  },
+  "samples_per_case": 7,
+  "measurement": "macOS /usr/bin/time -l, one fresh process per result, alternating order",
+  "memory": {
+    "owners": {
+      "source_sha256": "10c0a3cf630b57378ee90d4bced036f29fad8010ef7c702a5ecf81cd66e9dc6a",
+      "bytes": 10506,
+      "observed": {
+        "v": 1,
+        "source_id": "m-10510-2931142858f04046",
+        "ok": true,
+        "symbol": "main",
+        "type": "unit",
+        "value": "unit",
+        "steps": 33289
+      },
+      "peak_rss_bytes": {
+        "0.2.0": [
+          117932032,
+          117899264,
+          117882880,
+          117932032,
+          117932032,
+          117932032,
+          117915648
+        ],
+        "0.2.2": [
+          4587520,
+          4636672,
+          4587520,
+          4587520,
+          4587520,
+          4587520,
+          4571136
+        ]
+      },
+      "median_bytes": {
+        "0.2.0": 117932032,
+        "0.2.2": 4587520
+      }
+    },
+    "choices": {
+      "source_sha256": "e33f5f611f90ead5e6f8cf6d903c1b6729b449abc03d7f8f9b409b38d69b364a",
+      "bytes": 48195,
+      "observed": {
+        "v": 1,
+        "source_id": "m-48199-396aa60c9b5f5def",
+        "ok": false,
+        "code": "V002",
+        "stage": "choose",
+        "message": "multiple candidates passed",
+        "verdicts": [
+          "pass",
+          "pass",
+          "pass",
+          "pass",
+          "pass",
+          "pass",
+          "pass",
+          "pass",
+          "pass",
+          "pass",
+          "pass",
+          "pass",
+          "pass",
+          "pass",
+          "pass",
+          "pass"
+        ]
+      },
+      "peak_rss_bytes": {
+        "0.2.0": [
+          93487104,
+          93421568,
+          93487104,
+          93454336,
+          93487104,
+          93487104,
+          93437952
+        ],
+        "0.2.2": [
+          16744448,
+          16744448,
+          16760832,
+          16760832,
+          16826368,
+          16809984,
+          16826368
+        ]
+      },
+      "median_bytes": {
+        "0.2.0": 93487104,
+        "0.2.2": 16760832
+      }
+    },
+    "rotating_imports": {
+      "rows_sha256": "ab1779f0f4375417952e3d10edb295841c637e408e230b705c52ec06a8030124",
+      "distinct_dependencies": 18,
+      "results": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        17,
+        0,
+        0
+      ],
+      "peak_rss_bytes": {
+        "0.2.0": [
+          87998464,
+          87916544,
+          88047616,
+          88014848,
+          88375296,
+          88375296,
+          87932928
+        ],
+        "0.2.2": [
+          23609344,
+          23592960,
+          23592960,
+          23543808,
+          23494656,
+          23527424,
+          23560192
+        ]
+      },
+      "median_bytes": {
+        "0.2.0": 88014848,
+        "0.2.2": 23560192
+      }
+    }
+  },
+  "session": {
+    "0.2.0": [
+      {
+        "case": "missing",
+        "equal": true,
+        "live": "H001",
+        "cold": "H001"
+      },
+      {
+        "case": "directory created",
+        "equal": false,
+        "live": "H001",
+        "cold": "42"
+      },
+      {
+        "case": "entry removed",
+        "equal": false,
+        "live": "H001",
+        "cold": "H001"
+      },
+      {
+        "case": "file created",
+        "equal": true,
+        "live": "43",
+        "cold": "43"
+      },
+      {
+        "case": "directory restored",
+        "equal": false,
+        "live": "H001",
+        "cold": "44"
+      },
+      {
+        "case": "inspect restored",
+        "equal": false,
+        "live": "H001",
+        "cold": "ok"
+      }
+    ],
+    "0.2.2": [
+      {
+        "case": "missing",
+        "equal": true,
+        "live": "H001",
+        "cold": "H001"
+      },
+      {
+        "case": "directory created",
+        "equal": true,
+        "live": "42",
+        "cold": "42"
+      },
+      {
+        "case": "entry removed",
+        "equal": true,
+        "live": "H001",
+        "cold": "H001"
+      },
+      {
+        "case": "file created",
+        "equal": true,
+        "live": "43",
+        "cold": "43"
+      },
+      {
+        "case": "directory restored",
+        "equal": true,
+        "live": "44",
+        "cold": "44"
+      },
+      {
+        "case": "inspect restored",
+        "equal": true,
+        "live": "ok",
+        "cold": "ok"
+      }
+    ]
+  },
+  "diagnostics": {
+    "malformed length": {
+      "0.2.0": {
+        "exit": 4,
+        "code": "L001",
+        "stage": "syntax",
+        "file": "main.pep",
+        "line": 2
+      },
+      "0.2.2": {
+        "exit": 1,
+        "code": "P001",
+        "stage": "syntax",
+        "file": "main.pep",
+        "line": 2
+      }
+    },
+    "fractional length": {
+      "0.2.0": {
+        "exit": 4,
+        "code": "L001",
+        "stage": "syntax",
+        "file": "main.pep",
+        "line": 2
+      },
+      "0.2.2": {
+        "exit": 1,
+        "code": "P001",
+        "stage": "syntax",
+        "file": "main.pep",
+        "line": 2
+      }
+    },
+    "capacity": {
+      "0.2.0": {
+        "exit": 4,
+        "code": "L001",
+        "stage": "syntax",
+        "file": "main.pep",
+        "line": 2
+      },
+      "0.2.2": {
+        "exit": 4,
+        "code": "L001",
+        "stage": "syntax",
+        "file": "main.pep",
+        "line": 2
+      }
+    },
+    "field": {
+      "0.2.0": {
+        "exit": 1,
+        "code": "T001",
+        "stage": "types",
+        "file": "main.pep",
+        "line": 3
+      },
+      "0.2.2": {
+        "exit": 1,
+        "code": "N001",
+        "stage": "imports",
+        "file": "main.pep",
+        "line": 3
+      }
+    },
+    "match": {
+      "0.2.0": {
+        "exit": 1,
+        "code": "T001",
+        "stage": "types",
+        "file": "main.pep",
+        "line": 3
+      },
+      "0.2.2": {
+        "exit": 1,
+        "code": "N001",
+        "stage": "imports",
+        "file": "main.pep",
+        "line": 3
+      }
+    },
+    "depth 64": {
+      "0.2.0": {
+        "exit": 4,
+        "code": "L001",
+        "stage": "forms",
+        "file": "main.pep",
+        "line": 2
+      },
+      "0.2.2": {
+        "exit": 0,
+        "code": null,
+        "stage": null,
+        "file": null,
+        "line": null
+      }
+    },
+    "depth 65": {
+      "0.2.0": {
+        "exit": 4,
+        "code": "L001",
+        "stage": "syntax",
+        "file": "main.pep",
+        "line": 2
+      },
+      "0.2.2": {
+        "exit": 4,
+        "code": "L001",
+        "stage": "syntax",
+        "file": "main.pep",
+        "line": 2
+      }
+    },
+    "imported depth": {
+      "0.2.0": {
+        "exit": 4,
+        "code": "L001",
+        "stage": "native",
+        "file": "main.pep",
+        "line": 3
+      },
+      "0.2.2": {
+        "exit": 4,
+        "code": "L001",
+        "stage": "native",
+        "file": "leaf.pep",
+        "line": 2
+      }
+    }
+  },
+  "native": {
+    "value_cells": {
+      "0.2.0": {
+        "128": 1031999,
+        "512": "L001"
+      },
+      "0.2.2": {
+        "128": 12594,
+        "512": 12594
+      }
+    },
+    "comparisons": {
+      "O0": 7,
+      "O2": 7,
+      "asan_ubsan": 7
+    },
+    "outcomes": {
+      "L001": 5,
+      "success": 2
+    }
+  },
+  "publication": {
+    "host text": {
+      "image_checker": {
+        "rejected": true,
+        "short_rejected": true
+      },
+      "0.2.0": {
+        "published": true,
+        "exit": 0
+      },
+      "0.2.2": {
+        "published": false,
+        "exit": 5
+      }
+    },
+    "Mac header": {
+      "image_checker": {
+        "rejected": true,
+        "short_rejected": true
+      },
+      "0.2.0": {
+        "published": true,
+        "exit": 0
+      },
+      "0.2.2": {
+        "published": false,
+        "exit": 5
+      }
+    },
+    "Windows header": {
+      "image_checker": {
+        "rejected": true,
+        "short_rejected": true
+      },
+      "0.2.0": {
+        "published": true,
+        "exit": 0
+      },
+      "0.2.2": {
+        "published": false,
+        "exit": 5
+      }
+    },
+    "Mac truncated segment": {
+      "image_checker": {
+        "rejected": true,
+        "short_rejected": true
+      },
+      "0.2.0": {
+        "published": true,
+        "exit": 0
+      },
+      "0.2.2": {
+        "published": false,
+        "exit": 5
+      }
+    },
+    "Windows truncated section": {
+      "image_checker": {
+        "rejected": true,
+        "short_rejected": true
+      },
+      "0.2.0": {
+        "published": true,
+        "exit": 0
+      },
+      "0.2.2": {
+        "published": false,
+        "exit": 5
+      }
+    },
+    "Mac no entry": {
+      "image_checker": {
+        "rejected": true,
+        "short_rejected": true
+      },
+      "0.2.0": {
+        "published": true,
+        "exit": 0
+      },
+      "0.2.2": {
+        "published": false,
+        "exit": 5
+      }
+    },
+    "Windows entry in headers": {
+      "image_checker": {
+        "rejected": true,
+        "short_rejected": true
+      },
+      "0.2.0": {
+        "published": true,
+        "exit": 0
+      },
+      "0.2.2": {
+        "published": false,
+        "exit": 5
+      }
+    },
+    "Mac wrong architecture": {
+      "image_checker": {
+        "rejected": true,
+        "short_rejected": true
+      },
+      "0.2.0": {
+        "published": false,
+        "exit": 5
+      },
+      "0.2.2": {
+        "published": false,
+        "exit": 5
+      }
+    },
+    "Windows wrong architecture": {
+      "image_checker": {
+        "rejected": true,
+        "short_rejected": true
+      },
+      "0.2.0": {
+        "published": false,
+        "exit": 5
+      },
+      "0.2.2": {
+        "published": false,
+        "exit": 5
+      }
+    }
+  }
+}

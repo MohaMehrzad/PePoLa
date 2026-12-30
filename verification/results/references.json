@@ -1,0 +1,1409 @@
+{
+  "scope": "Public engineering references for PePoLa 0.2 including 0.2.1 hardening. Duplicate URL and content pairs collapsed.",
+  "sources": [
+    {
+      "url": "https://clang.llvm.org/docs/AddressSanitizer.html",
+      "snapshots": [
+        {
+          "sha256": "dc5fa5f418e10570ea4163327e7676a541e5181a398f136a3a6fa304594fd585",
+          "bytes": 79451
+        }
+      ]
+    },
+    {
+      "url": "https://clang.llvm.org/docs/ClangCommandLineReference.html",
+      "snapshots": [
+        {
+          "sha256": "9469903e1963fe8f71a23a7789fee951bdeac35da5ee656fcf7403c779b7fcf8",
+          "bytes": 1189045
+        }
+      ]
+    },
+    {
+      "url": "https://clang.llvm.org/docs/UndefinedBehaviorSanitizer.html",
+      "snapshots": [
+        {
+          "sha256": "48ee7a5836d8d45e0362ea639be1fffabb70151f2549ba1756dc2f7fac926d20",
+          "bytes": 85459
+        }
+      ]
+    },
+    {
+      "url": "https://clang.llvm.org/docs/UsersManual.html",
+      "snapshots": [
+        {
+          "sha256": "49b73d32e297a56c29524b16e8ad470564b3708bb82a8c07c9f76ae982d6f03e",
+          "bytes": 522541
+        }
+      ]
+    },
+    {
+      "url": "https://developer.apple.com/documentation/apple-silicon/about-the-rosetta-translation-environment",
+      "snapshots": [
+        {
+          "sha256": "41f597047c278013b468521808ef401f596dc8799a11adc1db18aee74a91dc53",
+          "bytes": 19016
+        }
+      ]
+    },
+    {
+      "url": "https://developer.apple.com/documentation/apple-silicon/building-a-universal-macos-binary",
+      "snapshots": [
+        {
+          "sha256": "2391b1a85e63060d84d59df4df8d99aef8e6611704d42545465cf8e8035b66be",
+          "bytes": 18946
+        }
+      ]
+    },
+    {
+      "url": "https://developer.apple.com/documentation/foundationmodels/generating-content-and-performing-tasks-with-foundation-models",
+      "snapshots": [
+        {
+          "sha256": "058a2c0635ac5ae42212c389c9a8044f7a98b99e052cebc116c7e4f5a58023e1",
+          "bytes": 19397
+        }
+      ]
+    },
+    {
+      "url": "https://developer.apple.com/documentation/foundationmodels/generationoptions",
+      "snapshots": [
+        {
+          "sha256": "615d6fc6e5f0f402a2005693ba60527024a582df50d823b50f652861c07f05b9",
+          "bytes": 18596
+        }
+      ]
+    },
+    {
+      "url": "https://developer.apple.com/documentation/foundationmodels/languagemodelsession",
+      "snapshots": [
+        {
+          "sha256": "fae7df26e9563c121aa887f89d8227bac1361e14c411523307166a6fe674b91c",
+          "bytes": 18656
+        }
+      ]
+    },
+    {
+      "url": "https://developer.apple.com/documentation/foundationmodels/systemlanguagemodel/availability-swift.property",
+      "snapshots": [
+        {
+          "sha256": "7504127c5fefb292819c80201edf18e56eb43757edf2844a1684e75e6ae77d46",
+          "bytes": 18908
+        }
+      ]
+    },
+    {
+      "url": "https://doc.rust-lang.org/1.92.0/cargo/commands/cargo-build.html",
+      "snapshots": [
+        {
+          "sha256": "a2c2379a74d357539ff8c670e4ffa7e52d4e8b5a3b9d2ebabb5039b409902638",
+          "bytes": 38512
+        }
+      ]
+    },
+    {
+      "url": "https://doc.rust-lang.org/1.92.0/cargo/commands/cargo-generate-lockfile.html",
+      "snapshots": [
+        {
+          "sha256": "04409d0c655bc5a9ff4c7b32bad826c2351129116e11b7fb74b436ba26ebea1c",
+          "bytes": 21513
+        }
+      ]
+    },
+    {
+      "url": "https://doc.rust-lang.org/1.92.0/cargo/commands/cargo-rustc.html",
+      "snapshots": [
+        {
+          "sha256": "94bf8160c13eb9876dc83de89e18d7ba036df0aca23a794383b21c13d66a08a0",
+          "bytes": 38412
+        }
+      ]
+    },
+    {
+      "url": "https://doc.rust-lang.org/1.92.0/cargo/reference/build-cache.html",
+      "snapshots": [
+        {
+          "sha256": "040adc2411b9139753fdbe41096e8b7ef8be5d188d8427b606e81a836154e639",
+          "bytes": 19303
+        }
+      ]
+    },
+    {
+      "url": "https://doc.rust-lang.org/1.92.0/cargo/reference/config.html",
+      "snapshots": [
+        {
+          "sha256": "0989150cf6246b45bcf6a4038fcc407ae31c1c498c7096e9386b4d3ec557b83e",
+          "bytes": 86878
+        }
+      ]
+    },
+    {
+      "url": "https://doc.rust-lang.org/1.92.0/rustc/command-line-arguments.html",
+      "snapshots": [
+        {
+          "sha256": "6a475581e77d11f214cde9ec09e6d30d5a8f13e5bb62af342997822cd24d4768",
+          "bytes": 40911
+        }
+      ]
+    },
+    {
+      "url": "https://doc.rust-lang.org/1.92.0/rustc/command-line-arguments/print-options.html",
+      "snapshots": [
+        {
+          "sha256": "5a49fb9d804813bfcfdc041ca82c8913dc9b2fc28db07ce728e3fc7afebfd23d",
+          "bytes": 19115
+        }
+      ]
+    },
+    {
+      "url": "https://doc.rust-lang.org/1.92.0/std/collections/struct.HashMap.html",
+      "snapshots": [
+        {
+          "sha256": "12167dae94d56a43247e1fdda4b77f4e093c5c72d7ecaa1f36f138f4d8ebfc2c",
+          "bytes": 179348
+        }
+      ]
+    },
+    {
+      "url": "https://doc.rust-lang.org/1.92.0/std/default/trait.Default.html",
+      "snapshots": [
+        {
+          "sha256": "7fbcb0b20bf8f6764a38da98c2d022ec12bdfd491f840ecdc3261fe9ee8934d5",
+          "bytes": 146461
+        }
+      ]
+    },
+    {
+      "url": "https://doc.rust-lang.org/1.92.0/std/fs/fn.hard_link.html",
+      "snapshots": [
+        {
+          "sha256": "347226baf8a6b26f105341a16a0d2705fad570ffa577940bbc092597c00d6c7e",
+          "bytes": 6536
+        }
+      ]
+    },
+    {
+      "url": "https://doc.rust-lang.org/1.92.0/std/fs/fn.metadata.html",
+      "snapshots": [
+        {
+          "sha256": "65c7e5a5cf60d7110341776cbb7c2c5ef2df6b7b55359aa922e2deba8989989d",
+          "bytes": 5811
+        }
+      ]
+    },
+    {
+      "url": "https://doc.rust-lang.org/1.92.0/std/fs/fn.symlink_metadata.html",
+      "snapshots": [
+        {
+          "sha256": "6f1cfafe377d56e0ef1a8705ccb0fc1afdad1151d2408fadd9a08a6bd4acc309",
+          "bytes": 5729
+        }
+      ]
+    },
+    {
+      "url": "https://doc.rust-lang.org/1.92.0/std/fs/index.html",
+      "snapshots": [
+        {
+          "sha256": "b704d41db5724b27989bb288a4fdd14f0a0c9fc9cd7853a4e76dd31c1b1fafee",
+          "bytes": 12451
+        }
+      ]
+    },
+    {
+      "url": "https://doc.rust-lang.org/1.92.0/std/fs/struct.File.html",
+      "snapshots": [
+        {
+          "sha256": "710f97e142bdd33a270a6fac1aed58a9fe49fade23c75e8a0e2dc211008462da",
+          "bytes": 195514
+        }
+      ]
+    },
+    {
+      "url": "https://doc.rust-lang.org/1.92.0/std/fs/struct.Metadata.html",
+      "snapshots": [
+        {
+          "sha256": "d875d1770403a8a8cd02aea64cb3ad3f3075de6f40ee4e9947da744f2ca390d3",
+          "bytes": 92118
+        }
+      ]
+    },
+    {
+      "url": "https://doc.rust-lang.org/1.92.0/std/io/fn.pipe.html",
+      "snapshots": [
+        {
+          "sha256": "767a43847f02272111707492842bdb0b341041a57e0b4d78bb1a51198cac0a12",
+          "bytes": 10657
+        }
+      ]
+    },
+    {
+      "url": "https://doc.rust-lang.org/1.92.0/std/io/struct.Cursor.html",
+      "snapshots": [
+        {
+          "sha256": "7a91360cb91921fff1b9031a028db04b19f62724dac7c917f97f3e59adc234f8",
+          "bytes": 122912
+        }
+      ]
+    },
+    {
+      "url": "https://doc.rust-lang.org/1.92.0/std/io/trait.Read.html",
+      "snapshots": [
+        {
+          "sha256": "d35faa0ec5ba46827de48e97d71ea4c613e95b2c9f49c313bbf21c1b2d747cfd",
+          "bytes": 69745
+        }
+      ]
+    },
+    {
+      "url": "https://doc.rust-lang.org/1.92.0/std/io/trait.Seek.html",
+      "snapshots": [
+        {
+          "sha256": "c792778ef29f9b127f754cfb37ee5f215b9f7573049ac95ece2d225ca34a3d2b",
+          "bytes": 25099
+        }
+      ]
+    },
+    {
+      "url": "https://doc.rust-lang.org/1.92.0/std/iter/trait.Iterator.html",
+      "snapshots": [
+        {
+          "sha256": "9817354b2848584ebd0c82b62831007140fcfe20d6f4f93ea34e3c3200d0b455",
+          "bytes": 689677
+        }
+      ]
+    },
+    {
+      "url": "https://doc.rust-lang.org/1.92.0/std/mem/fn.replace.html",
+      "snapshots": [
+        {
+          "sha256": "1e936eb3de86cbe264793392c98194f00cb9f2783dc890f902a3b7ba00b52ca8",
+          "bytes": 8769
+        }
+      ]
+    },
+    {
+      "url": "https://doc.rust-lang.org/1.92.0/std/option/enum.Option.html",
+      "snapshots": [
+        {
+          "sha256": "9fb691b3bf1ac70279babe366533e08fd9e668c4874c0bfa876cf3f79c4629e4",
+          "bytes": 227330
+        }
+      ]
+    },
+    {
+      "url": "https://doc.rust-lang.org/1.92.0/std/path/struct.Path.html",
+      "snapshots": [
+        {
+          "sha256": "987b4461e1baaf09d2970f4a82f0c5c015dc4bc3cc0df13ef26b8bbad1a7ab71",
+          "bytes": 342980
+        }
+      ]
+    },
+    {
+      "url": "https://doc.rust-lang.org/1.92.0/std/primitive.f32.html",
+      "snapshots": [
+        {
+          "sha256": "2853d931a9125c72ec48e7fdf8277b4f1d07b4c4808b23d52b18595dd4bd86ad",
+          "bytes": 322635
+        }
+      ]
+    },
+    {
+      "url": "https://doc.rust-lang.org/1.92.0/std/primitive.i32.html",
+      "snapshots": [
+        {
+          "sha256": "81b2440358eef6ce80940590d1623e85f1d469a10687826491f230f4c8290df5",
+          "bytes": 1204406
+        }
+      ]
+    },
+    {
+      "url": "https://doc.rust-lang.org/1.92.0/std/primitive.slice.html",
+      "snapshots": [
+        {
+          "sha256": "eec053d9bc5a213c96e035843a1cb4132cf0c2ea92cdc63ebd943dc5e8dd661e",
+          "bytes": 944961
+        }
+      ]
+    },
+    {
+      "url": "https://doc.rust-lang.org/1.92.0/std/primitive.str.html",
+      "snapshots": [
+        {
+          "sha256": "a912e001720b80ccf6fa17cdb97836c3aa46bb25d3c8affb0bdc9886b8d3d9f5",
+          "bytes": 624152
+        }
+      ]
+    },
+    {
+      "url": "https://doc.rust-lang.org/1.92.0/std/primitive.u64.html",
+      "snapshots": [
+        {
+          "sha256": "ad888cbf4131dcf10ed29ea672fe4c9b06f3c79ce9d0dcc7b07dd4195fac433e",
+          "bytes": 1212255
+        }
+      ]
+    },
+    {
+      "url": "https://doc.rust-lang.org/1.92.0/std/primitive.u8.html",
+      "snapshots": [
+        {
+          "sha256": "0712d7a8fc12e0c336e66fd1a6decf4a6b8873c8ac111e7a68c261f9c1b87576",
+          "bytes": 1268278
+        }
+      ]
+    },
+    {
+      "url": "https://doc.rust-lang.org/1.92.0/std/process/struct.Command.html",
+      "snapshots": [
+        {
+          "sha256": "a3bb08cfc2534c36fe159bf6435847a69b133891c5e3476c9ffe0fc80e23985a",
+          "bytes": 101346
+        }
+      ]
+    },
+    {
+      "url": "https://doc.rust-lang.org/1.92.0/std/process/struct.Stdio.html",
+      "snapshots": [
+        {
+          "sha256": "74a348d3c6cf10dea12bbe12c63876c35a345f204d55f7f946833979f0d8a8d7",
+          "bytes": 60454
+        }
+      ]
+    },
+    {
+      "url": "https://doc.rust-lang.org/1.92.0/std/rc/struct.Rc.html",
+      "snapshots": [
+        {
+          "sha256": "63f84cd74ef02a68651c7d77e3537d4109bc0300322d1af4e272dc91b90bb6ce",
+          "bytes": 270799
+        }
+      ]
+    },
+    {
+      "url": "https://doc.rust-lang.org/1.92.0/std/thread/struct.Builder.html",
+      "snapshots": [
+        {
+          "sha256": "23acbf3b7a82863e0978510f347d8a18a95114f4395a83dc53b93987fe631854",
+          "bytes": 41530
+        }
+      ]
+    },
+    {
+      "url": "https://doc.rust-lang.org/1.92.0/std/vec/struct.Vec.html",
+      "snapshots": [
+        {
+          "sha256": "8229a48c1cca1f689691ebbd006f5f94230e2136b73a58a8f84eac10be07ef0c",
+          "bytes": 884753
+        }
+      ]
+    },
+    {
+      "url": "https://doc.rust-lang.org/cargo/reference/config.html",
+      "snapshots": [
+        {
+          "sha256": "1c4944e62472d9148ae204513eb37863c7d7f4b3fca81069dfee00d16d4b2449",
+          "bytes": 112295
+        }
+      ]
+    },
+    {
+      "url": "https://doc.rust-lang.org/rustc/codegen-options/index.html",
+      "snapshots": [
+        {
+          "sha256": "e4c563ed94fdb445ebf2b41e3e00bb478960d0e45720c6e7b91e14eae1c10da3",
+          "bytes": 69243
+        }
+      ]
+    },
+    {
+      "url": "https://doc.rust-lang.org/rustc/command-line-arguments.html",
+      "snapshots": [
+        {
+          "sha256": "52f9c7b29812c103c23042b002579bd53328911da36bbd8a2cdabd53fb6199bc",
+          "bytes": 56074
+        }
+      ]
+    },
+    {
+      "url": "https://doc.rust-lang.org/rustc/platform-support/windows-gnu.html",
+      "snapshots": [
+        {
+          "sha256": "370235e2ca16a656c758a011e67c1ddf7135724384ec8861dd867182e12531d5",
+          "bytes": 25541
+        }
+      ]
+    },
+    {
+      "url": "https://doc.rust-lang.org/rustc/platform-support/windows-gnullvm.html",
+      "snapshots": [
+        {
+          "sha256": "25ab5917db7aa33787e18085fdd81531ad6af78ae4e859a95abb193ae1e672db",
+          "bytes": 26724
+        }
+      ]
+    },
+    {
+      "url": "https://doc.rust-lang.org/std/collections/struct.BTreeMap.html",
+      "snapshots": [
+        {
+          "sha256": "90ae500515971615fd6f4c797ba1d8ac0961c32393887237ae4ba9f486064b14",
+          "bytes": 218868
+        }
+      ]
+    },
+    {
+      "url": "https://doc.rust-lang.org/std/fs/fn.hard_link.html",
+      "snapshots": [
+        {
+          "sha256": "714eea61f66572224e29b417db731335c354b02fd9cc98065fd2e535848718a6",
+          "bytes": 6622
+        }
+      ]
+    },
+    {
+      "url": "https://doc.rust-lang.org/std/fs/struct.File.html",
+      "snapshots": [
+        {
+          "sha256": "7d21a22a2bda204cfea9b14edafa16db58470ef6eb65c7b621afcae2edbe20d2",
+          "bytes": 204431
+        }
+      ]
+    },
+    {
+      "url": "https://doc.rust-lang.org/std/io/trait.BufRead.html",
+      "snapshots": [
+        {
+          "sha256": "1b413210932b7e6f24c62ff034157f41d6a8b65f2d0267370227649fcfc663b0",
+          "bytes": 51514
+        }
+      ]
+    },
+    {
+      "url": "https://doc.rust-lang.org/std/io/trait.Seek.html",
+      "snapshots": [
+        {
+          "sha256": "1e6b7631dadc5ade3eefd19310ae52543d2a9119ddbcc3d1e35a62b5de5c11cd",
+          "bytes": 27308
+        }
+      ]
+    },
+    {
+      "url": "https://doc.rust-lang.org/std/primitive.f32.html",
+      "snapshots": [
+        {
+          "sha256": "840c8aaa558005fe8641039c623259e311062b3aea59e45c206ca71db6e80c1d",
+          "bytes": 374634
+        }
+      ]
+    },
+    {
+      "url": "https://doc.rust-lang.org/std/primitive.slice.html",
+      "snapshots": [
+        {
+          "sha256": "f181a10beefed096d5bab9c87e3d701b59d8912ba21817d9955220af4239d293",
+          "bytes": 1155218
+        }
+      ]
+    },
+    {
+      "url": "https://doc.rust-lang.org/std/primitive.str.html",
+      "snapshots": [
+        {
+          "sha256": "0e612002a937de3636c70ab9c2e75a8040f2118062c82fbcf1a4196c832f5807",
+          "bytes": 685702
+        }
+      ]
+    },
+    {
+      "url": "https://doc.rust-lang.org/std/process/struct.Command.html",
+      "snapshots": [
+        {
+          "sha256": "c1ed314ee861bd9ac2a301d955ad0d8d473fda5a69c9970f62d779cd1721ca7e",
+          "bytes": 116195
+        }
+      ]
+    },
+    {
+      "url": "https://docs.astral.sh/ruff/formatter/",
+      "snapshots": [
+        {
+          "sha256": "0abe0b1da9bf2db3d2442551d8be505f0abdd3bee9c151b676954697d1deeb66",
+          "bytes": 93737
+        }
+      ]
+    },
+    {
+      "url": "https://docs.astral.sh/uv/guides/tools/",
+      "snapshots": [
+        {
+          "sha256": "3f03d0069dc7af4babbe1ba173e2d2c06ff93f28acfeabd5efd4d98b2d0bd4ae",
+          "bytes": 85932
+        }
+      ]
+    },
+    {
+      "url": "https://docs.python.org/3.14/library/argparse.html",
+      "snapshots": [
+        {
+          "sha256": "fb6a893d309e6c7ad217a23e22fa055907a8c2cf864866dc7410e996b506e3d1",
+          "bytes": 337650
+        }
+      ]
+    },
+    {
+      "url": "https://docs.python.org/3.14/library/base64.html",
+      "snapshots": [
+        {
+          "sha256": "ddc788f49fa786023c60497b35f2e544871f09f882dd871c22741090791a3901",
+          "bytes": 61731
+        }
+      ]
+    },
+    {
+      "url": "https://docs.python.org/3.14/library/collections.html",
+      "snapshots": [
+        {
+          "sha256": "3bfef9dd7c93d1d59aeb514ea729aeecc41a6dd9744055a3bec3b3439f68aa85",
+          "bytes": 208868
+        }
+      ]
+    },
+    {
+      "url": "https://docs.python.org/3.14/library/concurrent.futures.html",
+      "snapshots": [
+        {
+          "sha256": "0e1c6d7cb9ea156da8fcb72ed2217e0074507cc2280f49db7f3eccb24af6fa42",
+          "bytes": 110870
+        }
+      ]
+    },
+    {
+      "url": "https://docs.python.org/3.14/library/contextlib.html",
+      "snapshots": [
+        {
+          "sha256": "80a96949703e094634a62dd6cc3e17bc11b59c9194df72363501c4013dcbb280",
+          "bytes": 133937
+        }
+      ]
+    },
+    {
+      "url": "https://docs.python.org/3.14/library/hashlib.html",
+      "snapshots": [
+        {
+          "sha256": "830887e293a61884a7a966fbefed13976e34fe9e203b17ecd09669635301dced",
+          "bytes": 122323
+        }
+      ]
+    },
+    {
+      "url": "https://docs.python.org/3.14/library/html.parser.html",
+      "snapshots": [
+        {
+          "sha256": "2ec61edd622601f292decc1950ab39e9c45fd9a3792b788662983d277cd5964c",
+          "bytes": 55268
+        }
+      ]
+    },
+    {
+      "url": "https://docs.python.org/3.14/library/io.html",
+      "snapshots": [
+        {
+          "sha256": "8b13a1708af4e258cf9082c444746c5ed0f5bca91fff32871217df1a66c36e0f",
+          "bytes": 181816
+        }
+      ]
+    },
+    {
+      "url": "https://docs.python.org/3.14/library/itertools.html",
+      "snapshots": [
+        {
+          "sha256": "17142343b9076b6b8f408f7dc9e93d035ade567e2ca32b594c45c3797a436f6b",
+          "bytes": 174912
+        }
+      ]
+    },
+    {
+      "url": "https://docs.python.org/3.14/library/json.html",
+      "snapshots": [
+        {
+          "sha256": "4680fcb51a0d6cc95f1c9e1b3f669bbed92854960bf4fc628b886b5a1f4ca82c",
+          "bytes": 113796
+        }
+      ]
+    },
+    {
+      "url": "https://docs.python.org/3.14/library/math.html",
+      "snapshots": [
+        {
+          "sha256": "c38b480527c8047a465f5d5880c560671338c75b946136d4dfff1fdaf5751f94",
+          "bytes": 118361
+        }
+      ]
+    },
+    {
+      "url": "https://docs.python.org/3.14/library/os.html",
+      "snapshots": [
+        {
+          "sha256": "86e6ffd7c30cdc3a3b64fa91e9f33999aa762ace477e66dac54f74dc9e09f8ac",
+          "bytes": 739140
+        }
+      ]
+    },
+    {
+      "url": "https://docs.python.org/3.14/library/pathlib.html",
+      "snapshots": [
+        {
+          "sha256": "24d5721ba6c76ca717dc0dc6ad6ac8fe66f8552027380bb7f60e2a945441fc4e",
+          "bytes": 272107
+        }
+      ]
+    },
+    {
+      "url": "https://docs.python.org/3.14/library/platform.html",
+      "snapshots": [
+        {
+          "sha256": "2a22041d4d6404e279cf6c1fe5460a4e647d4dec8729b6fc30f8944fa03ca150",
+          "bytes": 63946
+        }
+      ]
+    },
+    {
+      "url": "https://docs.python.org/3.14/library/random.html",
+      "snapshots": [
+        {
+          "sha256": "2a8d6e220ceaf42d43e040bf8a2089dc2cabeb70a69b4b6954c210c2e3b79c6f",
+          "bytes": 115732
+        }
+      ]
+    },
+    {
+      "url": "https://docs.python.org/3.14/library/re.html",
+      "snapshots": [
+        {
+          "sha256": "9019c5cda9091fb0eba68c961a809b47bb1fae3fd4a8a2e47c4edc6d96dd186c",
+          "bytes": 250063
+        }
+      ]
+    },
+    {
+      "url": "https://docs.python.org/3.14/library/resource.html",
+      "snapshots": [
+        {
+          "sha256": "02f8ef75ade1979cdf13e886d8ca8147886a99b83032cd23489418fc475b8eac",
+          "bytes": 54728
+        }
+      ]
+    },
+    {
+      "url": "https://docs.python.org/3.14/library/select.html",
+      "snapshots": [
+        {
+          "sha256": "96ecbb0582032a103e5c366bdd4fc2cb7e9bd02ab67ef6f840e9735203639750",
+          "bytes": 82002
+        }
+      ]
+    },
+    {
+      "url": "https://docs.python.org/3.14/library/shlex.html",
+      "snapshots": [
+        {
+          "sha256": "2e01d413e0aac3123844c9220607ae9a7da351ce6753aea593a5c1371e8024e0",
+          "bytes": 66501
+        }
+      ]
+    },
+    {
+      "url": "https://docs.python.org/3.14/library/shutil.html",
+      "snapshots": [
+        {
+          "sha256": "d2d958fa25b44d1dec6e8d24761ba2d17918b24ebc646f9f4f88c93319f7ceec",
+          "bytes": 119942
+        }
+      ]
+    },
+    {
+      "url": "https://docs.python.org/3.14/library/stat.html",
+      "snapshots": [
+        {
+          "sha256": "e813028af2cb2d371bdbb0651aaf8bd2185eb4709a0f80b57b562746865195b3",
+          "bytes": 67796
+        }
+      ]
+    },
+    {
+      "url": "https://docs.python.org/3.14/library/statistics.html",
+      "snapshots": [
+        {
+          "sha256": "d539c1423bd6e4f636d45ba327a545ac2c4d668502b0fed0079637a15aa3631e",
+          "bytes": 152809
+        }
+      ]
+    },
+    {
+      "url": "https://docs.python.org/3.14/library/struct.html",
+      "snapshots": [
+        {
+          "sha256": "bd1f45eff3aaaa830fb425cfaca52e11cd4c44eed9cacbb53cefca42371eebbc",
+          "bytes": 81884
+        }
+      ]
+    },
+    {
+      "url": "https://docs.python.org/3.14/library/subprocess.html",
+      "snapshots": [
+        {
+          "sha256": "371b60878e0fe4a4317d23d9b5a0f804fea936c57116f5e8165bc7793dda9be7",
+          "bytes": 214486
+        }
+      ]
+    },
+    {
+      "url": "https://docs.python.org/3.14/library/subprocess.html#converting-an-argument-sequence-to-a-string-on-windows",
+      "snapshots": [
+        {
+          "sha256": "371b60878e0fe4a4317d23d9b5a0f804fea936c57116f5e8165bc7793dda9be7",
+          "bytes": 214486
+        }
+      ]
+    },
+    {
+      "url": "https://docs.python.org/3.14/library/sys.html",
+      "snapshots": [
+        {
+          "sha256": "499c295e2f59bef6003da398926f0f1bdcdb13f857a87b8e49cdbeb1182a0434",
+          "bytes": 265360
+        }
+      ]
+    },
+    {
+      "url": "https://docs.python.org/3.14/library/tarfile.html",
+      "snapshots": [
+        {
+          "sha256": "abf5153a2454425f72216f5f70f45f07325c440638e718dedfddafc570c3ffcb",
+          "bytes": 197357
+        }
+      ]
+    },
+    {
+      "url": "https://docs.python.org/3.14/library/tempfile.html",
+      "snapshots": [
+        {
+          "sha256": "a6d59d23aa7621c5f93c26857f6b69fd8a6434fcb4d2ee869722d2a5212053d3",
+          "bytes": 75500
+        }
+      ]
+    },
+    {
+      "url": "https://docs.python.org/3.14/library/time.html",
+      "snapshots": [
+        {
+          "sha256": "290c4911c5a31a2151198020007987b2843c20153585955a32b68847d7b42b68",
+          "bytes": 128996
+        }
+      ]
+    },
+    {
+      "url": "https://docs.python.org/3.14/library/tomllib.html",
+      "snapshots": [
+        {
+          "sha256": "57f6ff176539838061db7a9c59a1c5c5ffc9e451a582096469100fa059da7ce8",
+          "bytes": 30948
+        }
+      ]
+    },
+    {
+      "url": "https://docs.python.org/3.14/library/zipfile.html",
+      "snapshots": [
+        {
+          "sha256": "9423869d77d67407abb5eefe7fea77505f04bfd54d61327f5965f190ed9c3ee4",
+          "bytes": 139990
+        }
+      ]
+    },
+    {
+      "url": "https://docs.python.org/3/library/subprocess.html",
+      "snapshots": [
+        {
+          "sha256": "57e2373291c0e22758dbaefd7592295cca6dd32fa1b09b538d4226f61356f533",
+          "bytes": 215979
+        }
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/cpp/c-runtime-library/reference/fileno?view=msvc-170",
+      "snapshots": [
+        {
+          "sha256": "68aac9473c7bbdfb3e06568f1d1db1d796f2d3bcc0f506f65e2d6b0f00700b90",
+          "bytes": 51072
+        }
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/cpp/c-runtime-library/reference/setmode?view=msvc-170",
+      "snapshots": [
+        {
+          "sha256": "5ded63757d0a3ae52e44a3756cf370e02ae39f5a4542bd4bbd3357794ee64a49",
+          "bytes": 53013
+        }
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.hashset-1.add?view=netframework-4.8.1",
+      "snapshots": [
+        {
+          "sha256": "f3ffc686dc0cc2f2e23b06498a955aa3d0146acfafcf9d9f09d4d932f3fa7c7f",
+          "bytes": 62876
+        }
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.hashset-1.remove?view=netframework-4.8.1",
+      "snapshots": [
+        {
+          "sha256": "725ccf1507cb5852a5addc1bde68009d6472f72d5c1158b5a64b5a3892dc686b",
+          "bytes": 64390
+        }
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/dotnet/api/system.console.inputencoding?view=netframework-4.8.1",
+      "snapshots": [
+        {
+          "sha256": "f8085b60f4bbd57692d09b9c1aa5393dcc46f02e0a1da80bdc367a0e2786f446",
+          "bytes": 61433
+        }
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/dotnet/api/system.console.openstandardoutput?view=netframework-4.8.1",
+      "snapshots": [
+        {
+          "sha256": "f27f67b3980be9cd4ec149a732ebdcb99b9f9195788174a9fd35f6d448d41ff6",
+          "bytes": 78508
+        }
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/dotnet/api/system.diagnostics.process.kill?view=netframework-4.8.1",
+      "snapshots": [
+        {
+          "sha256": "a2c3674656b96e3b0d50947b302bcf2fbd724318685311eb0d4d98f69a46a7f5",
+          "bytes": 75342
+        }
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/dotnet/api/system.diagnostics.process.standardinput?view=netframework-4.8.1",
+      "snapshots": [
+        {
+          "sha256": "5281eba25f83bc007f65c95b0f4897f17937078b1de82de7b9c0e1a8f245f95e",
+          "bytes": 68341
+        }
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/dotnet/api/system.diagnostics.processstartinfo.arguments?view=netframework-4.8.1",
+      "snapshots": [
+        {
+          "sha256": "d9ab3f0ef428d3d9fc3b080d9bab3f0bbf1d4bacb98bedfdc787c8f646c3eb93",
+          "bytes": 69214
+        }
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/dotnet/api/system.diagnostics.processstartinfo.redirectstandardinput?view=netframework-4.8.1",
+      "snapshots": [
+        {
+          "sha256": "51ba4bc2fa16a695763a855f69371991de3c3aa0a372a7c46d6947f3d871b3c7",
+          "bytes": 65468
+        }
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/dotnet/api/system.io.compression.zipfile.extracttodirectory?view=netframework-4.8.1",
+      "snapshots": [
+        {
+          "sha256": "2816404c8349e7c767ca212974ab50c0539a1562b1f338d02e5915612b8156ea",
+          "bytes": 170024
+        }
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/dotnet/api/system.io.file.copy?view=netframework-4.8.1",
+      "snapshots": [
+        {
+          "sha256": "9decb52dbf7e037a30c21d96874612682c6737cb056c04818a410a78d4b7dae7",
+          "bytes": 90249
+        }
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/dotnet/api/system.io.file.exists?view=netframework-4.8.1",
+      "snapshots": [
+        {
+          "sha256": "8b4f8245e81a6c2e525f789452af40716182a91e64fa38fd28948ee28f16f54d",
+          "bytes": 63380
+        }
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/dotnet/api/system.io.file.open?view=netframework-4.8.1",
+      "snapshots": [
+        {
+          "sha256": "06a68c26fd50a5120a44821c4f46db1e349cabd17b479856780c6becf8aa9e65",
+          "bytes": 112515
+        }
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/dotnet/api/system.io.fileaccess?view=netframework-4.8.1",
+      "snapshots": [
+        {
+          "sha256": "b51d4f0a5c2a994ef2809802d0644faf2690ee708c0fff17cebcbad57141d709",
+          "bytes": 63058
+        }
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/dotnet/api/system.io.filemode?view=netframework-4.8.1",
+      "snapshots": [
+        {
+          "sha256": "b16f5be23a5c626481e1d83b35864b7bdb5b37cd97c8b2026e30b959cb7b1897",
+          "bytes": 68139
+        }
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/dotnet/api/system.io.stream.write?view=netframework-4.8.1",
+      "snapshots": [
+        {
+          "sha256": "6b92eca66ad503bd93c3c647bf7978bbca327bcc19659ef7e7ad3871aa038c12",
+          "bytes": 71690
+        }
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/dotnet/api/system.io.streamreader.readtoendasync?view=netframework-4.8.1",
+      "snapshots": [
+        {
+          "sha256": "71e070ca10294cb45617cf5c3ade1601dd8e3d7d4f343760ce298d13a79c35b5",
+          "bytes": 70966
+        }
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/dotnet/api/system.string.compareordinal?view=netframework-4.8.1",
+      "snapshots": [
+        {
+          "sha256": "5e72cfdc4bfef8389ddf6922531e4fdc5d7f958541ff3a80ee6e0021c77c80f2",
+          "bytes": 87547
+        }
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/dotnet/api/system.text.utf8encoding.-ctor?view=netframework-4.8.1",
+      "snapshots": [
+        {
+          "sha256": "5d2a753646c2e358b73df6942620144710728e81e84c050fdce5bd62a5230ee5",
+          "bytes": 85651
+        }
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_automatic_variables?view=powershell-5.1",
+      "snapshots": [
+        {
+          "sha256": "aaae5951b725439864ba5de1a34d687695316992d58e51953ffeafb21bd0c009",
+          "bytes": 96287
+        }
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_comparison_operators?view=powershell-5.1",
+      "snapshots": [
+        {
+          "sha256": "90360c73573957c5a8b7f9bc728904a709f4934e906c4d4a386940093b8bd9dd",
+          "bytes": 81993
+        }
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_powershell_exe?view=powershell-5.1",
+      "snapshots": [
+        {
+          "sha256": "0d7ed3e69c9ab8b831a09a14969e330d661249f4b9d1c8908db4e7089a16151d",
+          "bytes": 66694
+        }
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.management/push-location?view=powershell-5.1",
+      "snapshots": [
+        {
+          "sha256": "0cbe61eccc275daf9edd024b29950fc43f487aaf88e7cdadf141a5d4291e37e3",
+          "bytes": 69433
+        }
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/convertfrom-json?view=powershell-5.1",
+      "snapshots": [
+        {
+          "sha256": "f89da2442d37fcafe384bbda8644b760d511c6861529ce7543bbabd7818abd21",
+          "bytes": 62076
+        }
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/convertto-json?view=powershell-5.1",
+      "snapshots": [
+        {
+          "sha256": "2e83a5769e9ca6ff894b90cabe140e30afcfbd13b8c31412196297118f0ba410",
+          "bytes": 62631
+        }
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/get-filehash?view=powershell-5.1",
+      "snapshots": [
+        {
+          "sha256": "283f37bd3b6fae073a0a87a67b10f38aa4822686cb7bf7ed7d55dc77fd12aa3b",
+          "bytes": 67552
+        }
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/troubleshoot/windows-client/shell-experience/command-line-string-limitation",
+      "snapshots": [
+        {
+          "sha256": "59cfcc4c57494a463c06defadac57b02d5308e52495b859356f535d13bb00cf0",
+          "bytes": 52015
+        }
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows-server/administration/openssh/openssh-server-configuration",
+      "snapshots": [
+        {
+          "sha256": "6b9c8e1b65b39aa76e712b975bcc61b46f5fd21fff38f77c8606defca1b947fb",
+          "bytes": 60523
+        }
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/console/getstdhandle",
+      "snapshots": [
+        {
+          "sha256": "542a24b77e71c881de13ded5c522ca0ac39095c1d75678fe62154ed8e54b13a6",
+          "bytes": 58450
+        }
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/console/setconsoleoutputcp",
+      "snapshots": [
+        {
+          "sha256": "654ba0dd186d5621ef7fcdc74f425dda8c96ea904c4d095635300f6287ca4265",
+          "bytes": 51229
+        }
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/errhandlingapi/nf-errhandlingapi-getlasterror",
+      "snapshots": [
+        {
+          "sha256": "76e90ff11f9ae8ba2f27a5217c4bfff18471216bc95c18703f55fdbb6765c37a",
+          "bytes": 53545
+        }
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/processenv/nf-processenv-getcommandlinew",
+      "snapshots": [
+        {
+          "sha256": "60c80b05b24d16bd7f00cbaccd05780ad740b78648b5d6fcc5f1d4b0e04dffd4",
+          "bytes": 53023
+        }
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-getcurrentprocess",
+      "snapshots": [
+        {
+          "sha256": "acf2f35627396705eb1c4d838434d4b9fd7b29833f60664e363d022e013ade45",
+          "bytes": 54501
+        }
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/profileapi/nf-profileapi-queryperformancecounter",
+      "snapshots": [
+        {
+          "sha256": "64dd9d73009b08ba20dfc22fcfb9d30a64b9325e6687ad15a8bec8420577aea3",
+          "bytes": 52957
+        }
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/psapi/nf-psapi-getprocessmemoryinfo",
+      "snapshots": [
+        {
+          "sha256": "49bc39b865028613503b86b18f4d8998bfaf2b1418cbd5dad6cdcaa157431663",
+          "bytes": 54927
+        }
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/shellapi/nf-shellapi-commandlinetoargvw",
+      "snapshots": [
+        {
+          "sha256": "51fedaea749e88c1b71357df883365bb22b6185553356d9675ec33e7367f6711",
+          "bytes": 55201
+        }
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/stringapiset/nf-stringapiset-widechartomultibyte",
+      "snapshots": [
+        {
+          "sha256": "3731b8dedf107203306ccb6e80844560c5227f895a4b6157bcfa50b993e9ddbf",
+          "bytes": 71061
+        }
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-localfree",
+      "snapshots": [
+        {
+          "sha256": "2d538cd454439bb1a2a201f261def14a94b68f434d6e0b7d2891ce7260949cf9",
+          "bytes": 53475
+        }
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/cimwin32prov/win32-processor",
+      "snapshots": [
+        {
+          "sha256": "6bba9b5da026e9b97e2af6d27783e127dca1d35b9654acee0cef2c6ac0d13f6f",
+          "bytes": 107658
+        }
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/debug/pe-format",
+      "snapshots": [
+        {
+          "sha256": "55d59dbf52cddbeefed3709e34dea9874d13b1454393a7e087a1ce2682d688ac",
+          "bytes": 281983
+        }
+      ]
+    },
+    {
+      "url": "https://man.openbsd.org/scp.1",
+      "snapshots": [
+        {
+          "sha256": "ee1864af3a696a766eb0a35618e14200cd4506afb9c2ff0578631f4de326d3c4",
+          "bytes": 27286
+        }
+      ]
+    },
+    {
+      "url": "https://man.openbsd.org/sftp.1",
+      "snapshots": [
+        {
+          "sha256": "b4a9dea54398cdcd62920bb4e368319f1208b2aa5b7c639c1235f72d5964e8b2",
+          "bytes": 43593
+        }
+      ]
+    },
+    {
+      "url": "https://man.openbsd.org/ssh.1",
+      "snapshots": [
+        {
+          "sha256": "1b891a7e2dd35a50c33496487ca7985835d41584a2e4144517a4da200f095389",
+          "bytes": 83654
+        }
+      ]
+    },
+    {
+      "url": "https://man.openbsd.org/ssh_config.5",
+      "snapshots": [
+        {
+          "sha256": "6647c24e6ab7a46c0e8779e9aeeb126b04e2bfd99ec1f9d45af67cb4a3fa0acc",
+          "bytes": 119460
+        }
+      ]
+    },
+    {
+      "url": "https://pubs.opengroup.org/onlinepubs/9799919799/functions/signal.html",
+      "snapshots": [
+        {
+          "sha256": "7a6129b930d39b3106f55fbc68721044105b5fcc19f4fc5c69890e00294cb2f5",
+          "bytes": 14755
+        }
+      ]
+    },
+    {
+      "url": "https://pubs.opengroup.org/onlinepubs/9799919799/functions/write.html",
+      "snapshots": [
+        {
+          "sha256": "1b45e6a71f8bc9bff702da5633d42c88fd927c1d0efc5bafe7a939d23eb66e6a",
+          "bytes": 31921
+        }
+      ]
+    },
+    {
+      "url": "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/V3_chap02.html",
+      "snapshots": [
+        {
+          "sha256": "0889867a53fe12508a71e8739ec23ecdddc95e6f67697c98e26acc8ff0ec1acd",
+          "bytes": 357953
+        }
+      ]
+    },
+    {
+      "url": "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/awk.html",
+      "snapshots": [
+        {
+          "sha256": "6df7d0776af4b28dbc3ec667a02a18e51ccd5066ea45a22166214e7e3832f898",
+          "bytes": 144111
+        }
+      ]
+    },
+    {
+      "url": "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/cd.html",
+      "snapshots": [
+        {
+          "sha256": "6c62adc698387aa20c6331a59c069c520cce58868f1f36adb4eb1a26972d41ee",
+          "bytes": 25003
+        }
+      ]
+    },
+    {
+      "url": "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/cksum.html",
+      "snapshots": [
+        {
+          "sha256": "db8f1f08114364a9ab6c9cea2e380cf960acb93a5e34fe2bed51c51505b99367",
+          "bytes": 19800
+        }
+      ]
+    },
+    {
+      "url": "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/cmp.html",
+      "snapshots": [
+        {
+          "sha256": "4d2368fccfdee5cd8998d23412760295422ff1044cb8de059c51f511eaafe6bb",
+          "bytes": 14673
+        }
+      ]
+    },
+    {
+      "url": "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/cp.html",
+      "snapshots": [
+        {
+          "sha256": "777d1c06255117e8ea9d8c5ede3996ef77b7c5ddecd1cbf9e584deef239a5836",
+          "bytes": 32759
+        }
+      ]
+    },
+    {
+      "url": "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/ln.html",
+      "snapshots": [
+        {
+          "sha256": "c4e793bb510483faef398e4c16fb7adc2d60b99c712ea7e6b5f2751a4c6c453c",
+          "bytes": 20048
+        }
+      ]
+    },
+    {
+      "url": "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/mv.html",
+      "snapshots": [
+        {
+          "sha256": "c17c6279d2fdf408e2aa82bd674d5eff5130f391361b2e175e4862d6c4a89662",
+          "bytes": 23048
+        }
+      ]
+    },
+    {
+      "url": "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/read.html",
+      "snapshots": [
+        {
+          "sha256": "2eec6366229acb50ba5cc984e972172033bbd9077f37af7d1c6fd2e5f5aea6e1",
+          "bytes": 19988
+        }
+      ]
+    },
+    {
+      "url": "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/sh.html",
+      "snapshots": [
+        {
+          "sha256": "b6f11dc31fccb2145dd51ccd92704779dfce1faa00b3a5bec27f0007b711a054",
+          "bytes": 75412
+        }
+      ]
+    },
+    {
+      "url": "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/sort.html",
+      "snapshots": [
+        {
+          "sha256": "a395f75e0d56093c8eae8847281bb4a0064e26706801dc73d2bc1aa4a26e7aa5",
+          "bytes": 31084
+        }
+      ]
+    },
+    {
+      "url": "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/test.html",
+      "snapshots": [
+        {
+          "sha256": "bc67634d25dde24c8e020a749f24e15d59c4bf6d3669a930b7e3133fce5272d8",
+          "bytes": 32085
+        }
+      ]
+    },
+    {
+      "url": "https://raw.githubusercontent.com/apple-oss-distributions/xnu/main/EXTERNAL_HEADERS/mach-o/loader.h",
+      "snapshots": [
+        {
+          "sha256": "8780a1e622375833b563f488bc820422c2fb5b8727bb8df8ceaa73ab6f0f88e3",
+          "bytes": 71322
+        }
+      ]
+    },
+    {
+      "url": "https://rust-lang.github.io/rustup/cross-compilation.html",
+      "snapshots": [
+        {
+          "sha256": "f7d54c4b91e07a8117d5534dfea0ba68fdf34fedea1c80dd1745d00478393f1d",
+          "bytes": 25466
+        }
+      ]
+    },
+    {
+      "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf",
+      "snapshots": [
+        {
+          "sha256": "208969fec021e4f4ce87a1873765298c73e7bbb5209b1c5868967c7adfc8492e",
+          "bytes": 1692004
+        }
+      ]
+    },
+    {
+      "url": "https://www.rfc-editor.org/rfc/rfc3629",
+      "snapshots": [
+        {
+          "sha256": "fd7a82f3250762c2439ad73fbed8d6d30e160a6bcacef7c23de13d31a0e8fb40",
+          "bytes": 236265
+        }
+      ]
+    },
+    {
+      "url": "https://ziglang.org/learn/overview/",
+      "snapshots": [
+        {
+          "sha256": "aa155623b376368ea4bd98acf0a244c5da6926c3c6a2690cc84a5c14c496bd96",
+          "bytes": 79295
+        }
+      ]
+    }
+  ]
+}

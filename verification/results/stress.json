@@ -1,0 +1,32 @@
+{
+  "tool_version": "0.2.2",
+  "compiler_sha256": "2023784ee906a6f1b721a85f0d29160402267afb85a6493998ca16b5b822681f",
+  "target": "mac-arm64",
+  "modules": {
+    "loaded": 32,
+    "distinct_tests": 31,
+    "qualified_helpers": 31,
+    "native_levels": [
+      0,
+      2
+    ],
+    "initial_sum": 775,
+    "timestamp_preserving_edits": 31,
+    "distinct_cold_and_warm_matches": 33,
+    "over_limit": "L001",
+    "recovered_sum": 806
+  },
+  "numbers": {
+    "seed": 1347439650,
+    "session_input_sha256": "d49e51ce049bae8e358092e068613ba34633ff6a84ef86a15e0b34200253865c",
+    "optimized_matches": 4096,
+    "entries": {
+      "blend": 2048,
+      "norm": 1024,
+      "magnitude": 1024
+    },
+    "endpoints": 339,
+    "zero_vectors": 8,
+    "max_unit_length_error": 9.83869061776943e-08
+  }
+}
