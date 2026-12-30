@@ -53,14 +53,19 @@ def tally(rows, tasks):
 def summarize(data):
     canonical = json.dumps(data, sort_keys=True, separators=(",", ":"), allow_nan=False) + "\n"
     require(hashlib.sha256(canonical.encode()).hexdigest() == SEALED_REPORT, "changed report")
+    return paired_outcomes(data, "bare", ("named", "bare"))
+
+
+def paired_outcomes(data, condition, names):
+    """Apply the same predeclared screen to two known-slot trials, never pool them."""
     rows, tasks = data["records"], data["tasks"]
     require(len(tasks) == 16 and len(rows) == 128 and data["models"] == RESPONDENTS, "schedule")
     results = []
     for i, name in enumerate(RESPONDENTS):
         arms = []
         winners = []
-        for bare in (False, True):
-            group = [r for r in rows if r["bare"] is bare and r["model"] == i]
+        for enabled in (False, True):
+            group = [r for r in rows if r[condition] is enabled and r["model"] == i]
             require(Counter(r["task"] for r in group) == Counter(tasks.keys()), "unpaired task")
             for row in group:
                 fault = tasks[row["task"]]["fault"]
@@ -71,22 +76,22 @@ def summarize(data):
                     require(row["tests"] and row["status"] == "proved_within_scope", row["id"])
             arms.append(tally(group, tasks))
             winners.append({r["task"] for r in group if r["ok"]})
-        named, bare = arms
-        gain = bare["correct"] - named["correct"]
-        good = bare["correct"]
+        baseline, treatment = arms
+        gain = treatment["correct"] - baseline["correct"]
+        good = treatment["correct"]
         floor = (
             good >= 12
-            and bare["repairs"] >= 8
-            and bare["kept"] == 4
+            and treatment["repairs"] >= 8
+            and treatment["kept"] == 4
             and gain >= 2
-            and bare["tokens"] <= 5500 * good
-            and bare["seconds"] <= 160 * good
+            and treatment["tokens"] <= 5500 * good
+            and treatment["seconds"] <= 160 * good
         )
         results.append(
             {
                 "model": name,
-                "named": named,
-                "bare": bare,
+                names[0]: baseline,
+                names[1]: treatment,
                 "net": gain,
                 "wins": sorted(winners[1] - winners[0]),
                 "losses": sorted(winners[0] - winners[1]),

@@ -101,6 +101,7 @@ jobs:
           python -B verification/tracked.py
           python -B verification/routes.py
           python -B verification/expressions.py
+          python -B verification/replies.py
       - name: Compare compiler results and stage Pages
         run: |
           cargo build --release --locked --offline

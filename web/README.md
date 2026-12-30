@@ -13,7 +13,7 @@ Open [the homepage](../index.html) in a complete checkout or extracted source ar
 |---|---|
 | What works in 0.2.2? | [Manual](../LANGUAGE.md), [implementation](../IMPLEMENTATION.md) and [verification](../verification/README.md) |
 | Why study agent usability now? | [Adoption assessment](../docs/agent-adoption.md) with public examples and limits |
-| What did the three repair studies show? | [Phase 4D findings](../docs/phase-4d.md), [review procedure](../verification/README.md#review-an-edit-from-its-callers) and [roadmap](../ROADMAP.md) |
+| What did the four repair studies show? | [Phase 4D findings](../docs/phase-4d.md), [review procedure](../verification/README.md#review-an-edit-from-its-callers) and [roadmap](../ROADMAP.md) |
 | Where are the earlier studies? | [Research guide](../RESEARCH.md), [offline reader](../PePoLa.html) and [section index](../PePoLa-index.txt) |
 
 ## Edit and rebuild
@@ -48,6 +48,8 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory target/site
 Open `http://127.0.0.1:8000/PePoLa/web/play.html`. The browser accepts one file up to 65,535 UTF-8 bytes and 4,096 input characters. Runs and tests have a 100,000-step budget. Traces have 512 steps. The worker also stops after five seconds or 2 MiB of combined output. Use the desktop CLI to load files from disk or build native executables.
 
 To try a change that fools a test suite, open the [buffer exercise](play.html?example=buffer-38) in a built playground. It changes `write(v,i,n)` to `write(v,i,38)` only in the editor. All four existing tests pass. Choose **Run** with `1 7` to see the wrong result, then **Add test for main(1,7) = 11**. Edit the expression yourself and run all five tests, or choose **Use n instead of 38 and retest**. The shortcut appears only for the unchanged exercise with the new test failing. The [original](../examples/buffer.pep) stays intact.
+
+In [panels.pep](play.html?example=panels), the rule is for `p` and `q` to agree. The starting expression compares `p` with `r` and passes three tests. Choose **Test all 8 inputs** to see the four incorrect results, then **Compare p with q and retest**. This one-file exercise uses the [Boolean study’s](../docs/phase-4d.md#boolean-replies) original expression and complete truth table.
 
 [Pages staging](pages.py) copies only reviewed public resources, links source listings to GitHub and adds the freshly compiled module. The WebAssembly output includes separate notices for the Rust standard library and [WASI components](wasi-notices.txt). GitHub Pages uses the `/PePoLa/` project path. Keep links relative so the same examples work under a local prefix. The [workflow](../.github/workflows/check.yml) verifies the native compiler on macOS and Windows, checks generated files, compares the interpreter with the WebAssembly build and stages links. Only a successful public build of the original repository’s `main` branch can deploy.
 

@@ -1,5 +1,7 @@
-"""Generate the single-file playground from checked-in PePoLa programs."""
+"""Build the playground from checked-in PePoLa examples and verified caller cases."""
+import json
 from html import escape
+from itertools import product
 
 EXAMPLES = (
     ("previous", "42", "Try 0 to see what happens when the input has no predecessor."),
@@ -12,24 +14,62 @@ EXAMPLES = (
 )
 
 
+def option(name, values, hint, source, **lesson):
+    if "error" in lesson and source.count(lesson["error"]) != 1:
+        raise ValueError(f"Review the {name} exercise")
+    data = {"values": values, "hint": hint, "source": source, **lesson}
+    attributes = " ".join(f'data-{key}="{escape(value)}"' for key, value in data.items())
+    return f'<option value="{name}" {attributes}>{name}.pep</option>'
+
+
+def panels(root):
+    # Keep this one-file exercise tied to the independently checked caller table.
+    record = root / "verification/results/studies/replies.json"
+    task = json.loads(record.read_text(encoding="utf-8"))["tasks"]["panels"]
+    if task["before"] != "eq(p,r)" or task["truth"] != "11000011" or not task["embedded_pass"]:
+        raise ValueError("Review the panels example")
+    rows = []
+    for bits, expected in zip(product(("false", "true"), repeat=3), task["truth"], strict=True):
+        name = "_".join(bits)
+        value = "true" if expected == "1" else "false"
+        rows.append(f'fn test_{name}()->bool!{{}}=eq(main({",".join(bits)}),{value})\n')
+    source = "module panels\nfn main(p:bool,q:bool,r:bool)->bool!{}=eq(p,r)\n"
+    initial = (0, 3, 7)
+    return option(
+        "panels", "true false true",
+        "Return true when p and q agree. The three starting tests always give q and r the same value. "
+        "Run with true false true, then test every combination.",
+        source + "".join(rows[i] for i in initial),
+        more="\n" + "".join(row for i, row in enumerate(rows) if i not in initial),
+        extend="Test all 8 inputs", error=task["before"], solution="eq(p,q)",
+        repair="Compare p with q and retest",
+    )
+
+
 def render(root, version):
     examples = []
     for name, values, hint in EXAMPLES:
         source = (root / f"examples/{name}.pep").read_text(encoding="utf-8")
-        examples.append((name, escape(values), escape(hint), escape(source)))
+        extra = {}
         if name == "buffer":
             if source.count("write(v,i,n)") != 1:
                 raise ValueError("Review the buffer counterexample")
-            candidate = source.replace("write(v,i,n)", "write(v,i,38)")
-            examples.append(("buffer-38", escape(values),
-                             "The starting edit writes 38 at any valid index. Run with 1 7 and compare "
-                             "the result to 11. Add the missing test, then replace 38 with n in write(v,i,38).", escape(candidate)))
-    choices = "".join(
-        f'<option value="{name}" data-values="{values}" data-hint="{hint}" '
-        f'data-source="{source}">{name}.pep</option>'
-        for name, values, hint, source in examples
-    )
-    _, values, hint, source = examples[0]
+            extra = {"more": "\nfn test_input()->bool!{}=eq(main(1,7),11)\n",
+                     "extend": "Add test for main(1,7) = 11"}
+        examples.append(option(name, values, hint, source, **extra))
+        if name == "buffer":
+            examples.append(option(
+                "buffer-38", values,
+                "The starting edit writes 38 at any valid index. Run with 1 7 and compare "
+                "the result to 11. Add the missing test, then replace 38 with n in write(v,i,38).",
+                source.replace("write(v,i,n)", "write(v,i,38)"), **extra,
+                error="write(v,i,38)", solution="write(v,i,n)", repair="Use n instead of 38 and retest",
+            ))
+    examples.append(panels(root))
+    choices = "".join(examples)
+    name, values, hint = EXAMPLES[0]
+    source = escape((root / f"examples/{name}.pep").read_text(encoding="utf-8"))
+    values, hint = escape(values), escape(hint)
     return f"""<main class="wrap play" id="main" data-version="{version}">
 <div class="play-intro">
 <div><h1>Try PePoLa</h1>
@@ -61,8 +101,8 @@ def render(root, version):
 <samp id="value"></samp><p id="detail">The interactive editor requires JavaScript and the WebAssembly build. You can also use the desktop CLI.</p>
 </div>
 <ul id="tests" hidden></ul>
-<button id="witness" hidden>Add test for main(1,7) = 11</button>
-<button id="repair" hidden>Use n instead of 38 and retest</button>
+<button id="witness" hidden>Add tests</button>
+<button id="repair" hidden>Repair and retest</button>
 <button id="error-location" hidden>Show error in source</button>
 <div id="trace" hidden>
 <div class="stepper"><button id="back" aria-label="Previous event">←</button>

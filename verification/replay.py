@@ -198,7 +198,7 @@ def replay(root, archive):
     result["tool_version"] = VERSION
     result["archived_receipts_checked"] = checked_receipts(src / "verification/results")
     result["study_assignments_checked"] = {}
-    for study in ("routes", "expressions"):
+    for study in ("routes", "expressions", "replies"):
         report = json.loads(invoke(sys.executable, "-B", f"verification/{study}.py", "--json"))
         data = json.loads((src / f"verification/results/studies/{study}.json").read_bytes())
         require(data["compiler"] == VERSION and len(report["paired"]) == 4, study)

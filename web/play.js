@@ -9,8 +9,16 @@ const version = byId("main").dataset.version
 const portable = globalThis.pepolaPortable
 const drafts = new Map()
 const original = () => example.selectedOptions[0].dataset
-const missingTest = "\nfn test_input()->bool!{}=eq(main(1,7),11)\n"
-const canRepair = () => current === "buffer-38" && source.value === original().source.trimEnd() + missingTest
+function canExtend() {
+  const data = original()
+  return data.more && (source.value === data.source ||
+    (data.error && source.value === data.source.replace(data.error, data.solution)))
+}
+
+function canRepair() {
+  const data = original()
+  return data.error && source.value === data.source.trimEnd() + data.more
+}
 const requested = new URLSearchParams(location.search).get("example")
 example.value = [...example.options].find(option => option.value === requested)?.value ?? example.options[0].value
 let current = example.value
@@ -21,7 +29,7 @@ let engine
 let active
 let events = []
 let files = new Map()
-let pendingAction = current === "buffer-38" ? "test" : "trace"
+let pendingAction = original().error ? "test" : "trace"
 
 function stop() {
   if (!active) return
@@ -37,6 +45,7 @@ function clear(state, detail, value = "") {
   files = new Map()
   byId("value").textContent = value
   byId("state").textContent = state
+  byId("state").dataset.result = state
   byId("detail").textContent = detail
   for (const name of ["tests", "trace", "locate", "record", "error-location", "witness", "repair"]) byId(name).hidden = true
   byId("record").open = false
@@ -113,10 +122,12 @@ function show({reply, events: rows, files: origins, error}) {
     for (const test of reply.tests) {
       const item = document.createElement("li")
       item.textContent = (test.ok ? "Pass" : "Fail") + " · " + test.symbol
+      if (!test.ok) item.className = "failed"
       list.append(item)
     }
     list.hidden = false
-    if (canRepair() && reply.tests.some(test => test.symbol === "test_input" && !test.ok)) {
+    if (canRepair() && reply.complete && reply.failed > 0) {
+      byId("repair").textContent = original().repair
       byId("repair").hidden = false
     }
   } else if (reply.code === "usage" && reply.message === "no test_* functions declared") {
@@ -132,9 +143,8 @@ function show({reply, events: rows, files: origins, error}) {
     const functions = reply.functions === 1 ? "1 function" : reply.functions + " functions"
     clear(state, functions + " · " + reply.bytes + " canonical bytes", "Checked")
   }
-  if ((current === "buffer" || current === "buffer-38") &&
-      (source.value === original().source ||
-       source.value === original().source.replace("write(v,i,38)", "write(v,i,n)"))) {
+  if (canExtend()) {
+    byId("witness").textContent = original().extend
     byId("witness").hidden = false
   }
   files = origins
@@ -181,7 +191,7 @@ function loadExample() {
   values.value = program.values
   byId("hint").textContent = original().hint
   changed()
-  const action = current === "buffer-38" ? "test" : "run"
+  const action = original().error ? "test" : "run"
   if (engine) run(action)
   else if (byId("reset").disabled) pendingAction = action
 }
@@ -189,14 +199,15 @@ function loadExample() {
 source.oninput = values.oninput = changed
 commands.forEach(button => { button.onclick = () => run(button.dataset.action) })
 byId("witness").onclick = () => {
-  source.value = source.value.trimEnd() + missingTest
-  source.scrollTop = source.scrollHeight
+  if (!canExtend()) return
+  source.value = source.value.trimEnd() + original().more
+  source.scrollTop = original().error ? 0 : source.scrollHeight
   changed()
   run("test")
 }
 byId("repair").onclick = () => {
   if (!canRepair()) return
-  source.value = source.value.replace("write(v,i,38)", "write(v,i,n)")
+  source.value = source.value.replace(original().error, original().solution)
   source.scrollTop = 0
   changed()
   run("test")

@@ -5,7 +5,7 @@
 *.vsix binary
 
 # GitHub maps .pep to Pep8 assembly. Show PePoLa as plain text until it has a grammar.
-*.pep linguist-language=Text
+*.pep linguist-language=Text -linguist-detectable
 
 # Preserve verification records byte for byte, including original Windows line endings.
 verification/results/*.json -text

@@ -29,6 +29,7 @@ For a [single-expression assignment](verification/README.md#request-one-expressi
 
 - With a failing input and no location, [trace the symptom](verification/README.md#start-with-a-symptom). A visit shows execution. It does not assign blame.
 - After changing an import, test the application that uses it. For [motion.pep](examples/scene/motion.pep), run `./pepola test examples/scene --json` and expect five tests. Run `./pepola run examples/scene --json -- 4 0.5` and expect `vec3(5.0,2.0,1.0)` in 245 steps.
+- When all input combinations are known, check the whole [caller table](verification/README.md#review-an-edit-from-its-callers). For `main(p:bool,q:bool,r:bool)`, `"domain":["bool","bool","bool"]` requires eight independently specified rows.
 - Check an independent case that would fail a plausible wrong edit. [Compare against the unchanged source](verification/README.md#review-an-edit-from-its-callers) before applying a proposal. Refresh stale inspections after any source or settings change.
 
 For changes to this repository, follow [Contributing](CONTRIBUTING.md). Edit site sources and regenerate HTML. Keep build products, private inputs and local trial transcripts out of the source inventory.

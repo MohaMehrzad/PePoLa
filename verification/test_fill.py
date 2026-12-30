@@ -174,6 +174,40 @@ class FillTests(unittest.TestCase):
         self.assertEqual(row["decision"], "rejected")
         self.assertEqual(row["review"]["reports"]["0"]["error"]["code"], "R001")
 
+    def test_boolean_task_covers_all_truth_values(self):
+        self.caller.write_bytes(
+            b"module app\nuse costs\nfn main(p:bool,q:bool)->bool!{}=line(p,q)\n"
+            b"fn test_equal()->bool!{}=main(true,true)\n"
+        )
+        self.helper.write_bytes(b"module costs\nfn line(p:bool,q:bool)->bool!{}=p\n")
+        self.request["rule"] = "Return true when both flags agree."
+        root = self.request["roots"][0]
+        root["domain"] = ["bool", "bool"]
+        flags = ("false", "true")
+        root["cases"] = [
+            {"args": [p, q], "expect": str(p == q).lower()} for p in flags for q in flags
+        ]
+        task = self.task(native=True)
+        self.assertNotIn("add(", task["prompt"])
+        self.assertIn("eq(", task["prompt"])
+        self.assertIn("if(", task["prompt"])
+        answer = self.submit("eq(p,q)", task, native=True)
+        self.assertEqual(answer["decision"], "propose")
+        verified = answer["review"]["reports"]["0"]["roots"][0]
+        self.assertEqual(verified["status"], "proved_within_scope")
+        self.assertEqual(verified["cases"], 4)
+        self.assertEqual([row["opt"] for row in verified["native_builds"]], ["0", "2"])
+        witness = answer["review"]["reports"]["original"]["roots"][0]
+        self.assertTrue(witness["tests"]["ok"])
+        self.assertEqual(witness["counterexample"]["args"], ["false", "false"])
+        root["cases"].pop()
+        with self.assertRaisesRegex(edits.Invalid, "one case per input tuple"):
+            self.task()
+        del root["domain"]
+        self.assertEqual(
+            self.submit("eq(p,q)")["review"]["reports"]["0"]["status"], "samples_passed"
+        )
+
     def test_missing_evidence_cannot_approve(self):
         self.caller.write_bytes(CALLER.split("fn test_")[0].encode())
         self.assertEqual(self.submit("add(quantity,4)")["decision"], "inconclusive")

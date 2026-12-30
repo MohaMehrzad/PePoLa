@@ -1,6 +1,6 @@
 # Contributing to PePoLa
 
-Start with a small program that shows a specific result. Explain what you expected and why. A test that fails on the current compiler makes a useful first contribution.
+Follow the [community code of conduct](CODE_OF_CONDUCT.md). Start with a small program that shows a specific result. Explain what you expected and why. A test that fails on the current compiler makes a useful first contribution.
 
 ## Choose the scope
 
@@ -8,6 +8,8 @@ Start with a small program that shows a specific result. Explain what you expect
 - For agent workflows, show the task, the context an agent received and what it could verify independently. Count changes to already-correct programs as well as repairs. See the [Phase 4D evidence](docs/phase-4d.md).
 - For a new language feature, explain what code becomes simpler or safer. Give an example that should work, one that should fail and a compatibility plan. Check the [roadmap](ROADMAP.md) first.
 - For issues involving private data or potential security impact, follow the [reporting guidance](SECURITY.md).
+
+[Choose an issue form](https://github.com/MohaMehrzad/PePoLa/issues/new/choose) to report a bug, describe an agent usability problem or propose a change. Replace private details with a small, invented case.
 
 ## Check a change
 

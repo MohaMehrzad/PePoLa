@@ -28,7 +28,15 @@ def prompt_for(slot, rule):
     ]
     for name, binding in slot["bindings"].items():
         lines.append(f"{name}:{binding['type']} access {binding['access']}.")
-    if slot["type"] in ("u32", "bool"):
+    types = set(slot["inputs"].values()) | {b["type"] for b in slot["bindings"].values()}
+    if slot["type"] == "bool" and types <= {"bool"}:
+        lines.extend(
+            (
+                "Boolean values are true and false. eq(a,b) tests whether a and b agree.",
+                "if(c,t,f) returns t when c is true and f when c is false.",
+            )
+        )
+    elif slot["type"] in ("u32", "bool"):
         lines.extend(
             (
                 "add(a,b) is a+b. sub(a,b) is a-b. mul(a,b) is a*b.",

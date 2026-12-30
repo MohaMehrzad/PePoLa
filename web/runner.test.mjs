@@ -115,3 +115,22 @@ test("file attribution for a short trace does not inspect thousands of unvisited
   assert.equal(result.reply.steps, 3)
   assert.equal(traceFiles(module, source, result).get("main"), "-")
 })
+
+test("three examples with matching q and r can hide the wrong comparison", () => {
+  const ledger = JSON.parse(readFileSync("verification/results/studies/replies.json", "utf8"))
+  const task = ledger.tasks.panels
+  const before = "module panels\nfn main(p:bool,q:bool,r:bool)->bool!{}=" + task.before + "\n"
+  const fixed = before.replace("eq(p,r)", "eq(p,q)")
+  const rows = Array.from(task.truth, (value, i) => {
+    const args = [4, 2, 1].map(bit => (i & bit) !== 0)
+    const expected = args[0] === args[1]
+    assert.equal(value === "1", expected)
+    assert.equal(compare("run", fixed, args.join(" ")).value, String(expected))
+    assert.equal(compare("run", before, args.join(" ")).value, String(args[0] === args[2]))
+    return `fn test_${i}()->bool!{}=eq(main(${args.join(",")}),${expected})\n`
+  })
+  const visible = [rows[0], rows[3], rows[7]].join("")
+  assert.equal(compare("test", before + visible, "").failed, 0)
+  assert.equal(compare("test", before + rows.join(""), "").failed, 4)
+  assert.equal(compare("test", fixed + rows.join(""), "").failed, 0)
+})

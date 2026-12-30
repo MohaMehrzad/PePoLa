@@ -108,15 +108,20 @@ def validate_cases(root):
         require(isinstance(bounds, list) and 1 <= len(bounds) <= 64, "invalid domain")
         require(
             all(
-                isinstance(b, list) and len(b) == 2 and all(map(uint, b)) and b[0] <= b[1]
+                b == "bool"
+                or (isinstance(b, list) and len(b) == 2 and all(map(uint, b)) and b[0] <= b[1])
                 for b in bounds
             ),
-            "expected inclusive u32 intervals",
+            "expected bool or an inclusive u32 interval per argument",
         )
-        size = math.prod(b - a + 1 for a, b in bounds)
+        # Reject large products before itertools.product materializes its inputs.
+        size = math.prod(2 if b == "bool" else b[1] - b[0] + 1 for b in bounds)
         require(size == len(seen), "the domain needs one case per input tuple")
-        every = itertools.product(*(range(a, b + 1) for a, b in bounds))
-        require(all(tuple(map(str, v)) in seen for v in every), "domain and cases differ")
+        axes = [
+            ("false", "true") if b == "bool" else map(str, range(b[0], b[1] + 1))
+            for b in bounds
+        ]
+        require(all(row in seen for row in itertools.product(*axes)), "domain and cases differ")
 
 
 def validate(req):
@@ -280,7 +285,7 @@ def slot_at(tool, directory, req, module, entry_file):
 
 
 def validate_values(root, main):
-    # Other types are caller-supplied literal rows. Only u32 domains get exhaustive status.
+    # Exhaustive tables use canonical literals for both supported argument types.
     parameters = list(main["inputs"].values())
     for case in root["cases"]:
         require(len(case["args"]) == len(parameters), "caller argument count mismatch")
@@ -311,8 +316,10 @@ def describe(tool, directory, req):
         validate_values(root, main)
         if "domain" in root:
             require(
-                list(main["inputs"].values()) == ["u32"] * len(root["domain"]),
-                "finite domains require matching u32 parameters",
+                list(main["inputs"].values()) == [
+                    "bool" if axis == "bool" else "u32" for axis in root["domain"]
+                ],
+                "finite domains must match the caller's parameter types in order",
             )
         selected = slot_at(tool, directory, req, module, name)
         # A caller with another type of the same name can add a module qualifier.

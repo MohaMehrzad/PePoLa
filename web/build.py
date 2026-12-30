@@ -117,7 +117,7 @@ def homepage():
     blurb = {
         "language": "Compare values, check ownership and preview an edit.",
         "agents": "Give an agent a small task with a checkable result.",
-        "phase-4d": "Compare results with a trace or a single expression task.",
+        "phase-4d": "See which changes passed tests and which met the full rule.",
         "agent-adoption": "Explore what helped agents and where they went wrong.",
         "roadmap": "Trace the path from bounded programs to applications.",
         "hardening": "Review 43 findings and the limits of the current compiler.",
@@ -154,7 +154,7 @@ def homepage():
 <div><p class="label">Native edits · Phase 4D</p>
 <h2 id="study-title">Can an agent tell when a fix is wrong?</h2>
 <p>A <a href="web/agent-adoption.html#when-leaving-the-original-alone-is-better">proposed edit</a> passed all four buffer tests. A different input exposed the mistake.
-See how four agents handled a failing program, an execution trace and a single expression.</p>
+See when four agents could fix a program and when passing tests gave them the wrong answer.</p>
 <a href="web/phase-4d.html">Read the findings →</a></div>
 <div class="case"><p class="label">Observed · v0.2.2</p>
 <a class="filename" href="examples/buffer.pep"><img src="{BRAND}/Editor/pep-small.svg" alt="" width="23" height="23">buffer.pep</a>

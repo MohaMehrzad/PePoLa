@@ -95,6 +95,45 @@ class ReviewTests(unittest.TestCase):
         self.assertEqual((row["decision"], row["reports"]["2"]["status"]), ("none", "invalid"))
         self.assertNotIn("source", row)
 
+    def test_mixed_domains_follow_the_caller_signature(self):
+        self.write(
+            "main.pep",
+            "module app\nuse rate\n"
+            "fn main(z:bool,a:u32)->u32!{}=if(z,price(a),0)\n"
+            "fn test_zero()->bool!{}=eq(main(false,1),0)\n",
+        )
+        table = [
+            {"args": [flag, str(n)], "expect": str(n + 2 if flag == "true" else 0)}
+            for flag in ("true", "false")
+            for n in (2, 1)
+        ]
+        root = {"file": "main.pep", "cases": table, "domain": ["bool", [1, 2]]}
+        self.req["roots"] = [root]
+        result = self.compare("3", "add(n,2)")
+        self.assertEqual(result["choice"], 1)
+        self.assertEqual(result["reports"]["1"]["status"], "proved_within_scope")
+        self.assertEqual(
+            result["reports"]["0"]["roots"][0]["counterexample"]["args"], ["true", "2"]
+        )
+        self.write(
+            "main.pep",
+            "module app\nuse rate\nfn main(a:u32,z:bool)->u32!{}=if(z,price(a),0)\n",
+        )
+        with self.assertRaises(edits.Invalid):
+            self.pending("add(n,2)")
+
+    def test_boolean_domain_rejects_aliases_missing_rows_and_overflow(self):
+        valid = [{"args": [a], "expect": a} for a in ("false", "true")]
+        base = {"file": "main.pep", "cases": valid, "domain": ["bool"]}
+        edits.validate_cases(base)
+        for domain in (["BOOL"], ["true"], [True], [None], [["false", "true"]],
+                       [["bool"]], ["bool"] * 64, ["bool", [0, 2**32 - 1]]):
+            with self.subTest(domain=domain), self.assertRaises(edits.Invalid):
+                edits.validate_cases(dict(base, domain=domain))
+        for flag in ("0", "1", "True", "true ", "false"):
+            with self.subTest(flag=flag), self.assertRaises(edits.Invalid):
+                edits.validate_cases(dict(base, cases=[valid[0], {"args": [flag], "expect": "true"}]))
+
     def test_native_and_finite_domain(self):
         self.req["roots"] = self.req["roots"][1:]
         row = self.compare("add(n,2)", native=True)

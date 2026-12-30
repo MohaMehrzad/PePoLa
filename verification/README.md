@@ -291,7 +291,7 @@ with TemporaryDirectory() as folder:
     assert (project / "buffer.pep").read_bytes() == edited
 ```
 
-Expect `propose samples_passed`. The four original tests also passed before the repair. The extra input distinguishes 11 from 42. A passing sample establishes only those cases. A complete `domain` table enables the [scoped proof](#review-an-edit-from-its-callers) for supported unsigned inputs.
+Expect `propose samples_passed`. The four original tests also passed before the repair. The extra input distinguishes 11 from 42. A passing sample establishes only those cases. A complete `domain` table enables the [scoped proof](#review-an-edit-from-its-callers) for unsigned and Boolean inputs. If the target and all available input and binding types are Boolean, the short prompt explains `eq` and `if`.
 
 From a source checkout with a built compiler, send one JSON object to `python3 -B verification/fill.py PROJECT` on standard input. Use the same `--tool` and optional `--native` settings for each call.
 
@@ -350,7 +350,7 @@ printf '%s\n' '{"file":"motion.pep","entry":"advance","path":[0],"roots":[{"file
 | `file`, `entry`, `path` | One sibling module file, local non-test function name and zero-based expression path. `[]` selects the body. `slot` reports the type, mode, local inputs, binding rights, effects and raw UTF-8 byte range. |
 | `roots` | One to eight distinct caller files. Each must own `main` and resolve the same slot. Declare every relevant caller. The tool cannot discover other applications. |
 | `cases` | Up to 256 rows per root with `args` in parameter order and `expect` in exact result spelling. Supply strings. Use canonical unsigned decimals for `u32` and `true` or `false` for booleans. Rows for other types can represent the same value in different spellings. Expected traps are outside this format. |
-| `domain` | Optional per root. Give one inclusive `[low, high]` pair for each `u32` parameter. All parameters must be `u32`. Provide exactly one case for each tuple, at most 256 total. |
+| `domain` | Optional per root. List one axis per caller argument, in declaration order. Use an inclusive `[low, high]` pair for `u32` and `"bool"` for both Boolean values. Provide exactly one case for each tuple, at most 256 total. Other types support samples only. |
 | `fuel` | Optional unsigned 32-bit budget. The default is 1,000,000 entries per independent run and separately for each complete suite. |
 | `base`, `before` | Use both from a fresh inspection. The base binds the project location, source bytes including sibling files, caller obligations, compiler, host and options. `before` is the canonical expression. A changed input requires another inspection. |
 | `candidates` | One to sixteen replacement expressions. Indices start at zero. Equivalent formatting shares one checked source. The original is always included. |
@@ -358,6 +358,8 @@ printf '%s\n' '{"file":"motion.pep","entry":"advance","path":[0],"roots":[{"file
 | `--native` | Use for both calls, or pass `native=True` twice. Record the compiler driver and build and execute each eligible caller at optimization levels 0 and 2. The Mac needs `cc`. Windows needs Zig on PATH or an absolute `ZIG` path. Without this option the companion checks native lowering and uses the interpreter for observations. |
 
 **What counts as passing.** A caller must pass a nonempty, completed test suite and independent cases. At least one of those cases must visit the slot in the caller’s trace. `covered` describes the group. The first counterexample records its own `slot_visited`, which is `null` when trace truncation prevents an answer. A trap includes its location. Native runs must also agree with the interpreter on values, types, steps and observable failures.
+
+**Example with two argument types.** For `main(z:bool,a:u32)`, use `"domain":["bool",[1,2]]`. The four argument lists are `["false","1"]`, `["false","2"]`, `["true","1"]` and `["true","2"]`. Give each its own independently derived `expect`. The row order is arbitrary. Omitting a row or swapping the axes is an error. The [mixed table test](test_edits.py) shows why one constant can pass the embedded test and still fail for `true,2`.
 
 `samples_passed` applies to the listed rows. `proved_within_scope` establishes exhaustive agreement with the supplied finite table under those settings. The table still needs an independent review. A discrepancy is a `counterexample`. A missing obligation, ambiguous observation, exhausted budget or native disagreement can leave the result `inconclusive`. A rejected expression is `invalid`. An invalid alternative cannot win. An unresolved one blocks selection.
 
@@ -372,7 +374,7 @@ The CLI returns 0 for inspection, `keep` or `propose`, 1 for a completed compari
 
 **Scope.** Use trusted tools and a private, stable directory with regular, unlinked sibling `.pep` files. Paths must match case exactly. The companion allows 64 files, 65,535 bytes each and 1 MiB in total. The [compiler’s package limits](../LANGUAGE.md#limits) still apply. The CLI accepts 256 KiB of JSON, with 8 KiB per expression, argument vector and expected spelling. It uses a 120-second wall budget with per-command deadlines of 20 seconds, or up to 90 for a build. Temporary copies, input rechecks and a driver hash do not lock the workspace, pin the whole operating system or isolate an untrusted toolchain.
 
-**Phase 4D tool checks.** The current suite has 75 tests. There are 14 diagnosis tests, 30 caller-review tests, 10 score-contract tests, 11 one-expression tests and 10 follow-up ledger tests. Two caller-review cases involving symbolic links and special files are skipped on Windows. These are separate from the compiler totals. Run the combined suite from the checkout with `python3 -B -m unittest discover -s verification -p 'test_*.py' -v`.
+**Phase 4D tool checks.** The current suite has 83 tests. There are 14 diagnosis tests, 32 caller-review tests, 10 score-contract tests, 12 one-expression tests and 15 follow-up ledger tests. Two caller-review cases involving symbolic links and special files are skipped on Windows. These are separate from the compiler totals. Run the combined suite from the checkout with `python3 -B -m unittest discover -s verification -p 'test_*.py' -v`.
 
 Run `python3 -B verification/test_edits.py -v` for the [integration tests](test_edits.py). Set `PEPOLA_TEST_TOOL` if the binary is outside the default location. The tests use disposable sources. One deliberately breaks the imported motion branch, verifies a byte-exact repair, changes the project and checks that the stale request fails.
 
@@ -415,18 +417,20 @@ The replay verifies the registration, sealed responses and scored records, check
 
 ### Recount the follow-up studies
 
-These two independent, locally registered experiments each assigned 16 new programs to four existing respondents in two conditions. Every program has a counterpart under the other condition for the same respondent. Do not combine the studies into one rate. Each [route assignment](results/studies/routes.json) had five questions. Each [known-expression assignment](results/studies/expressions.json) had one.
+These three separately registered experiments each assigned 16 new programs to four existing respondents in two conditions. Every program has a counterpart under the other condition for the same respondent. Do not combine the studies into one rate. Each [route assignment](results/studies/routes.json) had five questions. Each [known-expression assignment](results/studies/expressions.json) and [Boolean assignment](results/studies/replies.json) had one.
 
 ```sh
 python3 -B verification/routes.py
 python3 -B verification/routes.py --json
 python3 -B verification/expressions.py
 python3 -B verification/expressions.py --json
+python3 -B verification/replies.py
+python3 -B verification/replies.py --json
 ```
 
-The [route recount](routes.py) checks pair membership, shape balance, menu outcomes, reply states and costs. The [expression recount](expressions.py) checks the canonical report digest and computes per-respondent repairs, correct keeps, wins, losses and costs. A cost per success of `null` means no success in that group. The [findings](../docs/phase-4d.md#execution-before-location) describe what was shown to the author and what was verified separately.
+The [route recount](routes.py) checks pair membership, shape balance, menu outcomes, reply states and costs. The [expression recount](expressions.py) checks the canonical report digest and computes per-respondent repairs, correct keeps, wins, losses and costs. The [Boolean recount](replies.py) also reconstructs 155 expressions from their truth tables and checks both deterministic controls. A cost per success of `null` means no success in that group. The [findings](../docs/phase-4d.md#execution-before-location) describe what was shown to the author and what was verified separately.
 
-These public commands analyze outcome records. They cannot authenticate private replies or reproduce model execution. The separate local archives for the route and expression studies contain their own protocols, assignment orders, environments, preflight controls, sealed replies, first grading and replay instructions. Each scored record matched a second replay. Registration and sealing are local integrity checks with no independent timestamp witness. All used problems and close variants are retired from blind testing.
+These public commands analyze outcome records. They cannot authenticate private replies or reproduce model execution. The separate local archives for the route, expression and Boolean studies contain their own protocols, assignment orders, environments, preflight controls, sealed replies, first grading and replay instructions. Each scored record matched a second replay. Registration and sealing are local integrity checks with no independent timestamp witness. All used problems and close variants are retired from blind testing.
 
 ## Archive checks
 
@@ -446,7 +450,7 @@ Each verifier requires 31 example tests, three scope tests, three boundary tests
 
 All distributed archives use fresh output paths. The [shared reader](evidence.py) rejects links and nonregular outer inputs, checks sizes and reads each requested member with an explicit cap before checking actual length and content. Use trusted local source hashes and the corresponding external archive digests. An internal manifest alone does not establish provenance.
 
-For the **current checkout**, use `python3 -B verification/replay.py` to stage its trusted files, or pass `--archive pepola-out/new-source/PePoLa-0.2.2-source.zip` after creating a matching source archive as above. [Clean replay](replay.py) checks exact names, bytes and file modes against the checkout. It uses a disposable home, empty Cargo and Zig caches and offline Cargo. It cross-checks hardware receipts, verifies the two separate Phase 4D outcome ledgers, rebuilds the compiler and compares the debug and release tests. It runs the three manual programs, example table, eight example suites, both sets of three regression tests and every guide entry. It repeats the 32-module and 4,096-number stress tests and compares their case inventory with the saved run. It also checks a broken score limit, invalid loan, session reuse, tracing, native preflight, a native Mac result and the Windows image format. Only the separate hardware receipts establish Windows execution.
+For the **current checkout**, use `python3 -B verification/replay.py` to stage its trusted files, or pass `--archive pepola-out/new-source/PePoLa-0.2.2-source.zip` after creating a matching source archive as above. [Clean replay](replay.py) checks exact names, bytes and file modes against the checkout. It uses a disposable home, empty Cargo and Zig caches and offline Cargo. It cross-checks hardware receipts, verifies the three separate Phase 4D follow-up ledgers, rebuilds the compiler and compares the debug and release tests. It runs the three manual programs, example table, eight example suites, both sets of three regression tests and every guide entry. It repeats the 32-module and 4,096-number stress tests and compares their case inventory with the saved run. It also checks a broken score limit, invalid loan, session reuse, tracing, native preflight, a native Mac result and the Windows image format. Only the separate hardware receipts establish Windows execution.
 
 The local `pepola-out/v0.2.2/replay.json` identifies the **original packaged snapshot**, including its source ZIP, manifest and compiler. That ZIP predates the Phase 4D documentation refresh. Verify it against the trusted original digest and use its matching source tree for a historical replay. A newer checkout’s documentation hashes differ even when the compiler version is unchanged. Do not overwrite an earlier archive or relabel its report.
 

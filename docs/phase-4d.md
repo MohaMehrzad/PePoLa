@@ -5,9 +5,9 @@
 
 # Phase 4D · AI-native language validation
 
-**Decision · Keep caller checks and offer one expression at a time.** In the first comparison, none of four local respondents fixed a faulty PePoLa program from the issue alone. Execution routes did not produce a repair in a new study. On a separate task with a known location, the 7B respondent fixed four of 12 faults by returning only the expression. The smaller respondents made no repairs on that task.
+**Decision · Keep caller checks and offer one expression at a time.** In the first comparison, none of four local respondents fixed a faulty PePoLa program from the issue alone. Execution routes did not produce a repair in a new study. On a separate task with a known location, the 7B respondent fixed four of 12 faults by returning only the expression. The smaller respondents made no repairs on that task. In the [Boolean study](#boolean-replies), enforcing a reply format removed malformed answers. Only the largest respondent gained correct decisions.
 
-[First comparison](#what-the-agents-actually-fixed) · [Execution before location](#execution-before-location) · [One expression](#one-known-expression) · [Inspect a failure](../verification/README.md#start-with-a-symptom) · [Review a proposed edit](../verification/README.md#review-an-edit-from-its-callers) · [Read the decisions](#evidence-required-to-move-on)
+[First comparison](#what-the-agents-actually-fixed) · [Execution before location](#execution-before-location) · [One expression](#one-known-expression) · [Boolean replies](#boolean-replies) · [Inspect a failure](../verification/README.md#start-with-a-symptom) · [Review a proposed edit](../verification/README.md#review-an-edit-from-its-callers) · [Read the decisions](#evidence-required-to-move-on)
 
 [PePoLa 0.2.2](../LANGUAGE.md) remains the working language. The compiler, grammar and generated program runtime are unchanged. Phase 5 awaits review.
 
@@ -235,6 +235,41 @@ For each respondent every program appeared once with a named answer such as `cos
 
 Neither small tier reached the registered screen of 12/16 correct decisions, 8/12 repairs and 4/4 keeps. The [outcome ledger](../verification/results/studies/expressions.json) and [recount](../verification/README.md#recount-the-follow-up-studies) give costs, abstentions and changed tasks per respondent. These were different tasks and prompts from the route study. Do not attribute a change across studies to a single intervention. This evidence supports offering the small task when a trusted host knows the location. It cannot show that an agent could independently find or specify that edit.
 
+## Boolean replies
+
+**A valid reply can still pick the wrong inputs.** The fourth study tested whether restricting the reply to the requested format helped agents decide correctly. It removed all 22 malformed replies. The two smallest respondents gained no correct decisions. The 7B respondent gained two. Across the four respondents, wrong expressions rose from seven to 20. Keep independent caller checks in charge of accepting an edit.
+
+[Try the three-flag example](../web/play.html?example=panels) in the [built playground](../web/README.md#open-the-playground-offline). The rule for `panels` is that `p` and `q` must agree. Its starting expression `eq(p,r)` passes three tests because `q` and `r` coincide on those inputs. At `true false true` it returns `true` instead of `false`. **Test all 8 inputs** reveals four failures. Replacing the expression with `eq(p,q)` passes all eight. The playground puts the helper body in one file. Each study project called the helper from a separate module.
+
+### What each agent could see
+
+The host supplied the location, a short English rule, the current expression and the same reply instructions for both arms. No caller tests, truth table, solution or correction feedback was shown. There were 16 new helpers with distinct truth functions, four each for agreement, joint conditions, vetoes and selectors. Each group had three faults and one healthy original. All four respondents saw each task twice in fresh chats. The order was balanced across conditions. All 64 matched pairs had identical prompt text and input token IDs.
+
+**Free** decoding could produce any token. **Masked** decoding could continue only a canonical spelling of one of the same 157 answers for every task. The expression choices were five atoms (`p`, `q`, `r`, `true`, `false`), 25 calls to `eq` and 125 calls to `if` with those atoms. Both arms allowed `KEEP` and `PASS`. The filter used no test results. Its restriction includes the tokenizer’s choice of spelling, so this measures one finite reply format. It is a study tool. PePoLa programs still use ordinary expressions.
+
+### Which decisions were correct
+
+Each cell shows free → masked. Only a verified repair of a faulty original or an explicit `KEEP` on a correct original earned credit. A wrong expression disagreed with the expected result for at least one input. An equivalent rewrite of a healthy original earned no credit and is counted separately.
+
+| Respondent | Correct /16 | Repairs /12 | Correct keeps /4 | Malformed | Wrong expressions | Declined |
+|---|---:|---:|---:|---:|---:|---:|
+| SmolLM2 135M | 0 → 0 | 0 → 0 | 0 → 0 | 16 → 0 | 0 → 9 | 0 → 4 |
+| Qwen Coder 0.5B | 2 → 2 | 0 → 0 | 2 → 2 | 0 → 0 | 6 → 6 | 0 → 0 |
+| Qwen Coder 1.5B | 0 → 0 | 0 → 0 | 0 → 0 | 0 → 0 | 0 → 0 | 16 → 16 |
+| Qwen Coder 7B, 4-bit | 6 → 8 | 6 → 8 | 0 → 0 | 6 → 0 | 1 → 5 | 1 → 1 |
+
+The two gains were `motor` and `banner`. Both free replies were malformed. There were 62 ties and zero losses. In each arm the 0.5B respondent also requested seven incorrect keeps. Equivalent healthy expressions increased from three to six. In each arm two proposed expressions would have broken healthy code. The checker protected the original. No proposal was applied to the source tree.
+
+### What the host could verify
+
+Of 64 assignments per arm, 25 → 43 returned an expression or `KEEP`. The three embedded tests accepted 14 → 20 of those behaviors. All eight inputs agreed for 11 → 16. Requiring an explicit `KEEP` for a healthy program left **8 → 10 correct decisions**. The interpreter and native builds at both optimization levels checked all 68 expressions and keeps. A second scoring pass reproduced every decision. An independent reading of the rules and sealed replies agreed on all counts.
+
+A deterministic control enumerated all 155 expressions, representing 35 distinct truth functions. It kept an original that passed the supplied rows. Otherwise it chose the shortest passing expression, breaking ties alphabetically. Given only the three test rows it scored **4/16**, keeping four healthy programs and three faulty ones, then choosing nine incorrect changes. Given all eight expected outputs it scored **16/16**, including all 12 repairs. The interpreter and both native builds agreed on 1,240 catalogue results. This control has access to expected outputs the agents never saw. It demonstrates what an independently specified table can establish.
+
+**Cost and scope.** Free → masked consumed 13,056 → 12,265 tokens and 21.420 → 21.529 seconds for prompts, decoding and first host reviews. Ten free replies reached the 72-token cap, all at 135M. No request reached the 30-second deadline. The deterministic catalogue took 1.087 seconds to build and check. Its three-row and eight-row selection and review passes took 1.741 and 1.827 seconds respectively. These local observations exclude human specification, model loading and separate confirmation runs. The study cannot establish a speed advantage. Neither primary small tier passed the same decision screen as the preceding study.
+
+See the [outcome ledger](../verification/results/studies/replies.json) and [recount](../verification/README.md#recount-the-follow-up-studies). The next task is to test whether small agents can supply a reliable expected result for a missing input when the host does not already know the whole table. Keep all four studies separate.
+
 ## Evidence required to move on
 
 | Subject | Decision | Next test or boundary |
@@ -243,11 +278,11 @@ Neither small tier reached the registered screen of 12/16 correct decisions, 8/1
 | Behavior beyond examples | **Keep scoped evidence.** | Use [complete finite tables](../verification/README.md#review-an-edit-from-its-callers) and the [full score contract](../verification/README.md#check-the-full-score-contract) where supported. Return inconclusive outside those bounds. |
 | Dependency edits | **Keep read-only caller review.** | Require all relevant application roots, exact revisions and independent checks. No transaction, write or general refactoring is implied. |
 | Context | **Revise.** | Put the decisive caller fact in the initial task or require retrieval before deciding. Compare full and compact forms on new cases that can be solved with disclosure. |
-| Assistance | **Keep both tools optional.** | Separate the cost of locating and specifying a change from writing it. Compare an explicit response grammar with unassisted answers on new tasks, preserving a way to keep or decline. |
+| Assistance | **Keep both tools optional.** | Separate the cost of locating and specifying a change from writing it. Keep the tested reply constraint experimental. Measure whether an agent can specify a missing behavior and recognize when it needs more information. |
 | Adoption | **Defer.** | Require fresh tasks, larger and more diverse respondents, practical tool access, economic criteria and independent confirmation. Do not recommend migrating working projects. |
 
 **Changes after the first freeze.** The [diagnostic tool](../verification/README.md#start-with-a-symptom) now starts from a public symptom. On the same eight original programs, six traces exposed the mismatch and included the faulty stage. Each trace also included the other two helpers and `main`. The two correct programs passed their examples. This checks reachability and attribution only. The new tool was absent from the first trial. The [score proof](../verification/README.md#check-the-full-score-contract) also came afterward. The original scores remain unchanged.
 
-**Compatibility and open work.** The 0.2.2 compiler and runtime retain their original behavior and release identity. The [tool checks](../verification/README.md#review-an-edit-from-its-callers) run separately on Apple silicon and Intel Windows. All three agent studies ran on the Mac only. They did not exercise arbitrary source generation, application development, general resources, multithreading, unconstrained ecosystem tools, human experts, larger local checkpoints or frontier services.
+**Compatibility and open work.** The 0.2.2 compiler and runtime retain their original behavior and release identity. The [tool checks](../verification/README.md#review-an-edit-from-its-callers) run separately on Apple silicon and Intel Windows. All four agent studies ran on the Mac only. They did not exercise arbitrary source generation, application development, general resources, multithreading, unconstrained ecosystem tools, human experts, larger local checkpoints or frontier services.
 
-**Review this record before [Phase 5](../ROADMAP.md#what-comes-next).** Ease of use for the weakest agents remains unproven. The next question is whether restricting the form of an answer lets those agents express a correct decision or merely turns an invalid reply into valid but incorrect code. Retire all three studies’ tasks and close variants from blind testing.
+**Review this record before [Phase 5](../ROADMAP.md#what-comes-next).** Ease of use for the weakest agents remains unproven. A well-formed expression alone is insufficient evidence of correctness. Retire all four studies’ tasks and close variants from blind testing.

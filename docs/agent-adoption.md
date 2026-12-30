@@ -331,7 +331,7 @@ The earlier tenfold cost reduction was an illustration of a compelling outcome. 
 - **Narrow the claim** if benefits occur only for specific agents, kernels or curated candidate sets. State the population and operating conditions.
 - **Withhold a general recommendation** if independent correctness, safety or cost criteria fail, or if the comparison remains too imprecise. Do not expand the benchmark after inspecting results unless that procedure was agreed in advance.
 
-The [first comparison](phase-4d.md#first-blind-comparison) follows this recommendation on a single bounded repair format. Two separate follow-ups examined [execution evidence before localization](phase-4d.md#execution-before-location) and [writing one known expression](phase-4d.md#one-known-expression). The latter gives the author the location and rule. Keep these results separate. Retire the exposed tasks and close variants before making a wider claim.
+The [first comparison](phase-4d.md#first-blind-comparison) follows this recommendation on a single bounded repair format. Separate follow-ups examined [execution evidence before localization](phase-4d.md#execution-before-location), [writing one known expression](phase-4d.md#one-known-expression) and [enforcing a Boolean reply format](phase-4d.md#boolean-replies). The last two give the author the location and rule. Keep these results separate. Retire the exposed tasks and close variants before making a wider claim.
 
 ## Reproduce the score experiment
 

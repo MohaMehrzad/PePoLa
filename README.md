@@ -78,7 +78,7 @@ The interpreter and standalone scene should both give `vec3(5.0,2.0,1.0)` in 245
 
 **Ask for one expression.** When the location is known, [give an agent a short task](verification/README.md#request-one-expression) and keep the independent checks with the host. A [worked example](docs/agent-adoption.md#when-leaving-the-original-alone-is-better) shows a wrong edit that passes all four built-in tests.
 
-**Read the evidence.** None of four local respondents fixed a faulty PePoLa program from the issue alone in the [first comparison](docs/phase-4d.md#first-blind-comparison). Adding a [short execution route](docs/phase-4d.md#execution-before-location) produced no repairs in a separate trial. In a [known-location task](docs/phase-4d.md#one-known-expression) the 7B respondent repaired four of 12 faults when asked for just the expression. The smaller respondents repaired none.
+**Read the evidence.** None of four local respondents fixed a faulty PePoLa program from the issue alone in the [first comparison](docs/phase-4d.md#first-blind-comparison). Adding a [short execution route](docs/phase-4d.md#execution-before-location) produced no repairs in a separate trial. In a [known-location task](docs/phase-4d.md#one-known-expression) the 7B respondent repaired four of 12 faults when asked for just the expression. The smaller respondents repaired none. On [fresh Boolean tasks](docs/phase-4d.md#boolean-replies), enforcing a reply format improved the 7B result from six to eight repairs. The smaller agents again made no repairs.
 
 [Hardening report](HARDENING.md) · [Implementation and ABI](IMPLEMENTATION.md) · [Reproduce the evidence](verification/README.md) · [File icons](integrations/README.md)
 
