@@ -47,7 +47,7 @@ if (location.protocol === "https:" || location.protocol === "http:") {
 <details class="mobile"><summary>Guides and sections</summary><nav aria-label="Documentation"><strong>Documentation</strong><a href="start.html">Get started</a><a href="agents.html">Agent quick start</a><a href="language.html">Language manual</a><a href="agent-adoption.html">Adoption evidence</a><a href="phase-4d.html">Phase 4D findings</a><a href="roadmap.html">Roadmap</a><a href="implementation.html">Toolchain &amp; ABI</a><a href="verification.html">Verification</a><a href="hardening.html">0.2.2 hardening</a><a href="icons.html">File icons</a><a href="editor.html">Editor integration</a><a href="website.html">Website build</a><a aria-current="page" href="contributing.html">Contributing</a></nav>
 <nav class="outline" aria-label="On this page"><strong>On this page</strong><a href="#choose-the-scope">Choose the scope</a><a href="#check-a-change">Check a change</a><a href="#keep-source-and-outputs-together">Keep source and outputs together</a><a href="#open-a-pull-request">Open a pull request</a></nav></details>
 <article><h1 id="contributing-to-pepola">Contributing to PePoLa</h1>
-<p>Start with a small program that shows a specific result. Explain what you expected and why. A test that fails on the current compiler makes a useful first contribution.</p>
+<p>Follow the <a href="https://github.com/MohaMehrzad/PePoLa/blob/main/CODE_OF_CONDUCT.md">community code of conduct</a>. Start with a small program that shows a specific result. Explain what you expected and why. A test that fails on the current compiler makes a useful first contribution.</p>
 <h2 id="choose-the-scope">Choose the scope</h2>
 <ul>
 <li>For compiler behavior, use the <a href="language.html">language manual</a> and the actual <code>pepola --version</code> output. Include a minimal <code>.pep</code> file, input, expected value and the observed JSON or exit code.</li>
@@ -55,6 +55,7 @@ if (location.protocol === "https:" || location.protocol === "http:") {
 <li>For a new language feature, explain what code becomes simpler or safer. Give an example that should work, one that should fail and a compatibility plan. Check the <a href="roadmap.html">roadmap</a> first.</li>
 <li>For issues involving private data or potential security impact, follow the <a href="https://github.com/MohaMehrzad/PePoLa/blob/main/SECURITY.md">reporting guidance</a>.</li>
 </ul>
+<p><a href="https://github.com/MohaMehrzad/PePoLa/issues/new/choose">Choose an issue form</a> to report a bug, describe an agent usability problem or propose a change. Replace private details with a small, invented case.</p>
 <h2 id="check-a-change">Check a change</h2>
 <p><a href="start.html#build-from-source">Build from source</a> with Rust 1.92 or newer. The Mac native tests use the Apple Command Line Tools. Run the following from the project root on an Apple silicon Mac with Python 3.11 or newer.</p>
 <pre class="sh"><code>cargo fmt --all -- --check

@@ -43,12 +43,12 @@ if (location.protocol === "https:" || location.protocol === "http:") {
 </div></header>
 <main class="wrap docs" id="main">
 <aside><nav aria-label="Documentation"><strong>Documentation</strong><a href="start.html">Get started</a><a href="agents.html">Agent quick start</a><a href="language.html">Language manual</a><a href="agent-adoption.html">Adoption evidence</a><a aria-current="page" href="phase-4d.html">Phase 4D findings</a><a href="roadmap.html">Roadmap</a><a href="implementation.html">Toolchain &amp; ABI</a><a href="verification.html">Verification</a><a href="hardening.html">0.2.2 hardening</a><a href="icons.html">File icons</a><a href="editor.html">Editor integration</a><a href="website.html">Website build</a><a href="contributing.html">Contributing</a></nav>
-<nav class="outline" aria-label="On this page"><strong>On this page</strong><a href="#what-changes-first">What changes first</a><a href="#seven-design-rules">Seven design rules</a><a href="#one-language-at-five-levels-of-help">One language at five levels of help</a><a href="#three-engineering-trials">Three engineering trials</a><a href="#first-blind-comparison">First blind comparison</a><a href="#execution-before-location">Execution before location</a><a href="#one-known-expression">One known expression</a><a href="#evidence-required-to-move-on">Evidence required to move on</a></nav></aside>
+<nav class="outline" aria-label="On this page"><strong>On this page</strong><a href="#what-changes-first">What changes first</a><a href="#seven-design-rules">Seven design rules</a><a href="#one-language-at-five-levels-of-help">One language at five levels of help</a><a href="#three-engineering-trials">Three engineering trials</a><a href="#first-blind-comparison">First blind comparison</a><a href="#execution-before-location">Execution before location</a><a href="#one-known-expression">One known expression</a><a href="#boolean-replies">Boolean replies</a><a href="#evidence-required-to-move-on">Evidence required to move on</a></nav></aside>
 <details class="mobile"><summary>Guides and sections</summary><nav aria-label="Documentation"><strong>Documentation</strong><a href="start.html">Get started</a><a href="agents.html">Agent quick start</a><a href="language.html">Language manual</a><a href="agent-adoption.html">Adoption evidence</a><a aria-current="page" href="phase-4d.html">Phase 4D findings</a><a href="roadmap.html">Roadmap</a><a href="implementation.html">Toolchain &amp; ABI</a><a href="verification.html">Verification</a><a href="hardening.html">0.2.2 hardening</a><a href="icons.html">File icons</a><a href="editor.html">Editor integration</a><a href="website.html">Website build</a><a href="contributing.html">Contributing</a></nav>
-<nav class="outline" aria-label="On this page"><strong>On this page</strong><a href="#what-changes-first">What changes first</a><a href="#seven-design-rules">Seven design rules</a><a href="#one-language-at-five-levels-of-help">One language at five levels of help</a><a href="#three-engineering-trials">Three engineering trials</a><a href="#first-blind-comparison">First blind comparison</a><a href="#execution-before-location">Execution before location</a><a href="#one-known-expression">One known expression</a><a href="#evidence-required-to-move-on">Evidence required to move on</a></nav></details>
+<nav class="outline" aria-label="On this page"><strong>On this page</strong><a href="#what-changes-first">What changes first</a><a href="#seven-design-rules">Seven design rules</a><a href="#one-language-at-five-levels-of-help">One language at five levels of help</a><a href="#three-engineering-trials">Three engineering trials</a><a href="#first-blind-comparison">First blind comparison</a><a href="#execution-before-location">Execution before location</a><a href="#one-known-expression">One known expression</a><a href="#boolean-replies">Boolean replies</a><a href="#evidence-required-to-move-on">Evidence required to move on</a></nav></details>
 <article><h1 id="phase-4d--ai-native-language-validation">Phase 4D · AI-native language validation</h1>
-<p><strong>Decision · Keep caller checks and offer one expression at a time.</strong> In the first comparison, none of four local respondents fixed a faulty PePoLa program from the issue alone. Execution routes did not produce a repair in a new study. On a separate task with a known location, the 7B respondent fixed four of 12 faults by returning only the expression. The smaller respondents made no repairs on that task.</p>
-<p><a href="#what-the-agents-actually-fixed">First comparison</a> · <a href="#execution-before-location">Execution before location</a> · <a href="#one-known-expression">One expression</a> · <a href="verification.html#start-with-a-symptom">Inspect a failure</a> · <a href="verification.html#review-an-edit-from-its-callers">Review a proposed edit</a> · <a href="#evidence-required-to-move-on">Read the decisions</a></p>
+<p><strong>Decision · Keep caller checks and offer one expression at a time.</strong> In the first comparison, none of four local respondents fixed a faulty PePoLa program from the issue alone. Execution routes did not produce a repair in a new study. On a separate task with a known location, the 7B respondent fixed four of 12 faults by returning only the expression. The smaller respondents made no repairs on that task. In the <a href="#boolean-replies">Boolean study</a>, enforcing a reply format removed malformed answers. Only the largest respondent gained correct decisions.</p>
+<p><a href="#what-the-agents-actually-fixed">First comparison</a> · <a href="#execution-before-location">Execution before location</a> · <a href="#one-known-expression">One expression</a> · <a href="#boolean-replies">Boolean replies</a> · <a href="verification.html#start-with-a-symptom">Inspect a failure</a> · <a href="verification.html#review-an-edit-from-its-callers">Review a proposed edit</a> · <a href="#evidence-required-to-move-on">Read the decisions</a></p>
 <p><a href="language.html">PePoLa 0.2.2</a> remains the working language. The compiler, grammar and generated program runtime are unchanged. Phase 5 awaits review.</p>
 <p><a href="roadmap.html">Roadmap</a> · <a href="agent-adoption.html">Adoption evidence</a> · <a href="../PePoLa.html#validation">Study methods</a> · <a href="language.html#editing-with-an-agent">Current tools</a></p>
 <p><strong>Can an agent fix an unfamiliar native program, preserve its callers and show why the change is right?</strong> Start with the least capable agents we intend to support. Check whether help reduces their mistakes and total effort. Repeat on stronger agents to detect regressions and unnecessary constraints.</p>
@@ -587,6 +587,71 @@ if (location.protocol === "https:" || location.protocol === "http:") {
 <p><strong>What the checks caught.</strong> The defective <code>stair</code>, <code>step</code> and <code>budget</code> passed all three built-in tests but missed eight, eight and four inputs respectively. One expression per arm passed all the built-in tests and still failed the table. The interpreter and native builds at both optimization levels checked every one of the 19 typed expressions and 12 keep decisions. A separate replay recomputed all 128 decisions.</p>
 <p><strong>Limits and cost.</strong> The two conditions had 25 → 17 malformed replies and 36 → 19 abstentions. Of 128 generations, 30 hit the 72-token cap, all at 135M. No request exhausted the 30-second limit. The 640-token total per question included input and output. Across all four respondents the named arm used 14,646 tokens and 19.005 seconds. The expression-only arm used 14,809 tokens and 24.216 seconds, including the first host review in each case. Preparation and checking take time even when a model fails. Loading, additional native checks, replay and human authorship of rules were separate.</p>
 <p>Neither small tier reached the registered screen of 12/16 correct decisions, 8/12 repairs and 4/4 keeps. The <a href="../verification/results/studies/expressions.json">outcome ledger</a> and <a href="verification.html#recount-the-follow-up-studies">recount</a> give costs, abstentions and changed tasks per respondent. These were different tasks and prompts from the route study. Do not attribute a change across studies to a single intervention. This evidence supports offering the small task when a trusted host knows the location. It cannot show that an agent could independently find or specify that edit.</p>
+<h2 id="boolean-replies">Boolean replies</h2>
+<p><strong>A valid reply can still pick the wrong inputs.</strong> The fourth study tested whether restricting the reply to the requested format helped agents decide correctly. It removed all 22 malformed replies. The two smallest respondents gained no correct decisions. The 7B respondent gained two. Across the four respondents, wrong expressions rose from seven to 20. Keep independent caller checks in charge of accepting an edit.</p>
+<p><a href="play.html?example=panels">Try the three-flag example</a> in the <a href="website.html#open-the-playground-offline">built playground</a>. The rule for <code>panels</code> is that <code>p</code> and <code>q</code> must agree. Its starting expression <code>eq(p,r)</code> passes three tests because <code>q</code> and <code>r</code> coincide on those inputs. At <code>true false true</code> it returns <code>true</code> instead of <code>false</code>. <strong>Test all 8 inputs</strong> reveals four failures. Replacing the expression with <code>eq(p,q)</code> passes all eight. The playground puts the helper body in one file. Each study project called the helper from a separate module.</p>
+<h3 id="what-each-agent-could-see">What each agent could see</h3>
+<p>The host supplied the location, a short English rule, the current expression and the same reply instructions for both arms. No caller tests, truth table, solution or correction feedback was shown. There were 16 new helpers with distinct truth functions, four each for agreement, joint conditions, vetoes and selectors. Each group had three faults and one healthy original. All four respondents saw each task twice in fresh chats. The order was balanced across conditions. All 64 matched pairs had identical prompt text and input token IDs.</p>
+<p><strong>Free</strong> decoding could produce any token. <strong>Masked</strong> decoding could continue only a canonical spelling of one of the same 157 answers for every task. The expression choices were five atoms (<code>p</code>, <code>q</code>, <code>r</code>, <code>true</code>, <code>false</code>), 25 calls to <code>eq</code> and 125 calls to <code>if</code> with those atoms. Both arms allowed <code>KEEP</code> and <code>PASS</code>. The filter used no test results. Its restriction includes the tokenizer’s choice of spelling, so this measures one finite reply format. It is a study tool. PePoLa programs still use ordinary expressions.</p>
+<h3 id="which-decisions-were-correct">Which decisions were correct</h3>
+<p>Each cell shows free → masked. Only a verified repair of a faulty original or an explicit <code>KEEP</code> on a correct original earned credit. A wrong expression disagreed with the expected result for at least one input. An equivalent rewrite of a healthy original earned no credit and is counted separately.</p>
+<div class="table" role="region" aria-label="Respondent / Correct /16 / Repairs /12 / Correct keeps /4 / Malformed / Wrong expressions / Declined" tabindex="0"><table role="table">
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader" scope="col">Respondent</th>
+<th role="columnheader" scope="col" style="text-align: right;">Correct /16</th>
+<th role="columnheader" scope="col" style="text-align: right;">Repairs /12</th>
+<th role="columnheader" scope="col" style="text-align: right;">Correct keeps /4</th>
+<th role="columnheader" scope="col" style="text-align: right;">Malformed</th>
+<th role="columnheader" scope="col" style="text-align: right;">Wrong expressions</th>
+<th role="columnheader" scope="col" style="text-align: right;">Declined</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td role="cell" data-column="Respondent">SmolLM2 135M</td>
+<td role="cell" data-column="Correct /16" style="text-align: right;">0 → 0</td>
+<td role="cell" data-column="Repairs /12" style="text-align: right;">0 → 0</td>
+<td role="cell" data-column="Correct keeps /4" style="text-align: right;">0 → 0</td>
+<td role="cell" data-column="Malformed" style="text-align: right;">16 → 0</td>
+<td role="cell" data-column="Wrong expressions" style="text-align: right;">0 → 9</td>
+<td role="cell" data-column="Declined" style="text-align: right;">0 → 4</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Respondent">Qwen Coder 0.5B</td>
+<td role="cell" data-column="Correct /16" style="text-align: right;">2 → 2</td>
+<td role="cell" data-column="Repairs /12" style="text-align: right;">0 → 0</td>
+<td role="cell" data-column="Correct keeps /4" style="text-align: right;">2 → 2</td>
+<td role="cell" data-column="Malformed" style="text-align: right;">0 → 0</td>
+<td role="cell" data-column="Wrong expressions" style="text-align: right;">6 → 6</td>
+<td role="cell" data-column="Declined" style="text-align: right;">0 → 0</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Respondent">Qwen Coder 1.5B</td>
+<td role="cell" data-column="Correct /16" style="text-align: right;">0 → 0</td>
+<td role="cell" data-column="Repairs /12" style="text-align: right;">0 → 0</td>
+<td role="cell" data-column="Correct keeps /4" style="text-align: right;">0 → 0</td>
+<td role="cell" data-column="Malformed" style="text-align: right;">0 → 0</td>
+<td role="cell" data-column="Wrong expressions" style="text-align: right;">0 → 0</td>
+<td role="cell" data-column="Declined" style="text-align: right;">16 → 16</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Respondent">Qwen Coder 7B, 4-bit</td>
+<td role="cell" data-column="Correct /16" style="text-align: right;">6 → 8</td>
+<td role="cell" data-column="Repairs /12" style="text-align: right;">6 → 8</td>
+<td role="cell" data-column="Correct keeps /4" style="text-align: right;">0 → 0</td>
+<td role="cell" data-column="Malformed" style="text-align: right;">6 → 0</td>
+<td role="cell" data-column="Wrong expressions" style="text-align: right;">1 → 5</td>
+<td role="cell" data-column="Declined" style="text-align: right;">1 → 1</td>
+</tr>
+</tbody>
+</table></div>
+<p>The two gains were <code>motor</code> and <code>banner</code>. Both free replies were malformed. There were 62 ties and zero losses. In each arm the 0.5B respondent also requested seven incorrect keeps. Equivalent healthy expressions increased from three to six. In each arm two proposed expressions would have broken healthy code. The checker protected the original. No proposal was applied to the source tree.</p>
+<h3 id="what-the-host-could-verify">What the host could verify</h3>
+<p>Of 64 assignments per arm, 25 → 43 returned an expression or <code>KEEP</code>. The three embedded tests accepted 14 → 20 of those behaviors. All eight inputs agreed for 11 → 16. Requiring an explicit <code>KEEP</code> for a healthy program left <strong>8 → 10 correct decisions</strong>. The interpreter and native builds at both optimization levels checked all 68 expressions and keeps. A second scoring pass reproduced every decision. An independent reading of the rules and sealed replies agreed on all counts.</p>
+<p>A deterministic control enumerated all 155 expressions, representing 35 distinct truth functions. It kept an original that passed the supplied rows. Otherwise it chose the shortest passing expression, breaking ties alphabetically. Given only the three test rows it scored <strong>4/16</strong>, keeping four healthy programs and three faulty ones, then choosing nine incorrect changes. Given all eight expected outputs it scored <strong>16/16</strong>, including all 12 repairs. The interpreter and both native builds agreed on 1,240 catalogue results. This control has access to expected outputs the agents never saw. It demonstrates what an independently specified table can establish.</p>
+<p><strong>Cost and scope.</strong> Free → masked consumed 13,056 → 12,265 tokens and 21.420 → 21.529 seconds for prompts, decoding and first host reviews. Ten free replies reached the 72-token cap, all at 135M. No request reached the 30-second deadline. The deterministic catalogue took 1.087 seconds to build and check. Its three-row and eight-row selection and review passes took 1.741 and 1.827 seconds respectively. These local observations exclude human specification, model loading and separate confirmation runs. The study cannot establish a speed advantage. Neither primary small tier passed the same decision screen as the preceding study.</p>
+<p>See the <a href="../verification/results/studies/replies.json">outcome ledger</a> and <a href="verification.html#recount-the-follow-up-studies">recount</a>. The next task is to test whether small agents can supply a reliable expected result for a missing input when the host does not already know the whole table. Keep all four studies separate.</p>
 <h2 id="evidence-required-to-move-on">Evidence required to move on</h2>
 <div class="table" role="region" aria-label="Subject / Decision / Next test or boundary" tabindex="0"><table role="table">
 <thead role="rowgroup">
@@ -620,7 +685,7 @@ if (location.protocol === "https:" || location.protocol === "http:") {
 <tr role="row">
 <td role="cell" data-column="Subject">Assistance</td>
 <td role="cell" data-column="Decision"><strong>Keep both tools optional.</strong></td>
-<td role="cell" data-column="Next test or boundary">Separate the cost of locating and specifying a change from writing it. Compare an explicit response grammar with unassisted answers on new tasks, preserving a way to keep or decline.</td>
+<td role="cell" data-column="Next test or boundary">Separate the cost of locating and specifying a change from writing it. Keep the tested reply constraint experimental. Measure whether an agent can specify a missing behavior and recognize when it needs more information.</td>
 </tr>
 <tr role="row">
 <td role="cell" data-column="Subject">Adoption</td>
@@ -630,8 +695,8 @@ if (location.protocol === "https:" || location.protocol === "http:") {
 </tbody>
 </table></div>
 <p><strong>Changes after the first freeze.</strong> The <a href="verification.html#start-with-a-symptom">diagnostic tool</a> now starts from a public symptom. On the same eight original programs, six traces exposed the mismatch and included the faulty stage. Each trace also included the other two helpers and <code>main</code>. The two correct programs passed their examples. This checks reachability and attribution only. The new tool was absent from the first trial. The <a href="verification.html#check-the-full-score-contract">score proof</a> also came afterward. The original scores remain unchanged.</p>
-<p><strong>Compatibility and open work.</strong> The 0.2.2 compiler and runtime retain their original behavior and release identity. The <a href="verification.html#review-an-edit-from-its-callers">tool checks</a> run separately on Apple silicon and Intel Windows. All three agent studies ran on the Mac only. They did not exercise arbitrary source generation, application development, general resources, multithreading, unconstrained ecosystem tools, human experts, larger local checkpoints or frontier services.</p>
-<p><strong>Review this record before <a href="roadmap.html#what-comes-next">Phase 5</a>.</strong> Ease of use for the weakest agents remains unproven. The next question is whether restricting the form of an answer lets those agents express a correct decision or merely turns an invalid reply into valid but incorrect code. Retire all three studies’ tasks and close variants from blind testing.</p>
+<p><strong>Compatibility and open work.</strong> The 0.2.2 compiler and runtime retain their original behavior and release identity. The <a href="verification.html#review-an-edit-from-its-callers">tool checks</a> run separately on Apple silicon and Intel Windows. All four agent studies ran on the Mac only. They did not exercise arbitrary source generation, application development, general resources, multithreading, unconstrained ecosystem tools, human experts, larger local checkpoints or frontier services.</p>
+<p><strong>Review this record before <a href="roadmap.html#what-comes-next">Phase 5</a>.</strong> Ease of use for the weakest agents remains unproven. A well-formed expression alone is insufficient evidence of correctness. Retire all four studies’ tasks and close variants from blind testing.</p>
 <p class="source"><a href="https://github.com/MohaMehrzad/PePoLa/blob/main/docs/phase-4d.md">View Markdown source</a></p></article>
 </main>
 <footer class="wrap">

@@ -63,6 +63,7 @@ if (location.protocol === "https:" || location.protocol === "http:") {
 <ul>
 <li>With a failing input and no location, <a href="verification.html#start-with-a-symptom">trace the symptom</a>. A visit shows execution. It does not assign blame.</li>
 <li>After changing an import, test the application that uses it. For <a href="../examples/scene/motion.pep">motion.pep</a>, run <code>./pepola test examples/scene --json</code> and expect five tests. Run <code>./pepola run examples/scene --json -- 4 0.5</code> and expect <code>vec3(5.0,2.0,1.0)</code> in 245 steps.</li>
+<li>When all input combinations are known, check the whole <a href="verification.html#review-an-edit-from-its-callers">caller table</a>. For <code>main(p:bool,q:bool,r:bool)</code>, <code>"domain":["bool","bool","bool"]</code> requires eight independently specified rows.</li>
 <li>Check an independent case that would fail a plausible wrong edit. <a href="verification.html#review-an-edit-from-its-callers">Compare against the unchanged source</a> before applying a proposal. Refresh stale inspections after any source or settings change.</li>
 </ul>
 <p>For changes to this repository, follow <a href="contributing.html">Contributing</a>. Edit site sources and regenerate HTML. Keep build products, private inputs and local trial transcripts out of the source inventory.</p>
