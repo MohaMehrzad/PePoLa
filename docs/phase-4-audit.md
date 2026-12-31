@@ -1,6 +1,6 @@
 # Phase 4 · Second correctness audit
 
-**Status on 31 December 2026 — Open.** Remediation is paused. Phase 5 remains on hold. This document records the completed review of the local PePoLa 0.2.3 candidate. No fixes or new test runs accompanied this entry.
+**Status on 31 December 2026 — Remediated and verified on both target computers.** The sections below preserve the completed audit record of the published PePoLa 0.2.3 baseline intact. The [remediation and dual-platform verification section](#local-remediation-and-dual-platform-verification) records the root-cause fixes, regression tests, and physical hardware observations for all 11 items.
 
 **0 critical issues confirmed · 1 high · 4 medium · 6 secondary observations**
 
@@ -99,4 +99,43 @@ The supporting records are `playground.json`, `regressions-mac.json`, `input-ord
 
 The checks overlap. Allocation observations cover only the instrumented paths. The portable playground was tested offline after loading from loopback. Direct `file://` navigation remained unverified.
 
-**Disposition.** All eleven items remain open. H1 has priority if work resumes. The recorded controls and the kit workaround do not close any finding or authorize Phase 5.
+**Historical audit disposition (baseline `f30469e`).** At the close of the audit above, all eleven items were open, H1 had priority, and Phase 5 remained on hold.
+
+## Local remediation and dual-platform verification
+
+All 11 audit items (H1, M1–M4, and S1–S6) have been remediated locally in the working tree without modifying the preserved 0.2.3 baseline receipts under [verification/results/v0.2.3](../verification/results/v0.2.3/). Fresh post-remediation observations are stored outside version control under `pepola-out/phase-4-remediated-20261231/`.
+
+### Remediation summary
+
+| ID | Root-cause change | Added regression coverage | Verification status |
+|---|---|---|---|
+| **H1** | [edits.py](../verification/edits.py) keeps local `main` (`unit == 0`) for `required`, selects `test_only` siblings whenever any reachable loaded test (`test_*` in any unit) reaches the edit, and blocks approval (`inconclusive`) when a sibling suite is incomplete (`complete: false` / `L001`). | [test_edits.py](../verification/test_edits.py) (all 5 layouts at fuel 10/11, unrelated import control, no-`main` imported-test sibling, incomplete baseline sibling) | **Closed locally** — `recheck.py --native`, `caller_flow.py --native` (default 1,000,000-step budget), and `suite_discovery.py` pass on Mac and Windows. |
+| **M1** | [edits.py](../verification/edits.py) splices replacements with minimal lexer-aware spacing (`splice()`) only when adjacent word/number tokens would merge, preserving all bytes outside `[lo, hi]` and handling `fmt` `L001` cleanly. | [test_edits.py](../verification/test_edits.py) (`['n']`, `['n ']`, `['add(n,0)', '3']` with and without newline separation) | **Closed locally** — passes on Mac and Windows. |
+| **M2** | [cli.rs](../src/cli.rs) validates aggregate formatted package size (`canonical.len()` + imported units' raw bytes, including embedded standard modules) against `MAX_PACKAGE` (262,144 B) before returning output or reporting `FMT001` under `--check`. | [commands.rs](../tests/commands.rs) (262,143 vs 262,144 B local and embedded `math` imports, `fmt --check` at 262,144 B, whitespace-shrinking control) | **Closed locally** — 73 Mac and 69 Windows Rust tests pass, including the new test on both hosts. |
+| **M3** | [kit_checks.py](../verification/kit_checks.py) checks `chip.get("executed")`: executed reports validate `runs` and exact processor cleanly (never `KeyError`); unexecuted cross-build plans (`executed: false`) verify no stray execution fields, run `pc_suite.plan()`, reference Mac `scene_main2`, and validate Intel processor, decoder CPUID, driver, compiler SHA-256, and all 16 builds. | [test_evidence.py](../verification/test_evidence.py) + live executed and cross-built dual-platform kits | **Closed locally** — 16/16 matched local builds on both executed kits and cross-built (`executed: false`) kits across Mac and Windows. |
+| **M4** | [receipts.py](../verification/receipts.py) validates both runs through `pc_suite.compare()` and compares canonical observations (`index`, `binary`, `exit`, `result`); [chips.py](../verification/chips.py) enforces exact decoder key sets (`DECODER_FIELDS`). | [test_evidence.py](../verification/test_evidence.py) (enriched copy, raw receiver copy, extra-key tamper) + fresh second physical Intel run | **Closed locally** — rejects both duplicate forms and extra-key copies; accepts genuine second physical Intel run. |
+| **S1** | [runner.mjs](../web/runner.mjs) `argumentsFor()` tracks quotes, backslash escapes, `()`/`[]` nesting depth, and constructor whitespace lookahead before `(`. | [runner.test.mjs](../web/runner.test.mjs) (22 Node tests) + 3-browser Playwright runs | **Closed locally** — 96/96 grouped trials (48/48 compact + 48/48 spaced) pass in Chromium, Firefox, and WebKit on regular and portable offline-after-load sites, plus direct `file://` portable check in all 3 browsers. |
+| **S2** | [diagnose.py](../verification/diagnose.py) includes actual `"file"` on `case.trap`, keeps expected `"at"` solely under `case.expected`, cross-checks trap file ownership, and preserves `input_order` in `--full`. | [test_diagnose.py](../verification/test_diagnose.py) (`late_trap` brief and full verification) | **Closed locally** — passes on Mac and Windows. |
+| **S3** | [edits.py](../verification/edits.py) emits explicit JSON arrays `slot.input_order` and `contexts[name].parameters` immune to `sort_keys=True`; [fill.py](../verification/fill.py) consumes `input_order`. | [test_edits.py](../verification/test_edits.py) (`main(z:bool,a:u32)` CLI `--json` order test) | **Closed locally** — passes on Mac and Windows. |
+| **S4** | [receipts.py](../verification/receipts.py) validates the full ordered 31-row `incremental.session` inventory (including `fresh_and_cached_mode` permissions) and all 8 `incremental.fallback` rows (`value`, `calls`, `reused`, `exit`) with defensive type checks. | [test_evidence.py](../verification/test_evidence.py) (missing sessions, mutated fallback, non-dict row) | **Closed locally** — `evidence_regressions.py` and `test_evidence.py` pass on Mac and Windows. |
+| **S5** | [HARDENING.md](../HARDENING.md) and [web/hardening.html](../web/hardening.html) updated to match [LANGUAGE.md](../LANGUAGE.md) and `src/session.rs` on terminal framing errors (exit 2, ends session) versus recoverable request errors. | `web/build.py --check` | **Closed locally**. |
+| **S6** | [verification/README.md](../verification/README.md) and [web/verification.html](../web/verification.html) updated to state 41 Mac and 38 Windows files (including MIT `LICENSE`, excluding `SHA256SUMS`). | Live kit inventory check (`kit_checks.extract_checked`: 41 Mac, 38 Windows) + `web/build.py --check` | **Closed locally**. |
+
+### Post-remediation hardware verification
+
+All observations below ran against the single frozen post-remediation compiler build (Apple M4 Pro `target/release/pepola` SHA-256 `127d6f4284e30679f2c05f2b26b4727b13115b571a63bba7f2cd5665afb122f6`; cross-compiled Intel Windows `pepola.exe` SHA-256 `f9fe91db8f0cc1a6b03f8d051e2a004b7295296579850532a16e7e671bbcba39`). Remote scratch directories on the Windows PC were removed and verified absent after every run.
+
+| Check | Apple M4 Pro (macOS 27.2.1) | Intel Core i9-14900 (Windows NT 10.0.26300.0, Zig 0.15.2) |
+|---|---|---|
+| Rust formatting, Clippy (`-D warnings`), tests | Pass; **73/73** in debug and release | **69/69** applicable harnesses (`37 main`, `23 commands`, `9 native`) |
+| Companion checks (`unittest`) | **158/158** passed | **158/158** passed |
+| Audit regression suite (`recheck.py --native`, `evidence_regressions.py`) | **0 failures** (`H1`, `M1`–`M4`, `S4` cleared) | **0 failures** (`H1`, `M1`–`M4`, `S4` cleared) |
+| Dual-chip hardware suite (`chips.py`) | **102/102** passed | **102/102** Run 1 + **102/102** independent Run 2 (`M4` verified) |
+| Kits (`package.py` + `kit_checks.py`, executed & cross-built) | 41 files; 9/9 tamper checks; **16/16** local builds | 38 files; **16/16** executed-kit builds & **16/16** cross-kit builds (`M3` verified) |
+| Values and storage (`values.py`, `storage.py`, `pc_values.py`) | 1,769 cases × O0, O2, ASan+UBSan | 1,769 cases × O0 and O2 (3,538 runs), 0 differences |
+| Vector length rounding (`norms.py`) | 32,768 vectors (`28,707` finite, `4,061` overflow) | 32,768 vectors; bit-for-bit identical `input_sha256` and `results_sha256` |
+| Allocation accounting (`allocations.py`) | 25/25 runs ended with `live: 0` (16 forced `H001`) | Not run separately (Mac instrumented C coverage) |
+| Agent matrices (`session_matrix.py`, `native_matrix.py`, `rule_matrix.py`) | 232 cold / 111 reused; 250 work budgets (0 diffs); 1,944 witness replies | 232 cold / 111 reused; 250 work budgets (0 diffs) |
+| Browser playground (Node + Chromium 161, Firefox 162, WebKit 27.2) | 22/22 Node tests; `check-ui.mjs` 3/3; **96/96** grouped trials (48 compact + 48 spaced) on regular + portable offline-after-load; 3/3 direct `file://` portable | Browser suite executed on Mac |
+
+**Remaining limits.** Historical 0.2.3 receipts in [verification/results/v0.2.3](../verification/results/v0.2.3/) remain untouched; `verification/replay.py` targets that published 0.2.3 baseline until a new release snapshot is cut. Allocation accounting covers only the instrumented generated-C paths on macOS. No new model trials were run.

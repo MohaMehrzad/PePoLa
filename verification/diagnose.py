@@ -71,11 +71,20 @@ def observed_case(tool, directory, root, entry, revision, fuel, main):
         trapped = run.get("code", "").startswith("trap.")
         if not run["ok"] and not trapped:
             raise edits.Unresolved(f"case {i} failed at {run.get('code', 'input')}")
-        row = {"index": i, **case, "actual": run.get("value"), "steps": run["steps"]}
-        row["expected"] = {k: v for k, v in case.items() if k != "args"}
-        row.pop("trap", None)
+        row = {
+            "index": i,
+            "args": case["args"],
+            "expected": {k: v for k, v in case.items() if k != "args"},
+            "actual": run.get("value"),
+            "steps": run["steps"],
+        }
+        if "expect" in case:
+            row["expect"] = case["expect"]
         if trapped:
-            row["trap"] = {k: run[k] for k in ("code", "symbol", "path", "source_span") if k in run}
+            edits.protocol.ensure(edits.text(run.get("file")), "missing trap file")
+            row["trap"] = {
+                k: run[k] for k in ("code", "file", "symbol", "path", "source_span") if k in run
+            }
         events = run.get("events", [])
         if not edits.matches(case, run):
             return ("trap" if trapped else "mismatch"), row, events, i + 1
@@ -157,9 +166,16 @@ def explain(tool, directory, root, fuel, files, full, *, brief=False):
             info["body_omitted"] = True
         if full:
             info.update(
-                module=item["module"], source_span=item["source_span"], inputs=item["inputs"]
+                module=item["module"],
+                source_span=item["source_span"],
+                inputs=item["inputs"],
+                input_order=list(item["inputs"].keys()),
             )
         functions[symbol] = info
+    if "trap" in case:
+        trap_sym = case["trap"]["symbol"]
+        if trap_sym in functions and case["trap"].get("file") != functions[trap_sym]["file"]:
+            raise edits.Unresolved("trap file disagrees with inspected function")
     for event in events:
         if event["event"] != "call":
             continue

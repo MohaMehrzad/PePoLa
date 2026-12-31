@@ -182,15 +182,56 @@ def build_results(data, target, report):
     suites = (HERE / "kit-suites.jsonl").read_bytes()
     ids = [strict_json(line)["source_id"] for line in suites.splitlines()]
     require(len(ids) == 10, "kit test ledger")
-    scene = next(
-        row["result"]
-        for row in chip["runs"]
-        if row["binary"] == ("scene_main2" if target == ARM else "scene_main2.exe")
-        and row["arguments"] == ["--json", "4", "0.5"]
-    )
+    executed = chip.get("executed")
+    require(type(executed) is bool, "missing chip execution status")
+    if executed:
+        runs = chip.get("runs")
+        require(type(runs) is list, "missing chip runs")
+        scene = next(
+            (
+                row["result"]
+                for row in runs
+                if isinstance(row, dict)
+                and "result" in row
+                and row.get("binary") == ("scene_main2" if target == ARM else "scene_main2.exe")
+                and row.get("arguments") == ["--json", "4", "0.5"]
+            ),
+            None,
+        )
+        require(scene is not None, "missing scene result in chip record")
+        processor_ok = type(chip.get("processor")) is str and data["processor"] == chip["processor"]
+    else:
+        mac = report.get(ARM)
+        require(
+            target == INTEL
+            and isinstance(mac, dict)
+            and not chip.keys() & {"runs", "archive", "lf_records"}
+            and mac.get("executed") is True,
+            "incomplete cross-build plan",
+        )
+        from pc_suite import plan
+
+        plan(report)
+        scene = next(
+            (
+                row["result"]
+                for row in mac["runs"]
+                if isinstance(row, dict)
+                and "result" in row
+                and row.get("binary") == "scene_main2"
+                and row.get("arguments") == ["--json", "4", "0.5"]
+            ),
+            None,
+        )
+        require(scene is not None, "missing scene reference in Mac record")
+        processor_ok = (
+            type(data.get("processor")) is str
+            and bool(data["processor"].strip())
+            and "Intel" in data["processor"]
+        )
     require(
         data["tool_version"] == VERSION
-        and data["processor"] == chip["processor"]
+        and processor_ok
         and data["compiler_sha256"] == chip["compiler_sha256"]
         and same(
             [data["tests"], data["scopeTests"], data["boundaryTests"], data["binaries"]],

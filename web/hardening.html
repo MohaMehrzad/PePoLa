@@ -118,7 +118,7 @@ if (location.protocol === "https:" || location.protocol === "http:") {
 </tr>
 <tr role="row">
 <td role="cell" data-column="Failure">A malformed session line loses its response shape</td>
-<td role="cell" data-column="Change in this pass">Overlong lines and invalid UTF-8 have explicit exit and reuse data. Later requests still run.</td>
+<td role="cell" data-column="Change in this pass">Overlong lines and invalid UTF-8 emit one terminal <code>usage</code> record with exit 2 and zero reuse counts, then end the session. An ordinary invalid command or flag lets later requests run.</td>
 <td role="cell" data-column="Regression check"><a href="../tests/commands.rs">Command tests</a> and <a href="../verification/incremental.py">cold comparisons</a></td>
 </tr>
 <tr role="row">

@@ -74,10 +74,51 @@ test("compare diagnostics, traps and test failures", () => {
 test("preserve quoting and treat options only as arguments", () => {
   assert.deepEqual(argumentsFor("run", ' -1    "a \\"b\\" c" --stdin '),
     ["run", "-", "--json", "--fuel", "100000", "--", "-1", '"a \\"b\\" c"', "--stdin"])
+  assert.deepEqual(argumentsFor("run", "[1, 2]"),
+    ["run", "-", "--json", "--fuel", "100000", "--", "[1, 2]"])
+  assert.deepEqual(argumentsFor("run", "some ( 42 )"),
+    ["run", "-", "--json", "--fuel", "100000", "--", "some ( 42 )"])
+  assert.deepEqual(argumentsFor("run", "some   ( 42 )"),
+    ["run", "-", "--json", "--fuel", "100000", "--", "some   ( 42 )"])
+  assert.deepEqual(argumentsFor("run", "ok ( some ( u8 ( 5 ) ) ) 4"),
+    ["run", "-", "--json", "--fuel", "100000", "--", "ok ( some ( u8 ( 5 ) ) )", "4"])
+  assert.deepEqual(argumentsFor("run", 'list("] a", "b") 1'),
+    ["run", "-", "--json", "--fuel", "100000", "--", 'list("] a", "b")', "1"])
+  assert.deepEqual(argumentsFor("run", '"a ( b" 2'),
+    ["run", "-", "--json", "--fuel", "100000", "--", '"a ( b"', "2"])
+  assert.deepEqual(argumentsFor("run", "some ( 42 ) ( 7 )"),
+    ["run", "-", "--json", "--fuel", "100000", "--", "some ( 42 )", "( 7 )"])
   assert.throws(() => argumentsFor("run", '"a'), /double quote/)
   assert.throws(() => argumentsFor("run", "\0"), /NUL/)
   assert.throws(() => argumentsFor("build", ""), /Unknown/)
   assert.throws(() => argumentsFor("run", "1".repeat(4097)), /4,096/)
+})
+
+test("compact and spaced grouped inputs agree in run and trace", () => {
+  const grouped = [
+    ["fn main(v:array(u8,2))->array(u8,2)!{}=v", "[1,2]", "[1, 2]", "[1,2]"],
+    ["fn main(n:option(u32))->option(u32)!{}=n", "some(42)", "some ( 42 )", "some(42)"],
+    [
+      "fn main(x:result(option(u8),u32),i:u32)->u32!{}=res(x,v,opt(v,123,b,add(widen(b),i)),e,e)",
+      "ok(some(u8(5))) 4",
+      "ok ( some ( u8 ( 5 ) ) ) 4",
+      "9",
+    ],
+    [
+      "fn main(x:list(text,2),i:u32)->option(text)!{}=at(x,i)",
+      'list("] a","b") 1',
+      'list("] a", "b") 1',
+      'some("b")',
+    ],
+  ]
+  for (const [body, compact, spaced, expected] of grouped) {
+    const source = "module demo\n" + body + "\n"
+    for (const action of ["run", "trace"]) {
+      for (const input of [compact, spaced]) {
+        assert.equal(compare(action, source, input).value, expected)
+      }
+    }
+  }
 })
 
 test("read multiple buffers, measure UTF-8 bytes and isolate successive runs", () => {

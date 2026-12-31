@@ -83,12 +83,46 @@ class DiagnoseTests(unittest.TestCase):
         brief = self.inspect(brief=True)
         self.assertEqual((brief["status"], brief["route"], brief["omitted"]), ("trap", [], 0))
         self.assertEqual(brief["case"]["trap"]["code"], "trap.divide_zero")
+        self.assertEqual(brief["case"]["trap"]["file"], "main.pep")
         with self.assertRaises(edits.Unresolved):
             self.inspect(dict(self.request, fuel=0), brief=True)
         with self.assertRaises(edits.Invalid):
             self.inspect(self.focus(brief["revision"]), brief=True)
         with self.assertRaises(edits.Invalid):
             self.inspect(brief=True, full=True)
+
+    def test_brief_and_full_preserve_actual_trap_file_after_route_truncation(self):
+        # S2: even after 12 branch choices omit the call to rates.pep from route,
+        # case.trap keeps the actual file/span separately from expected.at and caller file.
+        self.write(
+            "main",
+            "module app\nuse rates\nfn main(n:u32)->u32!{}=fold(13,i,x,0,if(eq(i,12),cost(n),x))\n",
+        )
+        self.write("rates", "module rates\nfn cost(n:u32)->u32!{}=div(4,n)\n")
+        req = {
+            "file": "main.pep",
+            "cases": [
+                {"args": ["0"], "trap": "trap.divide_zero", "at": {"symbol": "main", "path": []}}
+            ],
+        }
+        brief = self.cli(edits.encoded(req), 1, "--brief")
+        full = self.cli(edits.encoded(req), 1, "--full")
+        self.assertGreater(brief["omitted"], 0)
+        for view in (brief, full):
+            self.assertEqual(view["status"], "trap")
+            self.assertEqual(view["file"], "main.pep")
+            self.assertNotIn("at", view["case"])
+            self.assertEqual(view["case"]["expected"]["at"], {"symbol": "main", "path": []})
+            self.assertEqual(
+                view["case"]["trap"],
+                {
+                    "code": "trap.divide_zero",
+                    "file": "rates.pep",
+                    "symbol": "cost",
+                    "path": [],
+                    "source_span": [36, 44],
+                },
+            )
 
     def test_brief_reports_only_a_bounded_prefix(self):
         for name in ("main.pep", "motion.pep"):

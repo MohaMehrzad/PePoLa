@@ -466,7 +466,7 @@ def discover(tool, directory, files, req, local):
         local_names = [spelling(rows[i]["symbol"]) for i in reachable if rows[i]["unit"] == 0]
         if "main" in local_names:
             required.append(name)
-        elif any(label.startswith("test_") for label in local_names):
+        elif any(spelling(rows[i]["symbol"]).startswith("test_") for i in reachable):
             extra_tests.append(name)
     supplied = {r["file"] for r in req["roots"]}
     require(supplied <= set(required), "declared root has no main reaching this function")
@@ -566,6 +566,7 @@ def describe(tool, directory, req):
         contexts[name] = {
             "entry": qualified(origin, "main"),
             "main": main["symbol"],
+            "parameters": [{"name": k, "type": v} for k, v in main["inputs"].items()],
             "return": main["type"],
             "test_names": test_names(index),
             "symbol": selected["symbol"],
@@ -591,7 +592,31 @@ def describe(tool, directory, req):
         )
     }
     packet["entry"] = req["entry"]
+    packet["input_order"] = list(local["inputs"].keys())
     return local, packet, contexts
+
+
+def _word_byte(byte):
+    return 48 <= byte <= 57 or 65 <= byte <= 90 or 97 <= byte <= 122 or byte == 95
+
+
+def splice(original, lo, hi, replacement):
+    """Preserve raw bytes outside [lo, hi] while preventing adjacent token merges."""
+    prefix, suffix = original[:lo], original[hi:]
+    left = (
+        b" "
+        if prefix and replacement and _word_byte(prefix[-1]) and _word_byte(replacement[0])
+        else b""
+    )
+    right = (
+        b" "
+        if replacement
+        and suffix
+        and _word_byte(replacement[-1])
+        and (_word_byte(suffix[0]) or suffix[0] in b".-")
+        else b""
+    )
+    return prefix + left + replacement + right + suffix
 
 
 def candidate(tool, directory, req, local, original, expr):
@@ -649,12 +674,24 @@ def candidate(tool, directory, req, local, original, expr):
         revised = (
             original
             if replacement == local["before"]
-            else (original[:lo] + replacement.encode() + original[hi:])
+            else splice(original, lo, hi, replacement.encode())
         )
         if len(revised) > MAX_SOURCE:
             return None, {"code": "L001", "message": "raw edit exceeds the file limit"}
         path.write_bytes(revised)
-        actual = tool.checked(directory, "fmt", name)
+        actual = tool.call(directory, "fmt", name)
+        protocol.ensure(
+            isinstance(actual, dict) and type(actual.get("ok")) is bool, "missing fmt status"
+        )
+        if not actual["ok"]:
+            protocol.ensure(text(actual.get("code")), "missing fmt error")
+            if actual["code"] == "L001":
+                return None, {
+                    "code": "L001",
+                    "message": actual.get("message", "raw edit exceeds package limit"),
+                }
+            raise Invalid(f"fmt {name}: {actual['code']} {actual.get('message', '')}")
+        protocol.ensure(text(actual.get("source"), MAX_SOURCE), "missing formatted source")
         require(actual["source"] == response["source"], "spliced bytes changed the preview")
         return revised, None
     finally:
@@ -819,6 +856,7 @@ def assess(tool, files, req, contexts, native, discovery):
         local, _, current = describe(tool, directory, req)
         results = []
         additional = []
+        incomplete_additional = False
         if req.get("scope") == "all":
             scan = discover(tool, directory, files, req, local)
             protocol.ensure(
@@ -830,10 +868,11 @@ def assess(tool, files, req, contexts, native, discovery):
                 expected = test_names(functions(tool, directory, name, graph))
                 observed = tool.call(directory, "test", name, "--fuel", str(budget))
                 protocol.ensure(
-                    observed.get("source_id") == graph["source_id"]
-                    and protocol.suite(observed, expected, budget),
-                    "incomplete sibling tests",
+                    observed.get("source_id") == graph["source_id"],
+                    "unexpected sibling test revision",
                 )
+                if not protocol.suite(observed, expected, budget):
+                    incomplete_additional = True
                 additional.append({"file": name, "tests": observed})
         for root in req["roots"]:
             name = root["file"]
@@ -846,6 +885,8 @@ def assess(tool, files, req, contexts, native, discovery):
             results.append(verify_root(tool, directory, req, root, current_root, native))
         require(snapshot(directory) == files, "staged source changed")
     outcomes = {r["status"] for r in results}
+    if incomplete_additional:
+        outcomes.add("inconclusive")
     if any(not item["tests"]["ok"] for item in additional):
         outcomes.add("counterexample")
     verdict = next(

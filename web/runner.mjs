@@ -12,19 +12,36 @@ export function argumentsFor(action, values) {
   if (values.length > 4096 || values.includes("\0")) {
     throw new Error("Use at most 4,096 input characters and no NUL bytes.")
   }
-  // Keep PePoLa's literal quotes and escapes, including spaces inside text.
+  // Keep PePoLa's literal quotes, escapes, grouped constructors and arrays.
   const args = []
   let quoted = false
+  const stack = []
   let token = ""
   for (let i = 0; i < values.length; i++) {
     const c = values[i]
     if (!quoted && /\s/u.test(c)) {
-      if (token) args.push(token)
-      token = ""
+      if (stack.length > 0) {
+        token += c
+      } else if (token) {
+        let next = i + 1
+        while (next < values.length && /\s/u.test(values[next])) next++
+        if (values[next] === "(" && /^[a-z][a-z0-9_]*$/.test(token)) {
+          token += values.slice(i, next)
+          i = next - 1
+        } else {
+          args.push(token)
+          token = ""
+        }
+      }
     } else {
       token += c
       if (c === '"') quoted = !quoted
       else if (quoted && c === "\\" && i + 1 < values.length) token += values[++i]
+      else if (!quoted) {
+        if (c === "(") stack.push(")")
+        else if (c === "[") stack.push("]")
+        else if ((c === ")" || c === "]") && stack.at(-1) === c) stack.pop()
+      }
     }
   }
   if (quoted) throw new Error("Close the double quote in the input.")

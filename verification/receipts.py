@@ -51,14 +51,29 @@ def checked_receipts(directory):
     return len(records)
 
 
+OBSERVATION_FIELDS = ("index", "binary", "exit", "result")
+
+
+def observations(runs):
+    require(
+        isinstance(runs, list)
+        and all(
+            isinstance(row, dict) and set(OBSERVATION_FIELDS) <= row.keys() for row in runs
+        ),
+        "invalid observation rows",
+    )
+    return [{field: row[field] for field in OBSERVATION_FIELDS} for row in runs]
+
+
 def check_repeat(chips, report):
     first = chips[INTEL]
+    require(compare(chips, first)["matched"] == 102, "archived PC results")
+    require(compare(chips, report)["matched"] == 102, "repeated PC results")
     require(
         all(first[field] == report[field] for field in ("processor", "os", "powershell"))
-        and not same(first["runs"], report["runs"]),
+        and not same(observations(first["runs"]), observations(report["runs"])),
         "expected a separate observation from the same PC",
     )
-    require(compare(chips, report)["matched"] == 102, "repeated PC results")
 
 
 def check_harnesses(records):
@@ -387,23 +402,72 @@ def check_regressions(records):
         and corrective["archives"]["exact_boundary"] is True,
         "corrective controls",
     )
-    fallback = records["incremental"]["fallback"]
+    reused = lambda p, c, t, b=False: {"parsed": p, "checked": c, "tests": t, "binary": b}
+    expected_session = [
+        ("cold", 0, None, reused(0, 0, 0)),
+        ("warm", 0, None, reused(3, 5, 2)),
+        ("one short", 4, "L001", reused(3, 5, 1)),
+        ("exact fuel", 0, None, reused(3, 5, 2)),
+        ("inspect", 0, None, reused(3, 5, 0)),
+        ("same size and mtime", 0, None, reused(2, 4, 0)),
+        ("fresh result", 0, None, reused(3, 5, 0)),
+        ("check then test", 1, None, reused(3, 5, 1)),
+        ("failed tests rerun", 1, None, reused(3, 5, 1)),
+        ("leaf type error", 1, "T001", reused(2, 0, 0)),
+        ("parse error", 1, "P001", reused(2, 0, 0)),
+        ("restored after errors", 0, None, reused(2, 4, 1)),
+        ("no transitive visibility", 1, "N001", reused(2, 0, 0)),
+        ("cycle", 1, "M001", reused(1, 0, 0)),
+        ("module name", 1, "M001", reused(2, 0, 0)),
+        ("missing leaf", 1, "M001", reused(2, 0, 0)),
+        ("symlink", 1, "M001", reused(2, 0, 0)),
+        ("valid dependency again", 0, None, reused(2, 5, 2)),
+        ("signature change", 0, None, reused(1, 0, 0)),
+        ("graph change", 0, None, reused(0, 0, 0)),
+        ("original graph", 0, None, reused(2, 0, 0)),
+        ("dependency trap", 3, "trap.divide_zero", reused(2, 4, 0)),
+        ("trap in suite", 1, None, reused(3, 5, 1)),
+        ("restore after trap", 0, None, reused(2, 4, 1)),
+        ("recovery after protocol errors", 0, None, reused(3, 5, 2)),
+        ("build", 0, ..., reused(3, 5, 0, False)),
+        ("rebuild after tampering", 0, ..., reused(3, 5, 0, True)),
+        ("different optimization", 0, ..., reused(3, 5, 0, False)),
+        ("changed dependency", 0, ..., reused(2, 4, 0, False)),
+        ("same dependency", 0, ..., reused(3, 5, 0, True)),
+        ("restored dependency", 0, ..., reused(2, 4, 0, False)),
+    ]
+    session_rows = records["incremental"].get("session")
     require(
-        same(
-            [(r["value"], r["exit"]) for r in fallback],
-            [
-                ("5.0", 0),
-                ("5.0", 0),
-                ("99.0", 1),
-                ("5.0", 0),
-                ("5.0", 0),
-                ("98.0", 1),
-                ("5.0", 0),
-                ("5.0", 0),
-            ],
-        ),
-        "fallback invalidation",
+        isinstance(session_rows, list) and len(session_rows) == len(expected_session),
+        "incremental session inventory",
     )
+    for row, (case, exit_code, code, hits) in zip(session_rows, expected_session, strict=True):
+        require(isinstance(row, dict), f"incremental session row: {case}")
+        expected_row = {"case": case, "exit": exit_code, "reused": hits}
+        if code is not ...:
+            expected_row["code"] = code
+        if case == "rebuild after tampering":
+            mode = row.get("fresh_and_cached_mode")
+            require(
+                isinstance(mode, str)
+                and re.fullmatch(r"0o[0-7]{3}", mode) is not None
+                and (int(mode, 8) & 0o111) != 0,
+                "rebuild permission mode",
+            )
+            expected_row["fresh_and_cached_mode"] = mode
+        require(same(row, expected_row), f"incremental session row: {case}")
+    fallback = records["incremental"].get("fallback")
+    expected_fallback = [
+        {"value": "5.0", "calls": [], "reused": reused(0, 0, 0), "exit": 0},
+        {"value": "5.0", "calls": [], "reused": reused(3, 4, 1), "exit": 0},
+        {"value": "99.0", "calls": [3], "reused": reused(2, 0, 0), "exit": 1},
+        {"value": "5.0", "calls": [3], "reused": reused(2, 3, 0), "exit": 0},
+        {"value": "5.0", "calls": [3], "reused": reused(3, 4, 1), "exit": 0},
+        {"value": "98.0", "calls": [3], "reused": reused(2, 3, 0), "exit": 1},
+        {"value": "5.0", "calls": [], "reused": reused(2, 0, 0), "exit": 0},
+        {"value": "5.0", "calls": [], "reused": reused(1, 4, 1), "exit": 0},
+    ]
+    require(same(fallback, expected_fallback), "fallback invalidation")
     require(same(records["stress"]["numbers"]["optimized_matches"], 4096), "stress observations")
 
 

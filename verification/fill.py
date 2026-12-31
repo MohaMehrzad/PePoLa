@@ -24,7 +24,15 @@ LINE_CONTROL = re.compile(r"[\x00-\x08\x0a-\x1f\x7f-\x9f\u2028\u2029]")
 
 def prompt_for(slot, rule, *, guide=None):
     """Describe only the selected slot, preserving compiler-reported access modes."""
-    inputs = ", ".join(f"{n}:{t}" for n, t in slot["inputs"].items())
+    names = slot.get("input_order", list(slot["inputs"]))
+    edits.require(
+        isinstance(names, list)
+        and all(isinstance(n, str) for n in names)
+        and len(names) == len(slot["inputs"])
+        and set(names) == set(slot["inputs"]),
+        "inconsistent slot input order",
+    )
+    inputs = ", ".join(f"{n}:{slot['inputs'][n]}" for n in names)
     lines = [
         f"PePoLa function {slot['entry']}. Replace one expression.",
         f"Inputs: {inputs or 'none'}. Result: {slot['type']} ({slot['mode']}).",
@@ -36,12 +44,12 @@ def prompt_for(slot, rule, *, guide=None):
         edits.require(
             guide == "order"
             and slot["type"] == "bool"
-            and len(slot["inputs"]) == 2
+            and len(names) == 2
             and types == {"u32"}
             and not slot["bindings"],
             "order guide needs two unsigned inputs, no local bindings and a Boolean result",
         )
-        lines.append(order.comparison_guide(*slot["inputs"]))
+        lines.append(order.comparison_guide(*names))
     if slot["type"] == "bool" and types <= {"bool"}:
         lines.extend(
             (

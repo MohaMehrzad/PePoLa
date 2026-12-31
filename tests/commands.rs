@@ -626,3 +626,141 @@ fn offline_reference_documents_arithmetic_loans_and_limits() {
     let help = pipe(&["doc"], b"", 0);
     assert!(String::from_utf8_lossy(&help.stdout).contains("native_nodes = 4096"));
 }
+
+#[test]
+fn fmt_rejects_output_that_would_exceed_the_package_byte_limit() {
+    use std::fs;
+    let dir = std::env::temp_dir().join(format!("pepola-fmt-limit-{}", std::process::id()));
+    let _ = fs::remove_dir_all(&dir);
+    fs::create_dir_all(&dir).unwrap();
+
+    // Local imports only: 262,143 grows to 262,144 and reloads; 262,144 rejects with L001.
+    let root = b"module app\nuse a\nuse b\nuse c\nuse d\nfn main()->u32!{}=42";
+    for (total, expect_ok) in [(262_143usize, true), (262_144usize, false)] {
+        fs::write(dir.join("app.pep"), root).unwrap();
+        for name in ["a", "b", "c", "d"] {
+            let len = if name != "d" {
+                65_535
+            } else {
+                total - 3 * 65_535 - root.len()
+            };
+            let mut body = format!("module {name}\n").into_bytes();
+            body.resize(len, b' ');
+            fs::write(dir.join(format!("{name}.pep")), body).unwrap();
+        }
+        let check = Command::new(TOOL)
+            .current_dir(&dir)
+            .args(["check", "app.pep", "--json"])
+            .output()
+            .unwrap();
+        assert_eq!(check.status.code(), Some(0));
+        let fmt = Command::new(TOOL)
+            .current_dir(&dir)
+            .args(["fmt", "app.pep", "--json"])
+            .output()
+            .unwrap();
+        let text = String::from_utf8(fmt.stdout).unwrap();
+        if expect_ok {
+            assert_eq!(fmt.status.code(), Some(0), "{text}");
+            let raw = Command::new(TOOL)
+                .current_dir(&dir)
+                .args(["fmt", "app.pep"])
+                .output()
+                .unwrap();
+            assert_eq!(raw.status.code(), Some(0));
+            fs::write(dir.join("app.pep"), raw.stdout).unwrap();
+            let reload = Command::new(TOOL)
+                .current_dir(&dir)
+                .args(["check", "app.pep", "--json"])
+                .output()
+                .unwrap();
+            assert_eq!(reload.status.code(), Some(0));
+        } else {
+            assert_eq!(fmt.status.code(), Some(4), "{text}");
+            assert!(text.contains(r#""code":"L001""#) && text.contains(r#""stage":"format""#));
+            let fmt_check = Command::new(TOOL)
+                .current_dir(&dir)
+                .args(["fmt", "app.pep", "--check", "--json"])
+                .output()
+                .unwrap();
+            assert_eq!(fmt_check.status.code(), Some(4));
+            assert!(
+                String::from_utf8(fmt_check.stdout)
+                    .unwrap()
+                    .contains(r#""code":"L001""#)
+            );
+        }
+    }
+
+    // A 262,144-byte package with extra whitespace in the entry shrinks under fmt and must succeed.
+    let padded_root = b"module app\nuse a\nuse b\nuse c\nuse d\nfn main()->u32!{}=   42";
+    fs::write(dir.join("app.pep"), padded_root).unwrap();
+    for name in ["a", "b", "c", "d"] {
+        let len = if name != "d" {
+            65_535
+        } else {
+            262_144 - 3 * 65_535 - padded_root.len()
+        };
+        let mut body = format!("module {name}\n").into_bytes();
+        body.resize(len, b' ');
+        fs::write(dir.join(format!("{name}.pep")), body).unwrap();
+    }
+    let shrink_check = Command::new(TOOL)
+        .current_dir(&dir)
+        .args(["fmt", "app.pep", "--check", "--json"])
+        .output()
+        .unwrap();
+    assert_eq!(shrink_check.status.code(), Some(1));
+    assert!(
+        String::from_utf8(shrink_check.stdout)
+            .unwrap()
+            .contains(r#""code":"FMT001""#)
+    );
+    let shrink = Command::new(TOOL)
+        .current_dir(&dir)
+        .args(["fmt", "app.pep"])
+        .output()
+        .unwrap();
+    assert_eq!(shrink.status.code(), Some(0));
+    fs::write(dir.join("app.pep"), shrink.stdout).unwrap();
+    let recheck = Command::new(TOOL)
+        .current_dir(&dir)
+        .args(["fmt", "app.pep", "--check"])
+        .output()
+        .unwrap();
+    assert_eq!(recheck.status.code(), Some(0));
+
+    // Embedded import (math) must also count toward the formatted package ceiling.
+    let math_len = include_str!("../stdlib/math.pep").len();
+    let root_embed =
+        b"module app\nuse math\nuse a\nuse b\nuse c\nuse d\nfn main()->u32!{}=min_u32(1,2)";
+    for (total, expect_ok) in [(262_143usize, true), (262_144usize, false)] {
+        fs::write(dir.join("app.pep"), root_embed).unwrap();
+        for name in ["a", "b", "c", "d"] {
+            let len = if name != "d" {
+                65_535
+            } else {
+                total - 3 * 65_535 - root_embed.len() - math_len
+            };
+            let mut body = format!("module {name}\n").into_bytes();
+            body.resize(len, b' ');
+            fs::write(dir.join(format!("{name}.pep")), body).unwrap();
+        }
+        let fmt = Command::new(TOOL)
+            .current_dir(&dir)
+            .args(["fmt", "app.pep", "--json"])
+            .output()
+            .unwrap();
+        if expect_ok {
+            assert_eq!(fmt.status.code(), Some(0));
+        } else {
+            assert_eq!(fmt.status.code(), Some(4));
+            assert!(
+                String::from_utf8(fmt.stdout)
+                    .unwrap()
+                    .contains(r#""code":"L001""#)
+            );
+        }
+    }
+    let _ = fs::remove_dir_all(&dir);
+}

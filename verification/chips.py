@@ -551,10 +551,17 @@ def verify_receiver(report, digest, files):
     )
 
 
+DECODER_FIELDS = frozenset(
+    {"cpu", "rows", "one_short", "repeat", "elapsed_ms", "peak_before_bytes", "peak_after_bytes"}
+)
+
+
 def verify_decoder(result, target):
     cpu = "Apple-arm64" if target == ARM else "GenuineIntel-x86_64"
     require(
-        result["cpu"] == cpu
+        isinstance(result, dict)
+        and result.keys() == DECODER_FIELDS
+        and result["cpu"] == cpu
         and same(
             [result["rows"], result["one_short"], result["repeat"]],
             [11276, 11276, [20000, 10000, 30000]],

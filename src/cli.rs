@@ -400,21 +400,33 @@ fn dispatch(
                 format!("OK  {n} function(s){generation}")
             }))
         }
-        "fmt" if opt.check => {
-            if p.canonical.as_bytes() != context.source {
-                return Err(issue(
-                    "FMT001",
-                    "format",
-                    "source differs from the canonical form",
-                ));
+        "fmt" => {
+            if p.package.extended() {
+                let imported: usize = p.package.units.iter().skip(1).map(|u| u.bytes.len()).sum();
+                if p.canonical.len() + imported > crate::package::MAX_PACKAGE {
+                    return Err(issue(
+                        "L001",
+                        "format",
+                        "formatted package exceeds 256 KiB of source",
+                    ));
+                }
             }
-            Ok(Reply::ok(if opt.json { r#"{"ok":true}"# } else { "OK" }))
+            if opt.check {
+                if p.canonical.as_bytes() != context.source {
+                    return Err(issue(
+                        "FMT001",
+                        "format",
+                        "source differs from the canonical form",
+                    ));
+                }
+                return Ok(Reply::ok(if opt.json { r#"{"ok":true}"# } else { "OK" }));
+            }
+            Ok(Reply::ok(if opt.json {
+                format!(r#"{{"ok":true,"source":{}}}"#, json(&p.canonical))
+            } else {
+                p.canonical.clone()
+            }))
         }
-        "fmt" => Ok(Reply::ok(if opt.json {
-            format!(r#"{{"ok":true,"source":{}}}"#, json(&p.canonical))
-        } else {
-            p.canonical.clone()
-        })),
         "inspect" | "preview" | "choose" => {
             let mut proposed = Context::default();
             let outcome = match opt.command {

@@ -41,8 +41,16 @@ class EvidenceTests(unittest.TestCase):
     def test_second_pc_observation_requires_the_same_payload_and_separate_run(self):
         snapshot, repeat = read("chips"), read("windows-repeat")
         receipts.check_repeat(snapshot, repeat)
+        raw_copy = [
+            {k: row[k] for k in ("index", "binary", "exit", "result")}
+            for row in snapshot[INTEL]["runs"]
+        ]
+        extra_key = copy.deepcopy(raw_copy)
+        extra_key[0]["result"] = {**extra_key[0]["result"], "extra": 1}
         for item in (
             snapshot[INTEL],
+            dict(repeat, runs=raw_copy),
+            dict(repeat, runs=extra_key),
             dict(repeat, processor="Intel other"),
             dict(repeat, archive="0" * 64),
             dict(repeat, runs=repeat["runs"][:-1]),
@@ -50,6 +58,60 @@ class EvidenceTests(unittest.TestCase):
         ):
             with self.assertRaises(ValueError):
                 receipts.check_repeat(snapshot, item)
+
+    def test_cross_build_plan_compares_windows_kit_without_claiming_hardware_runs(self):
+        import kit_checks
+
+        report = read("chips")
+        kit = read("windows-kit")["verified"]
+        expected = kit_checks.build_results(kit, INTEL, report)
+        keys = ("files", "bundle_sha256", "planned_cases", "compiler_cases", "compiler_sha256", "file_bytes")
+        plan = copy.deepcopy(report)
+        plan[INTEL] = {**{k: report[INTEL][k] for k in keys}, "executed": False}
+        self.assertEqual(kit_checks.build_results(kit, INTEL, plan), expected)
+        # Missing runs when executed=True, non-Intel processor on unexecuted plan, or stray runs
+        # when executed=False must all fail cleanly with ValueError (never KeyError).
+        for bad_kit, bad_report in (
+            (dict(kit, processor="Apple M4 Pro"), plan),
+            (kit, {**plan, INTEL: {**plan[INTEL], "runs": []}}),
+            (kit, {**plan, INTEL: {**plan[INTEL], "executed": True}}),
+        ):
+            with self.assertRaises(ValueError):
+                kit_checks.build_results(bad_kit, INTEL, bad_report)
+
+    def test_incremental_session_and_fallback_receipts_cannot_be_omitted_or_mutated(self):
+        base = {
+            n: read(n)
+            for n in (
+                "allocations",
+                "host",
+                "hardening",
+                "launcher",
+                "powershell-transport",
+                "agents",
+                "corrective",
+                "incremental",
+                "stress",
+            )
+        }
+        receipts.check_regressions(base)
+        missing_sessions = copy.deepcopy(base)
+        missing_sessions["incremental"]["session"] = []
+        with self.assertRaisesRegex(ValueError, "incremental session inventory"):
+            receipts.check_regressions(missing_sessions)
+        changed_session = copy.deepcopy(base)
+        changed_session["incremental"]["session"][1]["reused"]["tests"] = 0
+        with self.assertRaisesRegex(ValueError, "incremental session row"):
+            receipts.check_regressions(changed_session)
+        malformed_session = copy.deepcopy(base)
+        malformed_session["incremental"]["session"][26] = None
+        with self.assertRaisesRegex(ValueError, "incremental session row"):
+            receipts.check_regressions(malformed_session)
+        changed_fallback = copy.deepcopy(base)
+        changed_fallback["incremental"]["fallback"][2]["calls"] = []
+        changed_fallback["incremental"]["fallback"][2]["reused"]["tests"] = 1
+        with self.assertRaisesRegex(ValueError, "fallback invalidation"):
+            receipts.check_regressions(changed_fallback)
 
     def test_value_receipts_need_each_mode_and_outcome(self):
         for defect in (

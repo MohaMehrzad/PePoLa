@@ -323,6 +323,186 @@ class ReviewTests(unittest.TestCase):
                     with self.assertRaises(edits.Unresolved):
                         self.pending("add(n,2)")
 
+    def test_all_scope_discovers_packages_running_imported_tests(self):
+        # Reconstruct all five H1 layouts (direct, transitive, both tests imported,
+        # local untaken edge, local indirect untaken edge) plus an unrelated import control.
+        base = {
+            "rate.pep": (
+                "module rate\n"
+                "fn price(n:u32)->u32!{}=n\n"
+                "fn unrelated()->u32!{}=1\n"
+                "fn test_rate()->bool!{}=eq(price(0),0)\n"
+            ),
+            "main.pep": (
+                "module app\nuse rate\n"
+                "fn main(n:u32)->u32!{}=price(n)\n"
+                "fn test_local()->bool!{}=true\n"
+            ),
+            "irrelevant.pep": (
+                "module irrelevant\n"
+                "fn only_helper()->u32!{}=2\n"
+                "fn test_irrelevant()->bool!{}=eq(only_helper(),2)\n"
+            ),
+        }
+        for layout in (
+            "direct",
+            "transitive",
+            "both_imported",
+            "local_edge",
+            "local_indirect_edge",
+        ):
+            with tempfile.TemporaryDirectory(prefix="PePoLa h1 ") as tmp:
+                folder = Path(tmp)
+                files = dict(base)
+                indirect = layout in ("transitive", "local_indirect_edge")
+                imports = "use bridge\n" if indirect else "use rate\n"
+                if indirect:
+                    files["bridge.pep"] = (
+                        "module bridge\nuse rate\nfn relay()->u32!{}=price(0)\n"
+                    )
+                if layout == "both_imported":
+                    files["aux.pep"] = (
+                        "module aux\nfn local()->u32!{}=11\n"
+                        "fn test_cheap()->bool!{}=eq(local(),11)\n"
+                    )
+                    imports += "use aux\n"
+                    helper = ""
+                elif layout in ("local_edge", "local_indirect_edge"):
+                    callee = "relay()" if indirect else "price(0)"
+                    helper = (
+                        "fn always()->bool!{}=true\n"
+                        f"fn test_cheap()->bool!{{}}=if(true,always(),eq({callee},0))\n"
+                    )
+                else:
+                    helper = "fn test_cheap()->bool!{}=eq(main(),11)\n"
+                files["other.pep"] = "module other\n" + imports + "fn main()->u32!{}=11\n" + helper
+                for name, body in files.items():
+                    (folder / name).write_bytes(body.encode())
+                # Manually declaring other.pep as a root must fail because its main does not reach price.
+                bad_root = {
+                    "file": "rate.pep",
+                    "entry": "price",
+                    "path": [],
+                    "scope": "all",
+                    "roots": [
+                        {"file": "main.pep", "cases": [{"args": ["1"], "expect": "2"}]},
+                        {"file": "other.pep", "cases": [{"args": [], "expect": "11"}]},
+                    ],
+                }
+                with self.subTest(layout=layout, check="explicit_other"), self.assertRaisesRegex(
+                    edits.Invalid, "no main reaching"
+                ):
+                    edits.review(folder, bad_root, TOOL)
+                # Discovery must find only main.pep as required and include other.pep under test_only.
+                for budget, expected_decision in ((10, "inconclusive"), (11, "propose")):
+                    with self.subTest(layout=layout, budget=budget):
+                        req = {
+                            "file": "rate.pep",
+                            "entry": "price",
+                            "path": [],
+                            "scope": "all",
+                            "fuel": budget,
+                            "roots": [
+                                {"file": "main.pep", "cases": [{"args": ["1"], "expect": "2"}]}
+                            ],
+                        }
+                        info = edits.review(folder, req, TOOL)
+                        self.assertEqual(info["discovery"]["required"], ["main.pep"])
+                        self.assertIn("other.pep", info["discovery"]["test_only"])
+                        self.assertIn("rate.pep", info["discovery"]["test_only"])
+                        self.assertNotIn("irrelevant.pep", info["discovery"]["test_only"])
+                        verdict = edits.review(
+                            folder,
+                            dict(
+                                req,
+                                base=info["base"],
+                                before=info["before"],
+                                candidates=["mul(n,2)"],
+                            ),
+                            TOOL,
+                        )
+                        self.assertEqual(verdict["decision"], expected_decision)
+                        if budget == 10:
+                            self.assertNotIn("source", verdict)
+                            self.assertEqual(verdict["reports"]["0"]["status"], "inconclusive")
+
+    def test_unrelated_import_without_reaching_test_is_not_added_to_test_only(self):
+        with tempfile.TemporaryDirectory(prefix="PePoLa h1-ctrl ") as tmp:
+            folder = Path(tmp)
+            (folder / "rate.pep").write_text(
+                "module rate\nfn price(n:u32)->u32!{}=n\n"
+                "fn fee()->u32!{}=5\n"
+                "fn test_fee()->bool!{}=eq(fee(),5)\n",
+                encoding="utf-8",
+            )
+            (folder / "main.pep").write_text(
+                "module app\nuse rate\nfn main(n:u32)->u32!{}=price(n)\n"
+                "fn test_app()->bool!{}=eq(main(0),0)\n",
+                encoding="utf-8",
+            )
+            (folder / "bystander.pep").write_text(
+                "module bystander\nuse rate\nfn main()->u32!{}=fee()\n"
+                "fn test_bystander()->bool!{}=eq(main(),5)\n",
+                encoding="utf-8",
+            )
+            req = {
+                "file": "rate.pep",
+                "entry": "price",
+                "path": [],
+                "scope": "all",
+                "roots": [],
+            }
+            scan = edits.review(folder, req, TOOL)["discovery"]
+            self.assertEqual(scan["required"], ["main.pep"])
+            self.assertEqual(scan["test_only"], [])
+
+    def test_no_main_imported_test_sibling_and_incomplete_baseline_sibling(self):
+        with tempfile.TemporaryDirectory(prefix="PePoLa h1-nomain ") as tmp:
+            folder = Path(tmp)
+            (folder / "rate.pep").write_text(
+                "module rate\nfn price(n:u32)->u32!{}=n\n"
+                "fn test_rate()->bool!{}=eq(price(0),0)\n",
+                encoding="utf-8",
+            )
+            (folder / "main.pep").write_text(
+                "module app\nuse rate\nfn main(n:u32)->u32!{}=price(n)\n"
+                "fn test_app()->bool!{}=true\n",
+                encoding="utf-8",
+            )
+            # Sibling has no main() and no local test reaching price; it only imports rate.
+            (folder / "suite_only.pep").write_text(
+                "module suite_only\nuse rate\nfn helper()->u32!{}=11\n"
+                "fn test_helper()->bool!{}=eq(helper(),11)\n",
+                encoding="utf-8",
+            )
+            # At fuel=8 even the baseline sibling suite (9 steps) cannot complete -> inconclusive.
+            for budget, expected in ((8, "inconclusive"), (10, "inconclusive"), (11, "propose")):
+                with self.subTest(budget=budget):
+                    req = {
+                        "file": "rate.pep",
+                        "entry": "price",
+                        "path": [],
+                        "scope": "all",
+                        "fuel": budget,
+                        "roots": [
+                            {"file": "main.pep", "cases": [{"args": ["1"], "expect": "2"}]}
+                        ],
+                    }
+                    info = edits.review(folder, req, TOOL)
+                    self.assertEqual(info["discovery"]["required"], ["main.pep"])
+                    self.assertIn("suite_only.pep", info["discovery"]["test_only"])
+                    verdict = edits.review(
+                        folder,
+                        dict(
+                            req,
+                            base=info["base"],
+                            before=info["before"],
+                            candidates=["mul(n,2)"],
+                        ),
+                        TOOL,
+                    )
+                    self.assertEqual(verdict["decision"], expected)
+
     def test_preview_inconsistent_with_its_own_source_id(self):
         original = edits.Tool.call
 
@@ -404,6 +584,66 @@ class ReviewTests(unittest.TestCase):
         )
         with self.assertRaises(edits.Invalid):
             self.pending("add(n,2)")
+
+    def test_adjacent_declarations_splice_without_merging_tokens(self):
+        # M1: replacing an expression directly before `fn` must separate word/numeric endings
+        # while leaving punctuation endings and all bytes outside the span unchanged.
+        for gap in ("", "\n"):
+            src = f"module app\nfn main(n:u32)->u32!{{}}=add(n,1){gap}fn test_id()->bool!{{}}=eq(main(2),2)\n"
+            self.write("app.pep", src)
+            self.req = {
+                "file": "app.pep",
+                "entry": "main",
+                "path": [],
+                "roots": [{"file": "app.pep", "cases": [{"args": ["2"], "expect": "2"}]}],
+            }
+            for options, expected_source in (
+                (["n"], src.replace("add(n,1)", "n" if gap else "n ")),
+                (["n "], src.replace("add(n,1)", "n" if gap else "n ")),
+                (["add(n,0)", "3"], src.replace("add(n,1)", "add(n,0)")),
+            ):
+                with self.subTest(gap=repr(gap), options=options):
+                    answer = self.compare(*options)
+                    self.assertEqual(answer["decision"], "propose")
+                    self.assertEqual(answer["choice"], 0)
+                    self.assertEqual(answer["source"], expected_source)
+                    if len(options) == 2:
+                        self.assertEqual(answer["reports"]["1"]["status"], "counterexample")
+
+    def test_parameter_declaration_order_survives_cli_json_key_sorting(self):
+        # S3: CLI JSON sorts object keys, so input_order and contexts[*].parameters must
+        # expose exact declaration order explicitly across both Python and CLI interfaces.
+        self.write(
+            "main.pep",
+            "module app\nfn main(z:bool,a:u32)->bool!{}=if(z,eq(a,1),false)\n"
+            "fn test_one()->bool!{}=main(true,1)\n",
+        )
+        req = {
+            "file": "main.pep",
+            "entry": "main",
+            "path": [],
+            "roots": [
+                {
+                    "file": "main.pep",
+                    "cases": [{"args": ["true", "1"], "expect": "true"}],
+                }
+            ],
+        }
+        py = edits.review(self.folder, req, TOOL, full=True)
+        proc = subprocess.run(
+            [sys.executable, "-B", edits.__file__, self.folder, "--tool", TOOL, "--full"],
+            input=edits.encoded(req),
+            capture_output=True,
+            check=False,
+            timeout=30,
+        )
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        cli = json.loads(proc.stdout)
+        expected_params = [{"name": "z", "type": "bool"}, {"name": "a", "type": "u32"}]
+        for view in (py, cli):
+            self.assertEqual(view["slot"]["input_order"], ["z", "a"])
+            self.assertEqual(view["contexts"]["main.pep"]["parameters"], expected_params)
+        self.assertEqual(list(cli["slot"]["inputs"].keys()), ["a", "z"])
 
     def test_boolean_domain_rejects_aliases_missing_rows_and_overflow(self):
         valid = [{"args": [a], "expect": a} for a in ("false", "true")]
