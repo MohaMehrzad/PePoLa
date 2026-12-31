@@ -16,4 +16,5 @@ Keep the files together. GitHub links and external sources need a network connec
 
 This branch contains a generated snapshot. See [main](https://github.com/MohaMehrzad/PePoLa/tree/main) for the source,
 [build instructions](https://github.com/MohaMehrzad/PePoLa/blob/main/web/README.md) and [contribution guide](https://github.com/MohaMehrzad/PePoLa/blob/main/CONTRIBUTING.md).
+PePoLa is available under the [MIT License](LICENSE.txt).
 The browser distribution includes [Rust library notices](web/rust-library.html) and [WASI notices](web/wasi-notices.txt).
