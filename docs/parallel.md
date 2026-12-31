@@ -2,7 +2,7 @@
 
 [Ownership](resources.md) · [Compilation](targets.md) · [Validation](validation.md)
 
-**Phase 6 proposal.** PePoLa 0.2.2 has no language-level worker groups. [Phase 4D](phase-4d.md) concerns agents editing programs. Threads executing a program require [Phase 5 resource rules](resources.md) and separate synchronization evidence on Apple silicon macOS and Intel Windows. The controls and models here do not establish parallel PePoLa execution.
+**Phase 6 proposal.** PePoLa 0.2.3 has no language-level worker groups. [Phase 4D](phase-4d.md) concerns agents editing programs. Threads executing a program require [Phase 5 resource rules](resources.md) and separate synchronization evidence on Apple silicon macOS and Intel Windows. The controls and models here do not establish parallel PePoLa execution.
 
 Start with a scoped parallel loop over disjoint data for compute and a bounded group of workers with single-owner messages for services. Keep implicit global executors, public atomics, unrestricted shared mutation, detached tasks and general async functions out of the first concurrency experiment.
 

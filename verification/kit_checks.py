@@ -1,6 +1,7 @@
 """Check both freshly built kit ZIPs and exercise the Mac verifiers on disposable copies."""
 
 import argparse
+from io import BytesIO
 import json
 import os
 import re
@@ -9,9 +10,9 @@ import subprocess
 import tempfile
 import zipfile
 
-from evidence import member_bytes, regular, provenance
+from evidence import CURRENT, strict_json, member_bytes, read_regular, provenance, same
 
-from chips import ARM, EXAMPLES, HERE, INTEL, ROOT, image, require, sha
+from chips import ARM, EXAMPLES, HERE, INTEL, ROOT, image, require, sha, verify_decoder
 from package import KIT_RESOURCES, VERSION, catalog, quickstart
 
 
@@ -30,6 +31,7 @@ def extract_checked(directory, target, report, scratch):
         "checks/scopes.pep": files["scopes.pep"],
         "verify.ps1": sha((HERE / "verify.ps1").read_bytes()),
         "checks/boundaries.pep": sha((HERE / "boundaries.pep").read_bytes()),
+        "checks/suites.jsonl": sha((HERE / "kit-suites.jsonl").read_bytes()),
         "START.md": sha(quickstart(target, report[target]["executed"]).encode()),
         **{name: sha((ROOT / name).read_bytes()) for name in KIT_RESOURCES[target]},
     }
@@ -41,8 +43,8 @@ def extract_checked(directory, target, report, scratch):
             label = example.split("/")[0]
             expected["bin/" + label + suffix] = files[example.replace("/", "_") + "2" + suffix]
 
-    regular(src, 64 * 1024 * 1024)
-    with zipfile.ZipFile(src) as archive:
+    snapshot = read_regular(src, 64 * 1024 * 1024)
+    with zipfile.ZipFile(BytesIO(snapshot)) as archive:
         names = sorted([*expected, "SHA256SUMS"])
         require(archive.namelist() == [name + "/" + n for n in names], "wrong kit inventory")
         for item in names:
@@ -52,7 +54,7 @@ def extract_checked(directory, target, report, scratch):
             raw = member_bytes(archive, info, 8 * 1024 * 1024)
             mode = info.external_attr >> 16
             executable = item not in KIT_RESOURCES[target] and not item.endswith(
-                (".pep", ".md", ".ps1", ".bin", "SHA256SUMS")
+                (".pep", ".md", ".ps1", ".bin", ".jsonl", "SHA256SUMS")
             )
             require(mode == (0o100755 if executable else 0o100644), ("mode", item))
             require(item == "SHA256SUMS" or sha(raw) == expected[item], item)
@@ -66,7 +68,7 @@ def extract_checked(directory, target, report, scratch):
             (base / "SHA256SUMS").read_bytes() == catalog(base, expected),
             "incorrect internal hashes",
         )
-    return base, {"zip_sha256": sha(src.read_bytes()), "checked_files": len(expected)}
+    return base, {"zip_sha256": sha(snapshot), "checked_files": len(expected)}
 
 
 def test_mac(base, pwsh):
@@ -89,6 +91,11 @@ def test_mac(base, pwsh):
     intact = binary.read_bytes()
     artwork = base / "brand/PePoLa/Editor/pep.svg"
     art = artwork.read_bytes()
+    inventory = base / "checks/suites.jsonl"
+    suites = inventory.read_bytes()
+    wrong_suite = suites.replace(b'"test_cap"', b'"test_wrap"', 1)
+    require(wrong_suite != suites, "missing suite fixture")
+    relabeled = original.replace(sha(suites).encode(), sha(wrong_suite).encode())
     art_line = next(line for line in lines if line.endswith(b"  brand/PePoLa/Editor/pep.svg\n"))
     env = dict(os.environ, POWERSHELL_TELEMETRY_OPTOUT="1", POWERSHELL_UPDATECHECK="Off")
     results = {}
@@ -100,9 +107,11 @@ def test_mac(base, pwsh):
         ("damaged_file", original, intact[:-1], art),
         ("missing_art_and_line", original.replace(art_line, b""), intact, None),
         ("damaged_art", original, intact, art[:-1]),
+        ("wrong_test_same_total", relabeled, intact, art),
         ("restored", original, intact, art),
     ]:
         manifest.write_bytes(contents)
+        inventory.write_bytes(wrong_suite if case == "wrong_test_same_total" else suites)
         if program is not None:
             binary.write_bytes(program)
             binary.chmod(0o755)
@@ -123,6 +132,7 @@ def test_mac(base, pwsh):
                     reason = {
                         "damaged_file": b"bin/ticks: FAILED",
                         "damaged_art": b"brand/PePoLa/Editor/pep.svg: FAILED",
+                        "wrong_test_same_total": b"Unexpected test inventory or result",
                     }.get(case, b"Kit manifest must list every expected file exactly once in order")
                 else:
                     reason = {
@@ -130,13 +140,14 @@ def test_mac(base, pwsh):
                         "damaged_art": b"Hash mismatch for brand/PePoLa/Editor/pep.svg",
                         "missing_file_and_line": b"Kit manifest is incomplete",
                         "missing_art_and_line": b"Kit manifest is incomplete",
+                        "wrong_test_same_total": b"Unexpected test inventory or result",
                     }.get(case, b"Unexpected, repeated or unordered kit member")
                 require(
                     p.returncode == 1 and reason in p.stdout + p.stderr,
                     (case, verifier, p.returncode, p.stderr[:300]),
                 )
             if ok and verifier == "powershell":
-                data = json.loads(p.stdout)
+                data = strict_json(p.stdout)
                 require(
                     data["tests"] == 31
                     and data["scopeTests"] == 3
@@ -161,39 +172,76 @@ def local_builds(base, pwsh):
         env=dict(os.environ, POWERSHELL_TELEMETRY_OPTOUT="1", POWERSHELL_UPDATECHECK="Off"),
     )
     require(p.returncode == 0, ("local builds", p.stderr[:500]))
-    return json.loads(p.stdout)
+    return strict_json(p.stdout)
 
 
 def build_results(data, target, report):
     """Compare semantic output by program and optimization, independent of image bytes."""
     chip = report[target]
+    verify_decoder(data["frames"], target)
+    suites = (HERE / "kit-suites.jsonl").read_bytes()
+    ids = [strict_json(line)["source_id"] for line in suites.splitlines()]
+    require(len(ids) == 10, "kit test ledger")
+    scene = next(
+        row["result"]
+        for row in chip["runs"]
+        if row["binary"] == ("scene_main2" if target == ARM else "scene_main2.exe")
+        and row["arguments"] == ["--json", "4", "0.5"]
+    )
     require(
         data["tool_version"] == VERSION
         and data["processor"] == chip["processor"]
         and data["compiler_sha256"] == chip["compiler_sha256"]
-        and (data["tests"], data["scopeTests"], data["boundaryTests"], data["binaries"])
-        == (31, 3, 3, 10)
-        and data["frames"]["cpu"] == ("Apple-arm64" if target == ARM else "GenuineIntel-x86_64")
-        and data["frames"]["rows"] == data["frames"]["one_short"] == 11276,
+        and same(
+            [data["tests"], data["scopeTests"], data["boundaryTests"], data["binaries"]],
+            [31, 3, 3, 10],
+        )
+        and data["suite_sha256"] == sha(suites)
+        and same(data["scene"], scene)
+        and scene["value"] == "vec3(5.0,2.0,1.0)"
+        and scene["steps"] == 245
+        and data["os"].startswith("Unix " if target == ARM else "Microsoft Windows ")
+        and re.fullmatch(r"[0-9]+(?:\.[0-9]+){1,3}", data["powershell"]),
         "kit run differs from chip record",
     )
     batch = data["local_build"]
     require(
-        batch["invalidPathsRejected"] == 2
+        batch["driver"] == (report["toolchain"] if target == ARM else "Zig " + report["zig"])
+        and same(
+            [batch["invalidPathsRejected"], batch["extraValues"], batch["byteComparisons"]],
+            [2, 24, 16],
+        )
         and batch["cleaned"] is batch["lfStdoutAndStderr"] is batch["spacedPath"] is True
-        and batch["extraValues"] == batch["byteComparisons"] == len(batch["builds"]) == 16,
+        and len(batch["builds"]) == 16,
         "incomplete native local build run",
     )
+    expected = {
+        "core": (ids[0], "42", 16),
+        "scene": (ids[7], "vec3(5.0,2.0,1.0)", 245),
+        "packet": (
+            ids[9],
+            "packet(u8(0),[2,3,4],some(u8(3)),9,0,255.0,-1.0,4.2949673e9,true,true,unit)",
+            28,
+        ),
+        "blend": (ids[9], "0.0", 55),
+        "magnitude": (ids[9], "1.00000002e20", 9),
+        "norm": (ids[9], "some(vec3(1.0,0.0,0.0))", 92),
+        "snapshot": (ids[9], "some(10)", 12),
+        "tie": (ids[6], "1.00195312", 1),
+    }
     results = {}
     for row in batch["builds"]:
         key = (row["program"], row["optimization"])
         require(
-            key not in results and re.fullmatch("[0-9a-f]{64}", row["sha256"]), "build identity"
+            type(row["optimization"]) is int
+            and row["program"] in expected
+            and key not in results
+            and re.fullmatch("[0-9a-f]{64}", row["sha256"]),
+            "build identity",
         )
         results[key] = (row["source_id"], row["value"], row["steps"])
-    names = ("core", "scene", "packet", "blend", "magnitude", "norm", "snapshot", "tie")
-    require(set(results) == {(n, opt) for n in names for opt in (0, 2)}, "missing build")
-    require(all(results[n, 0] == results[n, 2] for n in names), "optimization difference")
+        require(same(results[key], expected[row["program"]]), "unexpected local build result")
+    require(set(results) == {(n, opt) for n in expected for opt in (0, 2)}, "missing build")
     return results
 
 
@@ -208,7 +256,7 @@ def main():
     args = parser.parse_args()
     if args.windows_report and not args.build:
         parser.error("--windows-report requires --build")
-    report = json.loads((HERE / "results/chips.json").read_text())
+    report = strict_json((CURRENT / "chips.json").read_bytes())
     with tempfile.TemporaryDirectory(prefix="pepola kit ") as tmp:
         scratch = Path(tmp)
         base, mac = extract_checked(args.directory, ARM, report, scratch)
@@ -220,14 +268,13 @@ def main():
             observed = build_results(built, ARM, report)
             local["mac_native_build"] = built
             if args.windows_report:
-                regular(args.windows_report, 256 * 1024)
-                raw = args.windows_report.read_bytes()
-                evidence = json.loads(raw)
+                raw = read_regular(args.windows_report, 256 * 1024)
+                evidence = strict_json(raw)
                 require(
                     evidence["windows_kit_executed"] is True
                     and evidence["tool_version"] == VERSION
                     and evidence["compiler_sha256"] == report[INTEL]["compiler_sha256"]
-                    and all(evidence[k] == v for k, v in windows.items()),
+                    and all(same(evidence[k], v) for k, v in windows.items()),
                     "Windows receipt does not match this kit",
                 )
                 pc = build_results(evidence["verified"], INTEL, report)

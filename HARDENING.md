@@ -3,7 +3,108 @@
   <img src="brand/PePoLa/Logo/PePoLa.svg" width="216" alt="PePoLa">
 </picture></a>
 
-# PePoLa 0.2.2 | Phase 4 hardening
+# PePoLa 0.2.3 | Phase 4 hardening
+
+**Local verification · 30 December 2026 · Apple silicon macOS and Intel Windows**
+
+Two large finite vectors exposed two opposite errors in `length`. One calculation trapped even though it should have returned the largest finite value. Another silently returned that value when it should have trapped. The new implementation rounds the length once. **Both computers passed 102 hardware checks, 16 local builds and the same 32,768 length examples.** The scene calculation for `4 0.5` still takes exactly 245 expression entries on both. With 244 available, it stops with `L001`.
+
+For agents the most important change is a check before writing code. The host can now [derive the result of one missing test](verification/README.md#supply-one-required-result) from the requirement alone, or point to the input that needs a decision. A second check [discovers applications that use the edited function](verification/README.md#review-an-edit-from-its-callers). Both work offline. PePoLa remains in Phase 4.
+
+[Current tests](verification/README.md) · [What agents could do](docs/phase-4d.md#one-required-result) · [Repeat the checks](#repeat-the-current-checks) · [Previous audit](#earlier-audit)
+
+## Correcting the result at the boundary
+
+The [Windows comparison](verification/results/v0.2.3/windows-control.json) used the 0.2.2 and 0.2.3 compiler kits on the same machine. The first two runs below called `length` directly. Those calls now take seven steps, down from 79. The [two smaller inputs](verification/length.pep) show why doing all the arithmetic in a wider floating-point format and narrowing at the end can still fail.
+
+| Stored input expressed in PePoLa | Required result in 0.2.3 | What the test catches |
+|---|---|---|
+| `vec3(2.72225918e38,2.04169367e38,0.0)` | `3.40282347e38` | A false overflow in 0.2.2 |
+| `vec3(3.4028235e38,1.0e35,0.0)` | `trap.nonfinite` | A missed overflow in 0.2.2 |
+| `vec3(12000003.0,16000004.0,0.0)` | `2.0000004e7` | An exact tie at 20,000,005 goes to the even neighbor |
+| `vec3(12000003.0,16000004.0,1.0e-45)` | `2.0000006e7` | A contribution too small to survive ordinary summation breaks the tie |
+
+[Try the halfway case](web/play.html?example=length). The [implementation](IMPLEMENTATION.md#rounding-vector-length) uses an exact comparison with a squared midpoint. The [independent calculation](verification/numeric_oracle.py) uses integer square roots and ratios. In each interpreter and each native mode, 28,707 finite results and 4,061 overflow traps matched. The [Mac](verification/results/v0.2.3/norms.json) and [PC](verification/results/v0.2.3/windows-norms.json) also compare ordered result digests. The exercise resets execution state for every vector. It samples the space of triples.
+
+**Compatibility.** Rebuild programs using `geometry`, refresh source IDs and recalculate exact budgets. Existing executables contain their old implementation. A local or directly imported declaration named `hypot3` still wins. The [session checks](verification/results/v0.2.3/incremental.json) add, remove and move such a declaration across a dependency boundary while the entry stays open. K retains its original operators. The new named-module operation requires no reserved word.
+
+## What could pass for the wrong reason
+
+| Failure | Change in this pass | Regression check |
+|---|---|---|
+| A legal edit silences a symptom and breaks another application | Optional `scope: "all"` discovers callers from resolved function indices, including transitive calls and untaken branches. Recheck each candidate in a private copy. | [Two applications, same-spelled functions, incomplete roots and test-only siblings](verification/test_edits.py) |
+| A changed trap or budget looks like the same failure | Cases can require a trap, symbol, path and exact steps. Exhaustion stays unresolved. | [Wrong trap, wrong location and earlier cutoff](verification/test_edits.py) |
+| A guessed answer can reward an incorrect program | [Independent rules](verification/witness.py) must justify the answer. Incomplete tables are withheld. The task ID binds the complete input even when the question is shortened. | [Partial tables, contradictory rules, stale answers and question bounds](verification/test_witness.py) |
+| A stale or partial reply appears successful | [Shared protocol checks](verification/protocol.py) validate typed totals, identity, transitions, full test inventory and work. Requests are copied before inspection. `preview` reports the submitted expression when the slot is valid. | [Diagnostic paths](verification/test_diagnose.py), [one-expression replies](verification/test_fill.py) and [score contract](verification/test_cap.py) |
+| A malformed session line loses its response shape | Overlong lines and invalid UTF-8 have explicit exit and reuse data. Later requests still run. | [Command tests](tests/commands.rs) and [cold comparisons](verification/incremental.py) |
+| Two identical wrong result sets can agree | The ordered inputs and deterministic outputs must also match the trusted plan. Hardware identity, file inventory, both optimization levels and cleanup are checked separately. | [Negative controls](verification/test_evidence.py) alter both sides, omit checks and substitute a second copy of one mode. |
+| A file changes between a check and packaging | Freeze the source catalog and check the actual archive bytes. Read a bounded snapshot for checks and digesting. | [Source and kit checks](verification/package.py), [disposable archive tests](verification/test_evidence.py) |
+| One test can replace another without changing the total | Compare all ten [suite records](verification/kit-suites.jsonl), including names, results and steps. | [Both Mac verifiers](verification/results/v0.2.3/kits.json) accept intact and restored copies and reject seven damaged variants each. The [Windows kit](verification/results/v0.2.3/windows-kit.json) passed on Intel. |
+
+**One equality error can survive almost every example.** The new [ordering checker](verification/README.md#check-an-ordering-requirement) checks the supported source against one of six requirements across all pairs of unsigned inputs. A regression hides one wrong result at `3000000001,3000000001`. The [tests](verification/test_order.py) find it. Native execution covers selected boundary points. The [guide experiment](docs/phase-4d.md#trying-a-six-row-guide) found that extra examples helped some agents and cost others correct answers. Extra guidance is opt-in.
+
+## Hardware and memory
+
+| Check | Apple M4 Pro | Intel Core i9-14900 |
+|---|---|---|
+| Rust compiler, command line and native tests | [72 passed](verification/results/v0.2.3/compiler.json) in debug and release | [68 applicable tests passed](verification/results/v0.2.3/windows-tests.json), four Unix-only exclusions |
+| [Shared hardware suite](verification/results/v0.2.3/chips.json) | 102/102 | 102/102 plus a [second run](verification/results/v0.2.3/windows-repeat.json) of the same 38-file payload |
+| [Independent local builds](verification/results/v0.2.3/kits.json) | Eight entries at two optimization levels | Same 16 results, source IDs and steps |
+| Module and storage observations | [1,586 module cases](verification/results/v0.2.3/values.json) in each of three modes and [183 storage cases](verification/results/v0.2.3/storage.json) | [1,769 cases](verification/results/v0.2.3/windows-values.json) in each of two modes, including 181 traps and 490 cutoffs per mode |
+| Decoder at each optimization level | 11,276 exact budgets, 11,276 one-short budgets, 60,000 repeats | Same results and work limits |
+
+The checks overlap. The [Mac K oracle](verification/results/v0.2.3/host.json) adds separate arithmetic expectations. The [stress test](verification/results/v0.2.3/stress.json) exercises the 32-module boundary and normalization and interpolation tolerances. Rechecking a stored report never counts as another execution.
+
+[Allocation accounting](verification/results/v0.2.3/allocations.json) found zero outstanding instrumented buffers on nine ordinary or error paths and 16 injected allocation failures. All injected failures returned `H001` with exit 5. Four restricted Mac process checks observed zero leaks. Each Intel decoder's peak grew by 4 KiB during the repeated workload. Neither a peak measurement nor a bounded leak observation proves general leak freedom. Resource management and threads remain [later work](ROADMAP.md#what-comes-next).
+
+| Median peak memory on the Mac | 0.2.0 | 0.2.3 |
+|---|---:|---:|
+| 512 sequential owners | 112.45 MiB | 4.39 MiB |
+| 16 competing edits | 89.14 MiB | 15.91 MiB |
+| One session rotating imports | 84.28 MiB | 22.38 MiB |
+
+[Eleven alternating trials](verification/results/v0.2.3/hardening.json) per version include earlier lifetime improvements. The memory comparison starts at 0.2.0. The following iteration comparison starts at 0.2.2.
+
+## Editing speed
+
+| Paired Mac edit loop | 0.2.2 p50 | 0.2.3 p50 | 0.2.2 p95 | 0.2.3 p95 |
+|---|---:|---:|---:|---:|
+| Launcher, valid check | 10.014 ms | 10.025 ms | 11.227 ms | 11.269 ms |
+| Launcher, invalid check | 10.032 ms | 10.036 ms | 11.316 ms | 11.370 ms |
+| Launcher, valid run | 10.026 ms | 10.028 ms | 10.333 ms | 10.370 ms |
+| Direct compiler, valid check | 2.581 ms | 2.580 ms | 2.823 ms | 2.798 ms |
+| Open session, one leaf | 0.338 ms | 0.338 ms | 0.360 ms | 0.360 ms |
+
+The [paired trial](verification/results/v0.2.3/paired-022.json) used 1,000 timed invocations per condition per version on a single 256-function fixture. The session timer starts after writing the edit. It excludes process startup. Both percentiles use nearest rank. The p95 resampling intervals overlap in all five conditions. This experiment does not establish a general speed difference.
+
+## Clean builds and browser checks
+
+A fresh source build on each computer used Rust 1.92.0, offline Cargo and a separate temporary directory. [The Mac replay](verification/replay.py) checks the exact source manifest and member list, rebuilds both test profiles and requires the same compiler bytes as the measurement. On Windows, building from source with `x86_64-pc-windows-gnu` exercises a different path from running the prebuilt Windows kit. It includes the scene through the interpreter and a newly built executable, the two lesson suites and the ordered length corpus.
+
+The [150 companion checks](verification/README.md#review-an-edit-from-its-callers) include an alias changed between inspection and the final decision. The two copies have identical bytes. Changing only the resolved directory must invalidate the decision. The Windows test uses a junction and the Mac test uses a symbolic link. The separate hard-link test runs on both systems.
+
+The [browser parity tests](web/runner.test.mjs) compare the actual generated examples with the desktop compiler. The [browser exercise](web/README.md#check-loading-and-recovery) caught enabled buttons after a failed Firefox reload and a version warning that could disappear on the next edit. Both corrections passed on Chrome, Firefox and WebKit on the Mac. The build rejected a real 0.2.2 browser compiler. We checked the new lessons offline and rechecked the existing examples, worker cancellation, Unicode selection and trace ownership. Layout checks covered 16 pages at 11 combinations of size, color scheme and text scaling in each engine. This tests browser rendering on the Mac, including narrow viewports.
+
+## Repeat the current checks
+
+```sh
+./pepola --version
+./pepola test verification/strict.pep --json
+python3 -B verification/order.py verification/strict.pep --relation greater --native
+./pepola test verification/length.pep --json
+./pepola run verification/length.pep 0.0
+./pepola run verification/length.pep 1.0e-45
+./pepola run examples/scene 4 0.5 --json
+python3 -B verification/norms.py
+python3 -B verification/decisions.py
+python3 -B -m unittest discover -s verification -p 'test_*.py'
+```
+
+The [verification guide](verification/README.md) gives the remaining compiler, archive and hardware commands. The [decision study](docs/phase-4d.md#one-required-result) records the difference between a verified requirement and a plausible reply. The [current roadmap](ROADMAP.md) keeps the programming language independent of any model.
+
+## Earlier audit
+
+**Historical record.** The remainder of this page describes 0.2.2, including the 43 decisions about 0.2.1. Counts, paths, timings and compiler behavior in this section belong to that version. Use the current results above for 0.2.3.
 
 **30 December 2026 · Local build · Apple M4 Pro and Intel Core i9-14900**
 

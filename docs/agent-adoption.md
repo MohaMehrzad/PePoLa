@@ -9,11 +9,13 @@
 
 [Agent results](#4-do-agents-perform-better) · [Alternatives](#6-what-alternatives-already-offer) · [Six priorities](#7-six-engineering-priorities-to-test) · [Adoption benchmark](#8-the-experiment-that-should-decide-adoption) · [Reproduction](#reproduce-the-score-experiment)
 
+**Update for 0.2.3.** The [new study](phase-4d.md#one-required-result) asks for one required answer and explicitly tests when a rule is missing. The [verification tools](../verification/README.md#supply-one-required-result) can derive cases from independent rules, enumerate bounded local callers and check the expected trap and work. The [current report](../HARDENING.md) covers the compiler. The historical examples and measurements below retain their original scope.
+
 **Why Phase 4D came first.** This assessment recommended an unfamiliar two-file repair before general resources. The [decision record](phase-4d.md) gives the subsequent results. The [caller review tool](../verification/README.md#review-an-edit-from-its-callers) lets an agent test a change at its application root. Default production use remains an open question.
 
 The adoption question is economic and technical. **Does an agent deliver more correct changes, with fewer regressions and less total effort, when it uses PePoLa instead of the best supported alternative for that job?** A clean build, a short expression and a fast check each answer a smaller question.
 
-The [roadmap](../ROADMAP.md) defines the sequence. The [manual](../LANGUAGE.md) defines 0.2.2. The score comparison and saved-reply scoring ran on 0.2.1 and were reproduced on 0.2.2. The buffer and caller checks below use 0.2.2. This assessment used archived responses. The fresh [Phase 4D comparison](phase-4d.md#first-blind-comparison) has its own assignments and evidence.
+The [roadmap](../ROADMAP.md) defines the sequence. The [manual](../LANGUAGE.md) now describes 0.2.3. This assessment retains the results for 0.2.2. The score comparison and saved-reply scoring ran on 0.2.1 and were reproduced on 0.2.2. The buffer and caller checks below use 0.2.2. This assessment used archived responses. The fresh [Phase 4D comparison](phase-4d.md#first-blind-comparison) has its own assignments and evidence.
 
 ## 1. Where the evidence stands
 

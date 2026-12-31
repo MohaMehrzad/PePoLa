@@ -133,7 +133,7 @@ def initial_records(describe):
     if digest(observations) != "acd46e22319c86e2e3b4e4920e2dc18b2c9b6fa1f41cac9c0165b6af86494515":
         raise ValueError("Unexpected change to the historical response archive")
     return [
-        dict(type="index", name="PePoLa", edition="01", roadmap_revision=3,
+        dict(type="index", name="PePoLa", edition="01", roadmap_revision=4,
              status="Research and public answers. For current behavior use LANGUAGE.md. "
                     "See ROADMAP.md, docs/phase-4d.md and docs/agent-adoption.md for decisions.",
              encoding="UTF-8, LF", root="Folder containing this index", html_file="PePoLa.html",
@@ -227,7 +227,7 @@ def build(render, version, vocab_dir):
 <meta name="color-scheme" content="light dark">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
-<title>PePoLa · Research edition 01, revision 3</title>
+<title>PePoLa · Research edition 01, revision 4</title>
 <link rel="icon" type="image/svg+xml" href="{artwork("Web/favicon.svg")}">
 <style>
 {css}</style></head>

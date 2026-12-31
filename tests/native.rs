@@ -102,6 +102,36 @@ impl Drop for Scratch {
 }
 
 #[test]
+fn vector_length_rounds_once_across_ties_and_overflow() {
+    let work = Scratch::new();
+    work.source("module demo\nuse geometry\nfn main(v:vec3)->f32!{}=length(v)");
+    for level in ["0", "2"] {
+        let bin = work.build(level, &format!("length{level}"));
+        for (vector, status, expected) in [
+            ("vec3(3.4028235e38,1.0e35,0.0)", 3, "trap.nonfinite"),
+            ("vec3(-8.0e34,0.0,3.4028235e38)", 0, "3.40282347e38"),
+            ("vec3(2.72225918e38,2.04169367e38,0.0)", 0, "3.40282347e38"),
+            ("vec3(12000003.0,16000004.0,0.0)", 0, "2.0000004e7"),
+            ("vec3(1.0e-45,-16000004.0,12000003.0)", 0, "2.0000006e7"),
+            ("vec3(12000009.0,0.0,16000012.0)", 0, "2.0000016e7"),
+            ("vec3(1.0e-45,-1.0e-45,1.0e-45)", 0, "2.80259693e-45"),
+            ("vec3(-0.0,0.0,0.0)", 0, "0.0"),
+        ] {
+            let result = work.compare(&bin, &["--", vector], status);
+            assert!(
+                result.contains(&format!("\"{expected}\"")),
+                "{vector} {result}"
+            );
+            assert!(result.contains("\"steps\":9"), "{result}");
+            assert!(
+                work.compare(&bin, &["--fuel", "8", "--", vector], 4)
+                    .contains("L001")
+            );
+        }
+    }
+}
+
+#[test]
 fn compiled_values_errors_and_work_agree_at_both_optimization_levels() {
     let work = Scratch::new();
     work.source("fn main(n:u32,d:u32)->result(option(u32),u8)!{}=if(eq(n,0),ok(none),if(eq(d,0),err(u8(1)),ok(some(calc(n,d)))))\nfn calc(n:u32,d:u32)->u32!{}=div(mul(n,2),d)");

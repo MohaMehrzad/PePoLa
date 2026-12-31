@@ -2,7 +2,7 @@
 
 [Kernel](kernel.md) · [Resource model](resources.md) · [Workloads](workloads.md)
 
-**The two targets.** PePoLa 0.2.2 runs natively on Apple silicon macOS and Intel x86-64 Windows. See [implementation and ABI](../IMPLEMENTATION.md#native-execution-on-the-two-computers) and [hardware checks](../verification/README.md#native-computers). A source check alone cannot show that a program builds or behaves correctly. [Phase 4D](phase-4d.md) asks whether an agent can change a dependency and keep the native program’s behavior intact.
+**The two targets.** PePoLa 0.2.3 runs natively on Apple silicon macOS and Intel x86-64 Windows. See [implementation and ABI](../IMPLEMENTATION.md#native-execution-on-the-two-computers) and [hardware checks](../verification/README.md#native-computers). A source check alone cannot show that a program builds or behaves correctly. [Phase 4D](phase-4d.md) asks whether an agent can change a dependency and keep the native program’s behavior intact.
 
 **Author independence.** Source text is sufficient input to the front end given the declared dependencies and target settings. Resolve an optional structured edit into source and check it by the same rules. The same compiler version, inputs, configuration and target must give the same verdict and program meaning across authors. No inference, learned weights or account is required to build or debug a self-contained program.
 
@@ -33,7 +33,7 @@ The [running toolchain](../IMPLEMENTATION.md#execution-paths) has a reference ev
 | Flow to evaluator | Target widths, layout, budget counters, deterministic test effects | Compare result, first trap, effect order and final ownership state with independent cases. |
 | Flow to native | Target triple, data layout, calling convention, features, stack, debug locations | Inspect object symbols, disassembly and maps. Cross-check unoptimized and optimized paths against the oracle. |
 
-Version 0.2.2 emits C11 and uses Apple Clang or Zig’s C compiler. The emitter must preserve operand order and avoid undefined arithmetic. Direct [LLVM](https://releases.llvm.org/18.1.8/docs/LangRef.html) or [Cranelift](https://cranelift.dev/) integration remains an alternative only if measurements justify another equivalence obligation.
+Version 0.2.3 emits C11 and uses Apple Clang or Zig’s C compiler. The emitter must preserve operand order and avoid undefined arithmetic. Direct [LLVM](https://releases.llvm.org/18.1.8/docs/LangRef.html) or [Cranelift](https://cranelift.dev/) integration remains an alternative only if measurements justify another equivalence obligation.
 
 ### Example lowering that must survive optimization
 
@@ -59,7 +59,7 @@ The first interactive experience can be a typed scratch declaration plus an exam
 
 ## Profiles and capabilities
 
-These profiles are research proposals. The working compiler supports a bounded hosted subset with empty external effects. No general capability grants or frame scheduler ship in 0.2.2. The original Bare proposal is retained here to interpret the control experiments. It has no active hardware milestone.
+These profiles are research proposals. The working compiler supports a bounded hosted subset with empty external effects. No general capability grants or frame scheduler ship in 0.2.3. The original Bare proposal is retained here to interpret the control experiments. It has no active hardware milestone.
 
 | Profile | Available when explicitly granted | Absent by default | First evidence |
 |---|---|---|---|

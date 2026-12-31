@@ -4,7 +4,7 @@
 
 **Local measurement, 30 December 2026.** Six expression fragments, six renderings and three tokenizers. The smallest representation in this sample was compact infix. Named calls provide a uniform tree representation. The [behavior study](experiments.md) keeps compact infix in active comparison. This section measures costs alone.
 
-**Phase 4D interpretation.** The [working manual](../LANGUAGE.md#read-a-comparison-at-the-boundary) uses named calls. In the [7B comparison](agent-adoption.md#comparison-logic-exposed-a-weakness), prompts accounted for 384 of 437 extra K tokens. The [later spelling trial](phase-4d.md#comparison-meaning) varies the operation set, rendering and guide independently in prompts. Charge all input, output, retrieval, tool feedback and retries per independently correct result. The six fragments below measure only spelling.
+**Phase 4D interpretation.** The [working manual](../LANGUAGE.md#read-a-comparison-at-the-boundary) uses named calls. In the [7B comparison](agent-adoption.md#comparison-logic-exposed-a-weakness), prompts accounted for 384 of 437 extra K tokens. The [later spelling trial](phase-4d.md#comparison-meaning) varies the operation set, rendering and guide independently in prompts. In a [repeat exercise](phase-4d.md#trying-a-six-row-guide), six examples changed which comparisons the 7B respondent wrote correctly while its total stayed at nine of 24. Charge all input, output, retrieval, tool feedback and retries per independently correct result. The six fragments below measure only spelling.
 
 | Rendering | UTF-8 bytes | Qwen | cl100k | o200k |
 |---|---:|---:|---:|---:|

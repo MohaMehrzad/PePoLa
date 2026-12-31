@@ -39,7 +39,7 @@ fn main() -> ExitCode {
         match arguments().and_then(|args| cli::session::serve(&args)) {
             Ok(()) => return ExitCode::SUCCESS,
             Err(e) => {
-                let reason = report::stamp(e.render("", &[], true), None);
+                let reason = cli::session::terminal_failure(&e);
                 let mut out = io::stdout().lock();
                 if writeln!(out, "{reason}").and_then(|_| out.flush()).is_err() {
                     return ExitCode::from(5);

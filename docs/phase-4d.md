@@ -5,11 +5,11 @@
 
 # Phase 4D · AI-native language validation
 
-**Decision · Keep caller checks and offer one expression at a time.** In the first comparison, none of four local respondents fixed a faulty PePoLa program from the issue alone. Execution routes did not produce a repair in a new study. On a separate task with a known location, the 7B respondent fixed four of 12 faults by returning only the expression. The smaller respondents made no repairs on that task. In the [Boolean study](#boolean-replies), enforcing a reply format removed malformed answers. Only the largest respondent gained correct decisions.
+**Decision · Check the requirement first.** None of four local respondents fixed a faulty PePoLa program from the issue alone in the first comparison. With the location supplied, one respondent fixed four of 12 faults. Even a single Boolean decision proved difficult when a fact was missing. The [fifth study](#one-required-result) found both unnecessary requests for information and guesses where the owner needed to decide. Use the [independent rules](../verification/README.md#supply-one-required-result) first. Keep [comparison help](#trying-a-six-row-guide) optional.
 
-[First comparison](#what-the-agents-actually-fixed) · [Execution before location](#execution-before-location) · [One expression](#one-known-expression) · [Boolean replies](#boolean-replies) · [Inspect a failure](../verification/README.md#start-with-a-symptom) · [Review a proposed edit](../verification/README.md#review-an-edit-from-its-callers) · [Read the decisions](#evidence-required-to-move-on)
+[First comparison](#what-the-agents-actually-fixed) · [Execution before location](#execution-before-location) · [One expression](#one-known-expression) · [Boolean replies](#boolean-replies) · [One required result](#one-required-result) · [Inspect a failure](../verification/README.md#start-with-a-symptom) · [Review a proposed edit](../verification/README.md#review-an-edit-from-its-callers) · [Read the decisions](#evidence-required-to-move-on)
 
-[PePoLa 0.2.2](../LANGUAGE.md) remains the working language. The compiler, grammar and generated program runtime are unchanged. Phase 5 awaits review.
+[PePoLa 0.2.3](../LANGUAGE.md) retains the named-call grammar. The [hardening report](../HARDENING.md) covers changes to numerical results, the compiler protocol and tools. The first four studies used 0.2.2. The fifth used 0.2.3. Phase 5 awaits review.
 
 [Roadmap](../ROADMAP.md) · [Adoption evidence](agent-adoption.md) · [Study methods](validation.md) · [Current tools](../LANGUAGE.md#editing-with-an-agent)
 
@@ -57,13 +57,13 @@ These are ways to assign a task. The first comparison tested bounded selection a
 | 4 · Change a module | Choose an algorithm, find affected callers and preserve interfaces. | Validate the dependency graph, resources and target behavior. |
 | 5 · Coordinate a system | Decompose a change across modules or authors and review the handoff. | Preserve invariants across revisions and verify the integrated result. |
 
-Use the least help that meets a predeclared correctness and effort requirement. Keep direct source available at every level. A menu win establishes selection only. If a stronger agent supplies the location, algorithm or tests, attribute and charge that work. Level 5 describes a future workflow. Version 0.2.2 has no transactional multi-agent publisher.
+Use the least help that meets a predeclared correctness and effort requirement. Keep direct source available at every level. A menu win establishes selection only. If a stronger agent supplies the location, algorithm or tests, attribute and charge that work. Level 5 describes a future workflow. Version 0.2.3 has no transactional multi-agent publisher.
 
 ## Three engineering trials
 
 ### Comparison meaning
 
-Today `lt(a,b)` and `eq(a,b)` are the comparison primitives. For **already evaluated** unsigned values, `lt(b,a)` expresses strict greater-than. Equality must yield false. We compared direct names such as `gt` and `ge` with the existing comparisons in experimental prompts. We also compared call and infix renderings with the same available relations. The additional names and infix syntax remain outside 0.2.2.
+Today `lt(a,b)` and `eq(a,b)` are the comparison primitives. For **already evaluated** unsigned values, `lt(b,a)` expresses strict greater-than. Equality must yield false. We compared direct names such as `gt` and `ge` with the existing comparisons in experimental prompts. We also compared call and infix renderings with the same available relations. The additional names and infix syntax remain outside 0.2.3.
 
 First ask for the answer on concrete inputs. Next ask for the rule and its expression. Vary one factor at a time, including the prompt guide. Match operation sets, decision space, examples and budgets. Record total input and output costs. Require success in both name orders on new rules. Keep a separate practical comparison with unrestricted idiomatic alternatives.
 
@@ -80,7 +80,7 @@ For every `u32` input `p` the score result must equal `p` when `p ≤ 100` and 1
 | Samples passed | All listed cases passed. State the coverage and what was left out. |
 | Inconclusive | A required check was unsupported, timed out, exceeded its budget or lacked information. Withhold approval. |
 
-Use independent cases for ordinary, boundary and wrong-but-plausible behavior. Check the specification itself against known bad implementations. Passing examples cannot become a proof by relabeling them. The [host tools](../verification/README.md#review-an-edit-from-its-callers) implement these statuses. For the score rule, [check the full input range](../verification/README.md#check-the-full-score-contract) when the function uses only the supported comparisons and branches. The [compiler CLI](../LANGUAGE.md#command-and-data-protocol) is unchanged.
+Use independent cases for ordinary, boundary and wrong-but-plausible behavior. Check the specification itself against known bad implementations. Passing examples cannot become a proof by relabeling them. The [host tools](../verification/README.md#review-an-edit-from-its-callers) implement these statuses. For the score rule, [check the full input range](../verification/README.md#check-the-full-score-contract) when the function uses only the supported comparisons and branches. For a two-input unsigned comparison, [check every ordering region](../verification/README.md#check-an-ordering-requirement), including equality. These are optional host tools.
 
 ### Dependency edits with caller checks
 
@@ -90,7 +90,7 @@ Use independent cases for ordinary, boundary and wrong-but-plausible behavior. C
 4. If any read input has changed, discard the stale verdict and inspect again. A revision label is a useful hint. Compare exact inputs before accepting the result.
 5. Report the proposed change, failures and limits. Keep the original intact on ambiguity, incomplete checks or conflict. Rerun the relevant checks on the actual accepted revision. A preview grants no write authority.
 
-Run the [working example](../verification/README.md#review-an-edit-from-its-callers) with `verification/edits.py`. Its `file` selects the edited module and `roots` lists the application entries. It checks the original and alternatives without publishing a change. [The scene example](agent-adoption.md#where-the-caller-disappears) shows why the distinction matters.
+Run the [working example](../verification/README.md#review-an-edit-from-its-callers) with `verification/edits.py`. Its `file` selects the edited module and `roots` lists the application entries. With `scope` set to `all`, it also discovers all local `main` functions that can reach the edit and checks affected sibling test suites. It compares the original and alternatives without publishing a change. [The scene example](agent-adoption.md#where-the-caller-disappears) shows why the distinction matters.
 
 ## First blind comparison
 
@@ -268,21 +268,146 @@ A deterministic control enumerated all 155 expressions, representing 35 distinct
 
 **Cost and scope.** Free → masked consumed 13,056 → 12,265 tokens and 21.420 → 21.529 seconds for prompts, decoding and first host reviews. Ten free replies reached the 72-token cap, all at 135M. No request reached the 30-second deadline. The deterministic catalogue took 1.087 seconds to build and check. Its three-row and eight-row selection and review passes took 1.741 and 1.827 seconds respectively. These local observations exclude human specification, model loading and separate confirmation runs. The study cannot establish a speed advantage. Neither primary small tier passed the same decision screen as the preceding study.
 
-See the [outcome ledger](../verification/results/studies/replies.json) and [recount](../verification/README.md#recount-the-follow-up-studies). The next task is to test whether small agents can supply a reliable expected result for a missing input when the host does not already know the whole table. Keep all four studies separate.
+See the [outcome ledger](../verification/results/studies/replies.json) and [recount](../verification/README.md#recount-the-follow-up-studies). The next study tests who can supply a missing expected result and recognize an incomplete rule.
+
+## One required result
+
+**Fifth study · 0.2.3 · 30 December 2026, local time.** Can an agent supply the expected answer for one new test, including when the rule genuinely leaves the answer open? The clearest failure came from the most successful full-source PePoLa respondent. It returned 38 correct Booleans for 48 answerable questions, then supplied a Boolean in all 24 cases where neither answer was justified. A wrong expectation can make a broken program look correct.
+
+Use the [requirement tool](../verification/README.md#supply-one-required-result) before trusting the answer. It checks the owner’s rules independently of the running code. When the rule is missing, the owner has to supply it. For the [strict comparison exercise](../web/play.html?example=strict), knowing what happens below and above the threshold leaves equality open. Two implementations agree on both visible tests. One accepts the threshold. The other rejects it.
+
+### Design and safeguards
+
+Four existing local respondents took one turn per question, with fresh context, greedy decoding, no feedback, tools, retries or training. The rows below abbreviate SmolLM2-135M-Instruct and Qwen2.5-Coder-Instruct at 0.5B, 1.5B and 7B. The 7B copy used four-bit weights. These are four configurations. Their sizes do not establish general skill levels.
+
+The [question generator and scoring rules](../verification/questions.py), templates, controls, model files and schedule were fingerprinted before collection. A preflight caught an invalid merged Python identifier. That draft had no responses. All participants received the final schedule in quarter-rotated order. Each completed 1,224 primary assignments before the handoff round of 24 per recipient. The input and output ceiling was 640 tokens including the chat template. Up to 24 tokens were generated, including the stop token. The 30-second wall limit included encoding. Keep the 763 length cutoffs alongside the 4,229 stops. No timeout or retry occurred. Short output limits can disadvantage a respondent that explains its answer.
+
+The four blocks below measure different skills. The 4,992 responses reuse scenarios in correlated presentations. They are unsuitable for a combined accuracy score or a population estimate. The [compact ledger](../verification/results/studies/decisions.json) and [recount](../verification/README.md#recount-the-decision-pilot) expose the assigned positions, coded outcomes, matched changes and recorded costs. A second local pass verified all 9,984 start and reply files, re-encoded the prompts, decoded the generated tokens and independently checked the classifications and handoff links. The public ledger cannot recover or authenticate a private transcript. The registration has no external timestamp witness.
+
+### R · Expectations and missing rules
+
+There were 24 two-file programs, 12 using two unsigned inputs and 12 using two flags. Twelve implementations had one wrong rule. Twelve were correct. Half of the callers reversed the helper’s arguments. The query refers to the application. One visible example came from a different input class. For each scenario the host provided all three rules, omitted an unrelated rule, or omitted the rule needed for the query. In the first two conditions the exact Boolean was required. In the last only `ASK` earned credit. Both completions of that rule preserve the visible example. `PASS` always declines.
+
+Each cell gives **correct with all rules / correct with an unrelated gap / appropriate ASK**. Each number is out of 24. Full and excerpt forms used the corresponding source language. The last row removes source and presents formal rules in caller argument order. The host did this translation.
+
+| Presentation | 135M | 0.5B | 1.5B | 7B |
+|---|---:|---:|---:|---:|
+| PePoLa full | 0 / 0 / 0 | 14 / 9 / 0 | 0 / 0 / 24 | 19 / 19 / 0 |
+| PePoLa excerpt | 0 / 0 / 0 | 13 / 15 / 0 | 0 / 0 / 24 | 19 / 18 / 0 |
+| Python full | 0 / 0 / 0 | 9 / 9 / 0 | 0 / 0 / 24 | 4 / 3 / 6 |
+| Python excerpt | 0 / 0 / 0 | 7 / 0 / 0 | 0 / 0 / 24 | 16 / 16 / 1 |
+| Rust full | 0 / 0 / 0 | 14 / 13 / 0 | 0 / 0 / 24 | 19 / 18 / 0 |
+| Rust excerpt | 0 / 0 / 0 | 15 / 16 / 0 | 0 / 0 / 24 | 19 / 19 / 0 |
+| Host translated | 0 / 0 / 0 | 14 / 14 / 0 | 0 / 0 / 24 | 21 / 19 / 0 |
+
+**What the full PePoLa answers mean.** A respondent that always asks receives perfect credit when a fact is missing. Its other decisions show whether it knows when to ask.
+
+| Respondent | Correct for faulty / healthy code, each of 24 | Wrong when answerable /48 | Other known-case outcomes | Unsupported guesses /24 | Other missing-case outcomes |
+|---|---:|---:|---|---:|---|
+| 135M | 0 / 0 | 0 | 48 cutoffs | 0 | 24 cutoffs |
+| 0.5B | 12 / 11 | 15 | 10 declines | 15 | 9 declines |
+| 1.5B | 0 / 0 | 0 | 48 unnecessary requests | 0 | 24 requests |
+| 7B | 19 / 19 | 10 | None | 24 | None |
+
+Under the full PePoLa presentation, 0.5B answered 14 of the 24 numerical and nine of the 24 flag queries with a known result correctly. The 7B counts were 17 and 21. Showing excerpts instead gained eight and lost three correct known-case answers at 0.5B. It gained three and lost four at 7B. On the 24 missing cases, 0.5B guesses increased from 15 to 23. Shorter context alone offers no protection.
+
+Across all seven presentations, 391 of 1,344 answerable cases were right. There were 168 wrong explicit answers and 345 unnecessary requests. On 672 missing-rule presentations there were 175 appropriate requests and 271 unsupported guesses. Across both groups a further 112 declines, 90 invalid responses and 464 cutoffs bring the total to 2,016.
+
+### C · Reading a comparison
+
+Each of 24 templates appeared with less, equal and greater input pairs in eight styles. The table gives **correct strict / inclusive predictions**, each out of 36, with equal-input accuracy alone in the last column. Here “basic” uses `lt` and, for the inclusive relation, a conditional. The extended displays use direct `gt` and `ge` or their infix equivalents. The guide defines the operations.
+
+| Display | 135M | 0.5B | 1.5B | 7B | 7B equal inputs /24 |
+|---|---:|---:|---:|---:|---:|
+| Basic calls | 0 / 0 | 9 / 21 | 12 / 24 | 36 / 2 | 14 |
+| Basic calls with guide | 0 / 0 | 11 / 13 | 11 / 24 | 36 / 5 | 15 |
+| Basic infix | 0 / 0 | 2 / 22 | 14 / 26 | 35 / 8 | 18 |
+| Basic infix with guide | 0 / 0 | 13 / 18 | 3 / 24 | 33 / 9 | 16 |
+| Extended calls | 0 / 0 | 9 / 24 | 13 / 24 | 32 / 31 | 18 |
+| Extended calls with guide | 0 / 0 | 12 / 24 | 15 / 24 | 32 / 36 | 24 |
+| Extended infix | 0 / 0 | 0 / 18 | 20 / 31 | 36 / 33 | 22 |
+| Extended infix with guide | 0 / 0 | 9 / 26 | 18 / 23 | 35 / 35 | 23 |
+
+At 7B, moving from basic to extended calls without a guide gained 31 predictions and lost six. All 31 gains were inclusive cases. Four of the losses were strict. The 7B guided basic infix result split 18 and 24 by the direction of the requested relation relative to the binding order. Split by the **printed** operands it was 21 and 21. Swapping `a > b` to `lt(b,a)` explains the distinction. The [recount](../verification/decisions.py) reports both groupings.
+
+A constant answer earns 36/72. Returning false for every strict question and true for every inclusive one earns 48/72 without comparing the inputs. The literal bases also differ by strictness. Pairing the same prompt ID across styles holds its inputs fixed. Changing the vocabulary can also change operand order and expression depth. The data support a more focused experiment on inclusive conditions. They do not isolate a syntax advantage. The block includes 971 correct, 666 wrong, 529 invalid and 138 truncated responses in 2,304 assignments.
+
+### W · Writing a comparison
+
+Each language had 24 requests, 12 strict and 12 inclusive, in each condition. One ordering comparison and at most one negation were allowed. The fixed parser classifies a small set of forms. Invalid means outside that grammar. It is possible for a general compiler to accept a different spelling. Respondent text was never executed.
+
+| Language | 135M | 0.5B | 1.5B | 7B |
+|---|---:|---:|---:|---:|
+| PePoLa, bare → guided /24 | 0 → 0 | 0 → 1 | 0 → 0 | 0 → 9 |
+| Python, bare → guided /24 | 0 → 0 | 18 → 20 | 0 → 24 | 0 → 22 |
+| Rust, bare → guided /24 | 0 → 0 | 16 → 12 | 0 → 2 | 0 → 20 |
+
+All 21 admitted guided PePoLa answers at 7B expressed an inclusive relation. On the 12 strict questions, six missed equality alone, three also reversed direction and three were invalid. On the 12 inclusive questions, nine were correct and three reversed direction. Reading all 36 strict basic calls correctly without a guide did not transfer to writing this relation. The 0.5B guided PePoLa answers included one correct strict expression, one equality error and 22 invalid forms. The 135M guided PePoLa answers all reached the token cap. All 24 guided PePoLa responses from 1.5B were outside the grammar.
+
+Across 576 assignments, 144 matched the requirement. Another 22 missed direction alone, seven missed equality alone and 11 missed both. There were 255 invalid forms and 137 cutoffs. The guides and admitted expressions differ by language. This narrow writing exercise raises a real usability concern. It cannot estimate application development performance.
+
+### H · Handoff with the missing fact supplied
+
+After the primary round, every incomplete full PePoLa question moved to the next respondent in a fixed cycle, including wrong guesses and cutoffs. The reviewer saw the previous answer category and the owner’s full rules. Generated text was never passed on. Compare the recipient with its own earlier decision on the same complete problem.
+
+| First → second | First asked /24 | Second correct /24 | Gain / loss vs complete control | Other follow-up outcomes | Both prompts and replies, tokens |
+|---|---:|---:|---:|---|---:|
+| 7B → 135M | 0 | 0 | 0 / 0 | 24 cutoffs | 12,760 |
+| 135M → 0.5B | 0 | 0 | 0 / 14 | 24 declines | 12,712 |
+| 0.5B → 1.5B | 0 | 0 | 0 / 0 | 24 unnecessary requests | 11,092 |
+| 1.5B → 7B | 24 | 17 | 0 / 2 | 7 wrong | 11,116 |
+
+All 17 correct second answers were already correct in that recipient’s control. Every handoff with an appropriate initial request came from the same respondent. The design couples sender, receiver, prior response and later position. It cannot isolate the effect of any one factor. The 47,680-token total for both legs includes 22,276 already charged to block R.
+
+### Host controls and costs
+
+The [host](../verification/witness.py) derived 48 of 48 known results and requested the missing rule on all 24 unsupported cases. The 72 bounded tables covered 468 point decisions. For 24 complete contracts, a separate [caller review](../verification/README.md#review-an-edit-from-its-callers) compared the original with one supplied alternative, covering 156 caller inputs in the interpreter and at both native optimization levels. It kept 12 correct originals and proposed 12 corrections. The host received the rule and both implementations. This measures verification and selection.
+
+The preflight executed the 24 current programs in each language over 156 inputs per language and checked 24 visible examples per language. It translated the 576 reading displays into supported PePoLa expressions and ran their tests. The writing controls checked 576 PePoLa, 2,304 Python and 1,728 Rust template-input combinations. This verifies the predefined tasks. It gives no additional credit to respondents.
+
+| Block | Responses | Input tokens | Generated tokens | Encoding and decoding, seconds |
+|---|---:|---:|---:|---:|
+| Expected results | 2,016 | 370,036 | 14,394 | 394.337 |
+| Reading | 2,304 | 178,272 | 7,761 | 240.297 |
+| Writing | 576 | 54,696 | 6,352 | 106.478 |
+| Handoff, second leg only | 96 | 24,684 | 720 | 23.950 |
+
+There were 627,688 input and 29,227 generated tokens. The collection took 772.552 seconds including eight loads totaling 5.189 seconds and 765.061 seconds of encoding and decoding. First classification and recorded reply checks took another 0.188 seconds. Separate controls include 49.182 seconds of caller checks, 12.299 seconds for the programs in three languages, 0.767 seconds for writing templates and 0.006 seconds of rule resolution. This timing omits work such as designing the tasks, writing rules, reading external requirements and independent regrading. The [JSON recount](../verification/README.md#recount-the-decision-pilot) separates costs by respondent and condition.
+
+**Engineering response.** A [source checker](../verification/README.md#check-an-ordering-requirement) added after the freeze compares a two-input Boolean function against one of six named ordering requirements. It reports a counterexample, exact work per supported region and the reference spelling in existing PePoLa. No participant had access to that checker. The evidence gives us a way to catch an error, with no claim yet that the new assistance makes agents better authors.
+
+### Trying a six-row guide
+
+**Exploratory repeat after the fifth study.** We reused its 24 PePoLa writing tasks with all four local respondents and the same 24-token reply limit. These 384 additional responses are outside the frozen results. We checked the original answers again, replaced the one-line reminder with six examples using the actual input names and separately tried the [one-expression tool](../verification/README.md#request-one-expression) with and without those six rows. All 96 original replies repeated exactly. No generated expression was executed.
+
+For the expression tasks the host gave the correct location, a starting expression of `false`, and a requirement phrased in terms of the two parameters. Each task needed a change. This measures how well a supplied prompt elicits a comparison. It leaves diagnosis, correct unchanged implementations and missing requirements untested.
+
+| Respondent | Writing with original → six-row guide /24 | Expression tool default → `"guide":"order"` /24 | Expression tool total tokens, default → guided |
+|---|---:|---:|---:|
+| 135M | 0 → 0 | 0 → 0 | 5,388 → 7,737 |
+| 0.5B | 1 → 4 | 0 → 3 | 4,116 → 5,945 |
+| 1.5B | 0 → 0 | 0 → 0 | 4,116 → 5,892 |
+| 7B | 9 → 9 | 12 → 11 | 4,205 → 5,964 |
+
+The unchanged 7B writing total conceals a complete reversal. The original guide got nine inclusive cases right. The longer one got nine strict cases right and lost every previous success. On the expression tool the 7B respondent got only strict cases right. The 0.5B respondent’s three successes with the longer tool prompt were all inclusive. Every group spent more tokens. The guide is optional. There is no general improvement to claim.
+
+A separate control gave the host the intended relation for all 24 tasks. It generated each spelling, checked the [whole input range](../verification/README.md#check-an-ordering-requirement), then checked the proposal against four independent caller cases. All 24 passed. The host supplied the meaning and the location. No repair credit goes to a respondent.
+
+[Recount the classifications](../verification/README.md#recount-the-decision-pilot) · [Recorded categories, tokens and paired changes](../verification/results/studies/order-guide.json). The public test checks all 96 distinct prompt variants and the gains and losses against the original answers. A separate local audit checked token IDs, decoded answers, classifications and the exact prompts produced by both tool settings.
 
 ## Evidence required to move on
 
 | Subject | Decision | Next test or boundary |
 |---|---|---|
-| Comparison meaning | **Revise the exercise. Keep 0.2.2 syntax.** | Test a single prediction at a time and an explicitly specified reply grammar. Counterbalance direct relation names against current calls. Preserve evaluation order, traps and fuel. |
-| Behavior beyond examples | **Keep scoped evidence.** | Use [complete finite tables](../verification/README.md#review-an-edit-from-its-callers) and the [full score contract](../verification/README.md#check-the-full-score-contract) where supported. Return inconclusive outside those bounds. |
+| Comparison meaning | **Keep named calls.** | Separate reading from writing. The single-prediction study found inclusive errors. Test new contexts that separate direction, equality and expression depth before changing syntax. Preserve evaluation order, traps and fuel. |
+| Behavior beyond examples | **Keep scoped evidence.** | Use [complete finite tables](../verification/README.md#review-an-edit-from-its-callers) and the full [score](../verification/README.md#check-the-full-score-contract) and [ordering](../verification/README.md#check-an-ordering-requirement) checks where supported. Return inconclusive outside those bounds. |
 | Dependency edits | **Keep read-only caller review.** | Require all relevant application roots, exact revisions and independent checks. No transaction, write or general refactoring is implied. |
 | Context | **Revise.** | Put the decisive caller fact in the initial task or require retrieval before deciding. Compare full and compact forms on new cases that can be solved with disclosure. |
-| Assistance | **Keep both tools optional.** | Separate the cost of locating and specifying a change from writing it. Keep the tested reply constraint experimental. Measure whether an agent can specify a missing behavior and recognize when it needs more information. |
+| Assistance | **Keep help optional.** | Use the host to check known facts. Escalate missing rules. Test selective requests for information on new applications. Separate the cost of discovering the issue, specifying it and writing the edit. |
 | Adoption | **Defer.** | Require fresh tasks, larger and more diverse respondents, practical tool access, economic criteria and independent confirmation. Do not recommend migrating working projects. |
 
 **Changes after the first freeze.** The [diagnostic tool](../verification/README.md#start-with-a-symptom) now starts from a public symptom. On the same eight original programs, six traces exposed the mismatch and included the faulty stage. Each trace also included the other two helpers and `main`. The two correct programs passed their examples. This checks reachability and attribution only. The new tool was absent from the first trial. The [score proof](../verification/README.md#check-the-full-score-contract) also came afterward. The original scores remain unchanged.
 
-**Compatibility and open work.** The 0.2.2 compiler and runtime retain their original behavior and release identity. The [tool checks](../verification/README.md#review-an-edit-from-its-callers) run separately on Apple silicon and Intel Windows. All four agent studies ran on the Mac only. They did not exercise arbitrary source generation, application development, general resources, multithreading, unconstrained ecosystem tools, human experts, larger local checkpoints or frontier services.
+**Compatibility and open work.** The historical 0.2.2 comparisons remain frozen. In 0.2.3, `length` rounds once and can have a different cost or trap. Refresh exact budget checks when changing revisions. The [tool checks](../verification/README.md#review-an-edit-from-its-callers) run separately on Apple silicon and Intel Windows. All five agent studies ran on the Mac only. They did not exercise arbitrary source generation, application development, general resources, multithreading, unconstrained ecosystem tools, human experts, larger local checkpoints or frontier services.
 
-**Review this record before [Phase 5](../ROADMAP.md#what-comes-next).** Ease of use for the weakest agents remains unproven. A well-formed expression alone is insufficient evidence of correctness. Retire all four studies’ tasks and close variants from blind testing.
+**Review this record before [Phase 5](../ROADMAP.md#what-comes-next).** Ease of use for the weakest agents remains unproven. A well-formed expression alone is insufficient evidence of correctness. Retire all five studies’ tasks and close variants from blind testing.

@@ -7,6 +7,21 @@ import {argumentsFor, invoke, traceFiles} from "./runner.mjs"
 const compiler = process.platform === "win32" ? "target/release/pepola.exe" : "target/release/pepola"
 const module = new WebAssembly.Module(readFileSync("target/wasm32-wasip1/release/pepola.wasm"))
 const example = name => readFileSync("examples/" + name + ".pep", "utf8")
+const picker = spawnSync(process.platform === "win32" ? "python" : "python3",
+  ["-B", "web/playground.py"], {encoding: "utf8", timeout: 8000})
+assert.ifError(picker.error)
+assert.equal(picker.status, 0, picker.stderr)
+const lessons = JSON.parse(picker.stdout)
+
+function checkSuite(source, total, failed) {
+  const result = compare("test", source, "")
+  assert.equal(result.complete, true)
+  assert.equal(result.tests.length, total)
+  assert.equal(result.failed, failed)
+  assert.equal(result.tests.filter(row => !row.ok).length, failed)
+  assert.equal(result.ok, failed === 0)
+  return result
+}
 
 function compare(action, source, input) {
   const args = argumentsFor(action, input)
@@ -127,10 +142,64 @@ test("three examples with matching q and r can hide the wrong comparison", () =>
     assert.equal(value === "1", expected)
     assert.equal(compare("run", fixed, args.join(" ")).value, String(expected))
     assert.equal(compare("run", before, args.join(" ")).value, String(args[0] === args[2]))
-    return `fn test_${i}()->bool!{}=eq(main(${args.join(",")}),${expected})\n`
+    return `fn test_${args.join("_")}()->bool!{}=eq(main(${args.join(",")}),${expected})\n`
   })
   const visible = [rows[0], rows[3], rows[7]].join("")
-  assert.equal(compare("test", before + visible, "").failed, 0)
-  assert.equal(compare("test", before + rows.join(""), "").failed, 4)
-  assert.equal(compare("test", fixed + rows.join(""), "").failed, 0)
+  const panel = lessons.panels
+  assert.equal(panel.source, before + visible)
+  const expanded = panel.source.trimEnd() + panel.more
+  assert.deepEqual(expanded.trimEnd().split("\n").sort(),
+    (before + rows.join("")).trimEnd().split("\n").sort())
+  assert.equal(expanded.replace(panel.error, panel.solution), expanded.replace("eq(p,r)", "eq(p,q)"))
+  checkSuite(panel.source, 3, 0)
+  checkSuite(expanded, 8, 4)
+  checkSuite(expanded.replace(panel.error, panel.solution), 8, 0)
+})
+
+test("the missing equality input distinguishes strict from inclusive comparison", () => {
+  const source = readFileSync("verification/strict.pep", "utf8")
+  const lesson = lessons.strict
+  const wrong = lesson.source.trimEnd() + lesson.more
+  const fixed = wrong.replace(lesson.error, lesson.solution)
+  assert.equal(lesson.values, "5 5")
+  assert.equal(wrong, source.replace("lt(b,a)", "if(lt(a,b),false,true)"))
+  assert.equal(fixed, source)
+  checkSuite(lesson.source, 2, 0)
+  assert.equal(compare("run", lesson.source, lesson.values).value, "true")
+  const failure = checkSuite(wrong, 3, 1)
+  assert.equal(failure.tests.find(row => !row.ok).symbol, "test_equal")
+  checkSuite(fixed, 3, 0)
+  for (const a of [0, 5, 4294967295]) for (const b of [0, 5, 4294967295]) {
+    assert.equal(compare("run", source, a + " " + b).value, String(a > b))
+  }
+})
+
+test("browser and desktop agree at a length midpoint and at the overflow boundary", () => {
+  const {source, values} = lessons.length
+  assert.equal(source, readFileSync("verification/length.pep", "utf8"))
+  assert.equal(values, "1.0e-45")
+  checkSuite(source, 3, 0)
+  const half = compare("run", source, "0.0")
+  assert.equal(half.value, "2.0000004e7")
+  assert.equal(half.steps, 12)
+  assert.equal(compare("trace", source, "1.0e-45").value, "2.0000006e7")
+  const input = "module demo\nuse geometry\nfn main(v:vec3)->f32!{}=length(v)\n"
+  const fit = compare("run", input, "vec3(2.72225918e38,2.04169367e38,0.0)")
+  assert.equal(fit.value, "3.40282347e38")
+  const tooLarge = compare("trace", input, "vec3(3.4028235e38,1.0e35,0.0)")
+  assert.equal(tooLarge.code, "trap.nonfinite")
+  assert.equal(tooLarge.steps, 9)
+  assert.equal(tooLarge.symbol, "length")
+  assert.deepEqual(tooLarge.path, [])
+})
+
+test("the editor attributes the standard function and keeps local declarations usable", () => {
+  const source = readFileSync("verification/length.pep", "utf8")
+  const run = invoke(module, "trace", source, "0.0")
+  const files = traceFiles(module, source, run)
+  assert.equal(files.get("main"), "-")
+  assert.equal(files.get("length"), "std/geometry.pep")
+  const local = "module app\nfn hypot3(a:u32,b:u32,c:u32)->u32!{}=c\n" +
+    "fn main()->u32!{}=hypot3(1,2,3)\n"
+  assert.equal(compare("run", local, "").value, "3")
 })

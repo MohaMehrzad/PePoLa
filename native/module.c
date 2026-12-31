@@ -14,6 +14,8 @@
 #endif
 _Static_assert(sizeof(float) == 4 && FLT_RADIX == 2 && FLT_MANT_DIG == 24 &&
                FLT_MAX_EXP == 128, "PePoLa requires binary32 float");
+_Static_assert(DBL_MANT_DIG == 53 && DBL_MAX_EXP == 1024,
+               "PePoLa requires binary64 double");
 typedef uint32_t word;
 typedef enum { PPM_U8, PPM_U32, PPM_I32, PPM_F32, PPM_BOOL_VALUE, PPM_UNIT, PPM_TEXT, PPM_BYTES, PPM_LIST, PPM_RECORD,
                PPM_VARIANT, PPM_OPTION, PPM_RESULT } kind;
@@ -93,6 +95,44 @@ static word arithmetic(word *p, kind k, int op, word x, word y) {
 static word root_real(word *dst, word a) {
     float x = real(a);
     return x < 0.0f ? PPM_DOMAIN_ERROR : store_real(dst, sqrtf(x));
+}
+
+/* a >= b >= c are exact squares. A midpoint has at most 25 significant
+ * bits. The range checks keep both subtractions exact (see eval_data.rs). */
+static int compare_norm(double a, double b, double c, double midpoint) {
+    double t = midpoint * midpoint;
+    if (a > t) return 1;
+    if (3.0 * a < t) return -1;
+    double d = t - a;
+    if (b > d) return 1;
+    if (2.0 * b < d) return -1;
+    return (c > d - b) - (c < d - b);
+}
+
+static word hypot3_real(word *dst, word x, word y, word z) {
+    double a = real(x), b = real(y), c = real(z);
+    a *= a;
+    b *= b;
+    c *= c;
+    if (a < b) { double tmp = a; a = b; b = tmp; }
+    if (b < c) { double tmp = b; b = c; c = tmp; }
+    if (a < b) { double tmp = a; a = b; b = tmp; }
+    if (a == 0.0) { *dst = 0; return PPM_SUCCESS; }
+    double estimate = sqrt(a + b + c);
+    float candidate = estimate >= FLT_MAX ? FLT_MAX : (float)estimate;
+    word bits;
+    memcpy(&bits, &candidate, sizeof bits);
+    double next = candidate == FLT_MAX ? 0x1p128 : (double)real(bits + 1);
+    int upper = compare_norm(a, b, c, (candidate + next) * 0.5);
+    if (upper > 0 || (upper == 0 && (bits & 1))) {
+        if (candidate == FLT_MAX) return PPM_NONFINITE;
+        *dst = bits + 1;
+        return PPM_SUCCESS;
+    }
+    double prev = real(bits - 1);
+    int lower = compare_norm(a, b, c, (prev + candidate) * 0.5);
+    *dst = bits - (lower < 0 || (lower == 0 && (bits & 1)));
+    return PPM_SUCCESS;
 }
 
 static void copy_words(word *dst, const word *src, word n) {

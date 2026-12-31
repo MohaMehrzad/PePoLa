@@ -1,4 +1,4 @@
-"""Check the full u32 score contract using disposable modules and the real 0.2.2 compiler."""
+"""Check the full u32 score contract using disposable modules and the current compiler."""
 
 import itertools
 import json
@@ -184,6 +184,17 @@ class CapTests(unittest.TestCase):
             self.assertEqual(self.check()["status"], "inconclusive")
         raw = edits.Tool.call
 
+        self.assertEqual(self.check(native="false")["status"], "inconclusive")
+
+        def wrong_entry(tool, folder, *args, **kw):
+            row = raw(tool, folder, *args, **kw)
+            if args and args[0] == "run":
+                row["symbol"] = "unrelated"
+            return row
+
+        with patch.object(edits.Tool, "call", wrong_entry):
+            self.assertEqual(self.check()["status"], "inconclusive")
+
         def disagree(tool, folder, *args, **kw):
             row = raw(tool, folder, *args, **kw)
             if kw.get("binary"):
@@ -204,6 +215,24 @@ class CapTests(unittest.TestCase):
         with patch.object(edits.Tool, "call", change):
             changed = cap.verify(self.file, 100, TOOL)
             self.assertEqual(changed, {"status": "inconclusive", "reason": "input changed"})
+
+    def test_invalid_cli_bounds_are_machine_readable(self):
+        self.write(FULL)
+        for flag, value in (
+            ("--limit", "ten"),
+            ("--fuel", "3.2"),
+            ("--limit", "9" * 5000),
+            ("--limit", "0100"),
+        ):
+            args = ["--limit", "100"] if flag == "--fuel" else []
+            proc = subprocess.run(
+                [sys.executable, "-B", cap.__file__, self.file, *args, flag, value, "--tool", TOOL],
+                capture_output=True,
+                timeout=10,
+            )
+            self.assertEqual(proc.returncode, 3)
+            self.assertEqual(json.loads(proc.stdout)["status"], "inconclusive")
+            self.assertEqual(proc.stderr, b"")
 
     def test_cli(self):
         for expr, status, code in (

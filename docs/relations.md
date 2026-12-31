@@ -4,7 +4,7 @@
 
 **A narrower question.** A small agent might know whether a particular payment is affordable and still fail to write a general predicate. Can a host turn a handful of answers into a correct proposal? This is an adaptive, public follow-up to the first five experiments. The [agent protocol](agent.md) would still require independent validation before any application.
 
-**Phase 4D question.** The 7B respondent got equality and inequality right in all four presentations in each language. On directional rules it got 1/8 in K and 7/8 in Python. A direct comparison name might reduce reversal errors, but the guides and available operations differed. [Separate meaning from notation](phase-4d.md#comparison-meaning) before changing the language. The [manual](../LANGUAGE.md#read-a-comparison-at-the-boundary) gives the current expressions.
+**Phase 4D result.** The 7B respondent’s [earlier directional errors](agent-adoption.md#comparison-logic-exposed-a-weakness) prompted separate [reading and writing exercises](phase-4d.md#one-required-result). It read all 36 strict basic calls correctly without a guide and wrote no correct strict PePoLa comparisons in the guided writing condition. The [six expressions](../LANGUAGE.md#read-a-comparison-at-the-boundary) now have an [offline checker](../verification/README.md#check-an-ordering-requirement). Keep the rule separate from its spelling.
 
 ## One useful special case
 

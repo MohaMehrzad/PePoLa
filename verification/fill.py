@@ -6,20 +6,23 @@ the prompt to the author. This tool does not call a model or edit the project.
 
 import argparse
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
 
 if __package__:
-    from . import edits
+    from . import edits, order
 else:
     import edits
+    import order
 
 PROMPT_BYTES = 2048
 REQUIRED = ("file", "entry", "path", "roots", "rule")
+LINE_CONTROL = re.compile(r"[\x00-\x08\x0a-\x1f\x7f-\x9f\u2028\u2029]")
 
 
-def prompt_for(slot, rule):
+def prompt_for(slot, rule, *, guide=None):
     """Describe only the selected slot, preserving compiler-reported access modes."""
     inputs = ", ".join(f"{n}:{t}" for n, t in slot["inputs"].items())
     lines = [
@@ -29,6 +32,16 @@ def prompt_for(slot, rule):
     for name, binding in slot["bindings"].items():
         lines.append(f"{name}:{binding['type']} access {binding['access']}.")
     types = set(slot["inputs"].values()) | {b["type"] for b in slot["bindings"].values()}
+    if guide is not None:
+        edits.require(
+            guide == "order"
+            and slot["type"] == "bool"
+            and len(slot["inputs"]) == 2
+            and types == {"u32"}
+            and not slot["bindings"],
+            "order guide needs two unsigned inputs, no local bindings and a Boolean result",
+        )
+        lines.append(order.comparison_guide(*slot["inputs"]))
     if slot["type"] == "bool" and types <= {"bool"}:
         lines.extend(
             (
@@ -53,37 +66,65 @@ def prompt_for(slot, rule):
         )
     )
     prompt = "\n".join(lines)
-    edits.require(len(prompt.encode()) <= PROMPT_BYTES, "choose a smaller slot or use edits.py")
+    edits.require(
+        len(prompt.encode()) <= PROMPT_BYTES,
+        "choose a smaller slot, omit the guide or use edits.py",
+    )
     return prompt
 
 
 def fill(project, request, compiler=edits.TOOL, *, native=False):
     """First obtain a prompt. Repeat with the task ID and one verbatim reply."""
-    edits.fields(request, REQUIRED, ("fuel", "task_id", "reply"))
+    request = edits.detached(request)
+    edits.fields(request, REQUIRED, ("fuel", "task_id", "reply", "scope", "guide"))
+    edits.require("guide" not in request or request["guide"] == "order", "unknown guide")
     submit = "reply" in request
     edits.require(submit == ("task_id" in request), "supply task_id and reply together")
     rule = request["rule"]
     edits.require(
-        edits.text(rule, PROMPT_BYTES) and rule.strip() and rule.isprintable(),
-        "expected a single printable rule",
+        edits.text(rule, PROMPT_BYTES) and rule.strip() and not LINE_CONTROL.search(rule),
+        "expected a single-line rule",
     )
-    target = {k: v for k, v in request.items() if k not in ("rule", "task_id", "reply")}
-    edits.require(len(edits.encoded(request)) <= edits.MAX_REQUEST, "oversize request")
+    target = {k: v for k, v in request.items() if k not in ("rule", "task_id", "reply", "guide")}
+    edits.require(request["roots"], "a fill task needs at least one independent caller")
     if submit:
         edits.require(edits.text(request["reply"]), "expected a short reply")
         reply = request["reply"].strip(" \t\r\n")
-        edits.require(reply and reply.replace("\t", " ").isprintable(), "expected exactly one line")
+        edits.require(reply and not LINE_CONTROL.search(reply), "expected exactly one line")
+        edits.require(not reply.startswith("--"), "expected an expression, KEEP or PASS")
+    edits.validate(target)
+    budget = target.get("fuel", edits.DEFAULT_FUEL)
+    for root in target["roots"]:
+        edits.require(root["cases"], "a fill task needs independent cases for every caller")
+        edits.require(
+            all(case.get("steps", 1) <= budget for case in root["cases"]),
+            "not enough fuel for the required steps",
+        )
     inspection = edits.review(project, target, compiler, native=native)
-    prompt = prompt_for(inspection["slot"], rule)
+    edits.require(not inspection.get("discovery", {}).get("missing"), "supply all discovered roots")
+    prompt = prompt_for(inspection["slot"], rule, guide=request.get("guide"))
     # The review base already binds the project, obligations, compiler and target.
     task_id = edits.digest(edits.encoded([1, inspection["base"], prompt]))
     result = {"v": 1, "task_id": task_id}
     if not submit:
         minimal = {**request, "task_id": task_id, "reply": "KEEP"}
-        edits.require(
-            len(edits.encoded(minimal)) < edits.MAX_REQUEST, "no room to submit this task"
+        keep = dict(
+            target,
+            base=inspection["base"],
+            before=inspection["before"],
+            candidates=[inspection["before"]],
         )
-        return {**result, "prompt": prompt}
+        edits.require(
+            max(len(edits.wire(minimal)), len(edits.wire(keep))) + 1 <= edits.MAX_REQUEST,
+            "no room to submit this task and check KEEP",
+        )
+        # A slightly longer answer may fit the outer request but overflow the
+        # comparison after adding the original expression. Reserve one LF.
+        overhead = max(
+            len(edits.wire(minimal)) - len(edits.wire("KEEP")),
+            len(edits.wire(keep)) - len(edits.wire(inspection["before"])),
+        )
+        return {**result, "prompt": prompt, "reply_json_bytes": edits.MAX_REQUEST - overhead - 1}
     edits.require(
         request["task_id"] == task_id, "stale task, rule, source or verification settings"
     )
@@ -96,7 +137,7 @@ def fill(project, request, compiler=edits.TOOL, *, native=False):
         "before": inspection["before"],
         "candidates": [inspection["before"] if keep else reply],
     }
-    edits.require(len(edits.encoded(comparison)) <= edits.MAX_REQUEST, "oversize comparison")
+    edits.require(len(edits.wire(comparison)) <= edits.MAX_REQUEST, "oversize comparison")
     review = edits.review(project, comparison, compiler, native=native)
     decision = review["decision"]
     # The original can win even when the submitted expression is wrong.

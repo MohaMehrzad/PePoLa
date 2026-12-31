@@ -2,7 +2,7 @@
 
 [Numeric completion card](card.md) · [K rules](kernel.md) · [Full evaluation](validation.md)
 
-**Historical paper exercise.** The answers below were derived by hand before the compiler existed. They are independent of the [model runs](experiments.md). Use the [0.2.2 manual](../LANGUAGE.md) for live syntax and the [adoption assessment](agent-adoption.md#3-a-repair-that-passes-and-is-still-wrong) for executed repairs. In [Phase 4D](phase-4d.md) keep this answer key and all close variants out of blind trials. Record any location, choice set or hint supplied to the agent.
+**Historical paper exercise.** The answers below were derived by hand before the compiler existed. They are independent of the [model runs](experiments.md). Use the [0.2.3 manual](../LANGUAGE.md) for live syntax and the [adoption assessment](agent-adoption.md#3-a-repair-that-passes-and-is-still-wrong) for executed repairs. In [Phase 4D](phase-4d.md) keep this answer key and all close variants out of blind trials. Record any location, choice set or hint supplied to the agent.
 
 ## A fair ten-minute review
 

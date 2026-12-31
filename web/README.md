@@ -11,9 +11,9 @@ Open [the homepage](../index.html) in a complete checkout or extracted source ar
 
 | Question | Source |
 |---|---|
-| What works in 0.2.2? | [Manual](../LANGUAGE.md), [implementation](../IMPLEMENTATION.md) and [verification](../verification/README.md) |
+| What works in 0.2.3? | [Manual](../LANGUAGE.md), [implementation](../IMPLEMENTATION.md) and [verification](../verification/README.md) |
 | Why study agent usability now? | [Adoption assessment](../docs/agent-adoption.md) with public examples and limits |
-| What did the four repair studies show? | [Phase 4D findings](../docs/phase-4d.md), [review procedure](../verification/README.md#review-an-edit-from-its-callers) and [roadmap](../ROADMAP.md) |
+| What did the five agent studies show? | [Phase 4D findings](../docs/phase-4d.md), [review procedure](../verification/README.md#review-an-edit-from-its-callers) and [roadmap](../ROADMAP.md) |
 | Where are the earlier studies? | [Research guide](../RESEARCH.md), [offline reader](../PePoLa.html) and [section index](../PePoLa-index.txt) |
 
 ## Edit and rebuild
@@ -51,7 +51,21 @@ To try a change that fools a test suite, open the [buffer exercise](play.html?ex
 
 In [panels.pep](play.html?example=panels), the rule is for `p` and `q` to agree. The starting expression compares `p` with `r` and passes three tests. Choose **Test all 8 inputs** to see the four incorrect results, then **Compare p with q and retest**. This one-file exercise uses the [Boolean study’s](../docs/phase-4d.md#boolean-replies) original expression and complete truth table.
 
+Switching examples keeps each draft in the tab. Where the browser allows it, the address tracks the example name. Opening that address again starts with the original program and example inputs. Your changes stay out of the link. The parity tests read the actual options from the generated page, including the extra tests and replacement text.
+
+In [strict.pep](play.html?example=strict), the two unequal cases pass. Choose **Test equal inputs** to reveal the error at `5 5`. Choose **Use lt(b,a) and retest** to run all three checks. In [length.pep](play.html?example=length) switch the input between `0.0` and `1.0e-45` to see the result round to opposite sides of 20,000,005. Run **Trace** to see the call into the embedded module.
+
 [Pages staging](pages.py) copies only reviewed public resources, links source listings to GitHub and adds the freshly compiled module. The WebAssembly output includes separate notices for the Rust standard library and [WASI components](wasi-notices.txt). GitHub Pages uses the `/PePoLa/` project path. Keep links relative so the same examples work under a local prefix. The [workflow](../.github/workflows/check.yml) verifies the native compiler on macOS and Windows, checks generated files, compares the interpreter with the WebAssembly build and stages links. Only a successful public build of the original repository’s `main` branch can deploy.
+
+### Check loading and recovery
+
+Staging runs the length example in Node.js on the exact WebAssembly bytes that will be bundled. A mismatched version, value or cost stops the build before the destination is created. The [browser check](check-ui.mjs) also holds back the editor script and compiler separately, interrupts one load, simulates a page with the wrong version, then tests recovery, drafts, repairs, URL changes and library spans. It opens a disposable tab. With the local server above and [Playwright CLI](https://github.com/microsoft/playwright-cli) available, run these commands from the source root.
+
+```sh
+playwright-cli -s:pepola-check open http://127.0.0.1:8000/PePoLa/web/play.html
+playwright-cli -s:pepola-check run-code --filename=web/check-ui.mjs
+playwright-cli -s:pepola-check close
+```
 
 ## Open the playground offline
 
@@ -61,11 +75,11 @@ In [panels.pep](play.html?example=panels), the rule is for `p` and `q` to agree.
 python3 -B web/pages.py --portable --output target/portable/PePoLa
 ```
 
-Open `target/portable/PePoLa/index.html` and choose **Try PePoLa**. Keep the folder together. The portable copy bundles the same compiler and worker in a local script. It needs no server or network for editing, tests or traces. Source listings on GitHub and other external references still need a connection. Use the regular Pages build for hosting.
+Open `target/portable/PePoLa/index.html` and choose **Try PePoLa**. Keep the folder together. The portable copy bundles the same compiler and worker in a local script. It needs no server or network for editing, tests or traces. The 0.2.3 portable build preserves linked source listings as plain text under `source/`. External references and GitHub navigation still need a connection. Use the regular Pages build for hosting.
 
 ## Rebuild the research index
 
-Edition 01 revision 3 has 25 chapters and 208 indexed sections. The adoption assessment and Phase 4D findings are current guides outside that index. Keep the [numeric card](../PePoLa-card.txt) and [reply archive](../PePoLa-observations.txt) byte-identical to the original study. The build checks both. Store the chapter Markdown, reader and index from the same revision together.
+Edition 01 revision 4 has 25 chapters and 208 indexed sections. The adoption assessment and Phase 4D findings are current guides outside that index. Keep the [numeric card](../PePoLa-card.txt) and [reply archive](../PePoLa-observations.txt) byte-identical to the original study. The build checks both. Store the chapter Markdown, reader and index from the same revision together.
 
 For changes to indexed chapters, use an isolated Python environment with `tokenizers==0.22.1` and `tiktoken==0.12.0`. Put `qwen-tokenizer.json`, `cl100k_base.tiktoken` and `o200k_base.tiktoken` in one directory. Their [fingerprints](../docs/snapshots.md) are checked before use. Set `VOCAB_DIR` to that directory and run the following commands.
 

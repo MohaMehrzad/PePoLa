@@ -55,6 +55,28 @@ class ReviewTests(unittest.TestCase):
     def write(self, name, text):
         (self.folder / name).write_bytes(text.encode())
 
+    def test_limits_count_utf8_and_expanded_references(self):
+        args = ['"' + "é" * 122 + '"'] * 12
+        case = {"args": args, "expect": "true"}
+        edits.validate_cases({"file": "app.pep", "cases": [case]})
+        self.assertLess(len(edits.wire(args)), edits.MAX_INPUT_BYTES)
+        args *= 3
+        with self.assertRaises(edits.Invalid):
+            edits.validate_cases({"file": "app.pep", "cases": [case]})
+        shared = ["x" * 1024] * 64
+        with self.assertRaisesRegex(edits.Invalid, "oversize request"):
+            edits.detached([shared] * 5)
+        with (
+            patch.object(edits, "MAX_REQUEST", 64),
+            patch.object(edits, "wire", side_effect=AssertionError),
+        ):
+            for expanded in ([10**40] * 3, [edits.U32] * 7):
+                with self.assertRaises(edits.Invalid):
+                    edits.detached(expanded)
+        for options in ({"native": "false"}, {"full": 1}):
+            with self.assertRaises(edits.Invalid):
+                edits.review(self.folder, self.req, TOOL, **options)
+
     def pending(self, *choices, native=False):
         result = edits.review(self.folder, self.req, TOOL, native=native)
         return dict(
@@ -68,6 +90,267 @@ class ReviewTests(unittest.TestCase):
         )
         self.assertEqual(edits.snapshot(self.folder), before)
         return outcome
+
+    def test_caller_mutation_cannot_weaken_review(self):
+        request = self.pending("2")
+        compare = edits.compare
+
+        def change(*args):
+            request["roots"].pop()
+            return compare(*args)
+
+        with patch.object(edits, "compare", change):
+            answer = edits.review(self.folder, request, TOOL, full=True)
+        self.assertEqual(answer["decision"], "none")
+        self.assertEqual(len(answer["reports"]["0"]["roots"]), 2)
+        request["roots"][0]["cases"].clear()
+        self.assertEqual(answer["cases"][0]["cases"], cases([2]))
+        self.assertNotIn("source", answer)
+
+    def test_inconsistent_evidence_cannot_select_an_edit(self):
+        self.req["roots"] = self.req["roots"][:1]
+        original = edits.Tool.call
+        for defect in ("test", "total", "missing", "steps", "symbol", "type", "trace"):
+
+            def altered(tool, directory, *args, **options):
+                row = original(tool, directory, *args, **options)
+                if args[0] == "test" and row["ok"]:
+                    if defect == "test":
+                        row["tests"][0].update(ok=False, failure={"code": "false"})
+                    if defect == "total":
+                        row["steps"] += 1
+                    if defect == "missing":
+                        row["tests"].clear()
+                        row["steps"] = 0
+                if args[0] == "run" and row.get("value") == "2":
+                    if defect == "trace":
+                        del row["events"][1]
+                    elif defect in ("steps", "symbol", "type"):
+                        row[defect] = True if defect == "steps" else "other"
+                return row
+
+            with self.subTest(defect=defect), patch.object(edits.Tool, "call", altered):
+                answer = self.compare("add(n,2)")
+                self.assertEqual(answer["decision"], "inconclusive")
+                self.assertNotIn("source", answer)
+
+    def test_protocol_rejects_duplicate_fields_aliases_and_stray_events(self):
+        tool = edits.Tool(TOOL, time.monotonic() + 5)
+        start = ('{"v":1,"tool_version":"' + edits.VERSION + '","ok":true').encode()
+        for suffix, stderr in (
+            (b',"ok":true}', b""),
+            (b',"bytes":NaN}', b""),
+            (b',"bytes":1e999}', b""),
+            (b"}", b'{"event":"truncated"}\n'),
+            (b"}", b""),
+        ):
+            raw = start + suffix
+            if suffix == b"}" and not stderr:
+                raw = raw.replace(b'"v":1', b'"v":true')
+            process = subprocess.CompletedProcess([], 0, raw + b"\n", stderr)
+            with patch.object(edits.subprocess, "run", return_value=process):
+                with self.assertRaises(edits.Unresolved):
+                    tool.call(self.folder, "check", "main.pep")
+
+    def test_all_callers_find_transitive_and_untaken_paths(self):
+        self.write("middle.pep", "module middle\nuse rate\nfn pass(n:u32)->u32!{}=price(n)")
+        self.write(
+            "side.pep",
+            "module side\nuse middle\nfn main(n:u32)->u32!{}=if(eq(n,1),pass(n),0)\n"
+            "fn test_else()->bool!{}=eq(main(0),0)",
+        )
+        self.write("unused.pep", "module unused\nuse rate\nfn main()->u32!{}=1")
+        self.write(
+            "other.pep", "module other\nfn price(n:u32)->u32!{}=n\nfn main()->u32!{}=price(1)"
+        )
+        self.write("kernel.pep", "fn main()->u32!{}=0")
+        query = dict(self.req, scope="all", roots=[])
+        result = edits.review(self.folder, query, TOOL)
+        scan = result["discovery"]
+        self.assertEqual(scan["required"], ["late.pep", "main.pep", "side.pep"])
+        self.assertEqual(scan["missing"], scan["required"])
+        self.assertEqual(scan["anonymous"], ["kernel.pep"])
+        self.assertEqual(scan["scanned"], 8)
+        self.req["scope"] = "all"
+        with self.assertRaisesRegex(edits.Invalid, "side.pep"):
+            self.compare("add(n,2)")
+        self.req["roots"].append({"file": "side.pep", "cases": cases([0])})
+        self.assertEqual(self.compare("add(n,2)")["decision"], "inconclusive")
+        self.req["roots"][-1]["cases"] = cases([0, 3])
+        self.assertEqual(self.compare("add(n,2)")["decision"], "propose")
+        self.write("unknown.pep", "module broken\nuse missing\nfn f()->u32!{}=0")
+        with self.assertRaises(edits.Invalid):
+            edits.review(self.folder, query, TOOL)
+
+    def test_sibling_tests_and_scope_cannot_be_dropped(self):
+        self.write("checks.pep", "module checks\nuse rate\nfn test_one()->bool!{}=eq(price(1),2)")
+        change = self.pending("add(n,2)")
+        change["scope"] = "all"
+        with self.assertRaisesRegex(edits.Invalid, "stale"):
+            edits.review(self.folder, change, TOOL)
+        self.req["scope"] = "all"
+        answer = self.compare("add(n,2)")
+        self.assertEqual(answer["discovery"]["test_only"], ["checks.pep"])
+        self.assertEqual(answer["decision"], "none")
+        self.assertEqual(answer["reports"]["0"]["additional"][0]["tests"]["failed"], 1)
+        self.write("checks.pep", "module checks\nuse rate\nfn test_one()->bool!{}=eq(price(1),3)")
+        self.assertEqual(self.compare("add(n,2)")["decision"], "propose")
+
+    def test_trap_expectations_pin_location_and_work_without_accepting_cutoffs(self):
+        self.write(
+            "main.pep",
+            "module app\nfn main(n:u32)->u32!{}=div(4,n)\nfn test_valid()->bool!{}=eq(main(2),2)",
+        )
+        failure = {
+            "args": ["0"],
+            "trap": "trap.divide_zero",
+            "steps": 3,
+            "at": {"symbol": "main", "path": []},
+        }
+        root = {
+            "file": "main.pep",
+            "domain": [[0, 1]],
+            "cases": [failure, {"args": ["1"], "expect": "4", "steps": 3}],
+        }
+        self.req.update(file="main.pep", entry="main", roots=[root])
+        answer = self.compare("if(eq(n,0),0,div(4,n))", native=True)
+        self.assertEqual(answer["decision"], "keep")
+        self.assertEqual(answer["reports"]["original"]["status"], "proved_within_scope")
+        self.assertEqual(answer["reports"]["0"]["roots"][0]["counterexample"]["actual"], "0")
+        for change in (
+            {"trap": "trap.overflow"},
+            {"steps": 4},
+            {"at": {"symbol": "main", "path": [0]}},
+        ):
+            root["cases"][0] = dict(failure, **change)
+            self.assertEqual(self.compare("0")["decision"], "none")
+        for change in (
+            {"trap": "L001"},
+            {"steps": True},
+            {"steps": 0},
+            {"expect": "0"},
+            {"at": {"symbol": "main", "path": [False]}},
+        ):
+            root["cases"][0] = dict(failure, **change)
+            with self.assertRaises(edits.Invalid):
+                self.pending("0")
+        root["cases"][0] = failure
+        self.req["fuel"] = 2
+        self.assertEqual(self.compare("0")["decision"], "inconclusive")
+
+    def test_detached_request_preserves_compact_utf8_budget(self):
+        self.write("main.pep", "module app\nfn main(t:text)->text!{}=t")
+        values = ['"' + "é" * 122 + str(i) + '"' for i in range(256)]
+        query = {
+            "file": "main.pep",
+            "entry": "main",
+            "path": [],
+            "roots": [{"file": "main.pep", "cases": [{"args": [s], "expect": s} for s in values]}],
+        }
+        self.assertLess(len(edits.wire(query)), edits.MAX_REQUEST)
+        self.assertGreater(len(edits.encoded(query)), edits.MAX_REQUEST)
+        self.assertEqual(edits.review(self.folder, query, TOOL)["before"], "t")
+        with patch.object(edits, "MAX_REQUEST", len(edits.wire(query)) - 1):
+            with self.assertRaises(edits.Invalid):
+                edits.review(self.folder, query, TOOL)
+
+    def test_corrupt_branch_and_trap_attribution_are_inconclusive(self):
+        source = (
+            "module app\nfn main(n:u32)->u32!{}=if(eq(n,0),1,2)\n"
+            "fn test_other()->bool!{}=eq(main(1),3)"
+        )
+        self.write("main.pep", source)
+        root = {"file": "main.pep", "cases": cases([1])}
+        self.req.update(file="main.pep", entry="main", path=[2], roots=[root])
+        original = edits.Tool.call
+
+        def corrupt(tool, directory, *args, **settings):
+            row = original(tool, directory, *args, **settings)
+            if args[0] == "run":
+                if row["ok"]:
+                    self.assertEqual(row["events"][-1]["path"], [1])
+                    row["events"][-1]["path"] = [2]
+                else:
+                    row["path"] = [99]
+            return row
+
+        with patch.object(edits.Tool, "call", corrupt):
+            with self.assertRaises(edits.Unresolved):
+                self.compare("3")
+            root["cases"] = [
+                {"args": ["0"], "trap": "trap.divide_zero", "at": {"symbol": "main", "path": [99]}}
+            ]
+            self.write("main.pep", source.replace("if(eq(n,0),1,2)", "div(3,n)"))
+            self.req.update(path=[])
+            with self.assertRaises(edits.Unresolved):
+                self.compare("3")
+
+    def test_all_scope_never_loses_a_module_or_test_only_edge(self):
+        self.req["scope"] = "all"
+        self.write("checks.pep", "module checks\nuse rate\nfn test_old()->bool!{}=eq(price(0),1)")
+        self.write("kernel.pep", "fn main()->u32!{}=0")
+        self.write("unrelated.pep", "module unrelated\nfn local()->u32!{}=0")
+        original = edits.Tool.call
+        for defect in (
+            "missing",
+            "anonymous",
+            "kernel.pep",
+            "unrelated.pep",
+            "stale_import",
+            "edge",
+        ):
+
+            def corrupt(tool, directory, *args, **kwargs):
+                row = original(tool, directory, *args, **kwargs)
+                if args[:2] == ("check", "checks.pep") and defect == "missing":
+                    del row["modules"]
+                elif args[:2] == ("check", "checks.pep") and defect == "anonymous":
+                    row["modules"] = []
+                elif args[:2] == ("check", "checks.pep") and defect.endswith(".pep"):
+                    row = original(tool, directory, "check", defect)
+                elif args[:2] == ("check", "checks.pep") and defect == "stale_import":
+                    source = row["modules"][1]
+                    source["source_id"] = source["source_id"][:-16] + "0" * 16
+                elif args[:2] == ("inspect", "checks.pep") and defect == "edge":
+                    if "add(n,2)" in (directory / "rate.pep").read_text(encoding="utf-8"):
+                        row["functions"][0]["calls"].clear()
+                return row
+
+            with self.subTest(defect=defect), patch.object(edits.Tool, "call", corrupt):
+                if defect == "edge":
+                    self.assertEqual(self.compare("add(n,2)")["decision"], "inconclusive")
+                else:
+                    with self.assertRaises(edits.Unresolved):
+                        self.pending("add(n,2)")
+
+    def test_preview_inconsistent_with_its_own_source_id(self):
+        original = edits.Tool.call
+
+        def changed(tool, directory, *args, **kwargs):
+            row = original(tool, directory, *args, **kwargs)
+            if args[0] == "preview":
+                row["source"] = row["source"].replace("=0\n", "=add(n,2)\n")
+            return row
+
+        with patch.object(edits.Tool, "call", changed), self.assertRaises(edits.Unresolved):
+            self.compare("0")
+
+    def test_stale_or_incomplete_preview_never_breaks_a_tie(self):
+        original = edits.Tool.call
+
+        def changed(tool, directory, *args, **kwargs):
+            if args[0] == "preview" and args[-1] == "0":
+                return original(tool, directory, *args[:-1], "add(n,2)", **kwargs)
+            if args[0] == "preview" and args[-1] == "add(2,n)":
+                return {"ok": False, "code": "P001"}
+            if args[0] == "preview" and args[-1] == "add(n, 2)":
+                return original(tool, directory, *args[:-1], "true", **kwargs)
+            return original(tool, directory, *args, **kwargs)
+
+        with patch.object(edits.Tool, "call", changed):
+            for options in (["0"], ["add(n,2)", "add(2,n)"], ["add(2,n)", "add(n, 2)"]):
+                with self.assertRaises(edits.Unresolved):
+                    self.compare(*options)
 
     def test_second_caller_and_splice(self):
         for options in (["2", "add(n,2)"], ["add(n,2)", "2"]):
@@ -126,13 +409,23 @@ class ReviewTests(unittest.TestCase):
         valid = [{"args": [a], "expect": a} for a in ("false", "true")]
         base = {"file": "main.pep", "cases": valid, "domain": ["bool"]}
         edits.validate_cases(base)
-        for domain in (["BOOL"], ["true"], [True], [None], [["false", "true"]],
-                       [["bool"]], ["bool"] * 64, ["bool", [0, 2**32 - 1]]):
+        for domain in (
+            ["BOOL"],
+            ["true"],
+            [True],
+            [None],
+            [["false", "true"]],
+            [["bool"]],
+            ["bool"] * 64,
+            ["bool", [0, 2**32 - 1]],
+        ):
             with self.subTest(domain=domain), self.assertRaises(edits.Invalid):
                 edits.validate_cases(dict(base, domain=domain))
         for flag in ("0", "1", "True", "true ", "false"):
             with self.subTest(flag=flag), self.assertRaises(edits.Invalid):
-                edits.validate_cases(dict(base, cases=[valid[0], {"args": [flag], "expect": "true"}]))
+                edits.validate_cases(
+                    dict(base, cases=[valid[0], {"args": [flag], "expect": "true"}])
+                )
 
     def test_native_and_finite_domain(self):
         self.req["roots"] = self.req["roots"][1:]
@@ -238,21 +531,46 @@ class ReviewTests(unittest.TestCase):
         with self.assertRaisesRegex(edits.Invalid, "stale"):
             edits.review(self.folder, request, TOOL)
 
-    @unittest.skipIf(os.name == "nt", "creating symbolic links may need Windows developer mode")
     def test_changed_project_alias(self):
-        sibling = self.folder / "different"
-        sibling.mkdir()
-        link = self.folder / "parent"
-        link.symlink_to(self.folder.parent, target_is_directory=True)
-        project = link / self.folder.name
-        req = self.pending("add(n,2)")
+        # Identical contents make path identity the only way to catch the change.
+        for name in ("first", "second"):
+            project = self.folder / name / "project"
+            project.mkdir(parents=True)
+            for path in self.folder.glob("*.pep"):
+                shutil.copyfile(path, project / path.name)
+        link = self.folder / "alias"
+
+        def point_to(name):
+            if os.name == "nt":
+                # Directory junctions do not require Developer Mode. Only fixed
+                # relative names are sent to cmd, in this disposable directory.
+                shell = Path(os.environ["SystemRoot"]) / "System32/cmd.exe"
+                subprocess.run(
+                    [shell, "/d", "/c", "mklink", "/J", "alias", name],
+                    cwd=self.folder, check=True, timeout=10, capture_output=True,
+                )
+            else:
+                link.symlink_to(self.folder / name, target_is_directory=True)
+            self.assertEqual(link.resolve(strict=True), (self.folder / name).resolve())
+            self.assertFalse(edits.real_directory(link))
+            with self.assertRaises(edits.Invalid):
+                edits.snapshot(link)
+
+        point_to("first")
+        with self.assertRaisesRegex(edits.Invalid, "real directory"):
+            edits.review(link, self.req, TOOL)
+        project = link / "project"
+        info = edits.review(project, self.req, TOOL)
+        req = dict(self.req, base=info["base"], before=info["before"], candidates=["add(n,2)"])
         original = edits.compare
 
         def repoint(*args):
             result = original(*args)
-            link.unlink()
-            link.symlink_to(sibling, target_is_directory=True)
-            (sibling / self.folder.name).mkdir()
+            if os.name == "nt":
+                link.rmdir()
+            else:
+                link.unlink()
+            point_to("second")
             return result
 
         with patch.object(edits, "compare", repoint), self.assertRaises(edits.Unresolved):
@@ -332,16 +650,26 @@ class ReviewTests(unittest.TestCase):
         with self.assertRaises(edits.Invalid):
             self.pending("2")
 
-    @unittest.skipIf(os.name == "nt", "creating symbolic links may need Windows developer mode")
     def test_file_kinds(self):
         link = self.folder / "link.pep"
-        link.symlink_to("rate.pep")
+        link.mkdir()
+        with self.assertRaises(edits.Invalid):
+            edits.snapshot(self.folder)
+        link.rmdir()
+        link.hardlink_to(self.folder / "rate.pep")
         with self.assertRaises(edits.Invalid):
             edits.snapshot(self.folder)
         link.unlink()
-        os.mkfifo(link)
-        with self.assertRaises(edits.Invalid):
-            edits.snapshot(self.folder)
+        if os.name != "nt":
+            link.symlink_to("rate.pep")
+            with self.assertRaises(edits.Invalid):
+                edits.snapshot(self.folder)
+            link.unlink()
+            os.mkfifo(link)
+            with self.assertRaises(edits.Invalid):
+                edits.snapshot(self.folder)
+            link.unlink()
+        self.assertEqual(len(edits.snapshot(self.folder)), 3)
 
     def test_bad_preview_is_not_a_losing_vote(self):
         original = edits.Tool.call

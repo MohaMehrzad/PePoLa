@@ -2,7 +2,7 @@
 
 [Kernel](kernel.md) · [Concurrency](parallel.md) · [Target boundaries](targets.md)
 
-**Phase 5 proposal.** The [0.2.2 manual](../LANGUAGE.md#variables-and-owned-lists) covers fixed lists, moves, scoped views and checked access. The [Phase 4D companion](../verification/README.md#review-an-edit-from-its-callers) reports these binding rights. The repair comparison used unsigned arithmetic and cannot establish agent performance on ownership or resource management. Phase 5 awaits review. The R design and its notation remain provisional.
+**Phase 5 proposal.** The [0.2.3 manual](../LANGUAGE.md#variables-and-owned-lists) covers fixed lists, moves, scoped views and checked access. The [Phase 4D companion](../verification/README.md#review-an-edit-from-its-callers) reports these binding rights. The repair comparison used unsigned arithmetic and cannot establish agent performance on ownership or resource management. Phase 5 awaits review. The R design and its notation remain provisional.
 
 Start with an owned buffer and one OS handle. Ask who owns each resource on each exit, including failed acquisition, cleanup and cancellation. The answer must distinguish a lost resource from retained but reachable data. [Bounded allocation checks](../HARDENING.md#correctness-and-memory) do not establish universal leak freedom.
 

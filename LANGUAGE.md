@@ -3,13 +3,13 @@
   <img src="brand/PePoLa/Logo/PePoLa.svg" width="216" alt="PePoLa">
 </picture></a>
 
-# PePoLa 0.2.2 language manual
+# PePoLa 0.2.3 language manual
 
 [Run the examples](README.md) · [Toolchain and ABI](IMPLEMENTATION.md) · [Checks](verification/README.md)
 
 PePoLa programs compute typed results from typed inputs. A calling process supplies arguments, limits work and reads the result. Files use UTF-8 with the extension `.pep`. Use `pepola doc --json` for the installed compiler’s forms, embedded libraries, diagnostic codes and limits.
 
-**Scope.** This manual describes what 0.2.2 accepts on Apple silicon macOS and Intel Windows. Source has the same meaning whether an agent writes it directly or proposes one replacement. [Phase 4D](docs/phase-4d.md) adds optional diagnostic and review tools in the source checkout. The grammar and compiler protocol are unchanged.
+**Scope.** This manual describes what 0.2.3 accepts on Apple silicon macOS and Intel Windows. Source has the same meaning whether an agent writes it directly or proposes one replacement. [Phase 4D](docs/phase-4d.md) adds optional diagnostic and review tools in the source checkout. The grammar and JSON protocol version stay the same. This patch adds a numeric operation in named modules, extra inspection and preview fields, and a uniform error record for a malformed session request.
 
 ## First read
 
@@ -111,6 +111,8 @@ For already-bound `u32` values `a` and `b`, use the following expressions. Check
 
 In `fare_for`’s caller, paying exactly the fare succeeds. A requirement for **more** than the fare would exclude equality. The relation columns describe inputs. Use named calls in source. Reversing two arbitrary expressions can change the first trap or the order of mutation. Evaluate each operand once in the required order before comparing the bound values. Include any new `let` and expression entries in the fuel budget.
 
+For a two-parameter `main` in the supported subset, the [order checker](verification/README.md#check-an-ordering-requirement) can verify one row for every possible pair of `u32` inputs. A failing result includes a specific counterexample. [Try the equality mistake](web/play.html?example=strict).
+
 ### Text and collections
 
 The five string escapes are `\"`, `\\`, `\n`, `\r` and `\t`. Raw control characters below U+0020 are forbidden inside a literal. There is no Unicode normalization. `len(s)` counts bytes, `chars(s)` counts Unicode scalars, and `at(s,i)` returns the scalar at index `i` as `option(u32)`. For `"A🌍"` the three answers at index 1 are `5`, `2` and `some(127757)`. A displayed grapheme can contain several scalars.
@@ -145,7 +147,11 @@ To try a rejected case, replace `write(v,i,42)` with `eq(freeze(buf),list(1,2))`
 
 `lerp(a,b,t)` returns the exact input at `t = 0.0` or `1.0`. Between them it keeps the result in the closed interval. Opposite signs use a weighted sum so the difference need not fit in a float. For equal signs the expression starts at the nearer endpoint. Extrapolation can trap with `trap.nonfinite`.
 
-`length` and `normalize` first divide a nonzero vector by its largest absolute component. `normalize` divides each scaled component by the scaled length, so it can work even if the original length would overflow. A length that rounds beyond finite binary32 still traps. `dot`, `translate` and `scale` use ordinary binary32 arithmetic. Small components may round to zero.
+`length(v)` returns the Euclidean length of the three stored `f32` values, rounded once to binary32, nearest with ties to even. A result that rounds beyond the largest finite value traps with `trap.nonfinite`. In the [halfway example](verification/length.pep), the length at `0.0` is exactly 20,000,005 before rounding. The two representable neighbors are 20,000,004 and 20,000,006. The lower neighbor is even. Adding the smallest positive third component moves the result just above the midpoint. [Run both cases](web/play.html?example=length).
+
+In named modules `hypot3(x,y,z)` is the underlying three-`f32` operation. Arguments are evaluated once, left to right. A visible declaration of `hypot3` in the same module or a direct import takes priority, including its normal type and arity checks. A transitive import cannot hide the operation. The name remains available to user code in K, which has no built-in `hypot3`. The embedded definition of `length` does not import caller declarations.
+
+`normalize` scales by the largest absolute component before computing a direction. It returns `none` for the zero vector and an approximate unit vector for nonzero inputs, even when `length` would overflow. `dot`, `translate` and `scale` use ordinary binary32 operations. Small components can round to zero.
 
 Run `pepola doc geometry` for the installed source and guidance. Checkout edits take effect after rebuilding the compiler. Existing executables keep the code they were built with.
 
@@ -181,9 +187,11 @@ Expect `greeting("Hi, 世界",10,6)` and `-3.45677996`. In JSON the `value` fiel
 
 ## Editing with an agent
 
+`inspect FILE --json` without a path returns `signatures` and parallel `functions` arrays. Each function row gives its `symbol`, `unit` (zero-based module index or `null` in K) and `calls` (sorted unique zero-based function indices). Indices refer to this inspection only. The graph includes calls in untaken alternatives and excludes built-in operations. It describes possible direct calls. A [trace](IMPLEMENTATION.md#diagnostics-and-traces) records what ran.
+
 1. Give the agent the goal, examples, a few relevant `doc NAME` entries and the selected `inspect FILE --path PATH --json` result. `[]` is the body. Child indices include label and binder positions. Only expression positions can be edited. Use `--entry` to select the enclosing function.
 2. `before` contains the canonical spelling. `mode` is `check` when context supplies a type, `synthesize` when the expression establishes its own, or `view` for a loan read. A view slot must remain a permitted view of the same type. `inputs` lists readable values. `bindings` records variable, owner, locked, moved, borrow and edit states. Pass the package `source_id` as `--base`.
-3. Use `preview` for one complete expression. The replacement must preserve the selected type and mode. The command rechecks the package and prints the canonical entry source. It does not run tests or write files. A dependency needs its own entry, as described below.
+3. Use `preview` for one complete expression. The replacement must preserve the selected type and mode. The command rechecks the package and prints the canonical entry source. It does not run tests or write files. A dependency needs its own entry, as described below. On success `submitted` retains the expression as sent. When validation of a located replacement fails, `base`, `submitted`, `requested_symbol` and `requested_path` distinguish the request from the site of the diagnostic. Earlier failures can omit them.
 4. Use `choose` for 2 through 16 supplied expressions. A unique winner must pass the checker and the entire available interpreted suite. Those tests must execute the edit at least once. The command refuses ties, no passing candidate, tests missing the slot and any incomplete comparison due to test fuel. The `choice` index is zero-based. `result_id` labels the proposed source. It cannot edit a `test_` function. Even the only covered winner can [break untested behavior](docs/agent-adoption.md#when-leaving-the-original-alone-is-better).
 5. For broken source, read `code`, `stage`, `file`, `symbol`, `path`, byte spans and `expected_type` or `actual_type` when available. Run `doc CODE` for targeted guidance. `fix` prints the original source for valid input. For an error it previews one rechecked local correction if unique among its suggestions. It tries some delimiter insertions, explicit numeric conversions and single-edit names. Above 12 spelling alternatives it declines to choose. It does not infer intent or run tests.
 6. For `fix --json` on broken source, `source_id` labels the original raw entry (`k-`). `edit.result_id` labels the checked candidate, including imports for a named module (`m-`). For unchanged valid input, `source_id` already labels the checked program. Recheck the returned source in the same package to compare identities.
@@ -193,13 +201,13 @@ Expect `greeting("Hi, 世界",10,6)` and `-3.45677996`. In JSON the `value` fiel
 
 Start at the root that owns the behavior. If you have a failing example but no location, the [diagnostic tool](verification/README.md#start-with-a-symptom) lists which functions ran and checks whether a requested slot was visited. If you already know the location, use `inspect`. For example, `./pepola inspect examples/scene --entry motion::advance --path '[0]' --json` finds `state`. A preview or choice targeting that imported function from the scene entry returns `V001`. Open `examples/scene/motion.pep` directly with `--entry advance` for a preview. This changes the scope of the check. The five caller tests in `examples/scene/main.pep` are outside that entry. A `choose` request with no tests is an error.
 
-Preserve the layout in an isolated copy, place the proposal in its original relative location, then run `./pepola test examples/scene` and `./pepola check examples/scene --native` from that copy’s project root. Check independent cases and any other callers. If an input changed, start from fresh bytes. [The paused-state example](docs/agent-adoption.md#where-the-caller-disappears) passes native preflight and fails two caller tests. The optional [review companion](verification/README.md#review-an-edit-from-its-callers) coordinates these checks in private copies, returns a proposal or an explicit decision to withhold one, and leaves your source intact. When the host already knows the location, [request just the replacement expression](verification/README.md#request-one-expression). The host retains responsibility for the rule, location and caller checks.
+Preserve the layout in an isolated copy, place the proposal in its original relative location, then run `./pepola test examples/scene` and `./pepola check examples/scene --native` from that copy’s project root. Check independent cases and any other callers. If an input changed, start from fresh bytes. [The paused-state example](docs/agent-adoption.md#where-the-caller-disappears) passes native preflight and fails two caller tests. The optional [review companion](verification/README.md#review-an-edit-from-its-callers) coordinates these checks in private copies, returns a proposal or an explicit decision to withhold one, and leaves your source intact. When the host already knows the location, [request just the replacement expression](verification/README.md#request-one-expression). The host retains responsibility for the rule, location and caller checks. The [finite requirement tool](verification/README.md#supply-one-required-result) checks proposed Boolean results without reading the program. Use `scope` set to `all` in the review companion to include other affected sibling callers.
 
 ### Reuse an open session
 
 For repeated requests, run `pepola session FILE` on a repeatable file or directory. `session --json FILE`, `session FILE --json` and `session -- -name.pep` are also accepted. Send `check`, `test`, `run`, `inspect` or `build`, then tab-separated option and argument tokens on the same line. Omit the file. One explicit `--json` is optional. No shell quoting is involved. Each reply adds `exit` and `reused`. Send `quit` or EOF to finish.
 
-Use LF or CRLF for requests. A final unterminated line is accepted. A bare CR is data and counts against the 65,535-byte limit. Invalid UTF-8 or an oversized request ends the session. An ordinary command error lets it continue. Use standalone commands for tracing, piped source or streamed values. The session resolves the entry on every request, including after a missing path becomes a directory containing `main.pep`.
+Use LF or CRLF for requests. A final unterminated line is accepted. A bare CR is data and counts against the 65,535-byte limit. Invalid UTF-8 or an oversized request emits one terminal `usage` record with `exit: 2` and zero reuse counts, then ends the session. An ordinary command error lets it continue. Use standalone commands for tracing, piped source or streamed values. The session resolves the entry on every request, including after a missing path becomes a directory containing `main.pep`.
 
 ## Limits
 

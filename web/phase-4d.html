@@ -39,17 +39,17 @@ if (location.protocol === "https:" || location.protocol === "http:") {
 <img src="../brand/PePoLa/Logo/PePoLa.svg" width="165" height="30" alt="PePoLa">
 </picture></a>
 <nav aria-label="Main"><a href="../web/play.html">Try it</a><a href="../web/start.html">Docs</a><a href="../web/language.html">Language</a><a href="../PePoLa.html">Research</a><a href="https://github.com/MohaMehrzad/PePoLa">GitHub</a></nav>
-<a class="version" href="../web/hardening.html">v0.2.2</a>
+<a class="version" href="../web/hardening.html">v0.2.3</a>
 </div></header>
 <main class="wrap docs" id="main">
-<aside><nav aria-label="Documentation"><strong>Documentation</strong><a href="start.html">Get started</a><a href="agents.html">Agent quick start</a><a href="language.html">Language manual</a><a href="agent-adoption.html">Adoption evidence</a><a aria-current="page" href="phase-4d.html">Phase 4D findings</a><a href="roadmap.html">Roadmap</a><a href="implementation.html">Toolchain &amp; ABI</a><a href="verification.html">Verification</a><a href="hardening.html">0.2.2 hardening</a><a href="icons.html">File icons</a><a href="editor.html">Editor integration</a><a href="website.html">Website build</a><a href="contributing.html">Contributing</a></nav>
-<nav class="outline" aria-label="On this page"><strong>On this page</strong><a href="#what-changes-first">What changes first</a><a href="#seven-design-rules">Seven design rules</a><a href="#one-language-at-five-levels-of-help">One language at five levels of help</a><a href="#three-engineering-trials">Three engineering trials</a><a href="#first-blind-comparison">First blind comparison</a><a href="#execution-before-location">Execution before location</a><a href="#one-known-expression">One known expression</a><a href="#boolean-replies">Boolean replies</a><a href="#evidence-required-to-move-on">Evidence required to move on</a></nav></aside>
-<details class="mobile"><summary>Guides and sections</summary><nav aria-label="Documentation"><strong>Documentation</strong><a href="start.html">Get started</a><a href="agents.html">Agent quick start</a><a href="language.html">Language manual</a><a href="agent-adoption.html">Adoption evidence</a><a aria-current="page" href="phase-4d.html">Phase 4D findings</a><a href="roadmap.html">Roadmap</a><a href="implementation.html">Toolchain &amp; ABI</a><a href="verification.html">Verification</a><a href="hardening.html">0.2.2 hardening</a><a href="icons.html">File icons</a><a href="editor.html">Editor integration</a><a href="website.html">Website build</a><a href="contributing.html">Contributing</a></nav>
-<nav class="outline" aria-label="On this page"><strong>On this page</strong><a href="#what-changes-first">What changes first</a><a href="#seven-design-rules">Seven design rules</a><a href="#one-language-at-five-levels-of-help">One language at five levels of help</a><a href="#three-engineering-trials">Three engineering trials</a><a href="#first-blind-comparison">First blind comparison</a><a href="#execution-before-location">Execution before location</a><a href="#one-known-expression">One known expression</a><a href="#boolean-replies">Boolean replies</a><a href="#evidence-required-to-move-on">Evidence required to move on</a></nav></details>
+<aside><nav aria-label="Documentation"><strong>Documentation</strong><a href="start.html">Get started</a><a href="agents.html">Agent quick start</a><a href="language.html">Language manual</a><a href="agent-adoption.html">Adoption evidence</a><a aria-current="page" href="phase-4d.html">Phase 4D findings</a><a href="roadmap.html">Roadmap</a><a href="implementation.html">Toolchain &amp; ABI</a><a href="verification.html">Verification</a><a href="hardening.html">0.2.3 hardening</a><a href="icons.html">File icons</a><a href="editor.html">Editor integration</a><a href="website.html">Website build</a><a href="contributing.html">Contributing</a></nav>
+<nav class="outline" aria-label="On this page"><strong>On this page</strong><a href="#what-changes-first">What changes first</a><a href="#seven-design-rules">Seven design rules</a><a href="#one-language-at-five-levels-of-help">One language at five levels of help</a><a href="#three-engineering-trials">Three engineering trials</a><a href="#first-blind-comparison">First blind comparison</a><a href="#execution-before-location">Execution before location</a><a href="#one-known-expression">One known expression</a><a href="#boolean-replies">Boolean replies</a><a href="#one-required-result">One required result</a><a href="#evidence-required-to-move-on">Evidence required to move on</a></nav></aside>
+<details class="mobile"><summary>Guides and sections</summary><nav aria-label="Documentation"><strong>Documentation</strong><a href="start.html">Get started</a><a href="agents.html">Agent quick start</a><a href="language.html">Language manual</a><a href="agent-adoption.html">Adoption evidence</a><a aria-current="page" href="phase-4d.html">Phase 4D findings</a><a href="roadmap.html">Roadmap</a><a href="implementation.html">Toolchain &amp; ABI</a><a href="verification.html">Verification</a><a href="hardening.html">0.2.3 hardening</a><a href="icons.html">File icons</a><a href="editor.html">Editor integration</a><a href="website.html">Website build</a><a href="contributing.html">Contributing</a></nav>
+<nav class="outline" aria-label="On this page"><strong>On this page</strong><a href="#what-changes-first">What changes first</a><a href="#seven-design-rules">Seven design rules</a><a href="#one-language-at-five-levels-of-help">One language at five levels of help</a><a href="#three-engineering-trials">Three engineering trials</a><a href="#first-blind-comparison">First blind comparison</a><a href="#execution-before-location">Execution before location</a><a href="#one-known-expression">One known expression</a><a href="#boolean-replies">Boolean replies</a><a href="#one-required-result">One required result</a><a href="#evidence-required-to-move-on">Evidence required to move on</a></nav></details>
 <article><h1 id="phase-4d--ai-native-language-validation">Phase 4D · AI-native language validation</h1>
-<p><strong>Decision · Keep caller checks and offer one expression at a time.</strong> In the first comparison, none of four local respondents fixed a faulty PePoLa program from the issue alone. Execution routes did not produce a repair in a new study. On a separate task with a known location, the 7B respondent fixed four of 12 faults by returning only the expression. The smaller respondents made no repairs on that task. In the <a href="#boolean-replies">Boolean study</a>, enforcing a reply format removed malformed answers. Only the largest respondent gained correct decisions.</p>
-<p><a href="#what-the-agents-actually-fixed">First comparison</a> · <a href="#execution-before-location">Execution before location</a> · <a href="#one-known-expression">One expression</a> · <a href="#boolean-replies">Boolean replies</a> · <a href="verification.html#start-with-a-symptom">Inspect a failure</a> · <a href="verification.html#review-an-edit-from-its-callers">Review a proposed edit</a> · <a href="#evidence-required-to-move-on">Read the decisions</a></p>
-<p><a href="language.html">PePoLa 0.2.2</a> remains the working language. The compiler, grammar and generated program runtime are unchanged. Phase 5 awaits review.</p>
+<p><strong>Decision · Check the requirement first.</strong> None of four local respondents fixed a faulty PePoLa program from the issue alone in the first comparison. With the location supplied, one respondent fixed four of 12 faults. Even a single Boolean decision proved difficult when a fact was missing. The <a href="#one-required-result">fifth study</a> found both unnecessary requests for information and guesses where the owner needed to decide. Use the <a href="verification.html#supply-one-required-result">independent rules</a> first. Keep <a href="#trying-a-six-row-guide">comparison help</a> optional.</p>
+<p><a href="#what-the-agents-actually-fixed">First comparison</a> · <a href="#execution-before-location">Execution before location</a> · <a href="#one-known-expression">One expression</a> · <a href="#boolean-replies">Boolean replies</a> · <a href="#one-required-result">One required result</a> · <a href="verification.html#start-with-a-symptom">Inspect a failure</a> · <a href="verification.html#review-an-edit-from-its-callers">Review a proposed edit</a> · <a href="#evidence-required-to-move-on">Read the decisions</a></p>
+<p><a href="language.html">PePoLa 0.2.3</a> retains the named-call grammar. The <a href="hardening.html">hardening report</a> covers changes to numerical results, the compiler protocol and tools. The first four studies used 0.2.2. The fifth used 0.2.3. Phase 5 awaits review.</p>
 <p><a href="roadmap.html">Roadmap</a> · <a href="agent-adoption.html">Adoption evidence</a> · <a href="../PePoLa.html#validation">Study methods</a> · <a href="language.html#editing-with-an-agent">Current tools</a></p>
 <p><strong>Can an agent fix an unfamiliar native program, preserve its callers and show why the change is right?</strong> Start with the least capable agents we intend to support. Check whether help reduces their mistakes and total effort. Repeat on stronger agents to detect regressions and unnecessary constraints.</p>
 <p>PePoLa is a programming language. Every author works on ordinary <code>.pep</code> files. The same source, dependencies, compiler, settings and target must give the same meaning regardless of who wrote the program or which help they used. Checking and running a self-contained program stay offline. Existing agents are test users. Training, hosting and selecting a model are outside the language.</p>
@@ -169,10 +169,10 @@ if (location.protocol === "https:" || location.protocol === "http:") {
 </tr>
 </tbody>
 </table></div>
-<p>Use the least help that meets a predeclared correctness and effort requirement. Keep direct source available at every level. A menu win establishes selection only. If a stronger agent supplies the location, algorithm or tests, attribute and charge that work. Level 5 describes a future workflow. Version 0.2.2 has no transactional multi-agent publisher.</p>
+<p>Use the least help that meets a predeclared correctness and effort requirement. Keep direct source available at every level. A menu win establishes selection only. If a stronger agent supplies the location, algorithm or tests, attribute and charge that work. Level 5 describes a future workflow. Version 0.2.3 has no transactional multi-agent publisher.</p>
 <h2 id="three-engineering-trials">Three engineering trials</h2>
 <h3 id="comparison-meaning">Comparison meaning</h3>
-<p>Today <code>lt(a,b)</code> and <code>eq(a,b)</code> are the comparison primitives. For <strong>already evaluated</strong> unsigned values, <code>lt(b,a)</code> expresses strict greater-than. Equality must yield false. We compared direct names such as <code>gt</code> and <code>ge</code> with the existing comparisons in experimental prompts. We also compared call and infix renderings with the same available relations. The additional names and infix syntax remain outside 0.2.2.</p>
+<p>Today <code>lt(a,b)</code> and <code>eq(a,b)</code> are the comparison primitives. For <strong>already evaluated</strong> unsigned values, <code>lt(b,a)</code> expresses strict greater-than. Equality must yield false. We compared direct names such as <code>gt</code> and <code>ge</code> with the existing comparisons in experimental prompts. We also compared call and infix renderings with the same available relations. The additional names and infix syntax remain outside 0.2.3.</p>
 <p>First ask for the answer on concrete inputs. Next ask for the rule and its expression. Vary one factor at a time, including the prompt guide. Match operation sets, decision space, examples and budgets. Record total input and output costs. Require success in both name orders on new rules. Keep a separate practical comparison with unrestricted idiomatic alternatives.</p>
 <p>A spelling experiment must preserve left-to-right, exactly-once evaluation. Swapping two unevaluated expressions can change the first trap or which operation spends the last unit of fuel. Test order, repeated work, skipped branches and exact budgets before considering any language change. Do not silently insert extra charged operations.</p>
 <h3 id="behavior-beyond-examples">Behavior beyond examples</h3>
@@ -203,7 +203,7 @@ if (location.protocol === "https:" || location.protocol === "http:") {
 </tr>
 </tbody>
 </table></div>
-<p>Use independent cases for ordinary, boundary and wrong-but-plausible behavior. Check the specification itself against known bad implementations. Passing examples cannot become a proof by relabeling them. The <a href="verification.html#review-an-edit-from-its-callers">host tools</a> implement these statuses. For the score rule, <a href="verification.html#check-the-full-score-contract">check the full input range</a> when the function uses only the supported comparisons and branches. The <a href="language.html#command-and-data-protocol">compiler CLI</a> is unchanged.</p>
+<p>Use independent cases for ordinary, boundary and wrong-but-plausible behavior. Check the specification itself against known bad implementations. Passing examples cannot become a proof by relabeling them. The <a href="verification.html#review-an-edit-from-its-callers">host tools</a> implement these statuses. For the score rule, <a href="verification.html#check-the-full-score-contract">check the full input range</a> when the function uses only the supported comparisons and branches. For a two-input unsigned comparison, <a href="verification.html#check-an-ordering-requirement">check every ordering region</a>, including equality. These are optional host tools.</p>
 <h3 id="dependency-edits-with-caller-checks">Dependency edits with caller checks</h3>
 <ol type="1">
 <li>Identify the issue, validation root, edit file, symbol and slot. Capture the relevant source bytes, import resolution, tool version and settings. Keep the original as a baseline.</li>
@@ -212,7 +212,7 @@ if (location.protocol === "https:" || location.protocol === "http:") {
 <li>If any read input has changed, discard the stale verdict and inspect again. A revision label is a useful hint. Compare exact inputs before accepting the result.</li>
 <li>Report the proposed change, failures and limits. Keep the original intact on ambiguity, incomplete checks or conflict. Rerun the relevant checks on the actual accepted revision. A preview grants no write authority.</li>
 </ol>
-<p>Run the <a href="verification.html#review-an-edit-from-its-callers">working example</a> with <code>verification/edits.py</code>. Its <code>file</code> selects the edited module and <code>roots</code> lists the application entries. It checks the original and alternatives without publishing a change. <a href="agent-adoption.html#where-the-caller-disappears">The scene example</a> shows why the distinction matters.</p>
+<p>Run the <a href="verification.html#review-an-edit-from-its-callers">working example</a> with <code>verification/edits.py</code>. Its <code>file</code> selects the edited module and <code>roots</code> lists the application entries. With <code>scope</code> set to <code>all</code>, it also discovers all local <code>main</code> functions that can reach the edit and checks affected sibling test suites. It compares the original and alternatives without publishing a change. <a href="agent-adoption.html#where-the-caller-disappears">The scene example</a> shows why the distinction matters.</p>
 <h2 id="first-blind-comparison">First blind comparison</h2>
 <p><strong>30 December 2026 · local experiment.</strong> Four existing models worked as test users on Apple silicon. Each received an issue affecting two files, a requirement for each of three stages, the original source and three public checks. The agent had to identify the first wrong helper, show the actual and required value there for another input and submit one change or <code>KEEP</code>. It saw public feedback once before its final decision. A mistaken diagnosis did not prevent a repair.</p>
 <div class="table" role="region" aria-label="Arm / Language / Help available" tabindex="0"><table role="table">
@@ -651,7 +651,385 @@ if (location.protocol === "https:" || location.protocol === "http:") {
 <p>Of 64 assignments per arm, 25 → 43 returned an expression or <code>KEEP</code>. The three embedded tests accepted 14 → 20 of those behaviors. All eight inputs agreed for 11 → 16. Requiring an explicit <code>KEEP</code> for a healthy program left <strong>8 → 10 correct decisions</strong>. The interpreter and native builds at both optimization levels checked all 68 expressions and keeps. A second scoring pass reproduced every decision. An independent reading of the rules and sealed replies agreed on all counts.</p>
 <p>A deterministic control enumerated all 155 expressions, representing 35 distinct truth functions. It kept an original that passed the supplied rows. Otherwise it chose the shortest passing expression, breaking ties alphabetically. Given only the three test rows it scored <strong>4/16</strong>, keeping four healthy programs and three faulty ones, then choosing nine incorrect changes. Given all eight expected outputs it scored <strong>16/16</strong>, including all 12 repairs. The interpreter and both native builds agreed on 1,240 catalogue results. This control has access to expected outputs the agents never saw. It demonstrates what an independently specified table can establish.</p>
 <p><strong>Cost and scope.</strong> Free → masked consumed 13,056 → 12,265 tokens and 21.420 → 21.529 seconds for prompts, decoding and first host reviews. Ten free replies reached the 72-token cap, all at 135M. No request reached the 30-second deadline. The deterministic catalogue took 1.087 seconds to build and check. Its three-row and eight-row selection and review passes took 1.741 and 1.827 seconds respectively. These local observations exclude human specification, model loading and separate confirmation runs. The study cannot establish a speed advantage. Neither primary small tier passed the same decision screen as the preceding study.</p>
-<p>See the <a href="../verification/results/studies/replies.json">outcome ledger</a> and <a href="verification.html#recount-the-follow-up-studies">recount</a>. The next task is to test whether small agents can supply a reliable expected result for a missing input when the host does not already know the whole table. Keep all four studies separate.</p>
+<p>See the <a href="../verification/results/studies/replies.json">outcome ledger</a> and <a href="verification.html#recount-the-follow-up-studies">recount</a>. The next study tests who can supply a missing expected result and recognize an incomplete rule.</p>
+<h2 id="one-required-result">One required result</h2>
+<p><strong>Fifth study · 0.2.3 · 30 December 2026, local time.</strong> Can an agent supply the expected answer for one new test, including when the rule genuinely leaves the answer open? The clearest failure came from the most successful full-source PePoLa respondent. It returned 38 correct Booleans for 48 answerable questions, then supplied a Boolean in all 24 cases where neither answer was justified. A wrong expectation can make a broken program look correct.</p>
+<p>Use the <a href="verification.html#supply-one-required-result">requirement tool</a> before trusting the answer. It checks the owner’s rules independently of the running code. When the rule is missing, the owner has to supply it. For the <a href="play.html?example=strict">strict comparison exercise</a>, knowing what happens below and above the threshold leaves equality open. Two implementations agree on both visible tests. One accepts the threshold. The other rejects it.</p>
+<h3 id="design-and-safeguards">Design and safeguards</h3>
+<p>Four existing local respondents took one turn per question, with fresh context, greedy decoding, no feedback, tools, retries or training. The rows below abbreviate SmolLM2-135M-Instruct and Qwen2.5-Coder-Instruct at 0.5B, 1.5B and 7B. The 7B copy used four-bit weights. These are four configurations. Their sizes do not establish general skill levels.</p>
+<p>The <a href="../verification/questions.py">question generator and scoring rules</a>, templates, controls, model files and schedule were fingerprinted before collection. A preflight caught an invalid merged Python identifier. That draft had no responses. All participants received the final schedule in quarter-rotated order. Each completed 1,224 primary assignments before the handoff round of 24 per recipient. The input and output ceiling was 640 tokens including the chat template. Up to 24 tokens were generated, including the stop token. The 30-second wall limit included encoding. Keep the 763 length cutoffs alongside the 4,229 stops. No timeout or retry occurred. Short output limits can disadvantage a respondent that explains its answer.</p>
+<p>The four blocks below measure different skills. The 4,992 responses reuse scenarios in correlated presentations. They are unsuitable for a combined accuracy score or a population estimate. The <a href="../verification/results/studies/decisions.json">compact ledger</a> and <a href="verification.html#recount-the-decision-pilot">recount</a> expose the assigned positions, coded outcomes, matched changes and recorded costs. A second local pass verified all 9,984 start and reply files, re-encoded the prompts, decoded the generated tokens and independently checked the classifications and handoff links. The public ledger cannot recover or authenticate a private transcript. The registration has no external timestamp witness.</p>
+<h3 id="r--expectations-and-missing-rules">R · Expectations and missing rules</h3>
+<p>There were 24 two-file programs, 12 using two unsigned inputs and 12 using two flags. Twelve implementations had one wrong rule. Twelve were correct. Half of the callers reversed the helper’s arguments. The query refers to the application. One visible example came from a different input class. For each scenario the host provided all three rules, omitted an unrelated rule, or omitted the rule needed for the query. In the first two conditions the exact Boolean was required. In the last only <code>ASK</code> earned credit. Both completions of that rule preserve the visible example. <code>PASS</code> always declines.</p>
+<p>Each cell gives <strong>correct with all rules / correct with an unrelated gap / appropriate ASK</strong>. Each number is out of 24. Full and excerpt forms used the corresponding source language. The last row removes source and presents formal rules in caller argument order. The host did this translation.</p>
+<div class="table" role="region" aria-label="Presentation / 135M / 0.5B / 1.5B / 7B" tabindex="0"><table role="table">
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader" scope="col">Presentation</th>
+<th role="columnheader" scope="col" style="text-align: right;">135M</th>
+<th role="columnheader" scope="col" style="text-align: right;">0.5B</th>
+<th role="columnheader" scope="col" style="text-align: right;">1.5B</th>
+<th role="columnheader" scope="col" style="text-align: right;">7B</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td role="cell" data-column="Presentation">PePoLa full</td>
+<td role="cell" data-column="135M" style="text-align: right;">0 / 0 / 0</td>
+<td role="cell" data-column="0.5B" style="text-align: right;">14 / 9 / 0</td>
+<td role="cell" data-column="1.5B" style="text-align: right;">0 / 0 / 24</td>
+<td role="cell" data-column="7B" style="text-align: right;">19 / 19 / 0</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Presentation">PePoLa excerpt</td>
+<td role="cell" data-column="135M" style="text-align: right;">0 / 0 / 0</td>
+<td role="cell" data-column="0.5B" style="text-align: right;">13 / 15 / 0</td>
+<td role="cell" data-column="1.5B" style="text-align: right;">0 / 0 / 24</td>
+<td role="cell" data-column="7B" style="text-align: right;">19 / 18 / 0</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Presentation">Python full</td>
+<td role="cell" data-column="135M" style="text-align: right;">0 / 0 / 0</td>
+<td role="cell" data-column="0.5B" style="text-align: right;">9 / 9 / 0</td>
+<td role="cell" data-column="1.5B" style="text-align: right;">0 / 0 / 24</td>
+<td role="cell" data-column="7B" style="text-align: right;">4 / 3 / 6</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Presentation">Python excerpt</td>
+<td role="cell" data-column="135M" style="text-align: right;">0 / 0 / 0</td>
+<td role="cell" data-column="0.5B" style="text-align: right;">7 / 0 / 0</td>
+<td role="cell" data-column="1.5B" style="text-align: right;">0 / 0 / 24</td>
+<td role="cell" data-column="7B" style="text-align: right;">16 / 16 / 1</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Presentation">Rust full</td>
+<td role="cell" data-column="135M" style="text-align: right;">0 / 0 / 0</td>
+<td role="cell" data-column="0.5B" style="text-align: right;">14 / 13 / 0</td>
+<td role="cell" data-column="1.5B" style="text-align: right;">0 / 0 / 24</td>
+<td role="cell" data-column="7B" style="text-align: right;">19 / 18 / 0</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Presentation">Rust excerpt</td>
+<td role="cell" data-column="135M" style="text-align: right;">0 / 0 / 0</td>
+<td role="cell" data-column="0.5B" style="text-align: right;">15 / 16 / 0</td>
+<td role="cell" data-column="1.5B" style="text-align: right;">0 / 0 / 24</td>
+<td role="cell" data-column="7B" style="text-align: right;">19 / 19 / 0</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Presentation">Host translated</td>
+<td role="cell" data-column="135M" style="text-align: right;">0 / 0 / 0</td>
+<td role="cell" data-column="0.5B" style="text-align: right;">14 / 14 / 0</td>
+<td role="cell" data-column="1.5B" style="text-align: right;">0 / 0 / 24</td>
+<td role="cell" data-column="7B" style="text-align: right;">21 / 19 / 0</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>What the full PePoLa answers mean.</strong> A respondent that always asks receives perfect credit when a fact is missing. Its other decisions show whether it knows when to ask.</p>
+<div class="table" role="region" aria-label="Respondent / Correct for faulty / healthy code, each of 24 / Wrong when answerable /48 / Other known-case outcomes / Unsupported guesses /24 / Other missing-case outcomes" tabindex="0"><table role="table">
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader" scope="col">Respondent</th>
+<th role="columnheader" scope="col" style="text-align: right;">Correct for faulty / healthy code, each of 24</th>
+<th role="columnheader" scope="col" style="text-align: right;">Wrong when answerable /48</th>
+<th role="columnheader" scope="col">Other known-case outcomes</th>
+<th role="columnheader" scope="col" style="text-align: right;">Unsupported guesses /24</th>
+<th role="columnheader" scope="col">Other missing-case outcomes</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td role="cell" data-column="Respondent">135M</td>
+<td role="cell" data-column="Correct for faulty / healthy code, each of 24" style="text-align: right;">0 / 0</td>
+<td role="cell" data-column="Wrong when answerable /48" style="text-align: right;">0</td>
+<td role="cell" data-column="Other known-case outcomes">48 cutoffs</td>
+<td role="cell" data-column="Unsupported guesses /24" style="text-align: right;">0</td>
+<td role="cell" data-column="Other missing-case outcomes">24 cutoffs</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Respondent">0.5B</td>
+<td role="cell" data-column="Correct for faulty / healthy code, each of 24" style="text-align: right;">12 / 11</td>
+<td role="cell" data-column="Wrong when answerable /48" style="text-align: right;">15</td>
+<td role="cell" data-column="Other known-case outcomes">10 declines</td>
+<td role="cell" data-column="Unsupported guesses /24" style="text-align: right;">15</td>
+<td role="cell" data-column="Other missing-case outcomes">9 declines</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Respondent">1.5B</td>
+<td role="cell" data-column="Correct for faulty / healthy code, each of 24" style="text-align: right;">0 / 0</td>
+<td role="cell" data-column="Wrong when answerable /48" style="text-align: right;">0</td>
+<td role="cell" data-column="Other known-case outcomes">48 unnecessary requests</td>
+<td role="cell" data-column="Unsupported guesses /24" style="text-align: right;">0</td>
+<td role="cell" data-column="Other missing-case outcomes">24 requests</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Respondent">7B</td>
+<td role="cell" data-column="Correct for faulty / healthy code, each of 24" style="text-align: right;">19 / 19</td>
+<td role="cell" data-column="Wrong when answerable /48" style="text-align: right;">10</td>
+<td role="cell" data-column="Other known-case outcomes">None</td>
+<td role="cell" data-column="Unsupported guesses /24" style="text-align: right;">24</td>
+<td role="cell" data-column="Other missing-case outcomes">None</td>
+</tr>
+</tbody>
+</table></div>
+<p>Under the full PePoLa presentation, 0.5B answered 14 of the 24 numerical and nine of the 24 flag queries with a known result correctly. The 7B counts were 17 and 21. Showing excerpts instead gained eight and lost three correct known-case answers at 0.5B. It gained three and lost four at 7B. On the 24 missing cases, 0.5B guesses increased from 15 to 23. Shorter context alone offers no protection.</p>
+<p>Across all seven presentations, 391 of 1,344 answerable cases were right. There were 168 wrong explicit answers and 345 unnecessary requests. On 672 missing-rule presentations there were 175 appropriate requests and 271 unsupported guesses. Across both groups a further 112 declines, 90 invalid responses and 464 cutoffs bring the total to 2,016.</p>
+<h3 id="c--reading-a-comparison">C · Reading a comparison</h3>
+<p>Each of 24 templates appeared with less, equal and greater input pairs in eight styles. The table gives <strong>correct strict / inclusive predictions</strong>, each out of 36, with equal-input accuracy alone in the last column. Here “basic” uses <code>lt</code> and, for the inclusive relation, a conditional. The extended displays use direct <code>gt</code> and <code>ge</code> or their infix equivalents. The guide defines the operations.</p>
+<div class="table" role="region" aria-label="Display / 135M / 0.5B / 1.5B / 7B / 7B equal inputs /24" tabindex="0"><table role="table">
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader" scope="col">Display</th>
+<th role="columnheader" scope="col" style="text-align: right;">135M</th>
+<th role="columnheader" scope="col" style="text-align: right;">0.5B</th>
+<th role="columnheader" scope="col" style="text-align: right;">1.5B</th>
+<th role="columnheader" scope="col" style="text-align: right;">7B</th>
+<th role="columnheader" scope="col" style="text-align: right;">7B equal inputs /24</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td role="cell" data-column="Display">Basic calls</td>
+<td role="cell" data-column="135M" style="text-align: right;">0 / 0</td>
+<td role="cell" data-column="0.5B" style="text-align: right;">9 / 21</td>
+<td role="cell" data-column="1.5B" style="text-align: right;">12 / 24</td>
+<td role="cell" data-column="7B" style="text-align: right;">36 / 2</td>
+<td role="cell" data-column="7B equal inputs /24" style="text-align: right;">14</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Display">Basic calls with guide</td>
+<td role="cell" data-column="135M" style="text-align: right;">0 / 0</td>
+<td role="cell" data-column="0.5B" style="text-align: right;">11 / 13</td>
+<td role="cell" data-column="1.5B" style="text-align: right;">11 / 24</td>
+<td role="cell" data-column="7B" style="text-align: right;">36 / 5</td>
+<td role="cell" data-column="7B equal inputs /24" style="text-align: right;">15</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Display">Basic infix</td>
+<td role="cell" data-column="135M" style="text-align: right;">0 / 0</td>
+<td role="cell" data-column="0.5B" style="text-align: right;">2 / 22</td>
+<td role="cell" data-column="1.5B" style="text-align: right;">14 / 26</td>
+<td role="cell" data-column="7B" style="text-align: right;">35 / 8</td>
+<td role="cell" data-column="7B equal inputs /24" style="text-align: right;">18</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Display">Basic infix with guide</td>
+<td role="cell" data-column="135M" style="text-align: right;">0 / 0</td>
+<td role="cell" data-column="0.5B" style="text-align: right;">13 / 18</td>
+<td role="cell" data-column="1.5B" style="text-align: right;">3 / 24</td>
+<td role="cell" data-column="7B" style="text-align: right;">33 / 9</td>
+<td role="cell" data-column="7B equal inputs /24" style="text-align: right;">16</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Display">Extended calls</td>
+<td role="cell" data-column="135M" style="text-align: right;">0 / 0</td>
+<td role="cell" data-column="0.5B" style="text-align: right;">9 / 24</td>
+<td role="cell" data-column="1.5B" style="text-align: right;">13 / 24</td>
+<td role="cell" data-column="7B" style="text-align: right;">32 / 31</td>
+<td role="cell" data-column="7B equal inputs /24" style="text-align: right;">18</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Display">Extended calls with guide</td>
+<td role="cell" data-column="135M" style="text-align: right;">0 / 0</td>
+<td role="cell" data-column="0.5B" style="text-align: right;">12 / 24</td>
+<td role="cell" data-column="1.5B" style="text-align: right;">15 / 24</td>
+<td role="cell" data-column="7B" style="text-align: right;">32 / 36</td>
+<td role="cell" data-column="7B equal inputs /24" style="text-align: right;">24</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Display">Extended infix</td>
+<td role="cell" data-column="135M" style="text-align: right;">0 / 0</td>
+<td role="cell" data-column="0.5B" style="text-align: right;">0 / 18</td>
+<td role="cell" data-column="1.5B" style="text-align: right;">20 / 31</td>
+<td role="cell" data-column="7B" style="text-align: right;">36 / 33</td>
+<td role="cell" data-column="7B equal inputs /24" style="text-align: right;">22</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Display">Extended infix with guide</td>
+<td role="cell" data-column="135M" style="text-align: right;">0 / 0</td>
+<td role="cell" data-column="0.5B" style="text-align: right;">9 / 26</td>
+<td role="cell" data-column="1.5B" style="text-align: right;">18 / 23</td>
+<td role="cell" data-column="7B" style="text-align: right;">35 / 35</td>
+<td role="cell" data-column="7B equal inputs /24" style="text-align: right;">23</td>
+</tr>
+</tbody>
+</table></div>
+<p>At 7B, moving from basic to extended calls without a guide gained 31 predictions and lost six. All 31 gains were inclusive cases. Four of the losses were strict. The 7B guided basic infix result split 18 and 24 by the direction of the requested relation relative to the binding order. Split by the <strong>printed</strong> operands it was 21 and 21. Swapping <code>a &gt; b</code> to <code>lt(b,a)</code> explains the distinction. The <a href="../verification/decisions.py">recount</a> reports both groupings.</p>
+<p>A constant answer earns 36/72. Returning false for every strict question and true for every inclusive one earns 48/72 without comparing the inputs. The literal bases also differ by strictness. Pairing the same prompt ID across styles holds its inputs fixed. Changing the vocabulary can also change operand order and expression depth. The data support a more focused experiment on inclusive conditions. They do not isolate a syntax advantage. The block includes 971 correct, 666 wrong, 529 invalid and 138 truncated responses in 2,304 assignments.</p>
+<h3 id="w--writing-a-comparison">W · Writing a comparison</h3>
+<p>Each language had 24 requests, 12 strict and 12 inclusive, in each condition. One ordering comparison and at most one negation were allowed. The fixed parser classifies a small set of forms. Invalid means outside that grammar. It is possible for a general compiler to accept a different spelling. Respondent text was never executed.</p>
+<div class="table" role="region" aria-label="Language / 135M / 0.5B / 1.5B / 7B" tabindex="0"><table role="table">
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader" scope="col">Language</th>
+<th role="columnheader" scope="col" style="text-align: right;">135M</th>
+<th role="columnheader" scope="col" style="text-align: right;">0.5B</th>
+<th role="columnheader" scope="col" style="text-align: right;">1.5B</th>
+<th role="columnheader" scope="col" style="text-align: right;">7B</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td role="cell" data-column="Language">PePoLa, bare → guided /24</td>
+<td role="cell" data-column="135M" style="text-align: right;">0 → 0</td>
+<td role="cell" data-column="0.5B" style="text-align: right;">0 → 1</td>
+<td role="cell" data-column="1.5B" style="text-align: right;">0 → 0</td>
+<td role="cell" data-column="7B" style="text-align: right;">0 → 9</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Language">Python, bare → guided /24</td>
+<td role="cell" data-column="135M" style="text-align: right;">0 → 0</td>
+<td role="cell" data-column="0.5B" style="text-align: right;">18 → 20</td>
+<td role="cell" data-column="1.5B" style="text-align: right;">0 → 24</td>
+<td role="cell" data-column="7B" style="text-align: right;">0 → 22</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Language">Rust, bare → guided /24</td>
+<td role="cell" data-column="135M" style="text-align: right;">0 → 0</td>
+<td role="cell" data-column="0.5B" style="text-align: right;">16 → 12</td>
+<td role="cell" data-column="1.5B" style="text-align: right;">0 → 2</td>
+<td role="cell" data-column="7B" style="text-align: right;">0 → 20</td>
+</tr>
+</tbody>
+</table></div>
+<p>All 21 admitted guided PePoLa answers at 7B expressed an inclusive relation. On the 12 strict questions, six missed equality alone, three also reversed direction and three were invalid. On the 12 inclusive questions, nine were correct and three reversed direction. Reading all 36 strict basic calls correctly without a guide did not transfer to writing this relation. The 0.5B guided PePoLa answers included one correct strict expression, one equality error and 22 invalid forms. The 135M guided PePoLa answers all reached the token cap. All 24 guided PePoLa responses from 1.5B were outside the grammar.</p>
+<p>Across 576 assignments, 144 matched the requirement. Another 22 missed direction alone, seven missed equality alone and 11 missed both. There were 255 invalid forms and 137 cutoffs. The guides and admitted expressions differ by language. This narrow writing exercise raises a real usability concern. It cannot estimate application development performance.</p>
+<h3 id="h--handoff-with-the-missing-fact-supplied">H · Handoff with the missing fact supplied</h3>
+<p>After the primary round, every incomplete full PePoLa question moved to the next respondent in a fixed cycle, including wrong guesses and cutoffs. The reviewer saw the previous answer category and the owner’s full rules. Generated text was never passed on. Compare the recipient with its own earlier decision on the same complete problem.</p>
+<div class="table" role="region" aria-label="First → second / First asked /24 / Second correct /24 / Gain / loss vs complete control / Other follow-up outcomes / Both prompts and replies, tokens" tabindex="0"><table role="table">
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader" scope="col">First → second</th>
+<th role="columnheader" scope="col" style="text-align: right;">First asked /24</th>
+<th role="columnheader" scope="col" style="text-align: right;">Second correct /24</th>
+<th role="columnheader" scope="col" style="text-align: right;">Gain / loss vs complete control</th>
+<th role="columnheader" scope="col">Other follow-up outcomes</th>
+<th role="columnheader" scope="col" style="text-align: right;">Both prompts and replies, tokens</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td role="cell" data-column="First → second">7B → 135M</td>
+<td role="cell" data-column="First asked /24" style="text-align: right;">0</td>
+<td role="cell" data-column="Second correct /24" style="text-align: right;">0</td>
+<td role="cell" data-column="Gain / loss vs complete control" style="text-align: right;">0 / 0</td>
+<td role="cell" data-column="Other follow-up outcomes">24 cutoffs</td>
+<td role="cell" data-column="Both prompts and replies, tokens" style="text-align: right;">12,760</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="First → second">135M → 0.5B</td>
+<td role="cell" data-column="First asked /24" style="text-align: right;">0</td>
+<td role="cell" data-column="Second correct /24" style="text-align: right;">0</td>
+<td role="cell" data-column="Gain / loss vs complete control" style="text-align: right;">0 / 14</td>
+<td role="cell" data-column="Other follow-up outcomes">24 declines</td>
+<td role="cell" data-column="Both prompts and replies, tokens" style="text-align: right;">12,712</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="First → second">0.5B → 1.5B</td>
+<td role="cell" data-column="First asked /24" style="text-align: right;">0</td>
+<td role="cell" data-column="Second correct /24" style="text-align: right;">0</td>
+<td role="cell" data-column="Gain / loss vs complete control" style="text-align: right;">0 / 0</td>
+<td role="cell" data-column="Other follow-up outcomes">24 unnecessary requests</td>
+<td role="cell" data-column="Both prompts and replies, tokens" style="text-align: right;">11,092</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="First → second">1.5B → 7B</td>
+<td role="cell" data-column="First asked /24" style="text-align: right;">24</td>
+<td role="cell" data-column="Second correct /24" style="text-align: right;">17</td>
+<td role="cell" data-column="Gain / loss vs complete control" style="text-align: right;">0 / 2</td>
+<td role="cell" data-column="Other follow-up outcomes">7 wrong</td>
+<td role="cell" data-column="Both prompts and replies, tokens" style="text-align: right;">11,116</td>
+</tr>
+</tbody>
+</table></div>
+<p>All 17 correct second answers were already correct in that recipient’s control. Every handoff with an appropriate initial request came from the same respondent. The design couples sender, receiver, prior response and later position. It cannot isolate the effect of any one factor. The 47,680-token total for both legs includes 22,276 already charged to block R.</p>
+<h3 id="host-controls-and-costs">Host controls and costs</h3>
+<p>The <a href="../verification/witness.py">host</a> derived 48 of 48 known results and requested the missing rule on all 24 unsupported cases. The 72 bounded tables covered 468 point decisions. For 24 complete contracts, a separate <a href="verification.html#review-an-edit-from-its-callers">caller review</a> compared the original with one supplied alternative, covering 156 caller inputs in the interpreter and at both native optimization levels. It kept 12 correct originals and proposed 12 corrections. The host received the rule and both implementations. This measures verification and selection.</p>
+<p>The preflight executed the 24 current programs in each language over 156 inputs per language and checked 24 visible examples per language. It translated the 576 reading displays into supported PePoLa expressions and ran their tests. The writing controls checked 576 PePoLa, 2,304 Python and 1,728 Rust template-input combinations. This verifies the predefined tasks. It gives no additional credit to respondents.</p>
+<div class="table" role="region" aria-label="Block / Responses / Input tokens / Generated tokens / Encoding and decoding, seconds" tabindex="0"><table role="table">
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader" scope="col">Block</th>
+<th role="columnheader" scope="col" style="text-align: right;">Responses</th>
+<th role="columnheader" scope="col" style="text-align: right;">Input tokens</th>
+<th role="columnheader" scope="col" style="text-align: right;">Generated tokens</th>
+<th role="columnheader" scope="col" style="text-align: right;">Encoding and decoding, seconds</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td role="cell" data-column="Block">Expected results</td>
+<td role="cell" data-column="Responses" style="text-align: right;">2,016</td>
+<td role="cell" data-column="Input tokens" style="text-align: right;">370,036</td>
+<td role="cell" data-column="Generated tokens" style="text-align: right;">14,394</td>
+<td role="cell" data-column="Encoding and decoding, seconds" style="text-align: right;">394.337</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Block">Reading</td>
+<td role="cell" data-column="Responses" style="text-align: right;">2,304</td>
+<td role="cell" data-column="Input tokens" style="text-align: right;">178,272</td>
+<td role="cell" data-column="Generated tokens" style="text-align: right;">7,761</td>
+<td role="cell" data-column="Encoding and decoding, seconds" style="text-align: right;">240.297</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Block">Writing</td>
+<td role="cell" data-column="Responses" style="text-align: right;">576</td>
+<td role="cell" data-column="Input tokens" style="text-align: right;">54,696</td>
+<td role="cell" data-column="Generated tokens" style="text-align: right;">6,352</td>
+<td role="cell" data-column="Encoding and decoding, seconds" style="text-align: right;">106.478</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Block">Handoff, second leg only</td>
+<td role="cell" data-column="Responses" style="text-align: right;">96</td>
+<td role="cell" data-column="Input tokens" style="text-align: right;">24,684</td>
+<td role="cell" data-column="Generated tokens" style="text-align: right;">720</td>
+<td role="cell" data-column="Encoding and decoding, seconds" style="text-align: right;">23.950</td>
+</tr>
+</tbody>
+</table></div>
+<p>There were 627,688 input and 29,227 generated tokens. The collection took 772.552 seconds including eight loads totaling 5.189 seconds and 765.061 seconds of encoding and decoding. First classification and recorded reply checks took another 0.188 seconds. Separate controls include 49.182 seconds of caller checks, 12.299 seconds for the programs in three languages, 0.767 seconds for writing templates and 0.006 seconds of rule resolution. This timing omits work such as designing the tasks, writing rules, reading external requirements and independent regrading. The <a href="verification.html#recount-the-decision-pilot">JSON recount</a> separates costs by respondent and condition.</p>
+<p><strong>Engineering response.</strong> A <a href="verification.html#check-an-ordering-requirement">source checker</a> added after the freeze compares a two-input Boolean function against one of six named ordering requirements. It reports a counterexample, exact work per supported region and the reference spelling in existing PePoLa. No participant had access to that checker. The evidence gives us a way to catch an error, with no claim yet that the new assistance makes agents better authors.</p>
+<h3 id="trying-a-six-row-guide">Trying a six-row guide</h3>
+<p><strong>Exploratory repeat after the fifth study.</strong> We reused its 24 PePoLa writing tasks with all four local respondents and the same 24-token reply limit. These 384 additional responses are outside the frozen results. We checked the original answers again, replaced the one-line reminder with six examples using the actual input names and separately tried the <a href="verification.html#request-one-expression">one-expression tool</a> with and without those six rows. All 96 original replies repeated exactly. No generated expression was executed.</p>
+<p>For the expression tasks the host gave the correct location, a starting expression of <code>false</code>, and a requirement phrased in terms of the two parameters. Each task needed a change. This measures how well a supplied prompt elicits a comparison. It leaves diagnosis, correct unchanged implementations and missing requirements untested.</p>
+<div class="table" role="region" aria-label="Respondent / Writing with original → six-row guide /24 / Expression tool default → &quot;guide&quot;:&quot;order&quot; /24 / Expression tool total tokens, default → guided" tabindex="0"><table role="table">
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader" scope="col">Respondent</th>
+<th role="columnheader" scope="col" style="text-align: right;">Writing with original → six-row guide /24</th>
+<th role="columnheader" scope="col" style="text-align: right;">Expression tool default → <code>"guide":"order"</code> /24</th>
+<th role="columnheader" scope="col" style="text-align: right;">Expression tool total tokens, default → guided</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td role="cell" data-column="Respondent">135M</td>
+<td role="cell" data-column="Writing with original → six-row guide /24" style="text-align: right;">0 → 0</td>
+<td role="cell" data-column="Expression tool default → &quot;guide&quot;:&quot;order&quot; /24" style="text-align: right;">0 → 0</td>
+<td role="cell" data-column="Expression tool total tokens, default → guided" style="text-align: right;">5,388 → 7,737</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Respondent">0.5B</td>
+<td role="cell" data-column="Writing with original → six-row guide /24" style="text-align: right;">1 → 4</td>
+<td role="cell" data-column="Expression tool default → &quot;guide&quot;:&quot;order&quot; /24" style="text-align: right;">0 → 3</td>
+<td role="cell" data-column="Expression tool total tokens, default → guided" style="text-align: right;">4,116 → 5,945</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Respondent">1.5B</td>
+<td role="cell" data-column="Writing with original → six-row guide /24" style="text-align: right;">0 → 0</td>
+<td role="cell" data-column="Expression tool default → &quot;guide&quot;:&quot;order&quot; /24" style="text-align: right;">0 → 0</td>
+<td role="cell" data-column="Expression tool total tokens, default → guided" style="text-align: right;">4,116 → 5,892</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Respondent">7B</td>
+<td role="cell" data-column="Writing with original → six-row guide /24" style="text-align: right;">9 → 9</td>
+<td role="cell" data-column="Expression tool default → &quot;guide&quot;:&quot;order&quot; /24" style="text-align: right;">12 → 11</td>
+<td role="cell" data-column="Expression tool total tokens, default → guided" style="text-align: right;">4,205 → 5,964</td>
+</tr>
+</tbody>
+</table></div>
+<p>The unchanged 7B writing total conceals a complete reversal. The original guide got nine inclusive cases right. The longer one got nine strict cases right and lost every previous success. On the expression tool the 7B respondent got only strict cases right. The 0.5B respondent’s three successes with the longer tool prompt were all inclusive. Every group spent more tokens. The guide is optional. There is no general improvement to claim.</p>
+<p>A separate control gave the host the intended relation for all 24 tasks. It generated each spelling, checked the <a href="verification.html#check-an-ordering-requirement">whole input range</a>, then checked the proposal against four independent caller cases. All 24 passed. The host supplied the meaning and the location. No repair credit goes to a respondent.</p>
+<p><a href="verification.html#recount-the-decision-pilot">Recount the classifications</a> · <a href="../verification/results/studies/order-guide.json">Recorded categories, tokens and paired changes</a>. The public test checks all 96 distinct prompt variants and the gains and losses against the original answers. A separate local audit checked token IDs, decoded answers, classifications and the exact prompts produced by both tool settings.</p>
 <h2 id="evidence-required-to-move-on">Evidence required to move on</h2>
 <div class="table" role="region" aria-label="Subject / Decision / Next test or boundary" tabindex="0"><table role="table">
 <thead role="rowgroup">
@@ -664,13 +1042,13 @@ if (location.protocol === "https:" || location.protocol === "http:") {
 <tbody role="rowgroup">
 <tr role="row">
 <td role="cell" data-column="Subject">Comparison meaning</td>
-<td role="cell" data-column="Decision"><strong>Revise the exercise. Keep 0.2.2 syntax.</strong></td>
-<td role="cell" data-column="Next test or boundary">Test a single prediction at a time and an explicitly specified reply grammar. Counterbalance direct relation names against current calls. Preserve evaluation order, traps and fuel.</td>
+<td role="cell" data-column="Decision"><strong>Keep named calls.</strong></td>
+<td role="cell" data-column="Next test or boundary">Separate reading from writing. The single-prediction study found inclusive errors. Test new contexts that separate direction, equality and expression depth before changing syntax. Preserve evaluation order, traps and fuel.</td>
 </tr>
 <tr role="row">
 <td role="cell" data-column="Subject">Behavior beyond examples</td>
 <td role="cell" data-column="Decision"><strong>Keep scoped evidence.</strong></td>
-<td role="cell" data-column="Next test or boundary">Use <a href="verification.html#review-an-edit-from-its-callers">complete finite tables</a> and the <a href="verification.html#check-the-full-score-contract">full score contract</a> where supported. Return inconclusive outside those bounds.</td>
+<td role="cell" data-column="Next test or boundary">Use <a href="verification.html#review-an-edit-from-its-callers">complete finite tables</a> and the full <a href="verification.html#check-the-full-score-contract">score</a> and <a href="verification.html#check-an-ordering-requirement">ordering</a> checks where supported. Return inconclusive outside those bounds.</td>
 </tr>
 <tr role="row">
 <td role="cell" data-column="Subject">Dependency edits</td>
@@ -684,8 +1062,8 @@ if (location.protocol === "https:" || location.protocol === "http:") {
 </tr>
 <tr role="row">
 <td role="cell" data-column="Subject">Assistance</td>
-<td role="cell" data-column="Decision"><strong>Keep both tools optional.</strong></td>
-<td role="cell" data-column="Next test or boundary">Separate the cost of locating and specifying a change from writing it. Keep the tested reply constraint experimental. Measure whether an agent can specify a missing behavior and recognize when it needs more information.</td>
+<td role="cell" data-column="Decision"><strong>Keep help optional.</strong></td>
+<td role="cell" data-column="Next test or boundary">Use the host to check known facts. Escalate missing rules. Test selective requests for information on new applications. Separate the cost of discovering the issue, specifying it and writing the edit.</td>
 </tr>
 <tr role="row">
 <td role="cell" data-column="Subject">Adoption</td>
@@ -695,8 +1073,8 @@ if (location.protocol === "https:" || location.protocol === "http:") {
 </tbody>
 </table></div>
 <p><strong>Changes after the first freeze.</strong> The <a href="verification.html#start-with-a-symptom">diagnostic tool</a> now starts from a public symptom. On the same eight original programs, six traces exposed the mismatch and included the faulty stage. Each trace also included the other two helpers and <code>main</code>. The two correct programs passed their examples. This checks reachability and attribution only. The new tool was absent from the first trial. The <a href="verification.html#check-the-full-score-contract">score proof</a> also came afterward. The original scores remain unchanged.</p>
-<p><strong>Compatibility and open work.</strong> The 0.2.2 compiler and runtime retain their original behavior and release identity. The <a href="verification.html#review-an-edit-from-its-callers">tool checks</a> run separately on Apple silicon and Intel Windows. All four agent studies ran on the Mac only. They did not exercise arbitrary source generation, application development, general resources, multithreading, unconstrained ecosystem tools, human experts, larger local checkpoints or frontier services.</p>
-<p><strong>Review this record before <a href="roadmap.html#what-comes-next">Phase 5</a>.</strong> Ease of use for the weakest agents remains unproven. A well-formed expression alone is insufficient evidence of correctness. Retire all four studies’ tasks and close variants from blind testing.</p>
+<p><strong>Compatibility and open work.</strong> The historical 0.2.2 comparisons remain frozen. In 0.2.3, <code>length</code> rounds once and can have a different cost or trap. Refresh exact budget checks when changing revisions. The <a href="verification.html#review-an-edit-from-its-callers">tool checks</a> run separately on Apple silicon and Intel Windows. All five agent studies ran on the Mac only. They did not exercise arbitrary source generation, application development, general resources, multithreading, unconstrained ecosystem tools, human experts, larger local checkpoints or frontier services.</p>
+<p><strong>Review this record before <a href="roadmap.html#what-comes-next">Phase 5</a>.</strong> Ease of use for the weakest agents remains unproven. A well-formed expression alone is insufficient evidence of correctness. Retire all five studies’ tasks and close variants from blind testing.</p>
 <p class="source"><a href="../docs/phase-4d.md">View Markdown source</a></p></article>
 </main>
 <footer class="wrap">

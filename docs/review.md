@@ -4,7 +4,7 @@
 
 Edition 01 reopened the original documents and the user goals, retained an unchanged copy of edition 00 and ran separate read-only passes on language rules, lifecycle failures and the evidence behind the claims. Findings were checked against the actual expressions, source captures and control records. The register distinguishes corrected text, checked examples and product obligations. A proposed rule can still be implemented incorrectly.
 
-**Revision 3.** This register concerns the research design. The [43-item implementation audit](../HARDENING.md) covers the compiler through 0.2.2. The subsequent [adoption review](agent-adoption.md) identified a different question for [Phase 4D](phase-4d.md). Can agents repair unfamiliar programs without losing behavior outside the chosen slot?
+**Revision 4.** This register concerns the research design. The [43-item implementation audit](../HARDENING.md) covers the compiler through 0.2.2. The [0.2.3 checks](../verification/README.md) cover the next hardening pass. The subsequent [adoption review](agent-adoption.md) identified a different question for [Phase 4D](phase-4d.md). Can agents repair unfamiliar programs without losing behavior outside the chosen slot?
 
 ## What the second round changed
 
@@ -82,4 +82,4 @@ The [section index](../PePoLa-index.txt) was checked by reconstructing the sourc
 
 **Implementation boundary.** Named modules add records, bounded text, local mutation and binary32 beyond K. General I/O resources, safe threads and a stable application ABI remain open. Validate their future behavior on Apple silicon macOS and Intel Windows. A scoped loan today cannot establish complete resource safety.
 
-**Why the sequence changed.** Revision 1 separated compiler conformance from success in an agent study. Revision 2 introduced [Phase 4D](phase-4d.md) before Phase 5. Revision 3 records the first bounded comparison and the tool for checking imported edits. Verify that each proposed change preserves the language and its callers, and measure what the agent contributed. Even an inconclusive comparison can expose defects. It cannot establish a general usability advantage. The [recorded experiments](experiments.md) and controls remain unchanged.
+**Why the sequence changed.** Revision 1 separated compiler conformance from success in an agent study. Revision 2 introduced [Phase 4D](phase-4d.md) before Phase 5. Revision 3 records the first bounded comparison and the tool for checking imported edits. Revision 4 adds a [study of omitted requirements](phase-4d.md#one-required-result) and [caller discovery](../verification/README.md#review-an-edit-from-its-callers). Verify that each proposed change preserves the language and its callers, and measure what the agent contributed. Even an inconclusive comparison can expose defects. It cannot establish a general usability advantage. The [recorded experiments](experiments.md) and controls remain unchanged.

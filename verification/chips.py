@@ -22,7 +22,7 @@ import sys
 import zipfile
 
 from frames import corpus
-from evidence import provenance
+from evidence import provenance, same, strict_json
 
 ROOT = Path(__file__).resolve().parents[1]
 TOOL = ROOT / "target/release/pepola"
@@ -394,7 +394,7 @@ def mac_execute(directory, cases, files):
                 "index": index,
                 "binary": case["binary"],
                 "exit": case["exit"],
-                "result": json.loads(output),
+                "result": strict_json(output),
             }
         )
     return {
@@ -519,7 +519,7 @@ if ($file.Length -gt 2097152) {{ throw 'Oversized result' }}
             )
             raw = path.read_bytes()
             require(sha(raw).encode() == digest, "PC result transfer mismatch")
-            result = json.loads(raw)
+            result = strict_json(raw)
         finally:
             primary = sys.exception()
             try:
@@ -551,14 +551,48 @@ def verify_receiver(report, digest, files):
     )
 
 
-def verify(report, cases, expected, target):
+def verify_decoder(result, target):
+    cpu = "Apple-arm64" if target == ARM else "GenuineIntel-x86_64"
     require(
-        len(report["runs"]) == report.get("lf_records") == len(cases),
+        result["cpu"] == cpu
+        and same(
+            [result["rows"], result["one_short"], result["repeat"]],
+            [11276, 11276, [20000, 10000, 30000]],
+        )
+        and type(result["elapsed_ms"]) in (int, float)
+        and math.isfinite(result["elapsed_ms"])
+        and result["elapsed_ms"] > 0
+        and all(
+            type(result[key]) is int and result[key] > 0
+            for key in ("peak_before_bytes", "peak_after_bytes")
+        )
+        and result["peak_after_bytes"] >= result["peak_before_bytes"],
+        "CPU, memory or decoder mismatch",
+    )
+
+
+def verify(report, cases, expected, target):
+    """Return a newly attributed inventory. Only raw receiver rows omit inputs."""
+    require(
+        type(report.get("runs")) is list
+        and type(report.get("lf_records")) is int
+        and len(report["runs"]) == report["lf_records"] == len(cases) == len(expected),
         "wrong response count or framing",
     )
+    attributed = []
+    raw_fields = {"index", "exit", "binary", "result"}
+    archived = "executed" in report
     for index, (row, case, reference) in enumerate(
         zip(report["runs"], cases, expected, strict=True)
     ):
+        inputs = {k: case[k] for k in ("arguments", "input", "input_sha256") if k in case}
+        require(type(row) is dict and raw_fields <= row.keys(), f"invalid evidence at {index}")
+        if archived or row.keys() != raw_fields:
+            require(
+                row.keys() == raw_fields | inputs.keys()
+                and all(same(row[k], v) for k, v in inputs.items()),
+                f"input mismatch at {index}",
+            )
         require(
             type(row["index"]) is int and row["index"] == index and row["binary"] == case["binary"],
             f"wrong invocation at {index}",
@@ -566,30 +600,11 @@ def verify(report, cases, expected, target):
         require(type(row["exit"]) is int and row["exit"] == case["exit"], "exit mismatch")
         result = row["result"]
         if reference is None:
-            cpu = "Apple-arm64" if target == ARM else "GenuineIntel-x86_64"
-            require(
-                result["cpu"] == cpu
-                and result["rows"] == result["one_short"] == 11276
-                and result["repeat"] == [20000, 10000, 30000]
-                and type(result["elapsed_ms"]) in (int, float)
-                and math.isfinite(result["elapsed_ms"])
-                and result["elapsed_ms"] > 0
-                and all(
-                    type(result[key]) is int and result[key] > 0
-                    for key in ("peak_before_bytes", "peak_after_bytes")
-                )
-                and result["peak_after_bytes"] >= result["peak_before_bytes"],
-                "CPU, memory or decoder mismatch",
-            )
+            verify_decoder(result, target)
         else:
-            require(
-                json.dumps(result, sort_keys=True, allow_nan=False)
-                == json.dumps(reference, sort_keys=True, allow_nan=False),
-                (case, result, reference),
-            )
-        row["arguments"] = case["arguments"]
-        if "input" in case:
-            row["input"] = case["input"]
+            require(same(result, reference), (case, result, reference))
+        attributed.append({**row, **inputs})
+    return attributed
 
 
 def main():
@@ -636,7 +651,7 @@ def main():
                     result = pc_execute(payload, files, args.pc)
                     result["bundle_sha256"] = result["archive"]
             if target == ARM or args.pc:
-                verify(result, cases, expected, target)
+                result["runs"] = verify(result, cases, expected, target)
                 result["executed"] = True
             result["planned_cases"] = len(cases)
             result["compiler_cases"] = sum(c["binary"] in ("pepola", "pepola.exe") for c in cases)

@@ -1,0 +1,21 @@
+{
+  "tool_version": "0.2.3",
+  "compiler_sha256": "1b4ede81113fa60fa18a6e8562f1b39e92d01cfa984b092e0907f970bc26e26d",
+  "version": "0.2.3",
+  "host": "aarch64-apple-darwin",
+  "same_mtime": true,
+  "alternate_invocations": 6,
+  "unreadable_inputs": 2,
+  "digest_retry": true,
+  "pruned_old_image": true,
+  "concurrent_cargo_builds": 1,
+  "bad_stamps_rejected": 4,
+  "redirected": true,
+  "replaced_image": true,
+  "broken_source_rejected": true,
+  "changed_during_build_exit": 5,
+  "concurrent": 3,
+  "interrupted_publication_exit": 5,
+  "no_sha_verified_image": true,
+  "recovered": true
+}

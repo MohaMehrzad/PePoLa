@@ -254,6 +254,13 @@ impl Checker<'_> {
                 Type::F32,
                 vec![self.expression(&args[0], Some(&Type::F32))?],
             ),
+            data::HYPOT3 => (
+                Data::Hypot3,
+                Type::F32,
+                args.iter()
+                    .map(|arg| self.expression(arg, Some(&Type::F32)))
+                    .collect::<Outcome<_>>()?,
+            ),
             "to_f32" => {
                 let arg = self.expression(&args[0], None)?;
                 if !matches!(arg.ty, Type::I32 | Type::U8 | Type::U32) {

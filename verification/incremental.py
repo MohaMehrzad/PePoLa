@@ -195,8 +195,65 @@ def edits(folder):
 
     for raw in (b"x" * 65536 + b"\n", b"x" * 65535 + b"\r", b"\xff\n"):
         reply = json.loads(run(TOOL, "session", folder, data=raw, expected=2))
-        require(reply["code"] == "usage" and not reply["ok"], reply)
+        require(
+            reply["code"] == "usage"
+            and reply["ok"] is False
+            and reply["exit"] == 2
+            and "source_id" not in reply
+            and reply["reused"] == {"parsed": 0, "checked": 0, "tests": 0, "binary": False},
+            reply,
+        )
     return steps
+
+
+def fallback(folder):
+    """A formerly legal function name can shadow the new numeric operation."""
+    main, middle, leaf = [folder / f"{stem}.pep" for stem in ("main", "middle", "leaf")]
+    root = (
+        "module app\nuse middle\nfn main()->f32!{}=hypot3(3.0,4.0,0.0)\n"
+        "fn test_length()->bool!{}=eq(main(),5.0)\n"
+    )
+    helper = "fn hypot3(a:f32,b:f32,c:f32)->f32!{}=99.0\n"
+    via = "module middle\nuse leaf\nfn ignored()->bool!{}=true\n"
+    main.write_text(root)
+    middle.write_text(via)
+    leaf.write_text("module leaf\n" + helper)
+    results = []
+    with session(folder) as send:
+
+        def check(expected, calls, reused, status):
+            suite = send("test")
+            require(suite["exit"] == status and suite["reused"]["tests"] == reused, suite)
+            graph = send("inspect")
+            row = send("run")
+            require(
+                graph["functions"][0]["calls"] == calls and row["value"] == expected, (graph, row)
+            )
+            require(suite["source_id"] == row["source_id"] == graph["source_id"], row)
+            require(json.loads(run(TOOL, "run", folder, "--json"))["value"] == expected, row)
+            results.append(
+                {"value": expected, "calls": calls, "reused": suite["reused"], "exit": status}
+            )
+
+        check("5.0", [], 0, 0)
+        check("5.0", [], 1, 0)
+        change(main, root.replace("use middle", "use middle\nuse leaf"))
+        check("99.0", [3], 0, 1)
+        change(leaf, "module leaf\n" + helper.replace("99.0", "5.0"))
+        check("5.0", [3], 0, 0)
+        check("5.0", [3], 1, 0)
+        change(leaf, "module leaf\n" + helper.replace("99.0", "98.0"))
+        check("98.0", [3], 0, 1)
+        change(main, root)
+        check("5.0", [], 0, 0)
+        change(middle, "module middle\n" + helper)
+        change(main, root.replace("use middle", "use middle\nuse leaf"))
+        rejected = send("run")
+        require(rejected["code"] == "N001" and rejected["exit"] == 1, rejected)
+        change(middle, via)
+        change(main, root)
+        check("5.0", [], 1, 0)
+    return results
 
 
 def measure(folder):
@@ -243,6 +300,7 @@ def main():
                     **provenance(),
                     "compiler": version,
                     "session": edits(directory),
+                    "fallback": fallback(directory),
                     "alternating_leaf_checks": measure(directory),
                 },
                 separators=(",", ":"),

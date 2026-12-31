@@ -61,17 +61,27 @@ impl Session {
 
     fn line(&mut self, file: &str, raw: &str) -> String {
         let mut ctx = Context::default();
-        let (mut body, code) = match self.request(file, raw, &mut ctx) {
+        let (body, code) = match self.request(file, raw, &mut ctx) {
             Ok(r) => (r.text, r.exit),
             Err(err) => (err.render(&ctx.file, &ctx.source, true), err.exit_code()),
         };
+        self.envelope(body, code, ctx.source_id.as_deref())
+    }
+
+    fn envelope(&self, mut body: String, code: u8, source_id: Option<&str>) -> String {
         let prefix = format!(
             r#""exit":{code},"reused":{{"parsed":{},"checked":{},"tests":{},"binary":{}}},"#,
             self.compiler.parse.reused, self.compiler.reused, self.cache.tests, self.cache.binary
         );
         body.insert_str(1, &prefix);
-        crate::report::stamp(body, ctx.source_id.as_deref())
+        crate::report::stamp(body, source_id)
     }
+}
+
+// A framing or startup failure has no checked file and must never inherit
+// counters or the source identity from the last completed request.
+pub fn terminal_failure(error: &crate::report::Diagnostic) -> String {
+    Session::default().envelope(error.render("", &[], true), error.exit_code(), None)
 }
 
 pub fn serve(args: &[String]) -> Outcome<()> {

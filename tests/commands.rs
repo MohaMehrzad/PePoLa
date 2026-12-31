@@ -513,6 +513,46 @@ fn loan_reads_have_a_distinct_edit_mode() {
 }
 
 #[test]
+fn inspection_includes_the_full_static_call_graph() {
+    let body =
+        "fn main(p:bool)->u32!{}=if(p,b(),add(a(),a()))\nfn a()->u32!{}=1\nfn b()->u32!{}=a()";
+    for (source, unit) in [
+        (body.to_owned(), "null"),
+        (format!("module demo\n{body}"), "0"),
+    ] {
+        let result = json(&["inspect", "-"], &source, 0);
+        for (symbol, calls) in [("main", "[1,2]"), ("a", "[]"), ("b", "[1]")] {
+            assert!(
+                result.contains(&format!(
+                    r#"{{"symbol":"{symbol}","unit":{unit},"calls":{calls}}}"#
+                )),
+                "{result}"
+            );
+        }
+    }
+}
+
+#[test]
+fn terminal_session_errors_include_a_fresh_envelope() {
+    for bad in [b"\xff\n".to_vec(), vec![b'x'; 65536]] {
+        let mut input = b"check\ncheck\n".to_vec();
+        input.extend(bad);
+        let out = pipe(&["session", "examples/previous.pep"], &input, 2);
+        assert!(out.stderr.is_empty());
+        let text = String::from_utf8(out.stdout).unwrap();
+        let rows: Vec<_> = text.lines().collect();
+        assert_eq!(rows.len(), 3);
+        assert!(rows[1].contains(r#""exit":0"#));
+        assert!(
+            rows[2]
+                .contains(r#""exit":2,"reused":{"parsed":0,"checked":0,"tests":0,"binary":false}"#),
+            "{text}"
+        );
+        assert!(rows[2].contains(r#""ok":false"#) && !rows[2].contains("source_id"));
+    }
+}
+
+#[test]
 fn session_framing_flags_and_trace_errors_are_consistent() {
     let path = "examples/previous.pep";
     for args in [

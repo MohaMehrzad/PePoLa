@@ -2,7 +2,7 @@
 
 [Design choices](decisions.md) · [Workload specifications](workloads.md) · [Next gates](roadmap.md)
 
-**Scope of the evidence.** The [first Phase 4D comparison](phase-4d.md#first-blind-comparison) covers one bounded two-file repair format, four local respondents and a deterministic host. The [0.2.2 verification](../verification/README.md) covers the compiler on the two computers. The [adoption assessment](agent-adoption.md), [public studies](experiments.md) and [controls](controls.md) expose failure modes. Exclude all used examples, answers and close variants from future blind samples.
+**Scope of the evidence.** The [first Phase 4D comparison](phase-4d.md#first-blind-comparison) covers one bounded two-file repair format, four local respondents and a deterministic host. The [fifth study](phase-4d.md#one-required-result) separated requirements, missing facts, reading, writing and handoff decisions across 4,992 replies. A [guide retest](phase-4d.md#trying-a-six-row-guide) reused the writing tasks and provides no independent confirmation. The [0.2.3 verification](../verification/README.md) covers the compiler on the two computers. The [adoption assessment](agent-adoption.md), [public studies](experiments.md) and [controls](controls.md) expose failure modes. Exclude all used examples, answers and close variants from future blind samples.
 
 ## Primary question for agent usability
 

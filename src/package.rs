@@ -52,6 +52,7 @@ pub struct Package {
     pub types: Types,
     pub(crate) type_units: Vec<usize>,
     shared: HashMap<String, Vec<link::Binding>>,
+    hypot3_declarations: Vec<usize>,
     streamed: bool,
 }
 

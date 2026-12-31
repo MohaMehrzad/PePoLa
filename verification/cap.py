@@ -4,27 +4,18 @@ One named module, one u32 parameter, no imports. Only parameter or literal leave
 if branches guarded by lt/eq on such atoms. No source or grammar changes.
 """
 
-import argparse
 import itertools
-import json
 import re
-import subprocess
 import sys
-import tempfile
-import time
-from pathlib import Path
 
 if __package__:
-    from . import edits
+    from . import contracts, edits
 else:
+    import contracts
     import edits
 
+ensure = contracts.ensure
 MAX_INTERVALS = 128
-
-
-def ensure(condition, reason):
-    if not condition:
-        raise edits.Unresolved(reason)
 
 
 def selectors(tree, body):
@@ -32,6 +23,17 @@ def selectors(tree, body):
     sig = re.fullmatch(r"fn main\((" + edits.IDENT + r"):u32\)->u32!\{\}", tree["signature"])
     ensure(sig, "need main with exactly one u32 argument and a u32 result")
     parameter = sig[1]
+    ensure(
+        isinstance(tree["nodes"], list)
+        and all(
+            isinstance(n, dict)
+            and isinstance(n.get("path"), list)
+            and len(n["path"]) < 64
+            and all(edits.uint(x, 65535) for x in n["path"])
+            for n in tree["nodes"]
+        ),
+        "invalid expression path",
+    )
     typed = {tuple(n["path"]): n for n in tree["nodes"]}
     ensure(len(typed) == len(tree["nodes"]), "duplicate expression path")
     literals = set()
@@ -86,37 +88,25 @@ def selected(heads, parameter, value):
 
 
 def prove(directory, name, tool, limit, fuel, native):
-    check = edits.inventory(tool, directory, name)
-    ensure(
-        len(check["modules"]) == 1 and not check["modules"][0]["imports"], "imports outside scope"
-    )
-    revision = check["source_id"]
-
-    def observe(*args, binary=None):
-        record = tool.call(directory, *args, binary=binary)
-        ensure(record.get("source_id") == revision, "different source revision")
-        ensure(record["ok"], "incomplete check " + str(record.get("code", "")))
-        return record
-
-    tree = observe("inspect", name, "--entry", "main")
-    root = observe("inspect", name, "--entry", "main", "--path", "[]")
-    ensure(root["file"] == tree["file"] == name and root["symbol"] == "main", "unexpected entry")
+    ensure(edits.uint(limit), "limit must be a u32")
+    tree, root, observe = contracts.main_entry(directory, name, tool)
+    revision = root["source_id"]
     variable, constants, heads = selectors(tree, root["before"])
+    ensure(
+        root["path"] == []
+        and root["type"] == "u32"
+        and root["inputs"] == {variable: "u32"}
+        and root["embedded"] is False
+        and root["module_source_id"] == tree["module_source_id"],
+        "inconsistent root slot",
+    )
     plan = []
     for lo, hi in regions(constants, limit):
         leaf, steps = selected(heads, variable, lo)
         ensure(steps <= fuel, f"need {steps} fuel at input {lo}")
         plan.append((lo, hi, leaf, steps))
 
-    builds = {}
-    if native:
-        for opt in ("0", "2"):
-            exe = directory / ("cap-" + opt + (".exe" if sys.platform == "win32" else ""))
-            build = observe(
-                "build", name, "--target", edits.NATIVE_TARGET, "--opt", opt, "-o", str(exe)
-            )
-            ensure(build["target"] == edits.NATIVE_TARGET, "unexpected target")
-            builds[opt] = exe
+    builds = contracts.executables(directory, name, observe, native)
     result = {
         "status": "proved_within_scope",
         "domain": [0, edits.U32],
@@ -124,7 +114,7 @@ def prove(directory, name, tool, limit, fuel, native):
         "limit": limit,
         "fuel": fuel,
         "method": "constant order on each interval, identity or literal result",
-        "scope": "PePoLa 0.2.2 source semantics for main only",
+        "scope": f"PePoLa {edits.VERSION} source semantics for main only",
         "source_id": revision,
         "expression": root["before"],
         "parameter": variable,
@@ -139,15 +129,7 @@ def prove(directory, name, tool, limit, fuel, native):
         for n in [lo] if lo == hi else [lo, hi]:
             actual = n if leaf == variable else int(leaf)
             expected = min(n, limit)
-            args = ("--fuel", str(fuel), "--", str(n))
-            for exe in [None, *builds.values()]:
-                prefix = ("run", name) if exe is None else ()
-                observed = observe(*prefix, *args, binary=exe)
-                ensure(
-                    (observed["type"], observed["value"], observed["steps"])
-                    == ("u32", str(actual), steps),
-                    f"execution disagreed with the typed tree at {n}",
-                )
+            contracts.compare(observe, builds, name, fuel, [n], "u32", str(actual), steps)
             result["inputs_executed"] += 1
             endpoints.append(actual)
             if actual != expected:
@@ -162,68 +144,11 @@ def prove(directory, name, tool, limit, fuel, native):
 
 
 def verify(source, limit, compiler=edits.TOOL, *, native=False, fuel=edits.DEFAULT_FUEL):
-    """Return an explicit inconclusive status for unsupported or interrupted obligations."""
-    try:
-        ensure(edits.uint(limit) and edits.uint(fuel), "limit and fuel must be u32")
-        source = Path(source).absolute()
-        ensure(
-            re.fullmatch(edits.MODULE_FILE, source.name),
-            "expected a sibling name such as score.pep",
-        )
-        parent = source.parent.resolve(strict=True)
-        files = edits.snapshot(source.parent)
-        ensure(source.name in files, "expected an exact filename")
-        executable = Path(compiler).absolute()
-        binary = executable.resolve(strict=True)
-        image = binary.read_bytes()
-        driver = edits.backend(native)
-        tool = edits.Tool(binary, time.monotonic() + edits.TIMEOUT)
-        with tempfile.TemporaryDirectory(prefix="pepola-cap-") as scratch:
-            directory = Path(scratch)
-            one = {source.name: files[source.name]}
-            edits.stage(directory, one)
-            result = prove(directory, source.name, tool, limit, fuel, native)
-            ensure(edits.snapshot(directory) == one, "staged source changed")
-        ensure(
-            source.parent.resolve(strict=True) == parent and edits.snapshot(source.parent) == files,
-            "input changed",
-        )
-        ensure(
-            executable.resolve(strict=True) == binary
-            and image == binary.read_bytes()
-            and driver == edits.backend(native),
-            "tool changed",
-        )
-        ensure(time.monotonic() < tool.deadline, "deadline exceeded")
-        result.update(
-            source_sha256=edits.digest(files[source.name]),
-            compiler_sha256=edits.digest(image),
-            backend=driver,
-        )
-        return result
-    except (
-        edits.Unresolved,
-        ValueError,
-        OSError,
-        RuntimeError,
-        subprocess.TimeoutExpired,
-        KeyError,
-        TypeError,
-    ) as exc:
-        return {"status": "inconclusive", "reason": str(exc)}
+    return contracts.staged(source, prove, limit, compiler, native=native, fuel=fuel)
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("source", type=Path)
-    parser.add_argument("--limit", type=int, required=True)
-    parser.add_argument("--fuel", type=int, default=edits.DEFAULT_FUEL)
-    parser.add_argument("--native", action="store_true", help="also run endpoints at -O0 and -O2")
-    parser.add_argument("--tool", type=Path, default=edits.TOOL)
-    args = parser.parse_args()
-    result = verify(args.source, args.limit, args.tool, native=args.native, fuel=args.fuel)
-    print(json.dumps(result, sort_keys=True, allow_nan=False))
-    return {"proved_within_scope": 0, "counterexample": 1, "inconclusive": 3}[result["status"]]
+    return contracts.cli(__doc__, verify, "--limit", type=contracts.bound)
 
 
 if __name__ == "__main__":

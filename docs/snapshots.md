@@ -4,7 +4,7 @@
 
 Retrieved 30 December 2026. Each SHA-256 identifies one captured response body. Records follow the order of the source tables and link the original location to the local capture name. The digests identify content only. They cannot authenticate authors or guarantee that a live page will remain identical.
 
-**Revision 3.** The original source fingerprints below are unchanged. They identify historical material, including the three vocabulary files used to measure the [chapter index](../PePoLa-index.txt). The [0.2.2 source manifest](../verification/results/inputs.sha256) covers the working documentation and compiler. Future [Phase 4D](phase-4d.md) trials need their own input and result records.
+**Revision 4.** The original source fingerprints below are unchanged. They identify historical material, including the three vocabulary files used to measure the [chapter index](../PePoLa-index.txt). The [0.2.3 source manifest](../verification/results/inputs.sha256) covers the working documentation and compiler. Future [Phase 4D](phase-4d.md) trials need their own input and result records.
 
 Original files were retained separately from the design documents in the local research cache under `~/Library/Caches/PePoLa/research-20261230/`. Caches may be evicted. The project contains the links and digests so the evidence can be located without that machine. The LLVM reference arrived gzip-compressed and its digest is for those compressed bytes. PDF text extractions were used for inspection only. The versioned Vulkan source was retained in place of the rolling documentation page, which rejected direct capture. Raw third-party pages, executable files and model weights are not bundled with this dossier.
 

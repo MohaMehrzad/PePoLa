@@ -4,7 +4,7 @@
 
 **Paper argument.** The central implementation question is whether two teams could independently derive the same observable answer. This chapter specifies a comparison at the level of typed mathematical values. It gives an argument by cases and a compact validation corpus. It has no dependency on a particular programming language, compiler library or model. No proof assistant or PePoLa implementation has verified this argument.
 
-**Use in Phase 4D.** Treat these cases as a public check on a candidate representation. Test operations on the equality boundary and evaluate both operands exactly once in source order. The [trial](phase-4d.md#comparison-meaning) must expose a change of trap site or fuel even if ordinary results agree. [0.2.2 observations](../verification/README.md#values-failures-and-memory) are empirical checks on the implementation. They leave this general argument open.
+**Use in Phase 4D.** Treat these cases as a public check on a candidate representation. Test operations on the equality boundary and evaluate both operands exactly once in source order. The [trial](phase-4d.md#comparison-meaning) must expose a change of trap site or fuel even if ordinary results agree. [0.2.3 observations](../verification/README.md#values-failures-and-memory) are empirical checks on the implementation. They leave this general argument open.
 
 ## What two implementations compare
 

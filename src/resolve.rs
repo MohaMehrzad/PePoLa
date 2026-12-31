@@ -84,7 +84,7 @@ fn structure(
         return Ok(());
     };
     let name = pkg
-        .lookup(pkg.origins[caller], name)
+        .call_name(pkg.origins[caller], name)
         .map_err(|e| e.in_node(sym, &raw.site))?;
     if names.get(name).is_some_and(|&i| !pkg.can_call(caller, i))
         || pkg
@@ -131,7 +131,8 @@ fn structure(
     if let Some(n) = arity {
         if n != args.len() {
             return Err(err(format!(
-                "'{name}' expects {n} arguments, found {}",
+                "'{}' expects {n} arguments, found {}",
+                raw.head,
                 args.len()
             )));
         }

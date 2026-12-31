@@ -2,7 +2,7 @@
 
 [Measured behavior](experiments.md) · [Completion card](card.md) · [Edit protocol](agent.md) · [K rules](kernel.md)
 
-**Start with a decision the agent can make.** An author can edit [ordinary 0.2.2 source](../LANGUAGE.md) or ask the compiler about one expression. The host supplies the task, protects the independent checks and controls whether anything is saved. [Phase 4D](phase-4d.md#one-language-at-five-levels-of-help) describes five levels of help. Only bounded assignments have been tested. They do not change the language.
+**Start with a decision the agent can make.** An author can edit [ordinary 0.2.3 source](../LANGUAGE.md) or ask the compiler about one expression. The host supplies the task, protects the independent checks and controls whether anything is saved. [Phase 4D](phase-4d.md#one-language-at-five-levels-of-help) describes five levels of help. Only bounded assignments have been tested. They do not change the language.
 
 **For a small context**, send the requirement, the exact slot and current expression, the expected type and mode, usable inputs, ownership restrictions, one relevant caller obligation and one boundary case. Add a way to ask for a missing fact. Specify whether the reply should be a choice, an expression, a diagnosis or an explicit decline. Keep the validation root and exact revision in the host.
 

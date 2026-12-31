@@ -1,6 +1,7 @@
 """Rebuild the reviewed source snapshot in isolation and exercise the published manual on macOS."""
 
 import argparse
+from io import BytesIO
 import json
 from pathlib import Path
 import platform
@@ -11,7 +12,8 @@ import sys
 import tempfile
 import zipfile
 
-from evidence import member_bytes, regular
+from evidence import member_bytes, read_regular, same, strict_json
+from receipts import checked_receipts
 
 from chips import ARM, INTEL, ROOT, image, require, sha, zig
 from package import MANIFEST, VERSION, catalog, source_names
@@ -24,8 +26,7 @@ def stage(directory, archive):
     names.add(MANIFEST.relative_to(ROOT).as_posix())
     if archive is None:
         return stage_members(directory, names, None)
-    regular(archive, 64 * 1024 * 1024)
-    with zipfile.ZipFile(archive) as z:
+    with zipfile.ZipFile(BytesIO(archive)) as z:
         return stage_members(directory, names, z)
 
 
@@ -72,102 +73,35 @@ def clean_environment(root):
 
 
 def compiler_tests(output):
-    """A matched count alone could hide a removed or skipped regression."""
-    counts = [
-        int(n)
-        for n in re.findall(
+    """Capture each Rust harness separately, including exact case names."""
+    groups = re.split(r"^running (\d+) tests$", output, flags=re.M)
+    require(len(groups) == 7, "expected three Rust test harnesses")
+    tests = {}
+    for label, size, count, results in zip(
+        ("main", "commands", "native"), (37, 23, 12), groups[1::2], groups[2::2], strict=True
+    ):
+        counts = re.findall(
             r"^test result: ok\. (\d+) passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;",
-            output,
+            results,
             re.M,
         )
-    ]
-    require(counts == [36, 21, 11], f"Rust test counts {counts}")
-    names = sorted(re.findall(r"^test (\S+) \.\.\. ok$", output, re.M))
-    require(
-        len(names) == len(set(names)) == sum(counts), "incomplete or repeated Rust test results"
-    )
-    return {"passed": len(names), "tests": names}
-
-
-def checked_receipts(directory):
-    """Check the archived observations against each other, without claiming a new PC run."""
-    from kit_checks import build_results
-    from pc_suite import compare
-
-    records = {
-        f.stem: json.loads(f.read_bytes())
-        for f in directory.glob("*.json")
-        if f.stem not in ("references", "embedded")
-    }
-    chips = records["chips"]
-    for key, record in records.items():
-        require(record["tool_version"] == VERSION, f"receipt version: {key}")
-        target = INTEL if key in ("windows-kit", "windows-control", "windows-tests") else ARM
-        digest = record["compiler_sha256"]
-        if key == "hardening":
-            digest = digest[VERSION]
-        require(digest == chips[target]["compiler_sha256"], f"compiler digest: {key}")
-    for target, tool in ((ARM, "pepola"), (INTEL, "pepola.exe")):
-        chip = chips[target]
+        names = sorted(re.findall(r"^test (\S+) \.\.\. ok$", results, re.M))
         require(
-            chip["executed"] is True
-            and chip["files"][tool] == chip["compiler_sha256"]
-            and chip["lf_records"] == len(chip["runs"]) == 102,
-            target,
+            counts == [count] and len(names) == size == int(count),
+            f"unexpected Rust test results for {label}",
         )
-    require(compare(chips, chips[INTEL])["matched"] == 102, "archived PC results")
-    kits, win = records["kits"], records["windows-kit"]
-    require(
-        kits["windows_receipt_sha256"] == sha((directory / "windows-kit.json").read_bytes())
-        and kits[INTEL]["zip_sha256"] == win["zip_sha256"]
-        and win["windows_kit_executed"] is True
-        and kits["matched_local_builds"] == 16
-        and build_results(kits["mac_native_build"], ARM, chips)
-        == build_results(win["verified"], INTEL, chips),
-        "local compilation comparison",
-    )
-    windows = records["windows-tests"]
-    suites = windows["harnesses"]
-    names = [name for suite in suites.values() for name in suite["tests"]]
-    unix_only = {
-        "descriptor_edits_use_stream_bytes_and_keep_checked_identities",
-        "malformed_command_line_encoding_precedes_typed_input_validation",
-        "broken_stdout_is_a_host_error_in_both_execution_paths",
-        "closed_diagnostic_pipes_return_host_errors",
-    }
-    require(
-        windows["processor"] == chips[INTEL]["processor"]
-        and [suites[k]["passed"] for k in ("main", "commands", "native")] == [36, 20, 8]
-        and windows["passed"] == len(names) == len(set(names)) == 64
-        and set(names) == set(records["compiler"]["release"]["tests"]) - unix_only,
-        "Windows test inventory",
-    )
-    extended = records["windows-values"]
-    expected = (
-        sum(records["values"]["reference_cases"].values())
-        + records["storage"]["mac_comparisons"]["O2"]
-    )
-    require(
-        extended["value_cases"] == records["values"]["reference_cases"] and expected == 1609,
-        "value case inventory",
-    )
-    for opt in ("O0", "O2"):
-        observation = extended[opt]
-        require(
-            observation["matched"] == observation["lf_records"] == expected
-            and observation["cleaned"] is True
-            and observation["processor"] == chips[INTEL]["processor"]
-            and sum(observation["exits"].values()) == expected,
-            opt,
-        )
-    return len(records)
+        tests[label] = names
+    all_names = sorted(name for suite in tests.values() for name in suite)
+    require(len(set(all_names)) == len(all_names), "repeated Rust tests")
+    return {"passed": len(all_names), "harnesses": tests}
 
 
 def replay(root, archive):
     src = root / "source copy"
-    result = {"members": stage(src, archive), "from_archive": archive is not None}
-    if archive is not None:
-        result["source_zip_sha256"] = sha(archive.read_bytes())
+    raw = read_regular(archive, 64 * 1024 * 1024) if archive is not None else None
+    result = {"members": stage(src, raw), "from_archive": raw is not None}
+    if raw is not None:
+        result["source_zip_sha256"] = sha(raw)
     result["manifest_sha256"] = sha((src / MANIFEST.relative_to(ROOT)).read_bytes())
     env = clean_environment(root)
 
@@ -196,17 +130,22 @@ def replay(root, archive):
     require(version == f"pepola {VERSION} (K + modules)", "compiler version")
     result["version"] = version
     result["tool_version"] = VERSION
-    result["archived_receipts_checked"] = checked_receipts(src / "verification/results")
+    current = src / "verification/results" / f"v{VERSION}"
+    result["archived_receipts_checked"] = checked_receipts(current)
     result["study_assignments_checked"] = {}
     for study in ("routes", "expressions", "replies"):
         report = json.loads(invoke(sys.executable, "-B", f"verification/{study}.py", "--json"))
         data = json.loads((src / f"verification/results/studies/{study}.json").read_bytes())
-        require(data["compiler"] == VERSION and len(report["paired"]) == 4, study)
+        require(data["compiler"] == "0.2.2" and len(report["paired"]) == 4, study)
         result["study_assignments_checked"][study] = len(data["records"])
+    study = json.loads(invoke(sys.executable, "-B", "verification/decisions.py", "--json"))
+    require(study["assignments"] == 4992 and len(study["respondents"]) == 4, "decision pilot")
+    result["study_assignments_checked"]["decisions"] = study["assignments"]
     result["compiler_sha256"] = sha((src / "target/release/pepola").read_bytes())
-    expected = json.loads((src / "verification/results/compiler.json").read_bytes())
+    expected = strict_json((current / "compiler.json").read_bytes())
     require(expected["version"] == VERSION, "stale Rust results")
     result["same_mac_compiler_bytes"] = result["compiler_sha256"] == expected["compiler_sha256"]
+    require(result["same_mac_compiler_bytes"], "compiler differs from the measured Mac build")
     result["profiles"] = {}
     for profile, flags in (("debug", ()), ("release", ("--release",))):
         tests = compiler_tests(invoke("cargo", "test", "--offline", "--locked", *flags))
@@ -215,7 +154,26 @@ def replay(root, archive):
     require(expected["debug"] == expected["release"], "different debug and release tests")
     result["rust_tests"] = expected["release"]["passed"]
     require(invoke("./pepola", "--version") == version, "launcher after Cargo")
+    companions = process(
+        sys.executable, "-B", "-E", "-s", "-m", "unittest", "discover",
+        "-s", "verification", "-p", "test_*.py", "-v",
+    ).stderr.decode("utf-8")
+    names = re.findall(r"^(test_\w+) \((test_\w+)\.[^\n]+\) \.\.\. ok$", companions, re.M)
+    require(
+        len(set(names)) == len(names) == 150
+        and re.search(r"^Ran 150 tests in [\d.]+s\n\nOK\s*\Z", companions, re.M),
+        "incomplete companion tests",
+    )
+    result["companion_tests"] = len(names)
+    result["companion_inventory_sha256"] = sha(
+        "\n".join(sorted(f"{suite}.{name}" for name, suite in names)).encode()
+    )
 
+    require(
+        result["companion_inventory_sha256"]
+        == "1cb1052e49682bdef21014974e469a53fb0aff1193e6a3291dc8c48218a0cace",
+        "different companion test inventory",
+    )
     readme = (src / "README.md").read_text(encoding="utf-8")
     manual = (src / "LANGUAGE.md").read_text(encoding="utf-8")
     snippets = re.findall(r"^```pepola\n(.*?)^```$", readme + manual, re.M | re.S)
@@ -253,6 +211,36 @@ def replay(root, archive):
     invoke("./pepola", "fmt", scopes, "--check")
     result["scope_tests"] = suite(scopes)
     require(result["scope_tests"] == 3, "scope suite")
+    kit_order = [
+        f"examples/{name}.pep"
+        for name in ("core", "ticks", "transfer", "counter", "buffer", "message", "real")
+    ] + ["examples/scene", scopes, boundary]
+    observed = b"".join(process("./pepola", "test", path, "--json").stdout for path in kit_order)
+    require(observed == (src / "verification/kit-suites.jsonl").read_bytes(), "kit suite receipts")
+    result["kit_suites"] = len(kit_order)
+    for name in ("strict", "length"):
+        path = f"verification/{name}.pep"
+        invoke("./pepola", "fmt", path, "--check")
+        require(suite(path) == 3, f"{name} lesson")
+    result["lesson_tests"] = 6
+    checker = (sys.executable, "-B", "verification/order.py", "verification/strict.pep")
+    order = strict_json(invoke(*checker, "--relation", "greater", "--native"))
+    boundary_check = strict_json(invoke(*checker, "--relation", "at-least", status=1))
+    require(
+        order["status"] == "proved_within_scope"
+        and order["compiler_sha256"] == result["compiler_sha256"]
+        and order["inputs_executed"] == 8
+        and order["reference_steps"] == 3
+        and order["reference_fits_fuel"] is True
+        and boundary_check["reference_steps"] == 5
+        and set(order["native_samples"]) == {"0", "2"}
+        and sum(int(r["pairs_decimal"]) for r in order["regions"]) == 2**64
+        and boundary_check["source_id"] == order["source_id"]
+        and boundary_check["status"] == "counterexample"
+        and boundary_check["counterexample"]["args"] == ["0", "0"],
+        "ordering proof or equality exception",
+    )
+    result["order_check"] = {"pairs": order["input_pairs_decimal"], "sample_inputs": 8}
     interrupted = record("run", scopes, "--fuel", "81", "3", "1", status=4)
     require(interrupted["code"] == "L001" and interrupted["steps"] == 81, "scope cutoff")
     success = record("run", scopes, "--fuel", "82", "3", "1")
@@ -263,7 +251,7 @@ def replay(root, archive):
 
     guide = record("doc")
     count = 0
-    for group, expected in (("forms", 54), ("standard", 3), ("diagnostics", 18)):
+    for group, expected in (("forms", 55), ("standard", 3), ("diagnostics", 18)):
         require(len(guide[group]) == expected and len(guide["limits"]) == 16, group)
         for item in guide[group]:
             topic = item["code"] if group == "diagnostics" else item["name"]
@@ -343,8 +331,11 @@ def replay(root, archive):
         result[target] = {"executed": target == ARM, "sha256": sha((src / output).read_bytes())}
     result["scene"] = ref
 
+    numeric = strict_json(invoke(sys.executable, "-B", "verification/norms.py"))
+    require(same(numeric, strict_json((current / "norms.json").read_bytes())), "length corpus")
+    result["length_cases"] = numeric["cases"]
     stress = json.loads(invoke(sys.executable, "-B", "verification/stress.py"))
-    recorded = json.loads((src / "verification/results/stress.json").read_bytes())
+    recorded = strict_json((current / "stress.json").read_bytes())
     require(
         stress["compiler_sha256"] == result["compiler_sha256"]
         and stress["tool_version"] == VERSION

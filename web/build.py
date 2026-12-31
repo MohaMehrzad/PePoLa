@@ -28,7 +28,7 @@ GUIDES = {
     "ROADMAP.md": ("roadmap", "Roadmap"),
     "IMPLEMENTATION.md": ("implementation", "Toolchain & ABI"),
     "verification/README.md": ("verification", "Verification"),
-    "HARDENING.md": ("hardening", "0.2.2 hardening"),
+    "HARDENING.md": ("hardening", f"{VERSION} hardening"),
     "integrations/README.md": ("icons", "File icons"),
     "integrations/editor/README.md": ("editor", "Editor integration"),
     "web/README.md": ("website", "Website build"),
@@ -121,7 +121,7 @@ def homepage():
         "phase-4d": "See which changes passed tests and which met the full rule.",
         "agent-adoption": "Explore what helped agents and where they went wrong.",
         "roadmap": "Trace the path from bounded programs to applications.",
-        "hardening": "Review 43 findings and the limits of the current compiler.",
+        "hardening": "Check the two native targets, rounding, caller review and the earlier 43 findings.",
         "start": "Run a program and try a change without saving it.",
         "implementation": "Follow a program from source to native code.",
         "verification": "Reproduce the checks on Apple silicon and Intel.",
@@ -157,7 +157,7 @@ def homepage():
 <p>A <a href="web/agent-adoption.html#when-leaving-the-original-alone-is-better">proposed edit</a> passed all four buffer tests. A different input exposed the mistake.
 See when four agents could fix a program and when passing tests gave them the wrong answer.</p>
 <a href="web/phase-4d.html">Read the findings →</a></div>
-<div class="case"><p class="label">Observed · v0.2.2</p>
+<div class="case"><p class="label">Rechecked · v{VERSION}</p>
 <a class="filename" href="examples/buffer.pep"><img src="{BRAND}/Editor/pep-small.svg" alt="" width="23" height="23">buffer.pep</a>
 <dl><div><dt>Visible tests</dt><dd>4 of 4 passed</dd></div>
 <div><dt>Expected for <code>main(1,7)</code></dt><dd>11</dd></div>

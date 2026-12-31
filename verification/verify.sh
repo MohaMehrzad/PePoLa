@@ -11,7 +11,7 @@ kit_files() {
         brand/PePoLa/Editor/pep.svg brand/PePoLa/Editor/pep-small.svg \
         integrations/editor/pepola-file-icons.vsix integrations/macos/Info.plist \
         integrations/macos/icon.sh integrations/macos/check.swift integrations/macos/PePoLaSource.icns \
-        checks/scopes checks/scopes.pep checks/boundaries.pep examples/scene/main.pep examples/scene/motion.pep
+        checks/scopes checks/scopes.pep checks/boundaries.pep checks/suites.jsonl examples/scene/main.pep examples/scene/motion.pep
     for program in buffer core counter frame message previous real scene ticks transfer; do
         printf 'bin/%s\n' "$program"
         if [ "$program" != scene ]; then printf 'examples/%s.pep\n' "$program"; fi
@@ -28,9 +28,20 @@ if [ "$listed" != "$required" ]; then
 fi
 shasum -a 256 -c SHA256SUMS
 ./pepola --version
+test "$(wc -l < checks/suites.jsonl)" -eq 10
+suite_index=0
 field() { printf '%s\n' "$1" | /usr/bin/plutil -extract "$2" raw -expect "$3" -o - -; }
 suite() {
-    result=$(./pepola test "$1" --json)
+    suite_index=$((suite_index + 1))
+    expected_suite=$(sed -n "${suite_index}p" checks/suites.jsonl)
+    # The sentinel keeps command substitution from stripping trailing LFs.
+    actual_suite=$(./pepola test "$1" --json && printf '#')
+    if [ "$actual_suite" != "$expected_suite
+#" ]; then
+        echo "Unexpected test inventory or result for $1" >&2
+        exit 1
+    fi
+    result=$expected_suite
     test "$(field "$result" ok bool)" = true
     test "$(field "$result" complete bool)" = true
     test "$(field "$result" failed integer)" = 0

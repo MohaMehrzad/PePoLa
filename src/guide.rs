@@ -221,6 +221,12 @@ pub const MODULE: &[Rule] = &[
         "A negative operand traps with trap.domain.",
     ),
     (
+        "hypot3",
+        "hypot3(x,y,z)",
+        "f32",
+        "Euclidean length of three f32 inputs, rounded once to nearest, ties to even. Overflow traps with trap.nonfinite. A visible declaration named hypot3 takes priority.",
+    ),
+    (
         "to_f32",
         "to_f32(n)",
         "f32",
@@ -423,7 +429,7 @@ pub fn lookup(args: &[String]) -> Outcome<String> {
                 "Supply ordered clamp_f32 bounds (low <= high). lerp returns exact endpoints and stays between them for t in [0,1]. Extrapolation may trap."
             }
             "geometry" => {
-                "normalize returns none only for a zero vector. length and normalize rescale before squaring. A length outside f32 range can still trap. dot uses ordinary checked f32 operations."
+                "normalize rescales before squaring and returns none only for a zero vector. length rounds once using hypot3 and traps on rounded overflow. dot uses ordinary checked f32 operations."
             }
             "strings" => {
                 "Text capacity is 255 UTF-8 bytes. try_concat returns none on excess length."

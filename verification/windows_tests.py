@@ -1,13 +1,13 @@
 """Build the Rust test harnesses for a disposable Intel Windows test from the Mac."""
 
 import argparse
-import json
 import os
 from pathlib import Path
 import subprocess
 import tempfile
 from zipfile import ZipFile, ZIP_DEFLATED
 
+from evidence import CURRENT, strict_json
 from chips import HERE, ROOT, INTEL, image, require, sha, zig
 from package import VERSION
 
@@ -20,7 +20,7 @@ def main():
     parser.add_argument("--compiler", required=True, type=Path)
     parser.add_argument("-o", required=True, type=Path)
     args = parser.parse_args()
-    snapshot = json.loads((HERE / "results/chips.json").read_bytes())
+    snapshot = strict_json((CURRENT / "chips.json").read_bytes())
     image(args.compiler, INTEL)
     compiler = args.compiler.read_bytes()
     require(

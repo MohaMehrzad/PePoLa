@@ -7,8 +7,8 @@ import json
 from pathlib import Path
 import tempfile
 
-from chips import HERE, INTEL, ROOT, TOOL, bundle, image, pc_execute, require, run, sha, verify, zig
-from evidence import provenance
+from chips import INTEL, ROOT, TOOL, bundle, image, pc_execute, require, run, sha, verify, zig
+from evidence import CURRENT, strict_json, provenance
 import storage
 import values
 
@@ -60,10 +60,7 @@ class Observations:
             files[dest.name] = sha(dest.read_bytes())
         payload = bundle(self.folder, self.cases, files)
         report = pc_execute(payload, files, pc)
-        verify(report, self.cases, self.answers, INTEL)
-        for row, case in zip(report["runs"], self.cases, strict=True):
-            if "shared" in case:
-                row["input_sha256"] = case["input_sha256"]
+        report["runs"] = verify(report, self.cases, self.answers, INTEL)
         raw = (json.dumps(report, separators=(",", ":"), allow_nan=False) + "\n").encode()
         if keep:
             with (keep / f"windows-values-O{opt}.json").open("xb") as stream:
@@ -98,7 +95,7 @@ def main():
         args.keep.mkdir(mode=0o700)
     run(ROOT / "pepola", "--version")
     metadata = provenance()
-    snapshot = json.loads((HERE / "results/chips.json").read_bytes())
+    snapshot = strict_json((CURRENT / "chips.json").read_bytes())
     require(all(metadata[k] == snapshot[k] for k in metadata), "use the chip run compiler")
     with tempfile.TemporaryDirectory(prefix="PePoLa PC values ") as tmp:
         folder = Path(tmp)
@@ -107,17 +104,17 @@ def main():
         observations = Observations(binaries)
         suite = values.Programs(folder, observations.observe)
         numeric = values.exercise(suite)
-        reference = json.loads((HERE / "results/values.json").read_bytes())
+        reference = strict_json((CURRENT / "values.json").read_bytes())
         require(
             suite.programs == reference["reference_cases"]
             and numeric == reference["numeric_checks"]
-            and len(observations.cases) == 1426,
+            and len(observations.cases) == 1586,
             "value suite changed",
         )
         capacity = storage.verify(folder, observations.observe)
         require(
             capacity["exact"]["words"] == 1048576
-            and len(observations.cases) == 1609
+            and len(observations.cases) == 1769
             and len(observations.sources) == 19
             and observations.stdin_conversions == 12,
             "storage suite changed",

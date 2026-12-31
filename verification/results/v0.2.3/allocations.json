@@ -1,0 +1,258 @@
+{
+  "tool_version": "0.2.3",
+  "compiler_sha256": "1b4ede81113fa60fa18a6e8562f1b39e92d01cfa984b092e0907f970bc26e26d",
+  "instrumentation": "generated C calls only",
+  "growth_points": 16,
+  "programs": [
+    {
+      "case": "argv owner",
+      "exit": 0,
+      "outcome": "42",
+      "fail_at": 0,
+      "attempts": 0,
+      "releases": 0,
+      "peak_requested": 0,
+      "live": 0
+    },
+    {
+      "case": "stdin owner",
+      "exit": 0,
+      "outcome": "42",
+      "fail_at": 0,
+      "attempts": 1,
+      "releases": 1,
+      "peak_requested": 1024,
+      "live": 0
+    },
+    {
+      "case": "bad value",
+      "exit": 2,
+      "outcome": "input",
+      "fail_at": 0,
+      "attempts": 1,
+      "releases": 1,
+      "peak_requested": 1024,
+      "live": 0
+    },
+    {
+      "case": "missing value",
+      "exit": 2,
+      "outcome": "input",
+      "fail_at": 0,
+      "attempts": 1,
+      "releases": 1,
+      "peak_requested": 1024,
+      "live": 0
+    },
+    {
+      "case": "extra value",
+      "exit": 2,
+      "outcome": "input",
+      "fail_at": 0,
+      "attempts": 1,
+      "releases": 1,
+      "peak_requested": 1024,
+      "live": 0
+    },
+    {
+      "case": "trap",
+      "exit": 3,
+      "outcome": "trap.divide_zero",
+      "fail_at": 0,
+      "attempts": 1,
+      "releases": 1,
+      "peak_requested": 1024,
+      "live": 0
+    },
+    {
+      "case": "exhaustion",
+      "exit": 4,
+      "outcome": "L001",
+      "fail_at": 0,
+      "attempts": 1,
+      "releases": 1,
+      "peak_requested": 1024,
+      "live": 0
+    },
+    {
+      "case": "maximum legal line",
+      "exit": 0,
+      "outcome": "42",
+      "fail_at": 0,
+      "attempts": 16,
+      "releases": 1,
+      "peak_requested": 16777218,
+      "live": 0
+    },
+    {
+      "case": "oversize",
+      "exit": 2,
+      "outcome": "input",
+      "fail_at": 0,
+      "attempts": 16,
+      "releases": 1,
+      "peak_requested": 16777218,
+      "live": 0
+    },
+    {
+      "case": "allocation failure",
+      "exit": 5,
+      "outcome": "H001",
+      "fail_at": 1,
+      "attempts": 1,
+      "releases": 0,
+      "peak_requested": 0,
+      "live": 0
+    },
+    {
+      "case": "allocation failure",
+      "exit": 5,
+      "outcome": "H001",
+      "fail_at": 2,
+      "attempts": 2,
+      "releases": 1,
+      "peak_requested": 1024,
+      "live": 0
+    },
+    {
+      "case": "allocation failure",
+      "exit": 5,
+      "outcome": "H001",
+      "fail_at": 3,
+      "attempts": 3,
+      "releases": 1,
+      "peak_requested": 2048,
+      "live": 0
+    },
+    {
+      "case": "allocation failure",
+      "exit": 5,
+      "outcome": "H001",
+      "fail_at": 4,
+      "attempts": 4,
+      "releases": 1,
+      "peak_requested": 4096,
+      "live": 0
+    },
+    {
+      "case": "allocation failure",
+      "exit": 5,
+      "outcome": "H001",
+      "fail_at": 5,
+      "attempts": 5,
+      "releases": 1,
+      "peak_requested": 8192,
+      "live": 0
+    },
+    {
+      "case": "allocation failure",
+      "exit": 5,
+      "outcome": "H001",
+      "fail_at": 6,
+      "attempts": 6,
+      "releases": 1,
+      "peak_requested": 16384,
+      "live": 0
+    },
+    {
+      "case": "allocation failure",
+      "exit": 5,
+      "outcome": "H001",
+      "fail_at": 7,
+      "attempts": 7,
+      "releases": 1,
+      "peak_requested": 32768,
+      "live": 0
+    },
+    {
+      "case": "allocation failure",
+      "exit": 5,
+      "outcome": "H001",
+      "fail_at": 8,
+      "attempts": 8,
+      "releases": 1,
+      "peak_requested": 65536,
+      "live": 0
+    },
+    {
+      "case": "allocation failure",
+      "exit": 5,
+      "outcome": "H001",
+      "fail_at": 9,
+      "attempts": 9,
+      "releases": 1,
+      "peak_requested": 131072,
+      "live": 0
+    },
+    {
+      "case": "allocation failure",
+      "exit": 5,
+      "outcome": "H001",
+      "fail_at": 10,
+      "attempts": 10,
+      "releases": 1,
+      "peak_requested": 262144,
+      "live": 0
+    },
+    {
+      "case": "allocation failure",
+      "exit": 5,
+      "outcome": "H001",
+      "fail_at": 11,
+      "attempts": 11,
+      "releases": 1,
+      "peak_requested": 524288,
+      "live": 0
+    },
+    {
+      "case": "allocation failure",
+      "exit": 5,
+      "outcome": "H001",
+      "fail_at": 12,
+      "attempts": 12,
+      "releases": 1,
+      "peak_requested": 1048576,
+      "live": 0
+    },
+    {
+      "case": "allocation failure",
+      "exit": 5,
+      "outcome": "H001",
+      "fail_at": 13,
+      "attempts": 13,
+      "releases": 1,
+      "peak_requested": 2097152,
+      "live": 0
+    },
+    {
+      "case": "allocation failure",
+      "exit": 5,
+      "outcome": "H001",
+      "fail_at": 14,
+      "attempts": 14,
+      "releases": 1,
+      "peak_requested": 4194304,
+      "live": 0
+    },
+    {
+      "case": "allocation failure",
+      "exit": 5,
+      "outcome": "H001",
+      "fail_at": 15,
+      "attempts": 15,
+      "releases": 1,
+      "peak_requested": 8388608,
+      "live": 0
+    },
+    {
+      "case": "allocation failure",
+      "exit": 5,
+      "outcome": "H001",
+      "fail_at": 16,
+      "attempts": 16,
+      "releases": 1,
+      "peak_requested": 16777216,
+      "live": 0
+    }
+  ]
+}

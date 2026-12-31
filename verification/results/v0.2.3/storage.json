@@ -1,0 +1,30 @@
+{
+  "tool_version": "0.2.3",
+  "compiler_sha256": "1b4ede81113fa60fa18a6e8562f1b39e92d01cfa984b092e0907f970bc26e26d",
+  "branch": {
+    "source_sha256": "2b9e72e10fdbbbb1ea8f3420fd1fdb681cb0c10d620d2c11b935ba2f1754bf3a",
+    "words": 16386,
+    "pe_bytes": 31744
+  },
+  "exact": {
+    "source_sha256": "3362b147c1e44de32c8325652249f97b9494e26d87a73a91c56839e0282ac4e7",
+    "words": 1048576,
+    "pe_bytes": 48128,
+    "steps": 169,
+    "budgets": 171
+  },
+  "extra_word_rejected": {
+    "mac-arm64": "L001",
+    "windows-x86_64": "L001"
+  },
+  "mac_comparisons": {
+    "O0": 183,
+    "O2": 183,
+    "asan_ubsan": 183
+  },
+  "reference_verdicts": {
+    "success": 8,
+    "L001": 175
+  },
+  "windows_executed": false
+}

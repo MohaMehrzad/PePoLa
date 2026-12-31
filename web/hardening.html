@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#14132c">
-<title>0.2.2 hardening · PePoLa</title>
+<title>0.2.3 hardening · PePoLa</title>
 <meta name="description" content="PePoLa is an experimental systems language for AI agents. Write, test and compile programs offline on macOS and Windows.">
-<meta property="og:title" content="PePoLa · 0.2.2 hardening">
+<meta property="og:title" content="PePoLa · 0.2.3 hardening">
 <link rel="canonical" href="https://mohamehrzad.github.io/PePoLa/web/hardening.html">
 <meta property="og:url" content="https://mohamehrzad.github.io/PePoLa/web/hardening.html">
 <meta property="og:type" content="website">
@@ -39,14 +39,240 @@ if (location.protocol === "https:" || location.protocol === "http:") {
 <img src="../brand/PePoLa/Logo/PePoLa.svg" width="165" height="30" alt="PePoLa">
 </picture></a>
 <nav aria-label="Main"><a href="../web/play.html">Try it</a><a href="../web/start.html">Docs</a><a href="../web/language.html">Language</a><a href="../PePoLa.html">Research</a><a href="https://github.com/MohaMehrzad/PePoLa">GitHub</a></nav>
-<a class="version" href="../web/hardening.html">v0.2.2</a>
+<a class="version" href="../web/hardening.html">v0.2.3</a>
 </div></header>
 <main class="wrap docs" id="main">
-<aside><nav aria-label="Documentation"><strong>Documentation</strong><a href="start.html">Get started</a><a href="agents.html">Agent quick start</a><a href="language.html">Language manual</a><a href="agent-adoption.html">Adoption evidence</a><a href="phase-4d.html">Phase 4D findings</a><a href="roadmap.html">Roadmap</a><a href="implementation.html">Toolchain &amp; ABI</a><a href="verification.html">Verification</a><a aria-current="page" href="hardening.html">0.2.2 hardening</a><a href="icons.html">File icons</a><a href="editor.html">Editor integration</a><a href="website.html">Website build</a><a href="contributing.html">Contributing</a></nav>
-<nav class="outline" aria-label="On this page"><strong>On this page</strong><a href="#what-changes-for-a-program-or-an-agent">What changes for a program or an agent</a><a href="#before-and-after">Before and after</a><a href="#audit-decisions">Audit decisions</a><a href="#correctness-and-memory">Correctness and memory</a><a href="#iteration-and-agent-usability">Iteration and agent usability</a><a href="#repeat-the-checks">Repeat the checks</a></nav></aside>
-<details class="mobile"><summary>Guides and sections</summary><nav aria-label="Documentation"><strong>Documentation</strong><a href="start.html">Get started</a><a href="agents.html">Agent quick start</a><a href="language.html">Language manual</a><a href="agent-adoption.html">Adoption evidence</a><a href="phase-4d.html">Phase 4D findings</a><a href="roadmap.html">Roadmap</a><a href="implementation.html">Toolchain &amp; ABI</a><a href="verification.html">Verification</a><a aria-current="page" href="hardening.html">0.2.2 hardening</a><a href="icons.html">File icons</a><a href="editor.html">Editor integration</a><a href="website.html">Website build</a><a href="contributing.html">Contributing</a></nav>
-<nav class="outline" aria-label="On this page"><strong>On this page</strong><a href="#what-changes-for-a-program-or-an-agent">What changes for a program or an agent</a><a href="#before-and-after">Before and after</a><a href="#audit-decisions">Audit decisions</a><a href="#correctness-and-memory">Correctness and memory</a><a href="#iteration-and-agent-usability">Iteration and agent usability</a><a href="#repeat-the-checks">Repeat the checks</a></nav></details>
-<article><h1 id="pepola-022--phase-4-hardening">PePoLa 0.2.2 | Phase 4 hardening</h1>
+<aside><nav aria-label="Documentation"><strong>Documentation</strong><a href="start.html">Get started</a><a href="agents.html">Agent quick start</a><a href="language.html">Language manual</a><a href="agent-adoption.html">Adoption evidence</a><a href="phase-4d.html">Phase 4D findings</a><a href="roadmap.html">Roadmap</a><a href="implementation.html">Toolchain &amp; ABI</a><a href="verification.html">Verification</a><a aria-current="page" href="hardening.html">0.2.3 hardening</a><a href="icons.html">File icons</a><a href="editor.html">Editor integration</a><a href="website.html">Website build</a><a href="contributing.html">Contributing</a></nav>
+<nav class="outline" aria-label="On this page"><strong>On this page</strong><a href="#correcting-the-result-at-the-boundary">Correcting the result at the boundary</a><a href="#what-could-pass-for-the-wrong-reason">What could pass for the wrong reason</a><a href="#hardware-and-memory">Hardware and memory</a><a href="#editing-speed">Editing speed</a><a href="#clean-builds-and-browser-checks">Clean builds and browser checks</a><a href="#repeat-the-current-checks">Repeat the current checks</a><a href="#earlier-audit">Earlier audit</a><a href="#what-changes-for-a-program-or-an-agent">What changes for a program or an agent</a><a href="#before-and-after">Before and after</a><a href="#audit-decisions">Audit decisions</a><a href="#correctness-and-memory">Correctness and memory</a><a href="#iteration-and-agent-usability">Iteration and agent usability</a><a href="#repeat-the-checks">Repeat the checks</a></nav></aside>
+<details class="mobile"><summary>Guides and sections</summary><nav aria-label="Documentation"><strong>Documentation</strong><a href="start.html">Get started</a><a href="agents.html">Agent quick start</a><a href="language.html">Language manual</a><a href="agent-adoption.html">Adoption evidence</a><a href="phase-4d.html">Phase 4D findings</a><a href="roadmap.html">Roadmap</a><a href="implementation.html">Toolchain &amp; ABI</a><a href="verification.html">Verification</a><a aria-current="page" href="hardening.html">0.2.3 hardening</a><a href="icons.html">File icons</a><a href="editor.html">Editor integration</a><a href="website.html">Website build</a><a href="contributing.html">Contributing</a></nav>
+<nav class="outline" aria-label="On this page"><strong>On this page</strong><a href="#correcting-the-result-at-the-boundary">Correcting the result at the boundary</a><a href="#what-could-pass-for-the-wrong-reason">What could pass for the wrong reason</a><a href="#hardware-and-memory">Hardware and memory</a><a href="#editing-speed">Editing speed</a><a href="#clean-builds-and-browser-checks">Clean builds and browser checks</a><a href="#repeat-the-current-checks">Repeat the current checks</a><a href="#earlier-audit">Earlier audit</a><a href="#what-changes-for-a-program-or-an-agent">What changes for a program or an agent</a><a href="#before-and-after">Before and after</a><a href="#audit-decisions">Audit decisions</a><a href="#correctness-and-memory">Correctness and memory</a><a href="#iteration-and-agent-usability">Iteration and agent usability</a><a href="#repeat-the-checks">Repeat the checks</a></nav></details>
+<article><h1 id="pepola-023--phase-4-hardening">PePoLa 0.2.3 | Phase 4 hardening</h1>
+<p><strong>Local verification · 30 December 2026 · Apple silicon macOS and Intel Windows</strong></p>
+<p>Two large finite vectors exposed two opposite errors in <code>length</code>. One calculation trapped even though it should have returned the largest finite value. Another silently returned that value when it should have trapped. The new implementation rounds the length once. <strong>Both computers passed 102 hardware checks, 16 local builds and the same 32,768 length examples.</strong> The scene calculation for <code>4 0.5</code> still takes exactly 245 expression entries on both. With 244 available, it stops with <code>L001</code>.</p>
+<p>For agents the most important change is a check before writing code. The host can now <a href="verification.html#supply-one-required-result">derive the result of one missing test</a> from the requirement alone, or point to the input that needs a decision. A second check <a href="verification.html#review-an-edit-from-its-callers">discovers applications that use the edited function</a>. Both work offline. PePoLa remains in Phase 4.</p>
+<p><a href="verification.html">Current tests</a> · <a href="phase-4d.html#one-required-result">What agents could do</a> · <a href="#repeat-the-current-checks">Repeat the checks</a> · <a href="#earlier-audit">Previous audit</a></p>
+<h2 id="correcting-the-result-at-the-boundary">Correcting the result at the boundary</h2>
+<p>The <a href="../verification/results/v0.2.3/windows-control.json">Windows comparison</a> used the 0.2.2 and 0.2.3 compiler kits on the same machine. The first two runs below called <code>length</code> directly. Those calls now take seven steps, down from 79. The <a href="../verification/length.pep">two smaller inputs</a> show why doing all the arithmetic in a wider floating-point format and narrowing at the end can still fail.</p>
+<div class="table" role="region" aria-label="Stored input expressed in PePoLa / Required result in 0.2.3 / What the test catches" tabindex="0"><table role="table">
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader" scope="col">Stored input expressed in PePoLa</th>
+<th role="columnheader" scope="col">Required result in 0.2.3</th>
+<th role="columnheader" scope="col">What the test catches</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td role="cell" data-column="Stored input expressed in PePoLa"><code>vec3(2.72225918e38,2.04169367e38,0.0)</code></td>
+<td role="cell" data-column="Required result in 0.2.3"><code>3.40282347e38</code></td>
+<td role="cell" data-column="What the test catches">A false overflow in 0.2.2</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Stored input expressed in PePoLa"><code>vec3(3.4028235e38,1.0e35,0.0)</code></td>
+<td role="cell" data-column="Required result in 0.2.3"><code>trap.nonfinite</code></td>
+<td role="cell" data-column="What the test catches">A missed overflow in 0.2.2</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Stored input expressed in PePoLa"><code>vec3(12000003.0,16000004.0,0.0)</code></td>
+<td role="cell" data-column="Required result in 0.2.3"><code>2.0000004e7</code></td>
+<td role="cell" data-column="What the test catches">An exact tie at 20,000,005 goes to the even neighbor</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Stored input expressed in PePoLa"><code>vec3(12000003.0,16000004.0,1.0e-45)</code></td>
+<td role="cell" data-column="Required result in 0.2.3"><code>2.0000006e7</code></td>
+<td role="cell" data-column="What the test catches">A contribution too small to survive ordinary summation breaks the tie</td>
+</tr>
+</tbody>
+</table></div>
+<p><a href="play.html?example=length">Try the halfway case</a>. The <a href="implementation.html#rounding-vector-length">implementation</a> uses an exact comparison with a squared midpoint. The <a href="../verification/numeric_oracle.py">independent calculation</a> uses integer square roots and ratios. In each interpreter and each native mode, 28,707 finite results and 4,061 overflow traps matched. The <a href="../verification/results/v0.2.3/norms.json">Mac</a> and <a href="../verification/results/v0.2.3/windows-norms.json">PC</a> also compare ordered result digests. The exercise resets execution state for every vector. It samples the space of triples.</p>
+<p><strong>Compatibility.</strong> Rebuild programs using <code>geometry</code>, refresh source IDs and recalculate exact budgets. Existing executables contain their old implementation. A local or directly imported declaration named <code>hypot3</code> still wins. The <a href="../verification/results/v0.2.3/incremental.json">session checks</a> add, remove and move such a declaration across a dependency boundary while the entry stays open. K retains its original operators. The new named-module operation requires no reserved word.</p>
+<h2 id="what-could-pass-for-the-wrong-reason">What could pass for the wrong reason</h2>
+<div class="table" role="region" aria-label="Failure / Change in this pass / Regression check" tabindex="0"><table role="table">
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader" scope="col">Failure</th>
+<th role="columnheader" scope="col">Change in this pass</th>
+<th role="columnheader" scope="col">Regression check</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td role="cell" data-column="Failure">A legal edit silences a symptom and breaks another application</td>
+<td role="cell" data-column="Change in this pass">Optional <code>scope: "all"</code> discovers callers from resolved function indices, including transitive calls and untaken branches. Recheck each candidate in a private copy.</td>
+<td role="cell" data-column="Regression check"><a href="../verification/test_edits.py">Two applications, same-spelled functions, incomplete roots and test-only siblings</a></td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Failure">A changed trap or budget looks like the same failure</td>
+<td role="cell" data-column="Change in this pass">Cases can require a trap, symbol, path and exact steps. Exhaustion stays unresolved.</td>
+<td role="cell" data-column="Regression check"><a href="../verification/test_edits.py">Wrong trap, wrong location and earlier cutoff</a></td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Failure">A guessed answer can reward an incorrect program</td>
+<td role="cell" data-column="Change in this pass"><a href="../verification/witness.py">Independent rules</a> must justify the answer. Incomplete tables are withheld. The task ID binds the complete input even when the question is shortened.</td>
+<td role="cell" data-column="Regression check"><a href="../verification/test_witness.py">Partial tables, contradictory rules, stale answers and question bounds</a></td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Failure">A stale or partial reply appears successful</td>
+<td role="cell" data-column="Change in this pass"><a href="../verification/protocol.py">Shared protocol checks</a> validate typed totals, identity, transitions, full test inventory and work. Requests are copied before inspection. <code>preview</code> reports the submitted expression when the slot is valid.</td>
+<td role="cell" data-column="Regression check"><a href="../verification/test_diagnose.py">Diagnostic paths</a>, <a href="../verification/test_fill.py">one-expression replies</a> and <a href="../verification/test_cap.py">score contract</a></td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Failure">A malformed session line loses its response shape</td>
+<td role="cell" data-column="Change in this pass">Overlong lines and invalid UTF-8 have explicit exit and reuse data. Later requests still run.</td>
+<td role="cell" data-column="Regression check"><a href="../tests/commands.rs">Command tests</a> and <a href="../verification/incremental.py">cold comparisons</a></td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Failure">Two identical wrong result sets can agree</td>
+<td role="cell" data-column="Change in this pass">The ordered inputs and deterministic outputs must also match the trusted plan. Hardware identity, file inventory, both optimization levels and cleanup are checked separately.</td>
+<td role="cell" data-column="Regression check"><a href="../verification/test_evidence.py">Negative controls</a> alter both sides, omit checks and substitute a second copy of one mode.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Failure">A file changes between a check and packaging</td>
+<td role="cell" data-column="Change in this pass">Freeze the source catalog and check the actual archive bytes. Read a bounded snapshot for checks and digesting.</td>
+<td role="cell" data-column="Regression check"><a href="../verification/package.py">Source and kit checks</a>, <a href="../verification/test_evidence.py">disposable archive tests</a></td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Failure">One test can replace another without changing the total</td>
+<td role="cell" data-column="Change in this pass">Compare all ten <a href="../verification/kit-suites.jsonl">suite records</a>, including names, results and steps.</td>
+<td role="cell" data-column="Regression check"><a href="../verification/results/v0.2.3/kits.json">Both Mac verifiers</a> accept intact and restored copies and reject seven damaged variants each. The <a href="../verification/results/v0.2.3/windows-kit.json">Windows kit</a> passed on Intel.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>One equality error can survive almost every example.</strong> The new <a href="verification.html#check-an-ordering-requirement">ordering checker</a> checks the supported source against one of six requirements across all pairs of unsigned inputs. A regression hides one wrong result at <code>3000000001,3000000001</code>. The <a href="../verification/test_order.py">tests</a> find it. Native execution covers selected boundary points. The <a href="phase-4d.html#trying-a-six-row-guide">guide experiment</a> found that extra examples helped some agents and cost others correct answers. Extra guidance is opt-in.</p>
+<h2 id="hardware-and-memory">Hardware and memory</h2>
+<div class="table" role="region" aria-label="Check / Apple M4 Pro / Intel Core i9-14900" tabindex="0"><table role="table">
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader" scope="col">Check</th>
+<th role="columnheader" scope="col">Apple M4 Pro</th>
+<th role="columnheader" scope="col">Intel Core i9-14900</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td role="cell" data-column="Check">Rust compiler, command line and native tests</td>
+<td role="cell" data-column="Apple M4 Pro"><a href="../verification/results/v0.2.3/compiler.json">72 passed</a> in debug and release</td>
+<td role="cell" data-column="Intel Core i9-14900"><a href="../verification/results/v0.2.3/windows-tests.json">68 applicable tests passed</a>, four Unix-only exclusions</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Check"><a href="../verification/results/v0.2.3/chips.json">Shared hardware suite</a></td>
+<td role="cell" data-column="Apple M4 Pro">102/102</td>
+<td role="cell" data-column="Intel Core i9-14900">102/102 plus a <a href="../verification/results/v0.2.3/windows-repeat.json">second run</a> of the same 38-file payload</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Check"><a href="../verification/results/v0.2.3/kits.json">Independent local builds</a></td>
+<td role="cell" data-column="Apple M4 Pro">Eight entries at two optimization levels</td>
+<td role="cell" data-column="Intel Core i9-14900">Same 16 results, source IDs and steps</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Check">Module and storage observations</td>
+<td role="cell" data-column="Apple M4 Pro"><a href="../verification/results/v0.2.3/values.json">1,586 module cases</a> in each of three modes and <a href="../verification/results/v0.2.3/storage.json">183 storage cases</a></td>
+<td role="cell" data-column="Intel Core i9-14900"><a href="../verification/results/v0.2.3/windows-values.json">1,769 cases</a> in each of two modes, including 181 traps and 490 cutoffs per mode</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Check">Decoder at each optimization level</td>
+<td role="cell" data-column="Apple M4 Pro">11,276 exact budgets, 11,276 one-short budgets, 60,000 repeats</td>
+<td role="cell" data-column="Intel Core i9-14900">Same results and work limits</td>
+</tr>
+</tbody>
+</table></div>
+<p>The checks overlap. The <a href="../verification/results/v0.2.3/host.json">Mac K oracle</a> adds separate arithmetic expectations. The <a href="../verification/results/v0.2.3/stress.json">stress test</a> exercises the 32-module boundary and normalization and interpolation tolerances. Rechecking a stored report never counts as another execution.</p>
+<p><a href="../verification/results/v0.2.3/allocations.json">Allocation accounting</a> found zero outstanding instrumented buffers on nine ordinary or error paths and 16 injected allocation failures. All injected failures returned <code>H001</code> with exit 5. Four restricted Mac process checks observed zero leaks. Each Intel decoder's peak grew by 4 KiB during the repeated workload. Neither a peak measurement nor a bounded leak observation proves general leak freedom. Resource management and threads remain <a href="roadmap.html#what-comes-next">later work</a>.</p>
+<div class="table" role="region" aria-label="Median peak memory on the Mac / 0.2.0 / 0.2.3" tabindex="0"><table role="table">
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader" scope="col">Median peak memory on the Mac</th>
+<th role="columnheader" scope="col" style="text-align: right;">0.2.0</th>
+<th role="columnheader" scope="col" style="text-align: right;">0.2.3</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td role="cell" data-column="Median peak memory on the Mac">512 sequential owners</td>
+<td role="cell" data-column="0.2.0" style="text-align: right;">112.45 MiB</td>
+<td role="cell" data-column="0.2.3" style="text-align: right;">4.39 MiB</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Median peak memory on the Mac">16 competing edits</td>
+<td role="cell" data-column="0.2.0" style="text-align: right;">89.14 MiB</td>
+<td role="cell" data-column="0.2.3" style="text-align: right;">15.91 MiB</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Median peak memory on the Mac">One session rotating imports</td>
+<td role="cell" data-column="0.2.0" style="text-align: right;">84.28 MiB</td>
+<td role="cell" data-column="0.2.3" style="text-align: right;">22.38 MiB</td>
+</tr>
+</tbody>
+</table></div>
+<p><a href="../verification/results/v0.2.3/hardening.json">Eleven alternating trials</a> per version include earlier lifetime improvements. The memory comparison starts at 0.2.0. The following iteration comparison starts at 0.2.2.</p>
+<h2 id="editing-speed">Editing speed</h2>
+<div class="table" role="region" aria-label="Paired Mac edit loop / 0.2.2 p50 / 0.2.3 p50 / 0.2.2 p95 / 0.2.3 p95" tabindex="0"><table role="table">
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader" scope="col">Paired Mac edit loop</th>
+<th role="columnheader" scope="col" style="text-align: right;">0.2.2 p50</th>
+<th role="columnheader" scope="col" style="text-align: right;">0.2.3 p50</th>
+<th role="columnheader" scope="col" style="text-align: right;">0.2.2 p95</th>
+<th role="columnheader" scope="col" style="text-align: right;">0.2.3 p95</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td role="cell" data-column="Paired Mac edit loop">Launcher, valid check</td>
+<td role="cell" data-column="0.2.2 p50" style="text-align: right;">10.014 ms</td>
+<td role="cell" data-column="0.2.3 p50" style="text-align: right;">10.025 ms</td>
+<td role="cell" data-column="0.2.2 p95" style="text-align: right;">11.227 ms</td>
+<td role="cell" data-column="0.2.3 p95" style="text-align: right;">11.269 ms</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Paired Mac edit loop">Launcher, invalid check</td>
+<td role="cell" data-column="0.2.2 p50" style="text-align: right;">10.032 ms</td>
+<td role="cell" data-column="0.2.3 p50" style="text-align: right;">10.036 ms</td>
+<td role="cell" data-column="0.2.2 p95" style="text-align: right;">11.316 ms</td>
+<td role="cell" data-column="0.2.3 p95" style="text-align: right;">11.370 ms</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Paired Mac edit loop">Launcher, valid run</td>
+<td role="cell" data-column="0.2.2 p50" style="text-align: right;">10.026 ms</td>
+<td role="cell" data-column="0.2.3 p50" style="text-align: right;">10.028 ms</td>
+<td role="cell" data-column="0.2.2 p95" style="text-align: right;">10.333 ms</td>
+<td role="cell" data-column="0.2.3 p95" style="text-align: right;">10.370 ms</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Paired Mac edit loop">Direct compiler, valid check</td>
+<td role="cell" data-column="0.2.2 p50" style="text-align: right;">2.581 ms</td>
+<td role="cell" data-column="0.2.3 p50" style="text-align: right;">2.580 ms</td>
+<td role="cell" data-column="0.2.2 p95" style="text-align: right;">2.823 ms</td>
+<td role="cell" data-column="0.2.3 p95" style="text-align: right;">2.798 ms</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Paired Mac edit loop">Open session, one leaf</td>
+<td role="cell" data-column="0.2.2 p50" style="text-align: right;">0.338 ms</td>
+<td role="cell" data-column="0.2.3 p50" style="text-align: right;">0.338 ms</td>
+<td role="cell" data-column="0.2.2 p95" style="text-align: right;">0.360 ms</td>
+<td role="cell" data-column="0.2.3 p95" style="text-align: right;">0.360 ms</td>
+</tr>
+</tbody>
+</table></div>
+<p>The <a href="../verification/results/v0.2.3/paired-022.json">paired trial</a> used 1,000 timed invocations per condition per version on a single 256-function fixture. The session timer starts after writing the edit. It excludes process startup. Both percentiles use nearest rank. The p95 resampling intervals overlap in all five conditions. This experiment does not establish a general speed difference.</p>
+<h2 id="clean-builds-and-browser-checks">Clean builds and browser checks</h2>
+<p>A fresh source build on each computer used Rust 1.92.0, offline Cargo and a separate temporary directory. <a href="../verification/replay.py">The Mac replay</a> checks the exact source manifest and member list, rebuilds both test profiles and requires the same compiler bytes as the measurement. On Windows, building from source with <code>x86_64-pc-windows-gnu</code> exercises a different path from running the prebuilt Windows kit. It includes the scene through the interpreter and a newly built executable, the two lesson suites and the ordered length corpus.</p>
+<p>The <a href="verification.html#review-an-edit-from-its-callers">150 companion checks</a> include an alias changed between inspection and the final decision. The two copies have identical bytes. Changing only the resolved directory must invalidate the decision. The Windows test uses a junction and the Mac test uses a symbolic link. The separate hard-link test runs on both systems.</p>
+<p>The <a href="runner.test.mjs">browser parity tests</a> compare the actual generated examples with the desktop compiler. The <a href="website.html#check-loading-and-recovery">browser exercise</a> caught enabled buttons after a failed Firefox reload and a version warning that could disappear on the next edit. Both corrections passed on Chrome, Firefox and WebKit on the Mac. The build rejected a real 0.2.2 browser compiler. We checked the new lessons offline and rechecked the existing examples, worker cancellation, Unicode selection and trace ownership. Layout checks covered 16 pages at 11 combinations of size, color scheme and text scaling in each engine. This tests browser rendering on the Mac, including narrow viewports.</p>
+<h2 id="repeat-the-current-checks">Repeat the current checks</h2>
+<pre class="sh"><code>./pepola --version
+./pepola test verification/strict.pep --json
+python3 -B verification/order.py verification/strict.pep --relation greater --native
+./pepola test verification/length.pep --json
+./pepola run verification/length.pep 0.0
+./pepola run verification/length.pep 1.0e-45
+./pepola run examples/scene 4 0.5 --json
+python3 -B verification/norms.py
+python3 -B verification/decisions.py
+python3 -B -m unittest discover -s verification -p &#39;test_*.py&#39;</code></pre>
+<p>The <a href="verification.html">verification guide</a> gives the remaining compiler, archive and hardware commands. The <a href="phase-4d.html#one-required-result">decision study</a> records the difference between a verified requirement and a plausible reply. The <a href="roadmap.html">current roadmap</a> keeps the programming language independent of any model.</p>
+<h2 id="earlier-audit">Earlier audit</h2>
+<p><strong>Historical record.</strong> The remainder of this page describes 0.2.2, including the 43 decisions about 0.2.1. Counts, paths, timings and compiler behavior in this section belong to that version. Use the current results above for 0.2.3.</p>
 <p><strong>30 December 2026 · Local build · Apple M4 Pro and Intel Core i9-14900</strong></p>
 <p>PePoLa passed <strong>102 of 102 hardware checks on each computer</strong>. Each computer also compiled and ran 16 programs locally. The 0.2.1 audit identified real errors in number handling, module resolution and Windows output. It also raised questions about design limits and gaps in our tests. All 43 items have an outcome below. This report closes the 0.2.2 corrective work for Phases 4A–4C. The later <a href="phase-4d.html">Phase 4D work</a> has separate tests and a separate decision record.</p>
 <p><a href="start.html">Run the language</a> · <a href="language.html">Language manual</a> · <a href="verification.html">Verification instructions</a> · <a href="roadmap.html">Next phases</a></p>

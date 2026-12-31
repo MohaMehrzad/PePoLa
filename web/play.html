@@ -39,9 +39,9 @@ if (location.protocol === "https:" || location.protocol === "http:") {
 <img src="../brand/PePoLa/Logo/PePoLa.svg" width="165" height="30" alt="PePoLa">
 </picture></a>
 <nav aria-label="Main"><a aria-current="page" href="../web/play.html">Try it</a><a href="../web/start.html">Docs</a><a href="../web/language.html">Language</a><a href="../PePoLa.html">Research</a><a href="https://github.com/MohaMehrzad/PePoLa">GitHub</a></nav>
-<a class="version" href="../web/hardening.html">v0.2.2</a>
+<a class="version" href="../web/hardening.html">v0.2.3</a>
 </div></header>
-<main class="wrap play" id="main" data-version="0.2.2">
+<main class="wrap play" id="main" data-version="0.2.3">
 <div class="play-intro">
 <div><h1>Try PePoLa</h1>
 <p>Edit a program, run its tests or step through an expression. Your code stays in this tab.</p></div>
@@ -50,7 +50,7 @@ if (location.protocol === "https:" || location.protocol === "http:") {
 <div class="workbench">
 <section class="editor" aria-label="Program">
 <div class="tools"><label for="example"><img src="../brand/PePoLa/Editor/pep-small.svg" alt="" width="22" height="22">Example</label>
-<select id="example" disabled><option value="previous" data-values="42" data-hint="Try 0 to see what happens when the input has no predecessor." data-source="fn previous(n:u32)-&gt;option(u32)!{}=if(eq(n,0),none,some(sub(n,1)))
+<select id="example" autocomplete="off" disabled><option value="previous" data-values="42" data-hint="Try 0 to see what happens when the input has no predecessor." data-source="fn previous(n:u32)-&gt;option(u32)!{}=if(eq(n,0),none,some(sub(n,1)))
 ">previous.pep</option><option value="ticks" data-values="5 2 8 100" data-hint="Change the last input to 40. Trace the steps to see where motion stops." data-source="fn tick(position:u32,speed:u32,limit:u32)-&gt;u32!{}=if(lt(limit,position),limit,if(lt(sub(limit,position),speed),limit,add(position,speed)))
 fn main(ticks:u32,position:u32,speed:u32,limit:u32)-&gt;u32!{}=fold(ticks,i,x,position,tick(x,speed,limit))
 fn test_pause()-&gt;bool!{}=eq(main(0,6,4,10),6)
@@ -113,24 +113,36 @@ fn test_false_true_false()-&gt;bool!{}=eq(main(false,true,false),false)
 fn test_true_false_false()-&gt;bool!{}=eq(main(true,false,false),false)
 fn test_true_false_true()-&gt;bool!{}=eq(main(true,false,true),false)
 fn test_true_true_false()-&gt;bool!{}=eq(main(true,true,false),true)
-" data-extend="Test all 8 inputs" data-error="eq(p,r)" data-solution="eq(p,q)" data-repair="Compare p with q and retest">panels.pep</option></select>
-<button id="reset" disabled>Reset</button></div>
+" data-extend="Test all 8 inputs" data-error="eq(p,r)" data-solution="eq(p,q)" data-repair="Compare p with q and retest">panels.pep</option><option value="strict" data-values="5 5" data-hint="Return true only if the first number is greater. At 5 and 5 the answer must be false." data-source="module strict
+fn main(a:u32,b:u32)-&gt;bool!{}=if(lt(a,b),false,true)
+fn test_lower()-&gt;bool!{}=eq(main(2,8),false)
+fn test_higher()-&gt;bool!{}=eq(main(8,2),true)
+" data-more="
+fn test_equal()-&gt;bool!{}=eq(main(5,5),false)
+" data-extend="Test equal inputs" data-error="if(lt(a,b),false,true)" data-solution="lt(b,a)" data-repair="Use lt(b,a) and retest">strict.pep</option><option value="length" data-values="1.0e-45" data-hint="Run with 0.0 for an exact halfway case. Try 1.0e-45 to tip the rounded length from 20,000,004 to 20,000,006." data-source="module measure
+use geometry
+fn main(z:f32)-&gt;f32!{}=length(vec3(12000003.0,16000004.0,z))
+fn test_tie()-&gt;bool!{}=eq(main(0.0),20000004.0)
+fn test_above()-&gt;bool!{}=eq(main(1.0e-45),20000006.0)
+fn test_large()-&gt;bool!{}=eq(length(vec3(2.72225918e38,2.04169367e38,0.0)),3.4028235e38)
+">length.pep</option></select>
+<button id="reset" autocomplete="off" disabled>Reset</button></div>
 <label for="source" class="visually-hidden">PePoLa source</label>
-<textarea id="source" rows="9" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off">fn previous(n:u32)-&gt;option(u32)!{}=if(eq(n,0),none,some(sub(n,1)))
+<textarea id="source" readonly rows="9" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off">fn previous(n:u32)-&gt;option(u32)!{}=if(eq(n,0),none,some(sub(n,1)))
 </textarea>
 <div class="inputs"><label for="values">Inputs</label>
-<input id="values" value="42" type="text" aria-describedby="hint" autocomplete="off" spellcheck="false" autocapitalize="off" autocorrect="off">
+<input id="values" readonly value="42" type="text" aria-describedby="hint" autocomplete="off" spellcheck="false" autocapitalize="off" autocorrect="off">
 </div>
 <p id="hint">Try 0 to see what happens when the input has no predecessor.</p>
 <div class="commands">
-<button data-action="run" aria-keyshortcuts="Control+Enter Meta+Enter" disabled><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M3 1l11 7-11 7z"/></svg>Run</button>
-<button data-action="check" disabled>Check</button>
-<button data-action="test" disabled>Test</button>
-<button data-action="trace" disabled>Trace</button>
+<button data-action="run" autocomplete="off" aria-keyshortcuts="Control+Enter Meta+Enter" disabled><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M3 1l11 7-11 7z"/></svg>Run</button>
+<button data-action="check" autocomplete="off" disabled>Check</button>
+<button data-action="test" autocomplete="off" disabled>Test</button>
+<button data-action="trace" autocomplete="off" disabled>Trace</button>
 </div>
 </section>
 <section class="result" aria-label="Compiler output">
-<div class="tools"><h2>Output</h2><span id="state">v0.2.2</span></div>
+<div class="tools"><h2>Output</h2><span id="state">v0.2.3</span></div>
 <div class="response">
 <div role="status" aria-atomic="true">
 <samp id="value"></samp><p id="detail">The interactive editor requires JavaScript and the WebAssembly build. You can also use the desktop CLI.</p>
@@ -140,9 +152,9 @@ fn test_true_true_false()-&gt;bool!{}=eq(main(true,true,false),true)
 <button id="repair" hidden>Repair and retest</button>
 <button id="error-location" hidden>Show error in source</button>
 <div id="trace" hidden>
-<div class="stepper"><button id="back" aria-label="Previous event">←</button>
+<div class="stepper"><button id="back" autocomplete="off" aria-label="Previous event">←</button>
 <label for="position" id="count"></label>
-<button id="next" aria-label="Next event">→</button></div>
+<button id="next" autocomplete="off" aria-label="Next event">→</button></div>
 <input type="range" id="position" min="1" value="1">
 <p id="event" aria-live="polite"></p><pre id="expression"></pre>
 <button id="locate" hidden>Show event in source</button>
@@ -151,7 +163,7 @@ fn test_true_true_false()-&gt;bool!{}=eq(main(true,true,false),true)
 <pre id="json" tabindex="0"></pre></details>
 </div></section></div>
 <div class="play-notes">
-<p>Use <kbd>Ctrl</kbd> or <kbd>⌘</kbd> + <kbd>Enter</kbd> to run. Separate inputs with spaces. Keep double quotes around text. Switching examples keeps edits until you leave the page.</p>
+<p>Use <kbd>Ctrl</kbd> or <kbd>⌘</kbd> + <kbd>Enter</kbd> to run. Separate inputs with spaces. Keep double quotes around text. You can switch examples without losing edits. The link opens the original example. Edits stay in this tab until you reload or leave.</p>
 <p>Works with one file and built-in modules. Run and Test allow 100,000 expression entries. Trace allows 512. For local dependencies and native builds, <a href="start.html">use the CLI</a>.</p>
 <p><a href="website.html#run-the-playground-locally">How the browser build works</a></p>
 </div>

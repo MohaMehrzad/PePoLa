@@ -1,0 +1,1 @@
+{"tool_version": "0.2.3", "compiler_sha256": "1b4ede81113fa60fa18a6e8562f1b39e92d01cfa984b092e0907f970bc26e26d", "powershell": "7.7.1", "transport_only": true, "platform": "macOS arm64", "corrupt_rejected": true, "cases": 102, "file_cases": 102, "same_payload": true, "existing_preserved": true, "invalid_records_rejected": true, "replayed_block_rejected": true, "cleaned": true}

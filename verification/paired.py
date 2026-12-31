@@ -12,7 +12,7 @@ from time import perf_counter_ns
 from zipfile import ZipFile
 
 from chips import ARM, ROOT, image, require, run, sha
-from evidence import regular
+from evidence import read_regular
 from incremental import change, session
 from iteration import BASELINE, CONDITIONS, graph, label, summary, trial
 from package import VERSION
@@ -20,13 +20,13 @@ from package import VERSION
 FROZEN = {
     "1ae465e123d53747968ed944ef1a23365f172da2767fee28091a3618d95a2d36": "0.2.0",
     "c87753fe6117c470d7fe22386a340ecd4dee5ed1df8b87393dbb14afe88b08c6": "0.2.1",
+    "475b9ad46d4dc79ef93798bb597022ff1b011ffaa9dfdda045c4877923d145d9": "0.2.2",
 }
 BATCHES = 20
 
 
 def prepare(folder, archive):
-    regular(archive, 64 * 1024 * 1024)
-    raw = archive.read_bytes()
+    raw = read_regular(archive, 64 * 1024 * 1024)
     digest = sha(raw)
     require(digest in FROZEN, "expected an original, pinned Phase 4 source ZIP")
     baseline = FROZEN[digest]
@@ -134,7 +134,7 @@ def measure_session(tools, folder, samples):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("baseline", type=Path, help="frozen 0.2.0 or verified 0.2.1 source archive")
+    parser.add_argument("baseline", type=Path, help="pinned 0.2.0, 0.2.1 or 0.2.2 source archive")
     args = parser.parse_args()
     require(
         platform.system() == "Darwin"

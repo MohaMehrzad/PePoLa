@@ -2,7 +2,7 @@
 
 [Current roadmap](../ROADMAP.md) · [Phase 4D](phase-4d.md) · [Adoption evidence](agent-adoption.md) · [Running manual](../LANGUAGE.md)
 
-**Research edition 01 · Revision 3.** This chapter maps the design milestones to the working language. The root [roadmap](../ROADMAP.md) owns the schedule. PePoLa 0.2.2 provides an offline compiler, interpreter, test runner, formatter, standard modules and agent tools. Phase 4D adds a separate caller review tool and a bounded comparison. Phase 5 has not started.
+**Research edition 01 · Revision 4.** This chapter maps the design milestones to the working language. The root [roadmap](../ROADMAP.md) owns the schedule. PePoLa 0.2.3 provides an offline compiler, interpreter, test runner, formatter, standard modules and agent tools. Phase 4D adds independent requirements, caller review and five bounded studies. Phase 5 has not started.
 
 An agent may contribute as little as one choice or as much as a complete program. Adapt the help and the size of the assignment. Preserve the same program meaning, source files and safety checks. The toolchain must work independently of any model, account or network.
 
@@ -10,13 +10,13 @@ An agent may contribute as little as one choice or as much as a complete program
 
 | Stage | Status and scope | Evidence or next decision |
 |---|---|---|
-| 1 · Specify the language | The original [K design](kernel.md) and [conformance argument](semantics.md) define the paper baseline. | Use the [running rules](../IMPLEMENTATION.md#original-k-program-rules) for 0.2.2 diagnostics and limits. |
+| 1 · Specify the language | The original [K design](kernel.md) and [conformance argument](semantics.md) define the paper baseline. | Use the [running rules](../IMPLEMENTATION.md#original-k-program-rules) for 0.2.3 diagnostics and limits. |
 | 2 · Reference toolchain | Implemented for the bounded subset. | [Manual examples](../README.md#working-examples), typed results, diagnostic cases and clean versus reused work. |
 | 3 · Native lowering | Implemented through C11. | Compare values, first failures and exact budgets. Type correctness alone cannot establish native capacity. |
 | 4A · Native execution | Verified on Apple silicon macOS and Intel x86-64 Windows. Both run under their operating systems. | [102 hardware checks plus 16 local builds per machine](../verification/README.md#native-computers). The former board milestone is retired. |
-| 4B · Language and libraries | Implemented for named packages, data types, local mutation, fixed-list ownership and bounded libraries. | [0.2.2 corrections and limits](../HARDENING.md). Wider resource safety remains open. |
+| 4B · Language and libraries | Implemented for named packages, data types, local mutation, fixed-list ownership and bounded libraries. | [0.2.3 corrections and limits](../HARDENING.md). Wider resource safety remains open. |
 | 4C · Agent tools | Implemented for inspection, previews, candidate tests, local fixes and session reuse. | [Eight authored menus](agent-adoption.md#selection-versus-independent-generation) test selection. They leave generation and discovery unanswered. |
-| 4D · AI-native language validation | Local review companion and one two-file native repair trial. | [Review the decisions](phase-4d.md#evidence-required-to-move-on) before expanding to resources. |
+| 4D · AI-native language validation | Tools for small agent decisions, caller discovery and [full ordering checks](../verification/README.md#check-an-ordering-requirement) on a restricted subset. [Five studies](phase-4d.md) examine repairs, requirements and expression accuracy. | [Review the decisions](phase-4d.md#evidence-required-to-move-on) before expanding to resources. |
 | 5 · Resources | Future. Start with one handle and one owned buffer. | [R](resources.md) must account for moves, loans, failed acquisition and cleanup across every managed exit. |
 | 6 · Parallel programs | Future. Depends on resource and synchronization rules. | [T](parallel.md) must show simultaneous progress, ownership transfer, bounded communication and diagnosis of blocked work on both computers. |
 | 7 · Application paths | Future. Build on libraries, debugging, packages and the target systems. | Require actual [applications](workloads.md), persistent state, concurrent services, recoverable operations, a rendered scene and a playable loop. |

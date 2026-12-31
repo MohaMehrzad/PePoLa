@@ -11,7 +11,7 @@ import tempfile
 
 from chips import ARM, HERE, ROOT, TOOL, image, require, run
 from evidence import provenance
-from numeric_oracle import canonical, grid, rounded
+from numeric_oracle import canonical, grid, magnitude as exact_length, rounded, vectors
 
 MIN, MAX = -(2**31), 2**31 - 1
 MODES = ("O0", "O2", "asan_ubsan")
@@ -464,6 +464,8 @@ def boundaries(suite):
             suite.compare(norm, [arg], f"some(vec3(0.0,{sign}1.0,0.0))")
             suite.compare(length, [arg], rounded(x))
     worst = 0
+    sample = list(vectors(64))
+    require(len(sample) == 80, "incorrect vector sample size")
     for vector in [
         ("4.57e-23", "2.6e-23", "2.6e-23"),
         ("1.0e-45", "-1.0e-45", "1.0e-45"),
@@ -471,6 +473,7 @@ def boundaries(suite):
         ("1.0e20", "-2.0e20", "2.0e20"),
         ("3.0", "4.0", "0.0"),
         ("1.0e-19", "2.0e-21", "-1.0e-19"),
+        *sample,
     ]:
         arg = "vec3(" + ",".join(vector) + ")"
         values = list(map(rounded, vector))
@@ -488,16 +491,10 @@ def boundaries(suite):
         actual = math.hypot(*(rounded(v) for v in result["value"][10:-2].split(",")))
         worst = max(worst, abs(actual - 1.0))
         require(abs(actual - 1.0) < 2e-7, (arg, actual))
-        if not math.isfinite(rounded(magnitude)):
-            suite.compare(length, [arg], "trap.nonfinite")
-        else:
-
-            def near_length(text, target=magnitude):
-                return abs(rounded(text) - target) <= max(2**-149, target * 2e-7)
-
-            suite.compare(length, [arg], near_length)
+        suite.compare(length, [arg], exact_length(vector))
     return {
         "multiaxis_max_unit_error": worst,
+        "exact_length_cases": suite.programs["magnitude"],
         "axis_directions": 16,
         "float_grid": 294,
         "zero_spelling": canonical(rounded("-0.0")),

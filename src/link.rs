@@ -59,9 +59,24 @@ impl Package {
         Ok(&first.key)
     }
 
+    pub fn call_name<'a>(&'a self, unit: usize, name: &'a str) -> Outcome<&'a str> {
+        // Previously legal declarations, including constructors and direct
+        // imports, take precedence. Transitive imports cannot capture a call.
+        if self.extended()
+            && name == "hypot3"
+            && !self
+                .hypot3_declarations
+                .iter()
+                .any(|&id| self.visible(unit, id))
+        {
+            return Ok(data::HYPOT3);
+        }
+        self.lookup(unit, name)
+    }
+
     // Only for calls that have already passed structural resolution.
     pub fn bound<'a>(&'a self, caller: usize, name: &'a str) -> &'a str {
-        self.lookup(self.origins[caller], name)
+        self.call_name(self.origins[caller], name)
             .expect("resolved call")
     }
 
@@ -109,6 +124,7 @@ impl Loader<'_> {
             }
         }
         // Check conflicts in source order so diagnosis never depends on hash order.
+        pkg.hypot3_declarations = owners.get("hypot3").cloned().unwrap_or_default();
         for (unit, module) in self.parsed.iter().enumerate() {
             for id in declarations(module) {
                 let group = &owners[id.text.as_str()];

@@ -1,0 +1,181 @@
+{
+  "checked_files": 38,
+  "compiler_sha256": "590cc38d6f3d9ff0e7fe43d9b1015f70354ac607764c50e619965f31efb1ad38",
+  "tool_version": "0.2.3",
+  "verified": {
+    "binaries": 10,
+    "boundaryTests": 3,
+    "compiler_sha256": "590cc38d6f3d9ff0e7fe43d9b1015f70354ac607764c50e619965f31efb1ad38",
+    "frames": {
+      "cpu": "GenuineIntel-x86_64",
+      "elapsed_ms": 0.3778,
+      "one_short": 11276,
+      "peak_after_bytes": 4317184,
+      "peak_before_bytes": 4313088,
+      "repeat": [
+        20000,
+        10000,
+        30000
+      ],
+      "rows": 11276
+    },
+    "local_build": {
+      "builds": [
+        {
+          "optimization": 0,
+          "program": "core",
+          "sha256": "cbadf31d5d9bae9102aadaa060b5fcbe69e404570528088964304029278c1d20",
+          "source_id": "k-519-329fac098df642e5",
+          "steps": 16,
+          "value": "42"
+        },
+        {
+          "optimization": 0,
+          "program": "scene",
+          "sha256": "23ca2d632febc9bfbc81063e390e9f5a22a4ce07a02190b2f856da726590b703",
+          "source_id": "m-2418-be674af29ff556ba",
+          "steps": 245,
+          "value": "vec3(5.0,2.0,1.0)"
+        },
+        {
+          "optimization": 0,
+          "program": "packet",
+          "sha256": "e53fc4ec809cd33d97e06967d050f97bd84987d91a8b28072b31be5283157a6b",
+          "source_id": "m-2252-631d5989fad478cb",
+          "steps": 28,
+          "value": "packet(u8(0),[2,3,4],some(u8(3)),9,0,255.0,-1.0,4.2949673e9,true,true,unit)"
+        },
+        {
+          "optimization": 0,
+          "program": "blend",
+          "sha256": "e6d93978e1f6538d472951accebc984754718498bd1d00a7fe48f14d23cb7df4",
+          "source_id": "m-2252-631d5989fad478cb",
+          "steps": 55,
+          "value": "0.0"
+        },
+        {
+          "optimization": 0,
+          "program": "magnitude",
+          "sha256": "c2ef66bc5ea2eb62b1af9c4343c3212b03a11f52c1eca4ee65aa7bf362c72e40",
+          "source_id": "m-2252-631d5989fad478cb",
+          "steps": 9,
+          "value": "1.00000002e20"
+        },
+        {
+          "optimization": 0,
+          "program": "norm",
+          "sha256": "eb95c9847ca89e458ad5c6849563d85a9545d8f428fab0f92467a9523a4148bf",
+          "source_id": "m-2252-631d5989fad478cb",
+          "steps": 92,
+          "value": "some(vec3(1.0,0.0,0.0))"
+        },
+        {
+          "optimization": 0,
+          "program": "snapshot",
+          "sha256": "e76f836260b61b068e31849395fd75be061526ed16e1bb1dd39d0bbe86d73ceb",
+          "source_id": "m-2252-631d5989fad478cb",
+          "steps": 12,
+          "value": "some(10)"
+        },
+        {
+          "optimization": 0,
+          "program": "tie",
+          "sha256": "1b276da015871290e4146b31481e685d1f1b6d251c5ae0b73f7fa827ffc27d60",
+          "source_id": "m-171-4d27d19d9337de24",
+          "steps": 1,
+          "value": "1.00195312"
+        },
+        {
+          "optimization": 2,
+          "program": "core",
+          "sha256": "5c8f717b24c1205ce0688bbcf7a9091dfea536cc00c1c430abfdc118aeebbb46",
+          "source_id": "k-519-329fac098df642e5",
+          "steps": 16,
+          "value": "42"
+        },
+        {
+          "optimization": 2,
+          "program": "scene",
+          "sha256": "40b51ec416d35a821729479bc7b0542b81311dd151298aaea74976bc527260c3",
+          "source_id": "m-2418-be674af29ff556ba",
+          "steps": 245,
+          "value": "vec3(5.0,2.0,1.0)"
+        },
+        {
+          "optimization": 2,
+          "program": "packet",
+          "sha256": "9c4fed62de16342ff7902ef554417843fba092be00845ed227043aa09d98c21a",
+          "source_id": "m-2252-631d5989fad478cb",
+          "steps": 28,
+          "value": "packet(u8(0),[2,3,4],some(u8(3)),9,0,255.0,-1.0,4.2949673e9,true,true,unit)"
+        },
+        {
+          "optimization": 2,
+          "program": "blend",
+          "sha256": "62b475be820de4664c7871d03081e5aab8bd22196c6a9a16bced30d8e05ac4fc",
+          "source_id": "m-2252-631d5989fad478cb",
+          "steps": 55,
+          "value": "0.0"
+        },
+        {
+          "optimization": 2,
+          "program": "magnitude",
+          "sha256": "d1ea2c655aac3bb247d70aefd726c4e8552abfd80a6f7de82b1a6bafcb89cfda",
+          "source_id": "m-2252-631d5989fad478cb",
+          "steps": 9,
+          "value": "1.00000002e20"
+        },
+        {
+          "optimization": 2,
+          "program": "norm",
+          "sha256": "0da39af17c1ad2fd2bc29834c849107807d5af0bd6d24e5b076687736ffb6043",
+          "source_id": "m-2252-631d5989fad478cb",
+          "steps": 92,
+          "value": "some(vec3(1.0,0.0,0.0))"
+        },
+        {
+          "optimization": 2,
+          "program": "snapshot",
+          "sha256": "eb69490cd94cd1f67e1868151354efacb50d07532585c90977fb59a884c2ac4f",
+          "source_id": "m-2252-631d5989fad478cb",
+          "steps": 12,
+          "value": "some(10)"
+        },
+        {
+          "optimization": 2,
+          "program": "tie",
+          "sha256": "511247e4f7ded90ca5a24ba8f42c71a58d7ac46b2c5647d86cea9ed86d3eb20b",
+          "source_id": "m-171-4d27d19d9337de24",
+          "steps": 1,
+          "value": "1.00195312"
+        }
+      ],
+      "byteComparisons": 16,
+      "cleaned": true,
+      "driver": "Zig 0.15.2",
+      "extraValues": 24,
+      "invalidPathsRejected": 2,
+      "lfStdoutAndStderr": true,
+      "spacedPath": true
+    },
+    "os": "Microsoft Windows NT 10.0.26300.0",
+    "powershell": "5.1.26100.10248",
+    "processor": "Intel(R) Core(TM) i9-14900",
+    "scene": {
+      "ok": true,
+      "source_id": "m-2418-be674af29ff556ba",
+      "steps": 245,
+      "symbol": "main",
+      "tool_version": "0.2.3",
+      "type": "vec3",
+      "v": 1,
+      "value": "vec3(5.0,2.0,1.0)"
+    },
+    "scopeTests": 3,
+    "suite_sha256": "c9370d20c19e0d343459617de230b66cc931ddd374644dc05fa5e8c00db0d0de",
+    "tests": 31,
+    "tool_version": "0.2.3"
+  },
+  "windows_kit_executed": true,
+  "zip_sha256": "38a21160a88e56e053f15bc4236cf7d69bb0b123863a8f128b913e9489499ef4"
+}

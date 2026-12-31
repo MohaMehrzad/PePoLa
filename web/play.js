@@ -52,10 +52,15 @@ function clear(state, detail, value = "") {
   byId("json").textContent = ""
 }
 
+function syncControls() {
+  for (const button of commands) button.disabled = !engine
+  byId("reset").disabled = source.value === original().source && values.value === original().values
+}
+
 function changed() {
   pendingAction = null
   drafts.set(current, {source: source.value, values: values.value})
-  byId("reset").disabled = source.value === original().source && values.value === original().values
+  syncControls()
   if (engine) clear("Edited", "Run, check, test or trace this version.")
 }
 
@@ -104,6 +109,8 @@ byId("position").oninput = step
 function show({reply, events: rows, files: origins, error}) {
   if (error) return clear("Stopped", error)
   if (reply.tool_version !== version) {
+    engine = undefined
+    syncControls()
     return clear("Version mismatch", "Reload the page to get the matching compiler.")
   }
   const state = reply.ok ? "Passed" : "Failed"
@@ -212,7 +219,16 @@ byId("repair").onclick = () => {
   changed()
   run("test")
 }
-example.onchange = loadExample
+example.onchange = () => {
+  loadExample()
+  try {
+    const url = new URL(location.href)
+    url.searchParams.set("example", current)
+    history.replaceState(history.state, "", url)
+  } catch {
+    // Some file and sandboxed origins allow editing but prohibit rewriting the URL.
+  }
+}
 example.disabled = false
 byId("reset").onclick = () => {
   drafts.delete(current)
@@ -224,6 +240,19 @@ for (const element of [source, values]) {
       event.preventDefault()
       run("run")
     }
+  }
+  element.readOnly = false
+}
+
+async function loadBytes() {
+  const controller = new AbortController()
+  const timeout = setTimeout(() => controller.abort(), 20000)
+  try {
+    const response = await fetch("pepola.wasm", {signal: controller.signal})
+    if (!response.ok) throw new Error("Missing compiler")
+    return await response.arrayBuffer()
+  } finally {
+    clearTimeout(timeout)
   }
 }
 
@@ -238,16 +267,18 @@ async function start() {
       const bytes = Uint8Array.from(atob(portable.wasm), ch => ch.charCodeAt(0))
       engine = await WebAssembly.compile(bytes)
     } else {
-      const response = await fetch("pepola.wasm", {signal: AbortSignal.timeout(20000)})
-      if (!response.ok) throw new Error("Missing compiler")
-      engine = await WebAssembly.compile(await response.arrayBuffer())
+      engine = await WebAssembly.compile(await loadBytes())
     }
-    for (const button of commands) button.disabled = false
     if (pendingAction) run(pendingAction)
     else clear("Ready", "Run your edited program when ready.")
   } catch {
     clear("Unavailable", "The WebAssembly compiler did not load. Reload or use the CLI.")
+  } finally {
+    syncControls()
   }
 }
 
+// Browsers can restore button states from an earlier document on reload.
+window.addEventListener("pageshow", syncControls)
+syncControls()
 start()

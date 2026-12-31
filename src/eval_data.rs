@@ -1,9 +1,67 @@
 use crate::data::{Data, MAX_TEXT, Shape, finite};
 use crate::lang::{Expr, Prim, Program};
 use crate::value::Value;
+use std::cmp::Ordering;
 use std::rc::Rc;
 
 type ResultValue = Result<Value, &'static str>;
+
+// Compare the exact sum of three descending binary32 squares with a squared
+// midpoint. A square needs at most 48 bits, a midpoint square 50. Between
+// a and 3a, subtracting a is exact in binary64. The second subtraction is
+// within a factor of two. In particular we never discard a tiny tie breaker.
+fn compare_norm([a, b, c]: [f64; 3], midpoint: f64) -> Ordering {
+    let t = midpoint * midpoint;
+    if a > t {
+        return Ordering::Greater;
+    }
+    if 3.0 * a < t {
+        return Ordering::Less;
+    }
+    let d = t - a;
+    if b > d {
+        return Ordering::Greater;
+    }
+    if 2.0 * b < d {
+        return Ordering::Less;
+    }
+    c.total_cmp(&(d - b))
+}
+
+fn hypot3(inputs: [u32; 3]) -> Result<u32, &'static str> {
+    let mut squares = inputs.map(|bits| {
+        let v = f64::from(f32::from_bits(bits));
+        v * v
+    });
+    squares.sort_unstable_by(|a, b| b.total_cmp(a));
+    let [a, b, c] = squares;
+    if a == 0.0 {
+        return Ok(0);
+    }
+    // The binary64 approximation is within one binary32 neighbor. Clamp
+    // first, then decide both boundaries exactly, including the one at MAX.
+    let candidate = (a + b + c).sqrt().min(f64::from(f32::MAX)) as f32;
+    let bits = candidate.to_bits();
+    let odd = bits & 1 != 0;
+    let next = if candidate == f32::MAX {
+        f64::from_bits((1023 + 128) << 52) // 2^128
+    } else {
+        f64::from(candidate.next_up())
+    };
+    let upper = compare_norm(squares, (f64::from(candidate) + next) * 0.5);
+    if upper.is_gt() || (upper.is_eq() && odd) {
+        return if candidate == f32::MAX {
+            Err("trap.nonfinite")
+        } else {
+            Ok(bits + 1)
+        };
+    }
+    let lower = compare_norm(
+        squares,
+        (f64::from(candidate.next_down()) + f64::from(candidate)) * 0.5,
+    );
+    Ok(bits - u32::from(lower.is_lt() || (lower.is_eq() && odd)))
+}
 
 pub fn number(op: Prim, a: Value, b: Value) -> ResultValue {
     let overflow = "trap.overflow";
@@ -156,6 +214,15 @@ pub fn apply(
                 return Err("trap.domain");
             }
             Value::Float(finite(n.sqrt())?)
+        }
+        Data::Hypot3 => {
+            let inputs = std::array::from_fn(|_| {
+                let Value::Float(bits) = take() else {
+                    unreachable!()
+                };
+                bits
+            });
+            Value::Float(hypot3(inputs)?)
         }
         Data::AsFloat => {
             let n = match take() {

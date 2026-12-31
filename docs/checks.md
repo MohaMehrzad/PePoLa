@@ -2,7 +2,7 @@
 
 [Kernel](kernel.md) · [Edit protocol](agent.md) · [Ownership](resources.md) · [Threads](parallel.md) · [Control runs](controls.md)
 
-**Local specification checks.** The units below are grammar inputs, mathematical propositions, discrete states and event sequences. These research controls ran in disposable tools outside the language implementation. Use [0.2.2 verification](../verification/README.md) for compiler behavior. For [Phase 4D](phase-4d.md#behavior-beyond-examples) preserve the distinction between a proof under assumptions, a failing witness, samples and an unresolved question. A modeled state count cannot establish actual thread or editor behavior.
+**Local specification checks.** The units below are grammar inputs, mathematical propositions, discrete states and event sequences. These research controls ran in disposable tools outside the language implementation. Use [0.2.3 verification](../verification/README.md) for compiler behavior. For [Phase 4D](phase-4d.md#behavior-beyond-examples) preserve the distinction between a proof under assumptions, a failing witness, samples and an unresolved question. A modeled state count cannot establish actual thread or editor behavior.
 
 | Test | Result | Most important exclusion |
 |---|---|---|

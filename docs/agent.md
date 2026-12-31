@@ -2,7 +2,7 @@
 
 [Completion card](card.md) · [K semantics](kernel.md) · [Validation plan](validation.md)
 
-**Current interface.** Use the [0.2.2 commands](../LANGUAGE.md#editing-with-an-agent) for `inspect`, `preview`, `choose` and `fix`. The compiler checks a proposal against the selected entry and its imports. It never writes that source change. The host must preserve the original, test behavior from the relevant roots and revalidate the actual accepted bytes. See the [caller failure](agent-adoption.md#where-the-caller-disappears).
+**Current interface.** Use the [0.2.3 commands](../LANGUAGE.md#editing-with-an-agent) for `inspect`, `preview`, `choose` and `fix`. The compiler checks a proposal against the selected entry and its imports. It never writes that source change. The host must preserve the original, test behavior from the relevant roots and revalidate the actual accepted bytes. See the [caller failure](agent-adoption.md#where-the-caller-disappears).
 
 **Research scope.** The A1 messages, rights, leases and publication procedures below are illustrative. They are outside the CLI. The [Phase 4D companion](../verification/README.md#review-an-edit-from-its-callers) checks one proposed edit with the callers named by its host. Concurrent publication remains later work.
 

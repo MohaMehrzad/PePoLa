@@ -610,7 +610,34 @@ fn inspect(p: &Program, opt: &Options<'_>) -> Outcome<Reply> {
                 .map(|s| json(s))
                 .collect::<Vec<_>>()
                 .join(",");
-            format!(r#"{{"ok":true,"signatures":[{list}]}}"#)
+            // Indices refer to this revision only. A numeric edge keeps the
+            // output bounded even for many calls to a long qualified name.
+            let functions = p
+                .functions
+                .iter()
+                .enumerate()
+                .map(|(id, f)| {
+                    let unit = if p.package.extended() {
+                        p.package.origins[id].to_string()
+                    } else {
+                        "null".to_owned()
+                    };
+                    let mut calls = codegen::callees(f).collect::<Vec<_>>();
+                    calls.sort_unstable();
+                    calls.dedup();
+                    let edges = calls
+                        .iter()
+                        .map(usize::to_string)
+                        .collect::<Vec<_>>()
+                        .join(",");
+                    format!(
+                        r#"{{"symbol":{},"unit":{unit},"calls":[{edges}]}}"#,
+                        json(&f.sig.name.text)
+                    )
+                })
+                .collect::<Vec<_>>()
+                .join(",");
+            format!(r#"{{"ok":true,"signatures":[{list}],"functions":[{functions}]}}"#)
         } else {
             signatures.join("\n")
         }));
@@ -871,14 +898,32 @@ fn revised_program(
 fn preview(p: &Program, opt: &Options<'_>, context: &mut Context) -> Outcome<Reply> {
     let (id, e) = validate_slot(p, opt)?;
     let expr = opt.expr.expect("validated expression");
-    let revised = revised_program(p, opt, context, expr, id, e)?;
     let f = &p.functions[id];
     let path = &e.site.path;
+    let revised =
+        match revised_program(p, opt, context, expr, id, e) {
+            Ok(revised) => revised,
+            Err(error) if opt.json => {
+                // The failure site may differ from the edit target. Preserve
+                // both so a stale rejection cannot silently break a candidate tie.
+                let mut text = error.render(&context.file, &context.source, true);
+                text.insert_str(1, &format!(
+                r#""base":{},"submitted":{},"requested_symbol":{},"requested_path":{path:?},"#,
+                json(&p.source_id), json(expr), json(&f.sig.name.text)
+            ));
+                return Ok(Reply {
+                    text,
+                    exit: error.exit_code(),
+                });
+            }
+            Err(error) => return Err(error),
+        };
     Ok(Reply::ok(if opt.json {
         format!(
-            r#"{{"ok":true,"base":{},"symbol":{},"path":{path:?},"source":{}}}"#,
+            r#"{{"ok":true,"base":{},"symbol":{},"path":{path:?},"submitted":{},"source":{}}}"#,
             json(&p.source_id),
             json(&f.sig.name.text),
+            json(expr),
             json(&revised.canonical)
         )
     } else {

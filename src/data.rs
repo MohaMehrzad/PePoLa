@@ -8,6 +8,8 @@ pub const MAX_TEXT: usize = 255;
 pub const MAX_ITEMS: usize = 256;
 pub const MAX_WORDS: usize = 4096;
 pub const MAX_TYPE_DEPTH: usize = 32;
+// A call-only fallback, never a reserved source name.
+pub const HYPOT3: &str = "$hypot3";
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Shape {
@@ -42,6 +44,7 @@ pub enum Data {
     Concat,
     Chars,
     Sqrt,
+    Hypot3,
     AsFloat,
     Var(usize),
     Set(usize),
@@ -65,7 +68,7 @@ pub fn arity(name: &str) -> Option<usize> {
     Some(match name {
         "i32" | "chars" | "sqrt" | "to_f32" | "freeze" => 1,
         "field" | "concat" | "set" => 2,
-        "updated" | "var" | "own" | "move" | "borrow" | "edit" | "write" => 3,
+        HYPOT3 | "updated" | "var" | "own" | "move" | "borrow" | "edit" | "write" => 3,
         _ => return None,
     })
 }

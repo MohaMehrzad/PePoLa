@@ -37,6 +37,11 @@ class DiagnoseTests(unittest.TestCase):
     def write(self, name, text):
         (self.path / (name + ".pep")).write_bytes(text.encode())
 
+    def test_non_boolean_options_cannot_disclose_sources(self):
+        for opts in ({"full": "false"}, {"brief": 1}):
+            with self.assertRaises(edits.Invalid):
+                self.inspect(**opts)
+
     def inspect(self, request=None, **kwargs):
         prior = edits.snapshot(self.path)
         report = diagnose.diagnose(
@@ -65,7 +70,9 @@ class DiagnoseTests(unittest.TestCase):
         normal = self.inspect()
         for key in ("case", "status", "checked", "total", "revision", "source_id"):
             self.assertEqual(short[key], normal[key])
-        self.assertEqual(short["route"], ["main[] chose argument 2", "main[2] called cost in rates.pep"])
+        self.assertEqual(
+            short["route"], ["main[] chose argument 2", "main[2] called cost in rates.pep"]
+        )
         self.assertEqual(short["omitted"], 0)
         self.assertTrue({"functions", "calls", "sources", "trace"}.isdisjoint(short))
         self.assertEqual(self.inspect(self.focus(short["revision"]))["slot"]["before"], "mul(x,2)")
@@ -100,6 +107,25 @@ class DiagnoseTests(unittest.TestCase):
         long_run = public((["500", "0.5"], MOTION))
         self.assertEqual(self.cli(edits.encoded(long_run), 3, "--brief")["status"], "inconclusive")
 
+    def test_expected_trap_and_work_are_distinct_from_actual_outcome(self):
+        self.write("main", "module a\nfn main(n:u32)->u32!{}=div(4,n)")
+        case = {
+            "args": ["0"],
+            "trap": "trap.divide_zero",
+            "steps": 3,
+            "at": {"symbol": "main", "path": []},
+        }
+        request = {"file": "main.pep", "cases": [case, {"args": ["2"], "expect": "2"}]}
+        result = self.inspect(request)
+        self.assertEqual(result["status"], "samples_passed")
+        self.assertEqual(result["checked"], 2)
+        case["trap"] = "trap.domain"
+        self.assertEqual(result["case"]["expected"]["trap"], "trap.divide_zero")
+        failed = self.inspect(request)
+        self.assertEqual(failed["case"]["expected"]["trap"], "trap.domain")
+        self.assertEqual(failed["case"]["trap"]["code"], "trap.divide_zero")
+        self.assertEqual(failed["status"], "trap")
+
     def test_issue_to_proposal(self):
         self.write("unreferenced", "module unreferenced\nfn unrelated()->u32!{}=44\n")
         before = edits.snapshot(self.path)
@@ -123,6 +149,34 @@ class DiagnoseTests(unittest.TestCase):
             outcome["source"], before["rates.pep"].decode().replace("mul(x,2)", "mul(x,3)")
         )
         self.assertEqual(edits.snapshot(self.path), before)
+
+    def test_focus_needs_the_actual_spans_of_a_visited_expression(self):
+        self.write("main", "module app\nfn main(n:u32)->u32!{}=add(div(1,n),99)\n")
+        self.request = public((["0"], "99"))
+        requested = self.focus(self.inspect()["revision"], "main", [1])
+        original = edits.Tool.call
+
+        def corrupt(tool, folder, *args, **kwargs):
+            row = original(tool, folder, *args, **kwargs)
+            if args[0] == "run":
+                for event in row["events"]:
+                    if event.get("path") == [0, 1]:
+                        event["path"] = [1]
+            return row
+
+        with self.assertRaises(edits.Invalid):
+            self.inspect(requested)
+        with patch.object(edits.Tool, "call", corrupt), self.assertRaises(edits.Unresolved):
+            self.inspect(requested)
+
+    def test_review_payload_is_independent_of_the_illustrated_case(self):
+        self.write("main", "module app\nfn main(n:u32)->u32!{}=div(1,n)\n")
+        case = dict(args=["0"], trap="trap.divide_zero", at=dict(symbol="main", path=[]), steps=3)
+        self.request = dict(file="main.pep", cases=[case])
+        result = self.inspect(self.focus(self.inspect()["revision"], "main"), full=True)
+        result["case"]["expected"]["at"]["path"].append(0)
+        result["cases"][0]["args"][0] = "2"
+        self.assertEqual(result["review_request"]["roots"], [self.request])
 
     def test_pass_is_not_complete_or_a_fault(self):
         self.request = public((["0"], "0"), (["2"], "4"))

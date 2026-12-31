@@ -7,21 +7,21 @@
 
 [Run the language](README.md) · [Manual](LANGUAGE.md) · [Evidence](verification/README.md)
 
-**Phase 4D · Review before general resources.** The [0.2.2 baseline](HARDENING.md) covers Phases 4A–4C. The [adoption assessment](docs/agent-adoption.md) led to the [caller review companion](verification/README.md#review-an-edit-from-its-callers) and [four bounded studies](docs/phase-4d.md). Phase 5 has not started.
+**Phase 4D · Verification before general resources.** The [0.2.3 report](HARDENING.md) covers Phases 4A–4D. The [adoption assessment](docs/agent-adoption.md) led to [caller review](verification/README.md#review-an-edit-from-its-callers), [independent requirements](verification/README.md#supply-one-required-result) and [five bounded studies](docs/phase-4d.md). Phase 5 has not started.
 
 PePoLa is a systems programming language for AI agents, from those that can make one constrained choice to those that can design a system. Keep one meaning for ordinary `.pep` source, adapt assistance to demonstrated ability and judge the result by correct changes that preserve behavior. Compilation, checking and execution stay independent of any model, training process or service.
 
 The native targets are Apple silicon macOS and Intel x86-64 Windows. Both operating systems provide startup and services. The [research roadmap](docs/roadmap.md) maps the original milestones to this sequence. The old board proposal has been retired.
 
-## Phase 4 · Version 0.2.2
+## Phase 4 · Version 0.2.3
 
-**The verified baseline covers 4A–4C.** The [hardening report](HARDENING.md) accounts for the 43 findings against 0.2.1 and identifies the limits of the current subset. Hardware results, language checks and agent usability each answer a different question.
+**The verified baseline covers 4A–4C.** The [hardening report](HARDENING.md) covers the current fixes and retains the earlier accounting of 43 findings against 0.2.1. Hardware results, language checks and agent usability each answer a different question.
 
 | Work | Working result | Acceptance status |
 |---|---|---|
-| 4A · Native execution | Verify the compiler and standalone programs on both CPUs, including typed input, Unicode, floats, traps, exact budgets and repeated frame processing. | **102/102 on each computer.** The Intel PC repeated the same 38-file payload. Each extracted kit also compiled and ran 16 programs locally. [Hardware](verification/results/chips.json) · [Local comparison](verification/results/kits.json) |
-| 4B · Language and libraries | Isolated module declarations, direct imports, mutable locals, owned fixed lists, text, signed integers, binary32, records and enums. | **Implemented.** Large and tiny vectors and interpolation endpoints now have [regression cases](verification/boundaries.pep). Native capacity limits remain explicit. |
-| 4C · Agent tools | Offline guide, inspected expressions, repair suggestions, candidate selection, session reuse and `check --native`. | **Implemented for the current subset.** The compiler distinguished the intended choice across 48 orderings of eight authored menus. The following comparison measures independent repair separately. |
+| 4A · Native execution | Verify the compiler and standalone programs on both CPUs, including typed input, Unicode, floats, traps, exact budgets and repeated frame processing. | **102/102 on each computer.** The Intel PC [repeated the same 38-file payload](verification/results/v0.2.3/windows-repeat.json). Each kit ran eight entries at `-O0` and `-O2` for 16 local builds. [Hardware](verification/results/v0.2.3/chips.json) · [Local comparison](verification/results/v0.2.3/kits.json) |
+| 4B · Language and libraries | Isolated module declarations, direct imports, mutable locals, owned fixed lists, text, signed integers, binary32, records and enums. | **Implemented.** Large and tiny vectors and interpolation endpoints now have [regression cases](verification/boundaries.pep). [Exact length checks](verification/results/v0.2.3/norms.json) cover overflow and halfway cases. Native capacity limits remain explicit. |
+| 4C · Agent tools | Offline guide, inspected expressions, repair suggestions, candidate selection, session reuse and `check --native`. | **Implemented for the current subset.** The compiler distinguished the intended choice across 48 orderings of eight authored menus. The current companion follows caller edges, checks expected traps and reports exact work mismatches. |
 
 ### Repeat the verified 4A run on the Intel PC
 
@@ -44,7 +44,9 @@ The native targets are Apple silicon macOS and Intel x86-64 Windows. Both operat
 
 **Three separate follow-ups.** A [short execution route](docs/phase-4d.md#execution-before-location) produced no repairs in 64 matched pairs. With an [already identified expression](docs/phase-4d.md#one-known-expression), the 7B respondent fixed four of 12 faults when asked for just the expression. None of the smaller respondents repaired a fault in that study. The host still supplied the location, rule and verification cases. On [three-flag tasks](docs/phase-4d.md#boolean-replies), enforcing the output format eliminated malformed replies. Only the largest respondent gained correct decisions, from six to eight out of 16.
 
-**Review before Phase 5.** Keep the [caller checks](verification/README.md#review-an-edit-from-its-callers) and the [bounded score proof](verification/README.md#check-the-full-score-contract). Offer [short traces](verification/README.md#start-with-a-symptom) and [one-expression tasks](verification/README.md#request-one-expression) where applicable. Use [complete Boolean and unsigned tables](verification/README.md#review-an-edit-from-its-callers) when the required behavior is known. Next, measure whether small agents can supply the expected result for a missing input, including cases where the rule is incomplete. Count wrong specifications, abstentions and the host’s work. Defer language syntax changes and any adoption recommendation. Review these [decisions and limits](docs/phase-4d.md#evidence-required-to-move-on) before general resources.
+**One more decision at a time.** [The fifth study](docs/phase-4d.md#one-required-result) tested a known expected result, a genuinely missing requirement, comparison reading, one-expression writing and a handoff. It recorded 4,992 responses. The independent host resolved all 48 supported questions and withheld all 24 unsupported ones. Given complete finite requirements and two implementations, the caller checks kept all 12 working originals and proposed all 12 corrections. The host was given the alternatives. It did not discover the repairs.
+
+**Review before Phase 5.** Keep [caller checks](verification/README.md#review-an-edit-from-its-callers), [ordering](verification/README.md#check-an-ordering-requirement) and [score](verification/README.md#check-the-full-score-contract) proofs, [short traces](verification/README.md#start-with-a-symptom) and [single-expression tasks](verification/README.md#request-one-expression). Use [explicit requirements](verification/README.md#supply-one-required-result) to derive small test tables. Escalate a missing fact to the requirement owner. Retain the [evidence criteria](docs/phase-4d.md#evidence-required-to-move-on) for independent repairs, incomplete information and cost. Keep the grammar stable and defer adoption claims.
 
 ## What comes next
 

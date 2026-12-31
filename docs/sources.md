@@ -2,7 +2,7 @@
 
 [Research synthesis](research.md) · [Measurement method](notation.md) · [Snapshot digests](snapshots.md)
 
-**Access date for every original record is 30 December 2026.** The 60 records include papers, specifications, manual versions, implementation precedents and tokenizer files. Several support the same study. A snapshot describes the retrieved page, with its content fingerprint in the [capture record](snapshots.md). Use the [0.2.2 verification guide](../verification/README.md#build-and-test) for the actual build tools.
+**Access date for every original record is 30 December 2026.** The 60 records include papers, specifications, manual versions, implementation precedents and tokenizer files. Several support the same study. A snapshot describes the retrieved page, with its content fingerprint in the [capture record](snapshots.md). Use the [0.2.3 verification guide](../verification/README.md#build-and-test) for the actual build tools.
 
 The [adoption review](agent-adoption.md#6-what-alternatives-already-offer) links later comparison candidates separately. A documented capability helps choose a fair control for [Phase 4D](phase-4d.md). A project’s own documentation supplies no relative performance result.
 

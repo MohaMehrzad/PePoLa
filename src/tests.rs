@@ -1197,6 +1197,26 @@ fn interpolation_handles_opposite_signs_and_exact_endpoints() {
 }
 
 #[test]
+fn norm_primitive_preserves_names_checks_types_and_charges_in_order() {
+    let p = checked(
+        "module demo\nuse geometry\nfn hypot3()->u32!{}=41\nfn f()->bool!{}=if(eq(hypot3(),41),eq(length(vec3(3.0,0.0,4.0)),5.0),false)",
+    );
+    assert_eq!(run(&p, "f", vec![], 100).unwrap().value, Value::Bool(true));
+    let k = checked("fn hypot3()->u32!{}=1\nfn f()->u32!{}=hypot3()");
+    assert_eq!(run(&k, "f", vec![], 100).unwrap().value, Value::Word(1));
+    checked("module m\nstruct hypot3(n:u32)\nfn f()->hypot3!{}=hypot3(1)");
+    checked("module m\nfn f(hypot3:f32)->f32!{}=hypot3");
+    reject("module m\nfn f()->f32!{}=hypot3(1.0,2.0)", "S001");
+    reject("module m\nfn f()->f32!{}=hypot3(1.0,2,3.0)", "T001");
+    let ordered = checked("module m\nfn f()->f32!{}=hypot3(div(1.0,0.0),sqrt(-1.0),0.0)");
+    assert_eq!(run(&ordered, "f", vec![], 3).unwrap_err().code, "L001");
+    assert_eq!(
+        run(&ordered, "f", vec![], 4).unwrap_err().code,
+        "trap.divide_zero"
+    );
+}
+
+#[test]
 fn scaled_length_and_normalize_preserve_nonzero_axes() {
     for x in [
         "2.7e-23",

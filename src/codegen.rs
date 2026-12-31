@@ -26,6 +26,14 @@ pub(crate) fn nodes(root: &Expr) -> impl Iterator<Item = &Expr> {
     })
 }
 
+/// Direct edges through all expressions, including unselected branches.
+pub(crate) fn callees(f: &Function) -> impl Iterator<Item = usize> {
+    nodes(&f.body).filter_map(|e| match e.op {
+        Op::Call(id) => Some(id),
+        _ => None,
+    })
+}
+
 // Return dependencies before callers. Resolution has already rejected cycles.
 // The longest reachable call path is independent of the order of declarations.
 fn order(p: &Program, entry: usize) -> Outcome<Vec<usize>> {
@@ -38,13 +46,7 @@ fn order(p: &Program, entry: usize) -> Outcome<Vec<usize>> {
             continue;
         }
         let f = &p.functions[id];
-        let callees = nodes(&f.body).filter_map(|e| {
-            if let Op::Call(to) = e.op {
-                Some(to)
-            } else {
-                None
-            }
-        });
+        let callees = callees(f);
         if exit {
             let depth = 1 + callees.map(|to| depths[to]).max().unwrap_or(0);
             if depth > MAX_CALL_DEPTH {

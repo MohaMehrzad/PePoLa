@@ -2,7 +2,7 @@
 
 # PePoLa source file icons
 
-The extension identifies `.pep` files. Use the [0.2.2 compiler](../../LANGUAGE.md#editing-with-an-agent) for type information, diagnostics, previews and candidate checks. [Phase 4D](../../docs/phase-4d.md) studies how much help an agent needs. The extension has no model, editing service or background checker.
+The extension identifies `.pep` files. Use the [0.2.3 compiler](../../LANGUAGE.md#editing-with-an-agent) for type information, diagnostics, previews and candidate checks. [Phase 4D](../../docs/phase-4d.md) studies how much help an agent needs. The extension has no model, editing service or background checker.
 
 ## VS Code and Antigravity IDE
 

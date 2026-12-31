@@ -496,10 +496,8 @@ impl Incremental {
             if dirty[id] {
                 work.push(id);
             }
-            for expr in crate::codegen::nodes(&f.body) {
-                if let Op::Call(to) = expr.op {
-                    callers[to].push(id);
-                }
+            for to in crate::codegen::callees(f) {
+                callers[to].push(id);
             }
         }
         while let Some(changed) = work.pop() {

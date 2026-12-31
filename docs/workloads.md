@@ -2,7 +2,7 @@
 
 [Profiles](targets.md) · [Verification protocol](validation.md) · [Roadmap](roadmap.md)
 
-**Six design workloads.** The [control results](controls.md) used emulated C, SQLite, real process exits, numerical experiments and finite-state analysis. The [0.2.2 examples](../README.md#working-examples) run bounded computations on Apple silicon macOS and Intel Windows. None of these observations establishes a complete application. The budgets below are proposed experiment settings.
+**Six design workloads.** The [control results](controls.md) used emulated C, SQLite, real process exits, numerical experiments and finite-state analysis. The [0.2.3 examples](../README.md#working-examples) run bounded computations on Apple silicon macOS and Intel Windows. None of these observations establishes a complete application. The budgets below are proposed experiment settings.
 
 ## What is shared
 

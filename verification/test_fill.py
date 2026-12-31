@@ -71,7 +71,7 @@ class FillTests(unittest.TestCase):
 
     def test_prompt_exposes_only_the_rule_and_slot(self):
         task = self.task()
-        self.assertEqual(set(task), {"v", "prompt", "task_id"})
+        self.assertEqual(set(task), {"v", "prompt", "task_id", "reply_json_bytes"})
         for text in ("quantity:u32", "add(quantity,3)", "quantity plus four"):
             self.assertIn(text, task["prompt"])
         for text in (self.project.name, "test_private", "main.pep", "add(quantity,4)", "expect"):
@@ -174,6 +174,63 @@ class FillTests(unittest.TestCase):
         self.assertEqual(row["decision"], "rejected")
         self.assertEqual(row["review"]["reports"]["0"]["error"]["code"], "R001")
 
+    def test_order_guide_uses_actual_names_and_keeps_equality_explicit(self):
+        self.caller.write_bytes(
+            b"module app\nuse costs\nfn main(x:u32,y:u32)->bool!{}=line(x,y)\n"
+            b"fn test_lower()->bool!{}=eq(main(0,1),false)\n"
+        )
+        self.helper.write_bytes(
+            b"module costs\nfn line(z:u32,a:u32)->bool!{}=if(lt(z,a),false,true)\n"
+        )
+        self.request["rule"] = "Return true exactly when z is greater than a."
+        root = self.request["roots"][0]
+        root["domain"] = [[0, 1], [0, 1]]
+        root["cases"] = [
+            {"args": [str(x), str(y)], "expect": str(x > y).lower()}
+            for x in range(2)
+            for y in range(2)
+        ]
+        default = self.task()
+        self.assertNotIn(" -> ", default["prompt"])
+        self.request["guide"] = "order"
+        task = self.task()
+        with self.assertRaisesRegex(edits.Invalid, "stale"):
+            self.submit("lt(a,z)", default)
+        self.assertIn("z greater than a -> lt(a,z)", task["prompt"])
+        self.assertIn("z greater than or equal to a -> if(lt(z,a),false,true)", task["prompt"])
+        self.assertEqual(task["prompt"].count(" -> "), 6)
+        self.assertNotIn("test_lower", task["prompt"])
+        self.assertNotEqual(self.submit("KEEP", task)["decision"], "keep")
+        result = self.submit("lt(a,z)", task)
+        self.assertEqual(result["decision"], "propose")
+        self.assertEqual(result["review"]["reports"]["0"]["status"], "proved_within_scope")
+
+    def test_optional_guide_fits_budget_and_never_mentions_unbound_names(self):
+        slot = {
+            "entry": "test", "mode": "value", "type": "bool", "before": "true",
+            "bindings": {}, "inputs": {"credit": "u32", "cost": "u32"},
+        }
+        full = fill.prompt_for(slot, "Compare.", guide="order")
+        self.assertIn("credit less than cost -> lt(credit,cost)", full)
+        with patch.object(fill, "PROMPT_BYTES", len(full.encode()) - 1):
+            with self.assertRaisesRegex(edits.Invalid, "omit the guide"):
+                fill.prompt_for(slot, "Compare.", guide="order")
+            short = fill.prompt_for(slot, "Compare.")
+            self.assertNotIn(" -> ", short)
+            self.assertIn("Required: Compare.", short)
+        for other in (
+            {"inputs": {"p": "u32", "q": "bool"}},
+            {"inputs": {"p": "u32"}},
+            {"bindings": {"held": {"type": "u32", "access": "read"}}},
+            {"type": "u32"},
+        ):
+            with self.assertRaisesRegex(edits.Invalid, "order guide"):
+                fill.prompt_for({**slot, **other}, "Compare.", guide="order")
+        for invalid in (False, None, "all", []):
+            self.request["guide"] = invalid
+            with self.assertRaisesRegex(edits.Invalid, "unknown guide"):
+                self.task()
+
     def test_boolean_task_covers_all_truth_values(self):
         self.caller.write_bytes(
             b"module app\nuse costs\nfn main(p:bool,q:bool)->bool!{}=line(p,q)\n"
@@ -208,13 +265,83 @@ class FillTests(unittest.TestCase):
             self.submit("eq(p,q)")["review"]["reports"]["0"]["status"], "samples_passed"
         )
 
+    def test_task_reserves_space_for_keep_in_both_encodings(self):
+        self.request["rule"] = "sum"
+        expr = "add(0," * 20 + "add(quantity,3)" + ")" * 20
+        self.helper.write_bytes(BROKEN.replace("add(quantity,3)", expr).encode())
+        query = dict(self.request, task_id="0" * 64, reply="KEEP")
+        target = {k: v for k, v in self.request.items() if k != "rule"}
+        comparison = dict(target, base="0" * 64, before=expr, candidates=[expr])
+        small = len(edits.encoded(query)) + 1
+        fits = len(edits.encoded(comparison)) + 1
+        self.assertLess(small, fits)
+        for cap in (small, fits - 1):
+            with patch.object(edits, "MAX_REQUEST", cap), self.assertRaises(edits.Invalid):
+                self.task()
+        with patch.object(edits, "MAX_REQUEST", fits):
+            self.assertIn("decision", self.submit("KEEP"))
+
+    def test_single_line_text_allows_joined_emoji_and_nonbreaking_spaces(self):
+        for value in ("👩\u200d💻", "a\u00a0b"):
+            literal = f'"{value}"'
+            self.caller.write_bytes(
+                (
+                    'module app\nfn main()->text!{}="old"\n'
+                    f"fn test_word()->bool!{{}}=eq(main(),{literal})\n"
+                ).encode()
+            )
+            self.request = dict(
+                file="main.pep",
+                entry="main",
+                path=[],
+                rule="Return " + literal,
+                roots=[dict(file="main.pep", cases=[dict(args=[], expect=literal, steps=1)])],
+            )
+            result = self.submit(literal)
+            self.assertEqual(result["decision"], "propose")
+            self.assertIn(literal, result["review"]["source"])
+        for ch in ("\n", "\r", "\v", "\u0085", "\u2028", "\u2029", "\x7f"):
+            with self.subTest(ch=repr(ch)), self.assertRaises(edits.Invalid):
+                self.submit(f'"a{ch}b"')
+
+    def test_author_gets_size_of_encoded_reply_that_fits_a_review(self):
+        self.request["rule"] = "sum"
+        expr = "add(0," * 20 + "quantity" + ")" * 20
+        self.helper.write_bytes(BROKEN.replace("add(quantity,3)", expr).encode())
+        answer = expr.replace("quantity", "add(quantity,4)")
+        target = {k: v for k, v in self.request.items() if k != "rule"}
+        internal = dict(target, base="0" * 64, before=expr, candidates=[answer])
+        fits = len(edits.wire(internal)) + 1
+        with patch.object(edits, "MAX_REQUEST", fits):
+            task = self.task()
+            self.assertEqual(task["reply_json_bytes"], len(edits.wire(answer)))
+            self.assertEqual(self.submit(answer, task)["decision"], "propose")
+        with patch.object(edits, "MAX_REQUEST", fits - 1):
+            task = self.task()
+            self.assertLess(task["reply_json_bytes"], len(edits.wire(answer)))
+
+    def test_no_unanswerable_author_task(self):
+        root = self.request["roots"][0]
+        del root["domain"]
+        self.request["fuel"] = 10
+        root["cases"][0]["steps"] = 11
+        with self.assertRaisesRegex(edits.Invalid, "fuel"):
+            self.task()
+        root["cases"] = []
+        with self.assertRaisesRegex(edits.Invalid, "cases"):
+            self.task()
+
     def test_missing_evidence_cannot_approve(self):
         self.caller.write_bytes(CALLER.split("fn test_")[0].encode())
         self.assertEqual(self.submit("add(quantity,4)")["decision"], "inconclusive")
+        self.caller.unlink()
+        self.request.update(scope="all", roots=[])
+        with self.assertRaises(edits.Invalid):
+            self.task()
 
     def test_cli_round_trip_and_malformed_requests(self):
         task = self.cli(edits.encoded(self.request), 0)
-        for reply, code in (("add(quantity,4)", 0), ("PASS", 1), ("true", 2)):
+        for reply, code in (("add(quantity,4)", 0), ("PASS", 1), ("true", 2), ("--json", 2)):
             query = dict(self.request, task_id=task["task_id"], reply=reply)
             self.cli(edits.encoded(query), code)
         for raw in (b"", b"{}", b'{"rule":1,"rule":2}', b"\xff", b" " * (edits.MAX_REQUEST + 1)):

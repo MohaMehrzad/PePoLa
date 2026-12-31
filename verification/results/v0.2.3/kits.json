@@ -1,0 +1,228 @@
+{
+  "tool_version": "0.2.3",
+  "compiler_sha256": "1b4ede81113fa60fa18a6e8562f1b39e92d01cfa984b092e0907f970bc26e26d",
+  "windows_compiler_sha256": "590cc38d6f3d9ff0e7fe43d9b1015f70354ac607764c50e619965f31efb1ad38",
+  "mac-arm64": {
+    "zip_sha256": "8c24b0484ae657cb430ec5caa2aa43b76dd4e330a3b6f80fa2eb7911d03eadd5",
+    "checked_files": 41
+  },
+  "windows-x86_64": {
+    "zip_sha256": "38a21160a88e56e053f15bc4236cf7d69bb0b123863a8f128b913e9489499ef4",
+    "checked_files": 38
+  },
+  "mac_verifiers": {
+    "intact": {
+      "shell": 0,
+      "powershell": 0
+    },
+    "missing_file_and_line": {
+      "shell": 1,
+      "powershell": 1
+    },
+    "repeated_member": {
+      "shell": 1,
+      "powershell": 1
+    },
+    "reordered_members": {
+      "shell": 1,
+      "powershell": 1
+    },
+    "damaged_file": {
+      "shell": 1,
+      "powershell": 1
+    },
+    "missing_art_and_line": {
+      "shell": 1,
+      "powershell": 1
+    },
+    "damaged_art": {
+      "shell": 1,
+      "powershell": 1
+    },
+    "wrong_test_same_total": {
+      "shell": 1,
+      "powershell": 1
+    },
+    "restored": {
+      "shell": 0,
+      "powershell": 0
+    }
+  },
+  "windows_kit_executed_here": false,
+  "mac_native_build": {
+    "processor": "Apple M4 Pro",
+    "os": "Unix 27.2.1",
+    "powershell": "7.7.1",
+    "tool_version": "0.2.3",
+    "compiler_sha256": "1b4ede81113fa60fa18a6e8562f1b39e92d01cfa984b092e0907f970bc26e26d",
+    "suite_sha256": "c9370d20c19e0d343459617de230b66cc931ddd374644dc05fa5e8c00db0d0de",
+    "tests": 31,
+    "scopeTests": 3,
+    "boundaryTests": 3,
+    "binaries": 10,
+    "scene": {
+      "v": 1,
+      "tool_version": "0.2.3",
+      "source_id": "m-2418-be674af29ff556ba",
+      "ok": true,
+      "symbol": "main",
+      "type": "vec3",
+      "value": "vec3(5.0,2.0,1.0)",
+      "steps": 245
+    },
+    "frames": {
+      "cpu": "Apple-arm64",
+      "rows": 11276,
+      "one_short": 11276,
+      "repeat": [
+        20000,
+        10000,
+        30000
+      ],
+      "peak_before_bytes": 1753088,
+      "peak_after_bytes": 1753088,
+      "elapsed_ms": 0.344792
+    },
+    "local_build": {
+      "driver": "Apple clang version 21.0.0 (clang-2100.5.3.3)",
+      "cleaned": true,
+      "spacedPath": true,
+      "invalidPathsRejected": 2,
+      "lfStdoutAndStderr": true,
+      "byteComparisons": 16,
+      "extraValues": 24,
+      "builds": [
+        {
+          "program": "core",
+          "optimization": 0,
+          "sha256": "5001b7b1d20f2e7622220302b9ba0a26abf8b76b7c9a0507e20acbdec5d09489",
+          "value": "42",
+          "steps": 16,
+          "source_id": "k-519-329fac098df642e5"
+        },
+        {
+          "program": "scene",
+          "optimization": 0,
+          "sha256": "d68e0f899f13b43bfe81fa402718cc25ccdc1bf1d6530366169271f575b28dde",
+          "value": "vec3(5.0,2.0,1.0)",
+          "steps": 245,
+          "source_id": "m-2418-be674af29ff556ba"
+        },
+        {
+          "program": "packet",
+          "optimization": 0,
+          "sha256": "ddfbf0898c7973ec717ea1c320c39c985e5490022a8913de687823c90f097b6c",
+          "value": "packet(u8(0),[2,3,4],some(u8(3)),9,0,255.0,-1.0,4.2949673e9,true,true,unit)",
+          "steps": 28,
+          "source_id": "m-2252-631d5989fad478cb"
+        },
+        {
+          "program": "blend",
+          "optimization": 0,
+          "sha256": "a796c4f6c8bbed7c54e04ba6ae7d059b090a75e5ba8b4a98c2a6f0391b1f27c3",
+          "value": "0.0",
+          "steps": 55,
+          "source_id": "m-2252-631d5989fad478cb"
+        },
+        {
+          "program": "magnitude",
+          "optimization": 0,
+          "sha256": "859c722ff88c541cc9853244ff6db9b557b6cb3a5c3619e0651749202ee9621d",
+          "value": "1.00000002e20",
+          "steps": 9,
+          "source_id": "m-2252-631d5989fad478cb"
+        },
+        {
+          "program": "norm",
+          "optimization": 0,
+          "sha256": "280f3e3772d129199fd07bcceadc1a59ac1471de15a9374e18a44eb3ca4e4eb4",
+          "value": "some(vec3(1.0,0.0,0.0))",
+          "steps": 92,
+          "source_id": "m-2252-631d5989fad478cb"
+        },
+        {
+          "program": "snapshot",
+          "optimization": 0,
+          "sha256": "96903c889c315341235252190aa6665627236e8eeb026887838e9d1fcb08a84f",
+          "value": "some(10)",
+          "steps": 12,
+          "source_id": "m-2252-631d5989fad478cb"
+        },
+        {
+          "program": "tie",
+          "optimization": 0,
+          "sha256": "a7bb8b23fbdede53f93e0adca8bd78bc09bca78f92e71ed63463692f02e6d4aa",
+          "value": "1.00195312",
+          "steps": 1,
+          "source_id": "m-171-4d27d19d9337de24"
+        },
+        {
+          "program": "core",
+          "optimization": 2,
+          "sha256": "7b3c29aed26b250570e5153ed21d3d560f402c9091d87c5090eb44e8078cacfd",
+          "value": "42",
+          "steps": 16,
+          "source_id": "k-519-329fac098df642e5"
+        },
+        {
+          "program": "scene",
+          "optimization": 2,
+          "sha256": "50dc887705e024c46bfa3e4d9a19ca2e2f9ea76ffe3cf81db9944c1319b700af",
+          "value": "vec3(5.0,2.0,1.0)",
+          "steps": 245,
+          "source_id": "m-2418-be674af29ff556ba"
+        },
+        {
+          "program": "packet",
+          "optimization": 2,
+          "sha256": "dd69ded14e0e50c268c33767fd63379add63dae3004343ceb54c2b8ec44c3dcb",
+          "value": "packet(u8(0),[2,3,4],some(u8(3)),9,0,255.0,-1.0,4.2949673e9,true,true,unit)",
+          "steps": 28,
+          "source_id": "m-2252-631d5989fad478cb"
+        },
+        {
+          "program": "blend",
+          "optimization": 2,
+          "sha256": "d69e41a031b502981a24b368547e30ad0a448b0ec094d80394699982a1eedaa3",
+          "value": "0.0",
+          "steps": 55,
+          "source_id": "m-2252-631d5989fad478cb"
+        },
+        {
+          "program": "magnitude",
+          "optimization": 2,
+          "sha256": "2a372bb2dab799e70432a86ccf348c9385c845638024c0d2842b483166c7c2cb",
+          "value": "1.00000002e20",
+          "steps": 9,
+          "source_id": "m-2252-631d5989fad478cb"
+        },
+        {
+          "program": "norm",
+          "optimization": 2,
+          "sha256": "a4891597594afe5090f328a65df272d2036bd7d6ef198e34f3f4a28ce9e3c6d7",
+          "value": "some(vec3(1.0,0.0,0.0))",
+          "steps": 92,
+          "source_id": "m-2252-631d5989fad478cb"
+        },
+        {
+          "program": "snapshot",
+          "optimization": 2,
+          "sha256": "2d1aa4cdb9429a6cf8b6639397f2424d1592cfebd8611517c94ea8d40c6205a9",
+          "value": "some(10)",
+          "steps": 12,
+          "source_id": "m-2252-631d5989fad478cb"
+        },
+        {
+          "program": "tie",
+          "optimization": 2,
+          "sha256": "897f4f0892d7b8e8274bf53eafb0fbf5d883682537ccfe1d7ac28d31cca3fa46",
+          "value": "1.00195312",
+          "steps": 1,
+          "source_id": "m-171-4d27d19d9337de24"
+        }
+      ]
+    }
+  },
+  "windows_receipt_sha256": "5adf5572566e923cf6487b5f50221cad72922a8cabf77f8836d84bd2563ace35",
+  "matched_local_builds": 16
+}

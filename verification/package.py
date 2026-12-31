@@ -1,17 +1,15 @@
 """Make local archives from reviewed source or the exact chips.py --keep outputs."""
 
 import argparse
-import json
 import os
 from pathlib import Path
 import shutil
 import tempfile
-import tomllib
 import zipfile
 
+from evidence import CURRENT, VERSION, strict_json
 from chips import ARM, EXAMPLES, HERE, INTEL, ROOT, TOOL, image, require, run, sha
 
-VERSION = tomllib.loads((ROOT / "Cargo.toml").read_text())["package"]["version"]
 MANIFEST = HERE / "results" / "inputs.sha256"
 LOGOS = ("brand/PePoLa/Logo/PePoLa.svg", "brand/PePoLa/Logo/PePoLa-reversed.svg")
 FILE_ICONS = ("brand/PePoLa/Editor/pep.svg", "brand/PePoLa/Editor/pep-small.svg")
@@ -44,6 +42,9 @@ TOP = (
     "verification/results/studies/routes.json",
     "verification/results/studies/expressions.json",
     "verification/results/studies/replies.json",
+    "verification/results/studies/decisions.json",
+    "verification/results/studies/order-guide.json",
+    "verification/kit-suites.jsonl",
     "AGENTS.md",
     "CONTRIBUTING.md",
     "CODE_OF_CONDUCT.md",
@@ -108,6 +109,7 @@ GLOBS = (
     "verification/embedded/*.ld",
     "verification/results/*.json",
     "verification/results/*.jsonl",
+    f"verification/results/v{VERSION}/*.json",
 )
 
 
@@ -139,8 +141,16 @@ def catalog(base, names):
     return "".join(lines).encode("ascii")
 
 
-def write_zip(base, names, destination):
+def write_zip(base, names, destination, *, frozen=None):
     """Stable ordering, modes and timestamps. Publish only at an unused destination."""
+    require(len(names) == len(set(names)), "duplicate package member")
+    if frozen is None:
+        frozen = catalog(base, names)
+    digests = {line[66:]: line[:64] for line in frozen.decode("ascii").splitlines()}
+    require(
+        set(names) == digests.keys() and catalog(base, names) == frozen,
+        "staged contents changed before archive creation",
+    )
     with tempfile.TemporaryDirectory(dir=destination.parent) as tmp:
         temp = Path(tmp) / "archive.zip"
         with zipfile.ZipFile(temp, mode="x") as z:
@@ -152,13 +162,20 @@ def write_zip(base, names, destination):
                 )
                 info.create_system = 3
                 info.external_attr = (0o100755 if path.stat().st_mode & 0o111 else 0o100644) << 16
-                z.writestr(
-                    info, path.read_bytes(), compress_type=zipfile.ZIP_DEFLATED, compresslevel=9
-                )
+                data = path.read_bytes()
+                require(sha(data) == digests[name], f"changed package member {name}")
+                z.writestr(info, data, compress_type=zipfile.ZIP_DEFLATED, compresslevel=9)
         with zipfile.ZipFile(temp) as z:
             require(len(z.infolist()) == len(names) and z.testzip() is None, "archive verification")
             for name in names:
-                require(z.read(f"{destination.stem}/{name}") == (base / name).read_bytes(), name)
+                data = z.read(f"{destination.stem}/{name}")
+                require(sha(data) == digests[name] and data == (base / name).read_bytes(), name)
+        require(catalog(base, names) == frozen, "contents changed during packaging")
+        if base == ROOT:
+            require(
+                source_names() | {MANIFEST.relative_to(ROOT).as_posix()} == set(names),
+                "source inventory changed while packaging",
+            )
         os.link(temp, destination)
     print(f"{sha(destination.read_bytes())}  {destination.name}")
 
@@ -172,14 +189,21 @@ def source_names():
 
 
 def sources(directory, refresh):
-    names = source_names()
+    names = set(source_names())
     contents = catalog(ROOT, names)
     if refresh:
         require(not MANIFEST.is_symlink(), "unexpected manifest link")
         MANIFEST.write_bytes(contents)
     require(contents == MANIFEST.read_bytes(), "source manifest is stale")
-    names.add(MANIFEST.relative_to(ROOT).as_posix())
-    write_zip(ROOT, names, directory / f"PePoLa-{VERSION}-source.zip")
+    stamp = MANIFEST.relative_to(ROOT).as_posix()
+    names.add(stamp)
+    frozen = b"".join(
+        sorted(
+            [*contents.splitlines(keepends=True), f"{sha(contents)}  {stamp}\n".encode()],
+            key=lambda line: line[66:],
+        )
+    )
+    write_zip(ROOT, names, directory / f"PePoLa-{VERSION}-source.zip", frozen=frozen)
 
 
 def quickstart(target, executed):
@@ -260,9 +284,23 @@ language icons. Uninstall the extension to remove it. For custom themes, the
 
 
 def kits(directory, built):
-    report = json.loads((HERE / "results/chips.json").read_text())
+    from pc_suite import plan, compare
+
+    report = strict_json((CURRENT / "chips.json").read_bytes())
+    plan(report)
+    pc = report[INTEL]
+    if pc.get("executed") is True:
+        compare(report, pc)
+    else:
+        require(
+            pc.get("executed") is False and not pc.keys() & {"runs", "archive", "lf_records"},
+            "inconsistent cross-build evidence",
+        )
     version = run(ROOT / "pepola", "--version").decode().strip()
-    require(report["compiler"] == version, "different compiler versions")
+    require(
+        report["compiler"] == version and report["tool_version"] == VERSION,
+        "different compiler versions",
+    )
     require(
         report[ARM]["executed"] and report[ARM]["files"]["pepola"] == sha(TOOL.read_bytes()),
         "rerun chip verification for this compiler",
@@ -307,8 +345,14 @@ def kits(directory, built):
                 dest = stage / name
                 dest.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(source / original, dest)
+                require(
+                    sha(dest.read_bytes()) == files[original]
+                    and dest.stat().st_size == report[target]["file_bytes"][original],
+                    name,
+                )
                 dest.chmod(0o644 if name.endswith((".pep", ".bin")) else 0o755)
             shutil.copy2(HERE / "verify.ps1", stage / "verify.ps1")
+            shutil.copy2(HERE / "kit-suites.jsonl", stage / "checks/suites.jsonl")
             shutil.copy2(HERE / "boundaries.pep", stage / "checks/boundaries.pep")
             if target == ARM:
                 shutil.copy2(HERE / "verify.sh", stage / "verify.sh")
@@ -317,11 +361,18 @@ def kits(directory, built):
                 quickstart(target, report[target]["executed"]), encoding="utf-8"
             )
             names = [p.relative_to(stage).as_posix() for p in stage.rglob("*") if p.is_file()]
-            (stage / "SHA256SUMS").write_bytes(catalog(stage, names))
+            manifest = catalog(stage, names)
+            (stage / "SHA256SUMS").write_bytes(manifest)
             names.append("SHA256SUMS")
+            frozen = catalog(stage, names)
+            require(
+                catalog(stage, set(names) - {"SHA256SUMS"}) == manifest
+                and all(sha((stage / n).read_bytes()) == files[k] for n, k in members.items()),
+                "kit changed after copying",
+            )
             if target == ARM:
                 run(stage / "verify.sh", cwd=stage)
-            write_zip(stage, names, directory / f"PePoLa-{VERSION}-{target}.zip")
+            write_zip(stage, names, directory / f"PePoLa-{VERSION}-{target}.zip", frozen=frozen)
             stage.rename(directory / target)
 
 

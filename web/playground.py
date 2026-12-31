@@ -1,7 +1,9 @@
 """Build the playground from checked-in PePoLa examples and verified caller cases."""
 import json
 from html import escape
+from html.parser import HTMLParser
 from itertools import product
+from pathlib import Path
 
 EXAMPLES = (
     ("previous", "42", "Try 0 to see what happens when the input has no predecessor."),
@@ -12,6 +14,35 @@ EXAMPLES = (
     ("counter", "-2 4", "Add the signed change, then increment the counter once more."),
     ("core", "", "No arguments needed. Run the tests to exercise the zero divisor case."),
 )
+
+
+class LessonOptions(HTMLParser):
+    """Read exactly what the example picker offers, including decoded newlines."""
+
+    def __init__(self, page):
+        super().__init__()
+        self.lessons = {}
+        self.picker = False
+        self.feed(page)
+        self.close()
+        if not self.lessons or self.picker:
+            raise ValueError("Missing or incomplete example picker")
+
+    def handle_starttag(self, tag, attrs):
+        fields = dict(attrs)
+        if tag == "select":
+            self.picker = fields.get("id") == "example"
+        if tag == "option" and self.picker:
+            name = fields["value"]
+            if not name or name in self.lessons or len(attrs) != len(fields):
+                raise ValueError(f"Invalid example option {name}")
+            self.lessons[name] = {
+                k[5:]: v for k, v in fields.items() if k.startswith("data-")
+            }
+
+    def handle_endtag(self, tag):
+        if tag == "select":
+            self.picker = False
 
 
 def option(name, values, hint, source, **lesson):
@@ -66,6 +97,22 @@ def render(root, version):
                 error="write(v,i,38)", solution="write(v,i,n)", repair="Use n instead of 38 and retest",
             ))
     examples.append(panels(root))
+    strict = (root / "verification/strict.pep").read_text(encoding="utf-8")
+    visible, boundary = strict.rsplit("\nfn test_equal", 1)
+    correct = "lt(b,a)"
+    wrong = "if(lt(a,b),false,true)"
+    examples.append(option(
+        "strict", "5 5",
+        "Return true only if the first number is greater. At 5 and 5 the answer must be false.",
+        visible.replace(correct, wrong) + "\n", more="\nfn test_equal" + boundary,
+        extend="Test equal inputs", error=wrong, solution=correct,
+        repair="Use lt(b,a) and retest",
+    ))
+    examples.append(option(
+        "length", "1.0e-45",
+        "Run with 0.0 for an exact halfway case. Try 1.0e-45 to tip the rounded length from 20,000,004 to 20,000,006.",
+        (root / "verification/length.pep").read_text(encoding="utf-8"),
+    ))
     choices = "".join(examples)
     name, values, hint = EXAMPLES[0]
     source = escape((root / f"examples/{name}.pep").read_text(encoding="utf-8"))
@@ -79,19 +126,19 @@ def render(root, version):
 <div class="workbench">
 <section class="editor" aria-label="Program">
 <div class="tools"><label for="example"><img src="../brand/PePoLa/Editor/pep-small.svg" alt="" width="22" height="22">Example</label>
-<select id="example" disabled>{choices}</select>
-<button id="reset" disabled>Reset</button></div>
+<select id="example" autocomplete="off" disabled>{choices}</select>
+<button id="reset" autocomplete="off" disabled>Reset</button></div>
 <label for="source" class="visually-hidden">PePoLa source</label>
-<textarea id="source" rows="9" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off">{source}</textarea>
+<textarea id="source" readonly rows="9" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off">{source}</textarea>
 <div class="inputs"><label for="values">Inputs</label>
-<input id="values" value="{values}" type="text" aria-describedby="hint" autocomplete="off" spellcheck="false" autocapitalize="off" autocorrect="off">
+<input id="values" readonly value="{values}" type="text" aria-describedby="hint" autocomplete="off" spellcheck="false" autocapitalize="off" autocorrect="off">
 </div>
 <p id="hint">{hint}</p>
 <div class="commands">
-<button data-action="run" aria-keyshortcuts="Control+Enter Meta+Enter" disabled><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M3 1l11 7-11 7z"/></svg>Run</button>
-<button data-action="check" disabled>Check</button>
-<button data-action="test" disabled>Test</button>
-<button data-action="trace" disabled>Trace</button>
+<button data-action="run" autocomplete="off" aria-keyshortcuts="Control+Enter Meta+Enter" disabled><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M3 1l11 7-11 7z"/></svg>Run</button>
+<button data-action="check" autocomplete="off" disabled>Check</button>
+<button data-action="test" autocomplete="off" disabled>Test</button>
+<button data-action="trace" autocomplete="off" disabled>Trace</button>
 </div>
 </section>
 <section class="result" aria-label="Compiler output">
@@ -105,9 +152,9 @@ def render(root, version):
 <button id="repair" hidden>Repair and retest</button>
 <button id="error-location" hidden>Show error in source</button>
 <div id="trace" hidden>
-<div class="stepper"><button id="back" aria-label="Previous event">←</button>
+<div class="stepper"><button id="back" autocomplete="off" aria-label="Previous event">←</button>
 <label for="position" id="count"></label>
-<button id="next" aria-label="Next event">→</button></div>
+<button id="next" autocomplete="off" aria-label="Next event">→</button></div>
 <input type="range" id="position" min="1" value="1">
 <p id="event" aria-live="polite"></p><pre id="expression"></pre>
 <button id="locate" hidden>Show event in source</button>
@@ -116,9 +163,14 @@ def render(root, version):
 <pre id="json" tabindex="0"></pre></details>
 </div></section></div>
 <div class="play-notes">
-<p>Use <kbd>Ctrl</kbd> or <kbd>⌘</kbd> + <kbd>Enter</kbd> to run. Separate inputs with spaces. Keep double quotes around text. Switching examples keeps edits until you leave the page.</p>
+<p>Use <kbd>Ctrl</kbd> or <kbd>⌘</kbd> + <kbd>Enter</kbd> to run. Separate inputs with spaces. Keep double quotes around text. You can switch examples without losing edits. The link opens the original example. Edits stay in this tab until you reload or leave.</p>
 <p>Works with one file and built-in modules. Run and Test allow 100,000 expression entries. Trace allows 512. For local dependencies and native builds, <a href="start.html">use the CLI</a>.</p>
 <p><a href="website.html#run-the-playground-locally">How the browser build works</a></p>
 </div>
 <script defer src="play.js"></script>
 </main>"""
+
+
+if __name__ == "__main__":
+    page = Path(__file__).with_name("play.html").read_text(encoding="utf-8")
+    print(json.dumps(LessonOptions(page).lessons))

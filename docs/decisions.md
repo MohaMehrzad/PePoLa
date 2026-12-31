@@ -49,7 +49,7 @@ Ordinal design judgments only. A higher value is more favorable, including less 
 
 ## Decision register
 
-The register records the original design hypotheses. The [current manual](../LANGUAGE.md) defines accepted 0.2.2 syntax. Named calls, text, local expression previews, a reference evaluator, a C11 path and restricted fixed-list loans work today. Resource managers, broader protocols, profiles and scoped workers remain proposals. The [current roadmap](../ROADMAP.md) sets their order.
+The register records the original design hypotheses. The [current manual](../LANGUAGE.md) defines accepted 0.2.3 syntax. Named calls, text, local expression previews, a reference evaluator, a C11 path and restricted fixed-list loans work today. Resource managers, broader protocols, profiles and scoped workers remain proposals. The [current roadmap](../ROADMAP.md) sets their order.
 
 | ID | Proposed decision | Main cost | Reopen when |
 |---|---|---|---|
@@ -66,7 +66,7 @@ The register records the original design hypotheses. The [current manual](../LAN
 
 ## Open choices with a concrete way to decide
 
-- **Surface.** Keep named calls in 0.2.2. In [Phase 4D](phase-4d.md#comparison-meaning), isolate vocabulary, rendering and equality errors before reserving more keywords. Compare the same relations in both name orders.
+- **Surface.** Keep named calls in 0.2.3. In [Phase 4D](phase-4d.md#comparison-meaning), isolate vocabulary, rendering and equality errors before reserving more keywords. Compare the same relations in both name orders.
 - **Targets.** Compare interpreter and native results on Apple silicon macOS and Intel Windows. The original [emulated C runs](controls.md) remain separate evidence.
 - **Next decision.** Can the weakest calibrated agents diagnose and fix a bounded problem with fewer regressions or lower effort? Compare matched assistance, the unchanged original and a host-only control. Record failures even when a stronger agent can finish the job.
 - **Sharing.** Prefer copy or move initially. Add read-only shared graphs only if representative workloads show material loss and construction, cycles, final release and concurrency can be accounted for.

@@ -8,9 +8,10 @@ from pathlib import Path
 import posixpath
 import re
 import subprocess
-from urllib.parse import unquote, urlsplit
+from urllib.parse import parse_qs, unquote, urlsplit
 
 from build import BRAND, GUIDES, REPO, ROOT, SITE, VERSION
+from playground import LessonOptions
 
 DOCUMENTS = {"index.html", "PePoLa.html", "web/play.html"}
 DOCUMENTS.update(f"web/{slug}.html" for slug, _ in GUIDES.values())
@@ -42,6 +43,7 @@ class Links(HTMLParser):
         super().__init__()
         self.ids = set()
         self.refs = []
+        self.examples = []
         self.name = name
         self.feed(text)
         self.close()
@@ -56,6 +58,10 @@ class Links(HTMLParser):
                 ref = target(self.name, value)
                 if ref:
                     self.refs.append(ref)
+                    if ref[0] == "web/play.html":
+                        fields = parse_qs(urlsplit(value).query, keep_blank_values=True)
+                        if "example" in fields:
+                            self.examples.append(fields["example"])
 
 
 def allowed(name):
@@ -63,7 +69,8 @@ def allowed(name):
     return (name in EXTRA or name in DOCUMENTS or
             name in {"PePoLa-card.txt", "PePoLa-index.txt", "PePoLa-observations.txt",
                      "integrations/editor/pepola-file-icons.vsix", "integrations/windows/pep.ico",
-                     "web/play.js", "web/site.css", "web/reader.css", "web/play.css"} or
+                     "web/play.js", "web/site.css", "web/reader.css", "web/play.css",
+                     "verification/kit-suites.jsonl"} or
             (name.startswith(BRAND + "/") and suffix in ART) or
             (name.startswith(("examples/", "stdlib/", "verification/")) and suffix == ".pep") or
             (name.startswith("verification/results/") and suffix in (".json", ".jsonl")))
@@ -86,9 +93,11 @@ def prepare(portable=False):
         return data
 
     staged = {}
+    listings = {}
     anchors = {}
     required = set(EXTRA)
     fragments = []
+    examples = []
     for page in sorted(DOCUMENTS):
         def hosted(match):
             link = match[1]
@@ -99,7 +108,13 @@ def prepare(portable=False):
             if name == "LICENSE":
                 return f'href="{posixpath.relpath("LICENSE.txt", posixpath.dirname(page))}"'
             if Path(name).suffix in SOURCE_TYPES or name in {"pepola", "verification/windows-cc"}:
-                read(name)
+                source = read(name)
+                if portable:
+                    # Plain text preserves the reviewed bytes, even when main
+                    # moves or the preview precedes publication of this version.
+                    listing = f"source/{name}.txt"
+                    listings[listing] = source
+                    return f'href="{posixpath.relpath(listing, posixpath.dirname(page))}"'
                 anchor = "#" + fragment if fragment else ""
                 return f'href="{REPO}/blob/main/{name}{anchor}"'
             return match[0]
@@ -109,6 +124,7 @@ def prepare(portable=False):
             text = text.replace("</main>", '<p class="play-notes"><a href="rust-library.html">Rust library notices</a> · '
                                 '<a href="wasi-notices.txt">WASI notices</a></p></main>')
         parsed = Links(page, text)
+        examples.extend((page, ids) for ids in parsed.examples)
         anchors[page] = parsed.ids
         for name, fragment in parsed.refs:
             if name != "web/rust-library.html":
@@ -116,6 +132,10 @@ def prepare(portable=False):
             if fragment:
                 fragments.append((page, name, fragment))
         staged[page] = text.encode()
+    lessons = LessonOptions(staged["web/play.html"].decode("utf-8")).lessons
+    for page, ids in examples:
+        if len(ids) != 1 or ids[0] not in lessons:
+            raise ValueError(f"Unknown or repeated example in {page}: {ids}")
     for page, name, fragment in fragments:
         if name in anchors and fragment not in anchors[name]:
             raise ValueError(f"Missing anchor from {page}: {name}#{fragment}")
@@ -129,6 +149,9 @@ def prepare(portable=False):
                 if ref:
                     required.add(ref[0])
     for name in sorted(required - DOCUMENTS):
+        if name in listings:
+            staged[name] = listings[name]
+            continue
         if not allowed(name):
             raise ValueError(f"Unexpected site asset: {name}")
         # The text extension lets browsers display the repository license inline.
@@ -148,7 +171,8 @@ def prepare(portable=False):
 3. To see a bug that passes every existing test, open **Try the failing edit** on the homepage.
 
 The browser runs the PePoLa compiler locally using WebAssembly. No installation or server is needed.
-Keep the files together. GitHub links and external sources need a network connection.
+Keep the files together. Linked source listings in the source folder are plain text snapshots.
+GitHub links and external references need a network connection.
 
 This branch contains a generated snapshot. See [main]({REPO}/tree/main) for the source,
 [build instructions]({REPO}/blob/main/web/README.md) and [contribution guide]({REPO}/blob/main/CONTRIBUTING.md).
@@ -183,6 +207,27 @@ def bundle(staged, wasm):
     staged["web/play.html"] = page.replace(start, b'<script defer src="portable.js"></script>\n' + start)
 
 
+def verify_compiler(binary, staged):
+    """Run the exact bytes to be distributed before creating the destination."""
+    if binary[:8] != b"\0asm\1\0\0\0":
+        raise ValueError("Invalid WebAssembly compiler")
+    lesson = LessonOptions(staged["web/play.html"].decode("utf-8")).lessons["length"]
+    probe = """
+        import {readFileSync} from "node:fs"
+        import {invoke} from "./web/runner.mjs"
+        const wasm = new WebAssembly.Module(readFileSync(0))
+        const result = invoke(wasm, "run", process.argv[1], process.argv[2])
+        console.log(JSON.stringify(result.reply))
+    """
+    reply = json.loads(subprocess.check_output(
+        ["node", "--input-type=module", "--eval", probe, lesson["source"], lesson["values"]],
+        input=binary, cwd=ROOT, timeout=20,
+    ))
+    if (reply.get("tool_version") != VERSION or reply.get("ok") is not True
+            or reply.get("value") != "2.0000006e7" or reply.get("steps") != 12):
+        raise ValueError("Rebuild the WebAssembly target for the current compiler and lessons")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True, help="New directory for Pages")
@@ -195,8 +240,7 @@ def main():
     if wasm.resolve() != wasm or not wasm.is_file():
         parser.error("Build the wasm32-wasip1 release target first")
     binary = wasm.read_bytes()
-    if binary[:8] != b"\0asm\1\0\0\0":
-        parser.error("Invalid WebAssembly compiler")
+    verify_compiler(binary, staged)
     if args.portable:
         bundle(staged, binary)
     else:

@@ -48,7 +48,7 @@ def validate(request):
     return root, fuel
 
 
-def observed_case(tool, directory, root, entry, revision, fuel):
+def observed_case(tool, directory, root, entry, revision, fuel, main):
     first = None
     for i, case in enumerate(root["cases"]):
         run = tool.call(
@@ -65,14 +65,19 @@ def observed_case(tool, directory, root, entry, revision, fuel):
         )
         if run.get("source_id") != revision:
             raise edits.Unresolved("case used a different revision")
+        edits.protocol.execution(
+            run, fuel, entry=main["symbol"], result_type=main["type"], traced=True
+        )
         trapped = run.get("code", "").startswith("trap.")
         if not run["ok"] and not trapped:
             raise edits.Unresolved(f"case {i} failed at {run.get('code', 'input')}")
         row = {"index": i, **case, "actual": run.get("value"), "steps": run["steps"]}
+        row["expected"] = {k: v for k, v in case.items() if k != "args"}
+        row.pop("trap", None)
         if trapped:
             row["trap"] = {k: run[k] for k in ("code", "symbol", "path", "source_span") if k in run}
         events = run.get("events", [])
-        if trapped or run["value"] != case["expect"]:
+        if not edits.matches(case, run):
             return ("trap" if trapped else "mismatch"), row, events, i + 1
         if first is None:
             first = (row, events)
@@ -86,9 +91,9 @@ def observed_route(events, functions):
     for event in decisions[:BRIEF_EVENTS]:
         kind = event["event"]
         path = ",".join(map(str, event["path"]))
-        site = f'{event["symbol"]}[{path}]'
+        site = f"{event['symbol']}[{path}]"
         if kind == "branch":
-            fact = f'{site} chose argument {event["argument"]}'
+            fact = f"{site} chose argument {event['argument']}"
         else:
             callee = event["callee"]
             info = functions[callee]
@@ -115,12 +120,21 @@ def explain(tool, directory, root, fuel, files, full, *, brief=False):
     main = slot(entry)
     edits.require(main["file"] == filename and not main["embedded"], "the root must own main")
     edits.validate_values(root, main)
-    status, case, events, checked = observed_case(tool, directory, root, entry, revision, fuel)
+    status, case, events, checked = observed_case(
+        tool, directory, root, entry, revision, fuel, main
+    )
     if not events or any(e.get("event") == "truncated" for e in events):
         raise edits.Unresolved("incomplete trace for the illustrated input")
     entered = [(e["symbol"], tuple(e["path"])) for e in events if e["event"] == "enter"]
     if not entered or entered[0] != (main["symbol"], ()) or len(entered) != case["steps"]:
         raise edits.Unresolved("trace does not cover every entered expression")
+    locations = {}
+    for event in events:
+        if event["event"] == "enter":
+            key = (event["symbol"], tuple(event["path"]))
+            spans = (event["span"], event["source_span"])
+            if locations.setdefault(key, spans) != spans:
+                raise edits.Unresolved("expression changed location during execution")
 
     functions = {}
     calls = {}
@@ -131,7 +145,7 @@ def explain(tool, directory, root, fuel, files, full, *, brief=False):
             functions[symbol]["visits"] += 1
             continue
         item = slot(symbol)
-        if item["symbol"] != symbol:
+        if item["symbol"] != symbol or locations[symbol, ()] != (item["span"], item["source_span"]):
             raise edits.Unresolved("inspection resolved a different function")
         local = symbol.split("::")[-1]
         info = {"file": item["file"], "entry": local, "type": item["type"], "visits": 1}
@@ -178,14 +192,14 @@ def explain(tool, directory, root, fuel, files, full, *, brief=False):
             cases=root["cases"],
             trace=events,
         )
-    return result, set(entered)
+    return result, locations
 
 
 def inspect_focus(folder, detail, tool):
     """Bound the entire independent review by the time remaining for this diagnosis."""
     with tempfile.TemporaryDirectory(prefix="pepola-focus-") as tmp:
         cmd = [sys.executable, "-I", "-B", edits.__file__, folder, "--tool", tool.exe, "--full"]
-        data = edits.encoded(detail)
+        data = edits.wire(detail)
         if len(data) > edits.MAX_REQUEST:
             raise edits.Unresolved("inspection exceeds the review request limit")
         remaining = tool.deadline - time.monotonic()
@@ -200,28 +214,46 @@ def inspect_focus(folder, detail, tool):
             env={**os.environ, "TEMP": tmp, "TMP": tmp, "TMPDIR": tmp},
         )
     try:
-        record = json.loads(process.stdout)
+        record = json.loads(process.stdout, object_pairs_hook=edits.unique_object)
     except ValueError as exc:
         raise edits.Unresolved("unreadable review response") from exc
-    if not isinstance(record, dict) or record.get("v") != 1:
+    if not isinstance(record, dict) or type(record.get("v")) is not int or record["v"] != 1:
         raise edits.Unresolved("unknown review protocol")
     if process.returncode == 2 and record.get("decision") == "rejected":
-        raise edits.Invalid(record["error"])
+        raise edits.Invalid(record.get("error", "invalid review request"))
     if (
         process.returncode
+        or process.stderr
         or "decision" in record
         or not {"slot", "before", "base", "files", "compiler_sha256", "callers", "contexts"}
         <= record.keys()
     ):
         raise edits.Unresolved(record.get("error", "incomplete review inspection"))
+    filename = detail["roots"][0]["file"]
+    edits.protocol.ensure(
+        type(record["contexts"]) is dict
+        and type(record["contexts"].get(filename)) is dict
+        and type(record["callers"]) is dict
+        and filename in record["callers"]
+        and type(record["slot"]) is dict
+        and record["slot"].get("file") == detail["file"]
+        and record["slot"].get("entry") == detail["entry"]
+        and record["slot"].get("before") == record["before"]
+        and edits.encoded(record["slot"].get("path")) == edits.encoded(detail["path"])
+        and edits.text(record["base"], 64),
+        "incomplete review target",
+    )
     return record
 
 
 def diagnose(project, request, compiler=edits.TOOL, *, full=False, brief=False):
     """Produce a diagnostic record. A focus adds a review request for exactly this root."""
+    edits.require(type(full) is bool and type(brief) is bool, "full and brief must be Boolean")
+    request = edits.detached(request)
     root, fuel = validate(request)
     edits.require(
-        not brief or (not full and "focus" not in request), "brief cannot include focus or full output"
+        not brief or (not full and "focus" not in request),
+        "brief cannot include focus or full output",
     )
     start = time.monotonic()
     folder = Path(project).absolute()
@@ -233,7 +265,7 @@ def diagnose(project, request, compiler=edits.TOOL, *, full=False, brief=False):
     edits.validate({"file": name, "entry": "main", "path": [], "roots": [root], "fuel": fuel})
     path = Path(compiler).absolute()
     binary = path.resolve(strict=True)
-    image = binary.read_bytes()
+    image = edits.compiler_bytes(binary)
     tool = edits.Tool(binary, start + edits.TIMEOUT)
     hashes = {k: edits.digest(v) for k, v in files.items()}
     fingerprint = edits.digest(image)
@@ -278,12 +310,17 @@ def diagnose(project, request, compiler=edits.TOOL, *, full=False, brief=False):
             packet["files"] != hashes
             or packet["compiler_sha256"] != fingerprint
             or packet["callers"][name] != report["source_id"]
-            or packet["contexts"][name]["symbol"] != symbol
+            or packet["contexts"][name].get("symbol") != symbol
         ):
             raise edits.Unresolved("the review resolved different inputs")
-        request_for_review = {**detail, "base": packet["base"], "before": packet["before"]}
+        context = packet["contexts"][name]
+        if entered[symbol, tuple(focus["path"])] != (context["span"], context["source_span"]):
+            raise edits.Unresolved("focused expression does not match the trace location")
+        request_for_review = edits.detached(
+            {**detail, "base": packet["base"], "before": packet["before"]}
+        )
         # Reserve one LF. The allowance includes the encoded array's brackets and quotes.
-        empty = edits.encoded(dict(request_for_review, candidates=[]))
+        empty = edits.wire(dict(request_for_review, candidates=[]))
         available = edits.MAX_REQUEST - len(empty) + len(b"[]") - 1
         if available < len(edits.encoded(["0"])):
             raise edits.Unresolved("no space for candidates in the review request")
@@ -294,7 +331,7 @@ def diagnose(project, request, compiler=edits.TOOL, *, full=False, brief=False):
         folder.resolve(strict=True) != parent
         or edits.snapshot(folder) != files
         or path.resolve(strict=True) != binary
-        or binary.read_bytes() != image
+        or edits.compiler_bytes(binary) != image
         or time.monotonic() >= tool.deadline
     ):
         raise edits.Unresolved("time budget exhausted or source or tool changed")

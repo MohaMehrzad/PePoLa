@@ -2,7 +2,7 @@
 
 This card requests **one numeric K expression**. Use it only for that answer mode. Supply a task and signature separately. A text-only model needs no editor, tool calling, JSON mode or tokenizer integration. The host owns the signature and test oracle. Use the first fenced block verbatim as the card for generation, or use the [plain text card](../PePoLa-card.txt) without a final LF. The [section index](../PePoLa-index.txt) gives byte ranges and token counts for selective retrieval. Its success depends on the model, the task and the host checks. See the [observations on small models](experiments.md).
 
-**Use with 0.2.2.** The card narrows the allowed answer to a small subset of [actual source](../LANGUAGE.md#operators-and-evaluation). It omits much of the language. For [Phase 4D](phase-4d.md) record whether the slot and examples were supplied. A card answer measures completion. The host still checks behavior and callers. Keep the example and answer key below out of any blind set.
+**Use with 0.2.3.** The card narrows the allowed answer to a small subset of [actual source](../LANGUAGE.md#operators-and-evaluation). It omits much of the language. For [Phase 4D](phase-4d.md) record whether the slot and examples were supplied. A card answer measures completion. The host still checks behavior and callers. Keep the example and answer key below out of any blind set.
 
 ```text
 PePoLa K, numeric selection.

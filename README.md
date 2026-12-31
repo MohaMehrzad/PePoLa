@@ -3,11 +3,11 @@
   <img src="brand/PePoLa/Logo/PePoLa.svg" width="216" alt="PePoLa">
 </picture></a>
 
-# PePoLa 0.2.2
+# PePoLa 0.2.3
 
 PePoLa is an experimental systems programming language for AI agents. An agent can inspect one expression, compare proposed changes, run tests and build native code with the same compiler. Everything runs offline on Apple silicon Macs and Intel Windows PCs. No model, API key or training is required.
 
-[**Download the offline playground**](https://github.com/MohaMehrzad/PePoLa/archive/refs/heads/site-preview.zip) · [Agent quick start](AGENTS.md) · [Language manual](LANGUAGE.md) · [Working examples](#working-examples) · [Phase 4D results](docs/phase-4d.md) · [Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md) · [MIT License](LICENSE)
+[**Download the published playground**](https://github.com/MohaMehrzad/PePoLa/archive/refs/heads/site-preview.zip) · [Agent quick start](AGENTS.md) · [Language manual](LANGUAGE.md) · [Working examples](#working-examples) · [Phase 4D results](docs/phase-4d.md) · [Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md) · [MIT License](LICENSE)
 
 ```text
 fn previous(n:u32)->option(u32)!{}=if(eq(n,0),none,some(sub(n,1)))
@@ -15,7 +15,7 @@ fn previous(n:u32)->option(u32)!{}=if(eq(n,0),none,some(sub(n,1)))
 
 Give [previous.pep](examples/previous.pep) the input `42` and it returns `some(41)`. At `0` it returns `none`. The program has to account for the boundary before subtracting.
 
-To try it without installing a compiler, extract the [website ZIP](https://github.com/MohaMehrzad/PePoLa/archive/refs/heads/site-preview.zip), open `index.html` and choose **Try PePoLa**. Run, check, test and trace code directly in your browser. The source you type stays in the tab.
+To try it without installing a compiler, extract the [website ZIP](https://github.com/MohaMehrzad/PePoLa/archive/refs/heads/site-preview.zip), open `index.html` and choose **Try PePoLa**. Run, check, test and trace code directly in your browser. The published build can lag this checkout. Check the version in the header or [build the matching playground](web/README.md#open-the-playground-offline). The source you type stays in the tab.
 
 ## Build from source
 
@@ -74,11 +74,13 @@ The interpreter and standalone scene should both give `vec3(5.0,2.0,1.0)` in 245
 
 ## What agents can do today
 
+**Check one requirement.** Should equal inputs count as greater? [Try the equality case](web/play.html?example=strict). The starting program passes both visible tests. Adding `main(5,5)` exposes the mistake. If the requirement says nothing about equality, the [witness tool](verification/README.md#supply-one-required-result) leaves it open. Once the rule is known, the [order checker](verification/README.md#check-an-ordering-requirement) can check a simple function for every pair of unsigned inputs.
+
 **Find a failure.** Start with an input and an expected result. [See the visited functions](verification/README.md#start-with-a-symptom), [check callers after a change](verification/README.md#review-an-edit-from-its-callers) and [verify a complete score contract](verification/README.md#check-the-full-score-contract). These optional offline tools leave the original source intact.
 
 **Ask for one expression.** When the location is known, [give an agent a short task](verification/README.md#request-one-expression) and keep the independent checks with the host. A [worked example](docs/agent-adoption.md#when-leaving-the-original-alone-is-better) shows a wrong edit that passes all four built-in tests.
 
-**Read the evidence.** None of four local respondents fixed a faulty PePoLa program from the issue alone in the [first comparison](docs/phase-4d.md#first-blind-comparison). Adding a [short execution route](docs/phase-4d.md#execution-before-location) produced no repairs in a separate trial. In a [known-location task](docs/phase-4d.md#one-known-expression) the 7B respondent repaired four of 12 faults when asked for just the expression. The smaller respondents repaired none. On [fresh Boolean tasks](docs/phase-4d.md#boolean-replies), enforcing a reply format improved the 7B result from six to eight repairs. The smaller agents again made no repairs.
+**What agents could do.** None of four local respondents fixed a faulty PePoLa program from the issue alone in the [first comparison](docs/phase-4d.md#first-blind-comparison). With the [location supplied](docs/phase-4d.md#one-known-expression), the largest repaired four of 12 faults. The [fifth study](docs/phase-4d.md#one-required-result) found that it guessed on all 24 incomplete full PePoLa questions. The host can check known rules and flag the missing ones. [All five studies](docs/phase-4d.md) report the limits of that help.
 
 [Hardening report](HARDENING.md) · [Implementation and ABI](IMPLEMENTATION.md) · [Reproduce the evidence](verification/README.md) · [File icons](integrations/README.md)
 
@@ -144,16 +146,18 @@ The session reuses unchanged work while re-reading source content. Its JSON resu
 
 ## Run it on the two target computers
 
-Here, **native** means machine code running directly under macOS or 64-bit Windows. The table summarizes the original hardware checks against the 0.2.2 local kits.
+Here, **native** means machine code running directly under macOS or 64-bit Windows. These observations come from the two local 0.2.3 kits.
 
 | Target | Current evidence | Start in the extracted kit |
 |---|---|---|
-| Apple silicon · `mac-arm64` | Apple M4 Pro passed [102 hardware checks](verification/results/chips.json) and [16 local builds](verification/results/kits.json). | `./pepola run examples/scene 4 0.5` |
-| Intel PC · `windows-x86_64` | Intel Core i9-14900 passed [102 hardware checks](verification/results/chips.json) and [16 Windows-local builds](verification/results/windows-kit.json). | `.\pepola.exe run examples/scene 4 0.5` |
+| Apple silicon · `mac-arm64` | Apple M4 Pro passed [102 hardware checks](verification/results/v0.2.3/chips.json) and [16 local builds](verification/results/v0.2.3/kits.json). | `./pepola run examples/scene 4 0.5` |
+| Intel PC · `windows-x86_64` | Intel Core i9-14900 passed [102 hardware checks](verification/results/v0.2.3/chips.json) and [16 Windows-local builds](verification/results/v0.2.3/windows-kit.json). | `.\pepola.exe run examples/scene 4 0.5` |
 
-If you have the local build collection, find the kits under `pepola-out/v0.2.2`. The kits are local verification artifacts. A Git clone contains the [buildable source](#build-from-source). Both kits include the compiler, ten native executables, their sources, the approved PePoLa artwork, optional file icons, checksums and `START.md`. Extract a kit into a fresh folder. The ordinary checks run offline without build tools. Use `./verify.sh` on macOS or `.\verify.ps1` in Windows PowerShell where script policy permits.
+If you have the local build collection, find the kits under `pepola-out/v0.2.3`. The kits are local verification artifacts. A Git clone contains the [buildable source](#build-from-source). Both kits include the compiler, ten native executables, their sources, the approved PePoLa artwork, optional file icons, checksums and `START.md`. Extract a kit into a fresh folder. The ordinary checks run offline without build tools. Use `./verify.sh` on macOS or `.\verify.ps1` in Windows PowerShell where script policy permits.
 
-To test compilation as well, run `pwsh -NoProfile -File ./verify.ps1 -Build` on the Mac with Apple Clang or `.\verify.ps1 -Build` on the PC with Zig. Each compiles eight programs at `-O0` and `-O2` in temporary storage and compares them with the interpreter. The [102-case comparison](verification/README.md#native-computers) is a separate test. The [Intel check archive](verification/README.md#full-run-without-ssh) also works offline.
+To test compilation as well, run `pwsh -NoProfile -File ./verify.ps1 -Build` on the Mac with Apple Clang or `.\verify.ps1 -Build` on the PC with Zig. Each compiles eight entry points at `-O0` and `-O2` in temporary storage and compares them with the interpreter. The [102-case comparison](verification/README.md#native-computers) is a separate test. The [Intel check archive](verification/README.md#full-run-without-ssh) also works offline.
+
+**Upgrading from 0.2.2** — Rebuild native programs that use `geometry`. Its [length calculation](LANGUAGE.md#embedded-modules) rounds once and can change the last digit, whether overflow traps and the number of steps. A [halfway example](web/play.html?example=length) shows the effect of the smallest positive component. Refresh source IDs, budget expectations and agent tasks. `inspect` and `preview` add JSON fields. The grammar stays the same.
 
 **Upgrading from 0.2.1** — Recheck saved code and refresh edit IDs and fuel budgets. Module names and function selection now distinguish unrelated declarations. A loan read has its own `view` mode. The embedded [math](stdlib/math.pep) and [geometry](stdlib/geometry.pep) sources changed. Read the [audit results](HARDENING.md) before reusing old expectations.
 

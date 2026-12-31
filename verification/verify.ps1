@@ -68,6 +68,15 @@ function Read-PePoLaResult {
     return (Invoke-PePoLaCapture $Program ($Arguments -join ' ')).result
 }
 
+function Read-PePoLaSuite {
+    param([string]$Tool, [string]$Source, [string]$Expected)
+    $actual = Invoke-PePoLaCapture $Tool ('test ' + $Source + ' --json')
+    if (![string]::Equals($actual.raw,($Expected + [char]10),[StringComparison]::Ordinal)) {
+        throw "Unexpected test inventory or result for $Source"
+    }
+    return $actual.result
+}
+
 function Test-PePoLaBuilds {
     param([string]$Tool)
     $scratch = Join-Path ([IO.Path]::GetTempPath()) ('PePoLa local ' + [guid]::NewGuid().ToString('N'))
@@ -95,9 +104,12 @@ function Test-PePoLaBuilds {
     $null = New-Item -ItemType Directory -Path $scratch
     try {
         $badPath = Join-Path $scratch 'no output'
+        $rejected = 0
+        $extraValues = 0
         foreach ($dot in '/.','\.') {
             $invalid = Invoke-PePoLaCapture $Tool ('build examples/core.pep --json -o "'+$badPath+$dot+'"') 2
             if ($invalid.result.code -cne 'usage' -or (Test-Path -LiteralPath $badPath)) { throw 'Output path validation' }
+            $rejected++
         }
         $runs = @(foreach ($opt in '0','2') {
             foreach ($spec in $specs) {
@@ -116,16 +128,33 @@ function Test-PePoLaBuilds {
                 if ($spec.key -eq 'blend') {
                     $endpoint = Invoke-PePoLaCapture $path '--json 33554432.0 1.0 1.0'
                     if ($endpoint.result.value -cne '1.0') { throw 'Endpoint mismatch' }
+                    $extraValues++
                 }
                 if ($spec.key -eq 'norm') {
                     foreach ($axis in '1.0e-45','1.0e-23','4.5e-23','41.0','1.0e20','3.4028235e38') {
                         $check = Invoke-PePoLaCapture $path ("--json vec3($axis,0.0,0.0)")
                         if ($check.result.value -cne $spec.value) { throw "Bad unit axis at $axis" }
+                        $extraValues++
+                    }
+                }
+                if ($spec.key -eq 'magnitude') {
+                    $over = Invoke-PePoLaCapture $path '--json vec3(3.4028235e38,1.0e35,0.0)' 3
+                    if ($over.result.code -cne 'trap.nonfinite' -or $over.result.steps -ne 9) { throw 'Overflow mismatch' }
+                    $extraValues++
+                    foreach ($case in @(
+                        @{v='vec3(2.72225918e38,2.04169367e38,0.0)'; answer='3.40282347e38'}
+                        @{v='vec3(12000003.0,16000004.0,0.0)'; answer='2.0000004e7'}
+                        @{v='vec3(12000003.0,16000004.0,1.0e-45)'; answer='2.0000006e7'}
+                    )) {
+                        $observed = Invoke-PePoLaCapture $path ('--json ' + $case.v)
+                        if ($observed.result.value -cne $case.answer -or $observed.result.steps -ne 9) { throw 'Length rounding mismatch' }
+                        $extraValues++
                     }
                 }
                 if ($spec.key -eq 'tie') {
                     $zero = Invoke-PePoLaCapture $path '--json -- -0.0'
                     if ($zero.result.value -cne '0.0') { throw 'Signed zero mismatch' }
+                    $extraValues++
                 }
                 Invoke-PePoLaCapture $path '--invalid' 2 -PlainError
                 [ordered]@{program=$spec.key;optimization=[int]$opt;sha256=(Get-FileHash -LiteralPath $path).Hash.ToLowerInvariant()
@@ -133,16 +162,17 @@ function Test-PePoLaBuilds {
             }
         })
         if ($runs.Count -ne 16) { throw 'Missing host builds' }
+        if ($extraValues -ne 24 -or $rejected -ne 2) { throw 'Incomplete boundary checks' }
     } finally { Remove-Item -Recurse -Force -LiteralPath $scratch }
     if (Test-Path -LiteralPath $scratch) { throw 'Build cleanup failed' }
-    return [ordered]@{driver=$compiler;cleaned=$true;spacedPath=$true;invalidPathsRejected=2;lfStdoutAndStderr=$true
-        byteComparisons=$runs.Count;extraValues=16;builds=$runs}
+    return [ordered]@{driver=$compiler;cleaned=$true;spacedPath=$true;invalidPathsRejected=$rejected;lfStdoutAndStderr=$true
+        byteComparisons=$runs.Count;extraValues=$extraValues;builds=$runs}
 }
 
 Push-Location -LiteralPath $PSScriptRoot
 try {
     $required = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
-    foreach ($file in 'LICENSE','START.md','verify.ps1','checks/frames.bin','checks/scopes.pep','checks/boundaries.pep',
+    foreach ($file in 'LICENSE','START.md','verify.ps1','checks/frames.bin','checks/scopes.pep','checks/boundaries.pep','checks/suites.jsonl',
              'brand/PePoLa/Logo/PePoLa.svg','brand/PePoLa/Logo/PePoLa-reversed.svg',
              'brand/PePoLa/Editor/pep.svg','brand/PePoLa/Editor/pep-small.svg',
              'integrations/editor/pepola-file-icons.vsix',
@@ -179,18 +209,23 @@ try {
     }
     if ($required.Count) { throw 'Kit manifest is incomplete' }
     $tool = Join-Path $PSScriptRoot ('pepola' + $suffix)
+    $suitePath = Join-Path $PSScriptRoot 'checks/suites.jsonl'
+    $suites = [IO.File]::ReadAllLines($suitePath)
+    if ($suites.Count -ne 10) { throw 'Expected ten suites' }
+    $suiteIndex = 0
     $count = 0
     foreach ($name in 'core','ticks','transfer','counter','buffer','message','real','scene') {
         $path = 'examples/' + $name
         if ($name -ne 'scene') { $path += '.pep' }
-        $result = Read-PePoLaResult $tool @('test',$path,'--json')
+        $result = Read-PePoLaSuite $tool $path $suites[$suiteIndex]
+        $suiteIndex++
         if (!$result.ok -or !$result.complete -or $result.failed -ne 0) { throw "Tests failed for $name" }
         $count += $result.tests.Count
     }
     if ($count -ne 31) { throw "Expected 31 tests, saw $count" }
-    $boundary = Read-PePoLaResult $tool @('test','checks/boundaries.pep','--json')
+    $boundary = Read-PePoLaSuite $tool 'checks/boundaries.pep' $suites[9]
     if (!$boundary.ok -or !$boundary.complete -or $boundary.failed -ne 0 -or $boundary.tests.Count -ne 3) { throw 'Boundary mismatch' }
-    $scopes = Read-PePoLaResult $tool @('test','checks/scopes.pep','--json')
+    $scopes = Read-PePoLaSuite $tool 'checks/scopes.pep' $suites[8]
     $sample = Read-PePoLaResult (Join-Path $PSScriptRoot ('checks/scopes' + $suffix)) @('3','1','--json')
     if (!$scopes.ok -or !$scopes.complete -or $scopes.tests.Count -ne 3 -or !$sample.ok -or
         $sample.steps -ne 82 -or $scopes.source_id -cne $sample.source_id -or
@@ -230,6 +265,7 @@ try {
     } finally { Pop-Location }
     $report = [ordered]@{processor=$device; os=[Environment]::OSVersion.VersionString; powershell=$PSVersionTable.PSVersion.ToString()
         tool_version=$scene.tool_version;compiler_sha256=(Get-FileHash -LiteralPath $tool).Hash.ToLowerInvariant()
+        suite_sha256=(Get-FileHash -LiteralPath $suitePath).Hash.ToLowerInvariant()
         tests=$count;scopeTests=$scopes.tests.Count;boundaryTests=$boundary.tests.Count;binaries=$examples.Count;scene=$scene;frames=$frames}
     if ($Build) { $report['local_build'] = Test-PePoLaBuilds $tool }
     $report | ConvertTo-Json -Depth 8

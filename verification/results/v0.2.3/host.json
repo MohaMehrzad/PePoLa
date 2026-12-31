@@ -1,0 +1,66 @@
+{
+  "tool_version": "0.2.3",
+  "compiler_sha256": "1b4ede81113fa60fa18a6e8562f1b39e92d01cfa984b092e0907f970bc26e26d",
+  "0": {
+    "byte_cases": 524288,
+    "word_cases": 17952,
+    "frame": {
+      "rows": 11276,
+      "one_short": 11276,
+      "exact_unpaid_sites": [
+        53,
+        67,
+        241,
+        243,
+        248
+      ],
+      "repeat": [
+        20000,
+        10000,
+        30000
+      ],
+      "sha256": "e35d4c6309f3dd0906463b9e298cc7ee11356346d1df5be9585be7046cacb56f"
+    },
+    "callee": {
+      "symbol": "smaller",
+      "site": 60,
+      "source_span": [
+        68,
+        76
+      ],
+      "steps": 5
+    },
+    "hosted_comparisons": 47
+  },
+  "2": {
+    "byte_cases": 524288,
+    "word_cases": 17952,
+    "frame": {
+      "rows": 11276,
+      "one_short": 11276,
+      "exact_unpaid_sites": [
+        53,
+        67,
+        241,
+        243,
+        248
+      ],
+      "repeat": [
+        20000,
+        10000,
+        30000
+      ],
+      "sha256": "e35d4c6309f3dd0906463b9e298cc7ee11356346d1df5be9585be7046cacb56f"
+    },
+    "callee": {
+      "symbol": "smaller",
+      "site": 60,
+      "source_span": [
+        68,
+        76
+      ],
+      "steps": 5
+    },
+    "hosted_comparisons": 47
+  }
+}

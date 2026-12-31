@@ -11,6 +11,8 @@
 verification/results/*.json -text
 verification/results/*.jsonl -text
 verification/results/windows-*.json whitespace=cr-at-eol
+verification/results/v*/*.json -text
+verification/results/v*/windows-*.json whitespace=cr-at-eol
 
 # Review changes to the generator and Markdown first.
 /index.html linguist-generated=true

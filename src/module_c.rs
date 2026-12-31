@@ -363,6 +363,10 @@ impl Emitter<'_> {
                 "PPM_TRY({id},root_real(s->m+{dst},s->m[{}]));",
                 args[0]
             )),
+            Data::Hypot3 => self.line(format!(
+                "PPM_TRY({id},hypot3_real(s->m+{dst},s->m[{}],s->m[{}],s->m[{}]));",
+                args[0], args[1], args[2]
+            )),
             Data::AsFloat => {
                 let conversion = if e.children[0].ty == Type::I32 {
                     "signed_value"

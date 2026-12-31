@@ -1,18 +1,21 @@
 """Package, run by SSH or check the same Intel suite against trusted Mac observations."""
 
 import argparse
+from io import BytesIO
 import json
 from pathlib import Path
+import re
 import tempfile
 import zipfile
 
-from evidence import member_bytes, regular
+from evidence import CURRENT, strict_json, member_bytes, read_regular, same
 
 from chips import (
     ARM,
-    HERE,
+    EXAMPLES,
     INTEL,
     bundle,
+    case_source,
     image,
     pc_execute,
     receiver,
@@ -23,28 +26,92 @@ from chips import (
 )
 from package import DISTRIBUTION_FILES, HEADER, VERSION, catalog, copy_resources, write_zip
 
+# Frozen order, argument lists, stdin bytes and expected exits from the
+# independently rerun 102-invocation plan. Results and timings are excluded.
+PLAN_SHA256 = "92b800e1f27d87c7ec46965006760886fd17e4d09f59507243b8c13b18b9761f"
+# The same wrong answer on both machines must still fail. Pin deterministic
+# 0.2.3 outcomes separately from invocations. Decoder rows vary by host.
+ANSWERS_SHA256 = "226dda21d95e6b5bf90c7dc1e1e9c7b6601f8322d1d5f3e856bae4f9edbc05e8"
+
+
+def inventory(snapshot):
+    shared = {"frames.bin": "3307fb266424d2af3f01e5b385ae40a916f669e9a286d62e5263e041bc908fc4"}
+    shared.update(
+        {
+            Path(name).name + ".pep": sha(case_source(name).read_bytes())
+            for name in (*EXAMPLES, "scopes")
+        }
+    )
+    for target, suffix in ((ARM, ""), (INTEL, ".exe")):
+        chip = snapshot[target]
+        binaries = {"pepola" + suffix} | {
+            name.replace("/", "_") + opt + suffix
+            for name in (*EXAMPLES, "decoder", "scopes")
+            if name != "scene/motion"
+            for opt in ("0", "2")
+        }
+        files, sizes = chip["files"], chip["file_bytes"]
+        require(
+            files.keys() == sizes.keys() == binaries | shared.keys()
+            and all(type(n) is int and 0 < n <= 16 * 1024 * 1024 for n in sizes.values())
+            and all(type(v) is str and re.fullmatch("[0-9a-f]{64}", v) for v in files.values())
+            and files["pepola" + suffix] == chip["compiler_sha256"]
+            and all(files[k] == v for k, v in shared.items()),
+            "chip file inventory mismatch",
+        )
+        require(
+            same([chip["planned_cases"], chip["compiler_cases"]], [102, 26]),
+            "incorrect suite inventory",
+        )
+    require(
+        snapshot[ARM]["compiler_sha256"] == snapshot["compiler_sha256"]
+        and all(
+            snapshot[ARM]["file_bytes"][name] == snapshot[INTEL]["file_bytes"][name]
+            for name in shared
+        ),
+        "different shared fixtures or compiler",
+    )
+    require(
+        snapshot[ARM]["processor"].startswith("Apple ")
+        and snapshot[ARM]["os"].startswith("macOS ")
+        and re.fullmatch("[0-9a-f]{64}", snapshot[INTEL]["bundle_sha256"]),
+        "missing hardware identity",
+    )
+
 
 def plan(snapshot):
     """Keep the cases and answers under Mac control. A returned report supplies observations only."""
     mac, pc = snapshot[ARM], snapshot[INTEL]
+    inventory(snapshot)
     require(mac["executed"] is True and len(mac["runs"]) == 102, "need a full Mac run")
     require(
-        all(row["index"] == i for i, row in enumerate(mac["runs"]))
-        and len({(r["binary"], tuple(r["arguments"]), r.get("input")) for r in mac["runs"]}) == 102
-        and sum(r["binary"] == "pepola" for r in mac["runs"]) == 26
-        and all(t["planned_cases"] == 102 and t["compiler_cases"] == 26 for t in (mac, pc)),
+        all(
+            "arguments" in r
+            and type(r["arguments"]) is list
+            and all(type(a) is str for a in r["arguments"])
+            and ("input" not in r or type(r["input"]) is str)
+            for r in mac["runs"]
+        )
+        and sum(r["binary"] == "pepola" for r in mac["runs"]) == 26,
         "incomplete or repeated suite",
     )
-    require(
-        "pepola.exe" in pc["files"] and len(pc["files"]) == 38, "missing Intel compiler or programs"
-    )
-    cases, answers = [], []
+    mac_cases, cases, answers = [], [], []
     for row in mac["runs"]:
         name = row["binary"] + ".exe"
         require(name in pc["files"], name)
         case = {k: row[k] for k in ("arguments", "exit", "input") if k in row}
+        mac_cases.append({"binary": row["binary"], **case})
         cases.append({"binary": name, **case})
         answers.append(None if name in ("decoder0.exe", "decoder2.exe") else row["result"])
+    require(
+        sha(json.dumps(mac_cases, sort_keys=True, separators=(",", ":")).encode()) == PLAN_SHA256,
+        "invocation plan changed",
+    )
+    require(
+        sha(json.dumps(answers, sort_keys=True, separators=(",", ":")).encode()) == ANSWERS_SHA256,
+        "deterministic answers changed",
+    )
+    verify(mac, mac_cases, answers, ARM)
     return cases, answers
 
 
@@ -105,9 +172,9 @@ def read_payload(snapshot, archive):
     plan(snapshot)
     # Only the payload recorded by this trusted checkout may reach a PC.
     # Use the local receiver and ignore any script bundled in the outer ZIP.
-    regular(archive, 20 * 1024 * 1024)
+    raw = read_regular(archive, 20 * 1024 * 1024)
     member = f"PePoLa-{VERSION}-intel-checks/tests.zip"
-    with zipfile.ZipFile(archive) as z:
+    with zipfile.ZipFile(BytesIO(raw)) as z:
         require(z.namelist().count(member) == 1, "missing or repeated PC payload")
         require(z.getinfo(member).file_size <= 16 * 1024 * 1024, "payload too large")
         payload = member_bytes(z, z.getinfo(member), 16 * 1024 * 1024)
@@ -119,6 +186,12 @@ def compare(snapshot, report):
     cases, answers = plan(snapshot)
     pc = snapshot[INTEL]
     verify_receiver(report, pc["bundle_sha256"], pc["files"])
+    if "executed" in report:
+        require(
+            report["executed"] is True and report["bundle_sha256"] == report["archive"],
+            "incomplete Intel archive",
+        )
+    require("Intel" in report["processor"], "processor identity")
     require("Windows" in report["os"], "expected a Windows report")
     verify(report, cases, answers, INTEL)
     return {
@@ -158,7 +231,7 @@ def main():
     )
     check.add_argument("result", type=Path)
     args = parser.parse_args()
-    snapshot = json.loads((HERE / "results/chips.json").read_bytes())
+    snapshot = strict_json((CURRENT / "chips.json").read_bytes())
     if args.action == "make":
         create(snapshot, args.built, args.output)
     elif args.action == "connect":
@@ -178,8 +251,8 @@ def main():
                 stream.write("\n")
         print(json.dumps(result, indent=2))
     else:
-        regular(args.result, 2 * 1024 * 1024)
-        print(json.dumps(compare(snapshot, json.loads(args.result.read_bytes())), indent=2))
+        raw = read_regular(args.result, 2 * 1024 * 1024)
+        print(json.dumps(compare(snapshot, strict_json(raw)), indent=2))
 
 
 if __name__ == "__main__":

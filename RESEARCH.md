@@ -4,15 +4,15 @@
 
 [Current compiler](README.md) · [Roadmap](ROADMAP.md) · [Phase 4D findings](docs/phase-4d.md) · [Adoption evidence](docs/agent-adoption.md) · [Reading routes](PePoLa.html#overview-reading-routes)
 
-Research edition 01 · Revision 3 · 30 December 2026 · Aligned with PePoLa 0.2.2
+Research edition 01 · Revision 4 · 30 December 2026 · Aligned with PePoLa 0.2.3
 
 ## One language for every agent
 
 A small agent might choose which value to write. A more capable agent might implement the function, find its callers or coordinate a larger change. Both work with the same typed source, evaluation order, ownership checks and diagnostics. Keep assistance optional and measure the work required to supply it. PePoLa is a programming language. A self-contained program checks, builds and runs offline with its installed toolchain and no model.
 
-**Today.** The [0.2.2 manual](LANGUAGE.md) describes working K and named modules. The [toolchain](IMPLEMENTATION.md) interprets programs and emits C11 for native execution on Apple silicon macOS and Intel Windows. The [hardening report](HARDENING.md) covers the bounded Phase 4A–4C baseline. The original freestanding board proposal is retired.
+**Today.** The [0.2.3 manual](LANGUAGE.md) describes working K and named modules. The [toolchain](IMPLEMENTATION.md) interprets programs and emits C11 for native execution on Apple silicon macOS and Intel Windows. The [hardening report](HARDENING.md) covers Phases 4A–4D. The original freestanding board proposal is retired.
 
-**Phase 4D.** The [adoption review](docs/agent-adoption.md) showed that a legal edit could win the supplied tests and still return the wrong answer. The [first repair comparison](docs/phase-4d.md#first-blind-comparison) examines that problem with an independent specification, local respondents and a deterministic host. The [review companion](verification/README.md#review-an-edit-from-its-callers) tests changes at the application root.
+**Phase 4D.** The [adoption review](docs/agent-adoption.md) showed that a legal edit could win the supplied tests and still return the wrong answer. The [first repair comparison](docs/phase-4d.md#first-blind-comparison) examines that problem with an independent specification, local respondents and a deterministic host. The [review companion](verification/README.md#review-an-edit-from-its-callers) tests changes at the application root. The [fifth study](docs/phase-4d.md#one-required-result) asks for one expected result at a time, including inputs that need a new requirement.
 
 ### What an agent writes
 
@@ -54,4 +54,4 @@ For a single numeric expression use the [1,032-byte K card](PePoLa-card.txt) wit
 
 First expose wrong answers that look successful. Test interpretation of strict and inclusive comparisons, independent behavioral obligations and edits that pass locally but break their callers. Then compare compact context and different levels of assistance. Charge discovery, candidate construction, test writing, failures and maintenance. [The decision rule](docs/validation.md#a-decision-rule-that-can-fail) requires a fair comparison and can return an inconclusive result.
 
-Revision 3 records the bounded comparison and caller checks. The [original observations](PePoLa-observations.txt) and numeric card are unchanged. The original 0.2.2 source archive retains its own earlier text and index. Always pair an index with its matching Markdown and reader.
+Revision 4 links the [omitted-rule study](docs/phase-4d.md#one-required-result), current compiler measurements and caller checks. The [original observations](PePoLa-observations.txt) and numeric card are unchanged. The original 0.2.2 source archive retains its own earlier text and index. Always pair an index with its matching Markdown and reader.

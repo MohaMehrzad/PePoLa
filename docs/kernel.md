@@ -2,7 +2,7 @@
 
 [Agent card](card.md) · [Agent protocol](agent.md) · [Resource extension](resources.md) · [Arithmetic and grammar checks](checks.md) · [Paper argument and cross-checks](semantics.md)
 
-**K design and current implementation.** This chapter records the original paper contract. PePoLa 0.2.2 implements K and a [named-module language](../LANGUAGE.md). Use the [running K rules](../IMPLEMENTATION.md#original-k-program-rules) for accepted forms, diagnostic names, traps and limits. In [Phase 4D](phase-4d.md#comparison-meaning) any experimental rendering must preserve the same values, left-to-right evaluation, first trap and work budget. The examples below describe the K design unless explicitly tied to a compiler test.
+**K design and current implementation.** This chapter records the original paper contract. PePoLa 0.2.3 implements K and a [named-module language](../LANGUAGE.md). Use the [running K rules](../IMPLEMENTATION.md#original-k-program-rules) for accepted forms, diagnostic names, traps and limits. In [Phase 4D](phase-4d.md#comparison-meaning) any experimental rendering must preserve the same values, left-to-right evaluation, first trap and work budget. The examples below describe the K design unless explicitly tied to a compiler test.
 
 ## One example that distinguishes two implementations
 

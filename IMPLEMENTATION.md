@@ -7,9 +7,9 @@
 
 [Run PePoLa](README.md) · [Language manual](LANGUAGE.md) · [Verification](verification/README.md) · [Phase 4 hardening](HARDENING.md) · [Current roadmap](ROADMAP.md)
 
-Version 0.2.2 supports the original K core and the named module language. The compiler uses Rust 2024, forbids unsafe Rust and has no third-party Rust dependencies. It emits C11 and builds ordinary executables for the selected operating system. Compiled programs require neither a model nor a virtual machine.
+Version 0.2.3 supports the original K core and the named module language. The compiler uses Rust 2024, forbids unsafe Rust and has no third-party Rust dependencies. It emits C11 and builds ordinary executables for the selected operating system. Compiled programs require neither a model nor a virtual machine.
 
-The [adoption review](docs/agent-adoption.md) tests what this interface tells an agent. [Phase 4D](docs/phase-4d.md) adds optional host tools around the existing commands. Its evidence and JSON requests are separate from the 0.2.2 compiler protocol.
+The [adoption review](docs/agent-adoption.md) tests what this interface tells an agent. [Phase 4D](docs/phase-4d.md) adds optional host tools around the existing commands. Its evidence and JSON requests are separate from the 0.2.3 compiler protocol.
 
 ## Execution paths
 
@@ -39,6 +39,8 @@ The loader checks declarations within each module before resolving shared spelli
 
 `inspect --entry module::function` can select any loaded function. A local root named like a standard library always uses `root::math`, `root::strings` or `root::geometry` as its qualifier. This keeps a saved selector stable when imports change. Use `embedded` and `module_source_id` with `file` in tool output. A local file and an embedded library can both display `std/math.pep`. The parse cache keys them separately by origin and name.
 
+For `hypot3`, the linker tries the ordinary visible declaration set before selecting the built-in operation. Function and constructor names can shadow the operation. The fallback has a distinct internal identity. Adding or removing a visible declaration invalidates reuse of checked resolutions. The [session checks](verification/results/v0.2.3/incremental.json) cover direct, removed and transitive declarations.
+
 ### Local build reuse
 
 The [launcher](pepola) checks a manifest covering the compiler executable, Rust sources, C templates, header, embedded `stdlib/*.pep`, Cargo manifest and lockfile. It uses `sha256sum` or `shasum`. A warm start requires both an exact manifest match and a link to the same executable. File timestamps alone cannot select a cached build.
@@ -59,6 +61,8 @@ The checker walks reverse call edges from every changed body, including calls in
 
 A session remembers at most one binary up to 8 MiB for an exact match of generated C, target and optimization. It retains the bytes and, on Unix, the original permission bits. Reuse publishes to a fresh path and never copies a user-modified output. Restart after a compiler or environment change. Changed generated C still triggers whole-translation-unit recompilation. Caches end with the process.
 
+Malformed request bytes and requests over 65,535 bytes get one terminal JSON record with `exit` and `reused`. Their reuse counters are zero. Ordinary commands with invalid flags are recoverable. A failure to write the reply can still prevent delivery.
+
 ### Agent assistance
 
 `doc` serves local rules, compiler limits, error help and the exact embedded library sources. Type mismatches expose `expected_type` and `actual_type` when known. `fix` uses typed mismatch data and a bounded set of possible local repairs. Only candidates passing a fresh whole-program check appear in `suggestions`. A unique candidate leaves the original whitespace outside its edit unchanged. Spelling corrections use the same declarations and imported bytes that produced the diagnostic. A delimiter repair may be the first parseable source. In that case the checker retains the dependencies of the successful correction. Changed inputs suppress stale suggestions.
@@ -66,6 +70,12 @@ A session remembers at most one binary up to 8 MiB for an exact match of generat
 `choose` checks all test signatures before comparing alternatives. Each proposal uses the original imported bytes. It retains the first passing source and discards it on a second pass. Every alternative receives a verdict. One candidate wins only if its full suite passes, execution reaches the selected expression, all comparisons finish, and every other candidate is ineligible. Tests may still omit requirements.
 
 Before reporting an edit, `choose`, `preview`, `inspect` and a valid-input `fix` compare regular file bytes and local imports again. A mismatch returns `V001`. On invalid input, changed bytes suppress stale repair suggestions. One-shot stdin, descriptors and nonregular inputs use the bytes already read. Local dependencies are still checked. Sessions require repeatable inputs. Imported siblings must be regular files. On macOS the loader uses nonblocking, no-follow opens and compares the device and inode with the opened handle. On Windows it opens the reparse point itself and rejects reparse attributes. These checks cannot make concurrent filesystem edits transactional.
+
+### Rounding vector length
+
+The [interpreter](src/eval_data.rs) and [native code](native/module.c) square the three finite binary32 inputs exactly in binary64. They use the square root of the approximate sum to find a candidate and check both adjacent midpoints against the exact sum. At the top of the range the next mathematical value is 2^128. A tie there rounds out of range. Zero returns positive zero.
+
+For descending squares `a ≥ b ≥ c`, compare `a + b + c` with the squared midpoint `t`. A square needs at most 48 significant bits and `t` at most 50. Reject values outside `[a,3a]` first. Inside this range `t − a` is exact in binary64. If the remainder lies between `b` and `2b`, the second subtraction is also exact. Compare `c` with the remaining difference. This preserves even a tiny tie breaker. An [independent rational calculation](verification/numeric_oracle.py) checks both implementations. These bounds assume the normal target floating-point environment with gradual underflow.
 
 ## Original K program rules
 
@@ -119,9 +129,9 @@ Reference `run --trace` writes JSON Lines to standard error. An `enter` event sp
 
 ### Agent editing
 
-`inspect --path` shows the current expression, immediate parent, expected type, incoming mode, visible local values and effects. Use `inspect FILE` separately for callable signatures. In `preview`, `--before` must be the exact canonical subtree. An optional `--base` compares the loaded source label. The candidate must parse in isolation, satisfy the replacement slot's type and incoming mode, and pass all whole-package checks. Even a change to an unused initializer cannot silently alter the slot type.
+`inspect --path` shows the current expression, immediate parent, expected type, incoming mode, visible local values and effects. Use `inspect FILE --json` separately for signatures and the index-aligned `functions` array. Each `calls` list contains sorted, unique indices into this same array. `unit` indexes the modules in the matching `check` result, or is null in K. Recompute indices when the graph changes. In `preview`, `--before` must be the exact canonical subtree. An optional `--base` compares the loaded source label. The candidate must parse in isolation, satisfy the replacement slot's type and incoming mode, and pass all whole-package checks. Even a change to an unused initializer cannot silently alter the slot type.
 
-A successful preview prints a complete canonical candidate. With JSON, `base` labels the original and `source_id` labels the proposed source. A parse error within the proposed expression uses `<expression>`. An error after substitution uses `<preview>`. The tool never modifies the working file. Run independent tests on the candidate before adopting it. A type-correct edit can still give the wrong answer.
+A successful preview prints a complete canonical candidate. With JSON, `base` labels the original and `source_id` labels the proposed source. The response also echoes `submitted`. Replacement failures after slot validation retain the original `base`, `requested_symbol`, `requested_path` and `submitted`, independently of any diagnostic location. A parse error within the proposed expression uses `<expression>`. An error after substitution uses `<preview>`. The tool never modifies the working file. Run independent tests on the candidate before adopting it. A type-correct edit can still give the wrong answer.
 
 ### The scope of an edit
 
@@ -177,7 +187,7 @@ For `result(option(u32),u8)` the representations of `ok(some(42))`, `ok(none)` a
 
 The status table is separate from shell exit codes. Check the status before reading a value. `site` is the zero-based starting byte of a trap or unpaid expression in the **entire canonical K source**. Otherwise it is `UINT32_MAX`. The bare C result has no symbol. `inspect FILE --entry main --json` lists only `main`’s nodes. Inspect each reachable function separately and match the start of `span` to `site`. Its `source_span` maps back to the original bytes.
 
-The [host regression](verification/host.py) compiles `fn main(n:u32)->u32!{}=smaller(n)` followed by `fn smaller(n:u32)->u32!{}=sub(n,1)`, with extra whitespace in the input. Running the ABI with argument 0 and budget 5 reports `PP_OVERFLOW` at site 60. The node occurs only in `smaller` at path `[]`. Its canonical span is `[60,68)` and its original span is `[68,76)`. Both optimization levels returned the [same mapping](verification/results/host.json).
+The [host regression](verification/host.py) compiles `fn main(n:u32)->u32!{}=smaller(n)` followed by `fn smaller(n:u32)->u32!{}=sub(n,1)`, with extra whitespace in the input. Running the ABI with argument 0 and budget 5 reports `PP_OVERFLOW` at site 60. The node occurs only in `smaller` at path `[]`. Its canonical span is `[60,68)` and its original span is `[68,76)`. Both optimization levels returned the [same mapping](verification/results/v0.2.3/host.json).
 
 The caller must supply properly aligned, initialized and accessible objects. During evaluation the byte buffers must stay valid, readable and immutable. They must be disjoint from output storage. A result may refer to an input buffer, so keep it alive through the last result use. Reusing `out->value` as an argument descriptor works because all argument reads finish before output publication. The compiler cannot establish the validity of an arbitrary foreign pointer.
 
