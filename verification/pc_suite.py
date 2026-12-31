@@ -21,7 +21,7 @@ from chips import (
     verify,
     verify_receiver,
 )
-from package import HEADER, LOGOS, VERSION, catalog, copy_resources, write_zip
+from package import DISTRIBUTION_FILES, HEADER, VERSION, catalog, copy_resources, write_zip
 
 
 def plan(snapshot):
@@ -71,11 +71,13 @@ def create(snapshot, built, output):
         stage = Path(tmp)
         (stage / "tests.zip").write_bytes(payload)
         (stage / "verify.ps1").write_bytes(script.encode("ascii"))
-        copy_resources(stage, LOGOS)
+        copy_resources(stage, DISTRIBUTION_FILES)
         (stage / "START.md").write_text(
             f"""{HEADER}
 
 # PePoLa {VERSION} Intel verification
+
+[MIT License](LICENSE)
 
 Extract the outer archive to a new writable folder on the intended Intel x64 Windows PC.
 Keep `tests.zip` intact. Use 64-bit Windows PowerShell 5.1 or newer in that folder.
@@ -94,7 +96,7 @@ source or the published evidence. An interrupted run can leave a temporary direc
 """,
             encoding="utf-8",
         )
-        names = ["tests.zip", "verify.ps1", "START.md", *LOGOS]
+        names = ["tests.zip", "verify.ps1", "START.md", *DISTRIBUTION_FILES]
         (stage / "SHA256SUMS").write_bytes(catalog(stage, names))
         write_zip(stage, names + ["SHA256SUMS"], destination)
 

@@ -48,7 +48,7 @@ if (location.protocol === "https:" || location.protocol === "http:") {
 <nav class="outline" aria-label="On this page"><strong>On this page</strong><a href="#build-from-source">Build from source</a><a href="#from-a-source-checkout-on-the-mac">From a source checkout on the Mac</a><a href="#from-a-source-checkout-on-windows">From a source checkout on Windows</a><a href="#what-agents-can-do-today">What agents can do today</a><a href="#your-first-program">Your first program</a><a href="#working-examples">Working examples</a><a href="#give-an-agent-a-small-task">Give an agent a small task</a><a href="#run-it-on-the-two-target-computers">Run it on the two target computers</a><a href="#scope">Scope</a></nav></details>
 <article><h1 id="pepola-022">PePoLa 0.2.2</h1>
 <p>PePoLa is an experimental systems programming language for AI agents. An agent can inspect one expression, compare proposed changes, run tests and build native code with the same compiler. Everything runs offline on Apple silicon Macs and Intel Windows PCs. No model, API key or training is required.</p>
-<p><a href="https://github.com/MohaMehrzad/PePoLa/archive/refs/heads/site-preview.zip"><strong>Download the offline playground</strong></a> · <a href="agents.html">Agent quick start</a> · <a href="language.html">Language manual</a> · <a href="#working-examples">Working examples</a> · <a href="phase-4d.html">Phase 4D results</a> · <a href="roadmap.html">Roadmap</a> · <a href="contributing.html">Contributing</a></p>
+<p><a href="https://github.com/MohaMehrzad/PePoLa/archive/refs/heads/site-preview.zip"><strong>Download the offline playground</strong></a> · <a href="agents.html">Agent quick start</a> · <a href="language.html">Language manual</a> · <a href="#working-examples">Working examples</a> · <a href="phase-4d.html">Phase 4D results</a> · <a href="roadmap.html">Roadmap</a> · <a href="contributing.html">Contributing</a> · <a href="../LICENSE">MIT License</a></p>
 <pre class="text"><code>fn previous(n:u32)-&gt;option(u32)!{}=if(eq(n,0),none,some(sub(n,1)))</code></pre>
 <p>Give <a href="../examples/previous.pep">previous.pep</a> the input <code>42</code> and it returns <code>some(41)</code>. At <code>0</code> it returns <code>none</code>. The program has to account for the boundary before subtracting.</p>
 <p>To try it without installing a compiler, extract the <a href="https://github.com/MohaMehrzad/PePoLa/archive/refs/heads/site-preview.zip">website ZIP</a>, open <code>index.html</code> and choose <strong>Try PePoLa</strong>. Run, check, test and trace code directly in your browser. The source you type stays in the tab.</p>
@@ -211,5 +211,6 @@ printf &#39;check\ntest\ntest\nrun\t4\t0.5\nquit\n&#39; | ./pepola session examp
 <a href="../web/website.html">Build the site</a>
 <a href="../web/contributing.html">Contributing</a>
 <a href="https://github.com/MohaMehrzad/PePoLa">GitHub</a>
+<a href="../LICENSE">MIT License</a>
 </footer>
 </body></html>

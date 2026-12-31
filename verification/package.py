@@ -15,7 +15,8 @@ VERSION = tomllib.loads((ROOT / "Cargo.toml").read_text())["package"]["version"]
 MANIFEST = HERE / "results" / "inputs.sha256"
 LOGOS = ("brand/PePoLa/Logo/PePoLa.svg", "brand/PePoLa/Logo/PePoLa-reversed.svg")
 FILE_ICONS = ("brand/PePoLa/Editor/pep.svg", "brand/PePoLa/Editor/pep-small.svg")
-KIT_ART = LOGOS + FILE_ICONS
+DISTRIBUTION_FILES = ("LICENSE", *LOGOS)
+KIT_FILES = DISTRIBUTION_FILES + FILE_ICONS
 EDITOR_ICON = "integrations/editor/pepola-file-icons.vsix"
 MAC_ICONS = (
     "integrations/macos/icon.sh",
@@ -25,8 +26,8 @@ MAC_ICONS = (
 )
 WINDOWS_ICONS = ("integrations/windows/file_icon.py", "integrations/windows/pep.ico")
 KIT_RESOURCES = {
-    ARM: (*KIT_ART, EDITOR_ICON, *MAC_ICONS),
-    INTEL: (*KIT_ART, EDITOR_ICON, *WINDOWS_ICONS),
+    ARM: (*KIT_FILES, EDITOR_ICON, *MAC_ICONS),
+    INTEL: (*KIT_FILES, EDITOR_ICON, *WINDOWS_ICONS),
 }
 HEADER = f"""<picture>
   <source media="(prefers-color-scheme: dark)" srcset="{LOGOS[1]}">
@@ -61,7 +62,7 @@ TOP = (
     "PePoLa-observations.txt",
     "PePoLa.html",
     "index.html",
-    *KIT_ART,
+    *KIT_FILES,
     "brand/PePoLa/Mark/PePoLa.svg",
     "brand/PePoLa/App/PePoLa.png",
     "brand/PePoLa/App/Sizes/PePoLa-128.png",
@@ -111,7 +112,7 @@ GLOBS = (
 
 
 def copy_resources(stage, names):
-    """Copy only the approved artwork and optional setup files for this target."""
+    """Copy the project license, approved artwork and setup files for this target."""
     for name in names:
         source = ROOT / name
         require(
@@ -209,6 +210,8 @@ def quickstart(target, executed):
     return f"""{HEADER}
 
 # PePoLa {VERSION} for {target}
+
+[MIT License](LICENSE)
 
 {state} This is a local development build. Extract the archive before running commands.
 Use {shell} from this folder. The compiler, examples and native executables run offline.

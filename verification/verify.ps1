@@ -142,7 +142,7 @@ function Test-PePoLaBuilds {
 Push-Location -LiteralPath $PSScriptRoot
 try {
     $required = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
-    foreach ($file in 'START.md','verify.ps1','checks/frames.bin','checks/scopes.pep','checks/boundaries.pep',
+    foreach ($file in 'LICENSE','START.md','verify.ps1','checks/frames.bin','checks/scopes.pep','checks/boundaries.pep',
              'brand/PePoLa/Logo/PePoLa.svg','brand/PePoLa/Logo/PePoLa-reversed.svg',
              'brand/PePoLa/Editor/pep.svg','brand/PePoLa/Editor/pep-small.svg',
              'integrations/editor/pepola-file-icons.vsix',

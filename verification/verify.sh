@@ -6,7 +6,7 @@ test "$(uname -s)" = Darwin
 test "$(uname -m)" = arm64
 test "$(sysctl -n sysctl.proc_translated)" = 0
 kit_files() {
-    printf '%s\n' START.md pepola verify.sh verify.ps1 checks/decoder checks/frames.bin \
+    printf '%s\n' LICENSE START.md pepola verify.sh verify.ps1 checks/decoder checks/frames.bin \
         brand/PePoLa/Logo/PePoLa.svg brand/PePoLa/Logo/PePoLa-reversed.svg \
         brand/PePoLa/Editor/pep.svg brand/PePoLa/Editor/pep-small.svg \
         integrations/editor/pepola-file-icons.vsix integrations/macos/Info.plist \

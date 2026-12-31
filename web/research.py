@@ -192,6 +192,7 @@ def build(render, version, vocab_dir):
     records = initial_records(describe)
     nav = ['<nav aria-label="Chapters"><small>PePoLa today</small>',
            f'<a class="current" href="index.html">Compiler {version}</a>',
+           '<a href="LICENSE">MIT License</a>',
            '<a class="current" href="web/phase-4d.html">Phase 4D findings</a>',
            '<a class="current" href="web/agent-adoption.html">Adoption evidence</a>']
     articles = []

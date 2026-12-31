@@ -2,6 +2,8 @@
 
 Follow the [community code of conduct](CODE_OF_CONDUCT.md). Start with a small program that shows a specific result. Explain what you expected and why. A test that fails on the current compiler makes a useful first contribution.
 
+PePoLa is licensed under the [MIT License](LICENSE). Keep the copyright and permission notice with copies or substantial portions of the project.
+
 ## Choose the scope
 
 - For compiler behavior, use the [language manual](LANGUAGE.md) and the actual `pepola --version` output. Include a minimal `.pep` file, input, expected value and the observed JSON or exit code.

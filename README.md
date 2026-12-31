@@ -7,7 +7,7 @@
 
 PePoLa is an experimental systems programming language for AI agents. An agent can inspect one expression, compare proposed changes, run tests and build native code with the same compiler. Everything runs offline on Apple silicon Macs and Intel Windows PCs. No model, API key or training is required.
 
-[**Download the offline playground**](https://github.com/MohaMehrzad/PePoLa/archive/refs/heads/site-preview.zip) · [Agent quick start](AGENTS.md) · [Language manual](LANGUAGE.md) · [Working examples](#working-examples) · [Phase 4D results](docs/phase-4d.md) · [Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md)
+[**Download the offline playground**](https://github.com/MohaMehrzad/PePoLa/archive/refs/heads/site-preview.zip) · [Agent quick start](AGENTS.md) · [Language manual](LANGUAGE.md) · [Working examples](#working-examples) · [Phase 4D results](docs/phase-4d.md) · [Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md) · [MIT License](LICENSE)
 
 ```text
 fn previous(n:u32)->option(u32)!{}=if(eq(n,0),none,some(sub(n,1)))

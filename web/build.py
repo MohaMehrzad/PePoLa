@@ -104,6 +104,7 @@ if (location.protocol === "https:" || location.protocol === "http:") {{
 <a href="{web}website.html">Build the site</a>
 <a href="{web}contributing.html">Contributing</a>
 <a href="{REPO}">GitHub</a>
+<a href="{base}LICENSE">MIT License</a>
 </footer>
 </body></html>
 """

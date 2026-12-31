@@ -31,16 +31,19 @@ def extension():
     <Properties>
       <Property Id="Microsoft.VisualStudio.Code.Engine" Value={quoteattr(data["engines"]["vscode"])}/>
     </Properties>
+    <License>extension/LICENSE.txt</License>
     <Icon>extension/agent.png</Icon>
   </Metadata>
   <Installation><InstallationTarget Id="Microsoft.VisualStudio.Code"/></Installation>
   <Dependencies/>
   <Assets>
+    <Asset Type="Microsoft.VisualStudio.Services.Content.License" Path="extension/LICENSE.txt" Addressable="true"/>
     <Asset Type="Microsoft.VisualStudio.Code.Manifest" Path="extension/package.json" Addressable="true"/>
     <Asset Type="Microsoft.VisualStudio.Services.Icons.Default" Path="extension/agent.png" Addressable="true"/>
   </Assets>
 </PackageManifest>"""
     types = """<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="txt" ContentType="text/plain"/>
   <Default Extension="json" ContentType="application/json"/>
   <Default Extension="png" ContentType="image/png"/>
   <Default Extension="svg" ContentType="image/svg+xml"/>
@@ -50,6 +53,7 @@ def extension():
         "[Content_Types].xml": types.encode(),
         "extension.vsixmanifest": metadata.encode(),
         "extension/package.json": manifest,
+        "extension/LICENSE.txt": (HERE.parents[1] / "LICENSE").read_bytes(),
         "extension/agent.png": (BRAND / "App/Sizes/PePoLa-128.png").read_bytes(),
         "extension/pep-small.svg": (BRAND / "Editor/pep-small.svg").read_bytes(),
     }

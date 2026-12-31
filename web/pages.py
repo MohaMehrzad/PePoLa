@@ -15,6 +15,7 @@ from build import BRAND, GUIDES, REPO, ROOT, SITE, VERSION
 DOCUMENTS = {"index.html", "PePoLa.html", "web/play.html"}
 DOCUMENTS.update(f"web/{slug}.html" for slug, _ in GUIDES.values())
 EXTRA = {
+    "LICENSE.txt",
     f"{BRAND}/Web/site.webmanifest", f"{BRAND}/Social/PePoLa-card.png",
     "web/runner.mjs", "web/worker.mjs", "web/wasi-notices.txt",
 }
@@ -95,7 +96,9 @@ def prepare(portable=False):
             if not ref:
                 return match[0]
             name, fragment = ref
-            if Path(name).suffix in SOURCE_TYPES or name in {"pepola", "verification/windows-cc", "LICENSE"}:
+            if name == "LICENSE":
+                return f'href="{posixpath.relpath("LICENSE.txt", posixpath.dirname(page))}"'
+            if Path(name).suffix in SOURCE_TYPES or name in {"pepola", "verification/windows-cc"}:
                 read(name)
                 anchor = "#" + fragment if fragment else ""
                 return f'href="{REPO}/blob/main/{name}{anchor}"'
@@ -128,7 +131,8 @@ def prepare(portable=False):
     for name in sorted(required - DOCUMENTS):
         if not allowed(name):
             raise ValueError(f"Unexpected site asset: {name}")
-        staged[name] = read(name)
+        # The text extension lets browsers display the repository license inline.
+        staged[name] = read("LICENSE" if name == "LICENSE.txt" else name)
     if portable:
         staged["README.md"] = f"""<a href="{REPO}"><picture>
   <source media="(prefers-color-scheme: dark)" srcset="{BRAND}/Logo/PePoLa-reversed.svg">
@@ -148,6 +152,7 @@ Keep the files together. GitHub links and external sources need a network connec
 
 This branch contains a generated snapshot. See [main]({REPO}/tree/main) for the source,
 [build instructions]({REPO}/blob/main/web/README.md) and [contribution guide]({REPO}/blob/main/CONTRIBUTING.md).
+PePoLa is available under the [MIT License](LICENSE.txt).
 The browser distribution includes [Rust library notices](web/rust-library.html) and [WASI notices](web/wasi-notices.txt).
 """.encode()
         return staged
