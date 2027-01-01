@@ -389,7 +389,9 @@ def build_single_kit(directory, built, target, report, *, hosted=False):
             (stage / "verify.sh").chmod(0o755)
         copy_resources(stage, KIT_RESOURCES[target])
         (stage / "START.md").write_text(
-            quickstart(target, report[target]["executed"], hosted=hosted), encoding="utf-8"
+            quickstart(target, report[target]["executed"], hosted=hosted),
+            encoding="utf-8",
+            newline="\n",
         )
         names = [p.relative_to(stage).as_posix() for p in stage.rglob("*") if p.is_file()]
         manifest = catalog(stage, names)

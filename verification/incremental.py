@@ -103,7 +103,7 @@ def session(path, tool=TOOL, prefix=()):
 def edits(folder):
     main, middle, leaf = (folder / f"{name}.pep" for name in ("main", "middle", "leaf"))
     for path, src in ((main, ENTRY), (middle, MIDDLE), (leaf, LEAF)):
-        path.write_text(src)
+        path.write_text(src, encoding="utf-8", newline="\n")
     steps = []
     with session(folder) as send:
 
@@ -167,7 +167,7 @@ def edits(folder):
         leaf.unlink()
         compare("missing leaf", "check", exit=1, code="M001")
         target = folder / "other.pep"
-        target.write_text(LEAF)
+        target.write_text(LEAF, encoding="utf-8", newline="\n")
         junction_used = False
         try:
             leaf.symlink_to(target)
@@ -184,7 +184,7 @@ def edits(folder):
             leaf.rmdir()
         else:
             leaf.unlink()
-        leaf.write_text(LEAF)
+        leaf.write_text(LEAF, encoding="utf-8", newline="\n")
         compare("valid dependency again", "test", tests=2)
         change(leaf, LEAF.replace("answer()", "answer(x:u32)").replace("=42", "=x"))
         change(middle, MIDDLE.replace("answer()", "answer(42)"))
@@ -267,9 +267,9 @@ def fallback(folder):
     )
     helper = "fn hypot3(a:f32,b:f32,c:f32)->f32!{}=99.0\n"
     via = "module middle\nuse leaf\nfn ignored()->bool!{}=true\n"
-    main.write_text(root)
-    middle.write_text(via)
-    leaf.write_text("module leaf\n" + helper)
+    main.write_text(root, encoding="utf-8", newline="\n")
+    middle.write_text(via, encoding="utf-8", newline="\n")
+    leaf.write_text("module leaf\n" + helper, encoding="utf-8", newline="\n")
     results = []
     with session(folder) as send:
 

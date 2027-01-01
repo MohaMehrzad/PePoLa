@@ -915,7 +915,9 @@ def main():
                     require(sha((sub / name).read_bytes()) == digest, "retained file changed")
                 if hosted:
                     (args.keep / "bundle.zip").write_bytes(payload)
-                    (args.keep / "bundle.sha256").write_text(sha(payload) + "\n", encoding="ascii")
+                    (args.keep / "bundle.sha256").write_text(
+                        sha(payload) + "\n", encoding="ascii", newline="\n"
+                    )
             report[target] = result
     print(json.dumps(report, indent=2, ensure_ascii=False, allow_nan=False))
 

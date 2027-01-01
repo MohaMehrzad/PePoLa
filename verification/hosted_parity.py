@@ -92,7 +92,11 @@ def now_utc():
 
 def write_json(path: Path, data: dict):
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(data, indent=2, sort_keys=True, allow_nan=False) + "\n", encoding="utf-8")
+    path.write_text(
+        json.dumps(data, indent=2, sort_keys=True, allow_nan=False) + "\n",
+        encoding="utf-8",
+        newline="\n",
+    )
 
 
 def checked_cmd(args, *, cwd=ROOT, env=None, data=None, expected=0, timeout=300):
@@ -1022,7 +1026,7 @@ def verify_windows_a_cmd(args):
     bundle_dir = out_dir / "bundle"
     bundle_dir.mkdir(parents=True, exist_ok=True)
     shutil.copy2(bundle_src, bundle_dir / "bundle.zip")
-    (bundle_dir / "bundle.sha256").write_text(bundle_sha + "\n", encoding="ascii")
+    (bundle_dir / "bundle.sha256").write_text(bundle_sha + "\n", encoding="ascii", newline="\n")
 
     run_a_receipt = execute_windows_bundle_locally(bundle_dir / "bundle.zip", bundle_sha, "windows-a")
     write_json(out_dir / "run-a-receipt.json", run_a_receipt)
