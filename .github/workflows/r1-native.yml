@@ -1,0 +1,95 @@
+name: R1 native reference
+on:
+  push:
+    branches: [ci/pepola-r1-5ec213a-01]
+    paths:
+      - .github/workflows/r1-native.yml
+      - verification/reference.py
+      - verification/reference_cases.py
+      - verification/reference_host.py
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  verify:
+    name: R1 ${{ matrix.role }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - role: linux-arm64
+            os: ubuntu-24.04-arm
+            rust: 1.92.0-aarch64-unknown-linux-gnu
+            kit: linux-arm64
+          - role: linux-x86_64
+            os: ubuntu-24.04
+            rust: 1.92.0-x86_64-unknown-linux-gnu
+            kit: linux-x86_64
+          - role: windows-a
+            os: windows-2025
+            rust: 1.92.0-x86_64-pc-windows-gnu
+            kit: windows-a
+          - role: windows-b
+            os: windows-2025
+            rust: 1.92.0-x86_64-pc-windows-gnu
+            kit: windows-a
+    env:
+      PYTHONUTF8: "1"
+      RUSTUP_TOOLCHAIN: ${{ matrix.rust }}
+    steps:
+      - name: Check out verification tools
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          path: tools
+          persist-credentials: false
+      - name: Independently check out Phase 5
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          path: base
+          ref: 5ec213aad9e322932cee98390b799a825b1adc6a
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: parity-${{ matrix.kit }}-run53122472505-a1
+          path: kit
+          github-token: ${{ github.token }}
+          run-id: "53122472505"
+      - name: Install matching Rust
+        shell: bash
+        run: rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
+      - name: Select GCC
+        if: runner.os == 'Linux'
+        run: echo "R1_CC=$(command -v gcc)" >> "$GITHUB_ENV"
+      - name: Verify and select Zig
+        if: runner.os == 'Windows'
+        shell: pwsh
+        working-directory: ${{ runner.temp }}
+        run: |
+          $url = 'https://ziglang.org/download/0.15.2/zig-x86_64-windows-0.15.2.zip'
+          Invoke-WebRequest -Uri $url -OutFile zig.zip -MaximumRetryCount 3
+          if ((Get-FileHash zig.zip -Algorithm SHA256).Hash -ne '3a0ed1e8799a2f8ce2a6e6290a9ff22e6906f8227865911fb7ddedc3cc14cb0c') {
+            throw 'Unexpected Zig distribution'
+          }
+          Expand-Archive -Path zig.zip -DestinationPath zig-tools
+          $cc = (Resolve-Path 'zig-tools/zig-x86_64-windows-0.15.2/zig.exe').Path
+          "R1_CC=$cc" >> $env:GITHUB_ENV
+      - name: Compare the pinned kit and a clean rebuild
+        shell: bash
+        run: |
+          python -B tools/verification/reference_host.py --source base --kit-dir kit \
+            --role "${{ matrix.role }}" --cc "$R1_CC" --output evidence \
+            --request "$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-$GITHUB_SHA"
+      - name: Preserve results including incomplete attempts
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: r1-${{ matrix.role }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: evidence
+          if-no-files-found: warn
