@@ -319,8 +319,15 @@ class Session:
                 command = req.get("command")
                 if command == "build":
                     data = self.build(req, stage, project)
-                elif command == "echo":
-                    raw = read_regular(self.work / "input", 524288)
+                elif command in ("library", "echo"):
+                    if command == "library":
+                        name = req["module"]
+                        require(name in ("geometry", "math", "strings"), "missing")
+                        asset = f"stdlib/{name}.pep"
+                        raw = read_regular(self.root / asset, SOURCE)
+                        require(sha(raw) == self.bundle["files"][asset], "asset")
+                    else:
+                        raw = read_regular(self.work / "input", 524288)
                     data, _ = self.emit(dict(req, mode=0), stage, raw, 0)
                     require(data == raw, "integrity")
                 elif command == "test":

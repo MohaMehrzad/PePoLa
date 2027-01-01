@@ -48,7 +48,7 @@ FAILURES = {"bad_record": "bad_record", "bad_snapshot": "bad_snapshot", "double"
             "cancel": "cancelled", "link": "link", "deny": "open_denied",
             "cancel_read": "cancelled"}
 # Ordered (label, expected status) pairs, with the Windows filename suffix removed.
-PLAN_SHA = "19a6608792ef4a9d585f3e655351619ff3240dee8d1af45197401e1ef9486691"
+PLAN_SHA = "0b0ed111ce35cccfe1e0c382fe3d3eeef9572c723bd3f8a876f5ac301fe61887"
 COLD = {"cold", "different-opt", "restored-opt", "status-flush", "baseline-dep",
         "changed-dep", "restored-dep", "fresh-after-restart", "dense-large-output",
         "after-oversize-package", "after-bad-frame"}
@@ -246,6 +246,14 @@ def reuse_and_failures(t):
     t.ask("bad-version", "version", version=0)
     version = t.ask("version", command="version")
     check(version["version"] == "pepola 0.2.3 (K + modules)", "metadata")
+    t.ask("library-unknown", "missing", command="library", module="unknown")
+    for name in ("geometry", "math", "strings"):
+        filename = name + ".pep"
+        (t.project / filename).write_bytes(b"wrong local contents")
+        reply = t.ask("library-" + name, command="library", module=name)
+        expected = (ROOT / "stdlib" / filename).read_bytes()
+        check((t.work / f"bytes-{reply['id']}").read_bytes() == expected, name)
+        check(reply["output_sha256"] == sha(expected), name)
     first = t.ask("cold")
     baseline = first["worker"]
     check(baseline["reuse"] == 0 and baseline["steps"] > 0, "cold cache")
@@ -499,6 +507,8 @@ def expected_children(row):
     if status in {"version", "occupied", "asset", "not_regular", "missing", "wrong_target",
                   "stale"} or label in ("oversize-file", "oversize-package") or command == "version":
         return []
+    if command == "library":
+        return [("rehearse", 0)]
     if command == "channel":
         return [(req["entry"], 0)]
     if command == "divide":
@@ -568,6 +578,14 @@ def verify_records(evidence, pin, receipt=None):
         published = predicted["request"]["command"] == "build" and (
             predicted["expected"] == "ok" or predicted["label"] == "status-flush")
         check(result["published"] is published, ("publication", i))
+        if predicted["label"].startswith("library-"):
+            name = predicted["label"].removeprefix("library-")
+            check(predicted["request"].get("command") == "library" and
+                  predicted["request"].get("module") == name, ("library identity", i))
+            if predicted["expected"] == "ok":
+                path = f"stdlib/{name}.pep"
+                check(result.get("output_sha256") == bundle["files"][path] == freeze["files"][path],
+                      ("library bytes", i))
         for child in result["events"]:
             role = child["role"]
             expected = bundle["driver_sha256"] if role == "driver" else bundle["files"][role + version]

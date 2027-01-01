@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -87,6 +88,51 @@ class HostTests(unittest.TestCase):
                 host.exec_pin([exe], expected, Path(work), [], "alternate")
             run.assert_not_called()
 
+    def test_kit_driver_lookup_and_absence(self):
+        configured = os.getenv("PEPOLA_R6_COMPILER")
+        if not configured:
+            self.skipTest("set PEPOLA_R6_COMPILER to the frozen R1 kit")
+        seed = Path(configured).resolve(strict=True)
+        self.assertEqual(host.digest(seed), rehearsal.r4_budget.compiler_pin())
+        windows = os.name == "nt"
+        driver = shutil.which((os.getenv("ZIG") or "zig") if windows else "cc")
+        self.assertIsNotNone(driver)
+        tool = Path(driver).absolute()
+        digest = host.digest(tool)
+        with tempfile.TemporaryDirectory(prefix="driver lookup ") as temp:
+            work = Path(temp)
+            shutil.copyfile(HERE.parent / "examples/previous.pep", work / "previous.pep")
+            empty = work / "empty"
+            empty.mkdir()
+            for route in (["explicit", "path", "missing"] if windows else ["path", "missing"]):
+                with self.subTest(route=route):
+                    env = os.environ.copy()
+                    env.pop("ZIG", None)
+                    if route == "explicit":
+                        env["ZIG"] = str(tool)
+                    if route != "path":
+                        env["PATH"] = str(empty)
+                    elif windows:
+                        env["PATH"] = str(tool.parent)
+                    output = work / (route + host.suffix())
+                    run = subprocess.run(
+                        [seed, "build", "previous.pep", "--json", "--target", "host", "-o", output.name],
+                        cwd=work, env=env, capture_output=True, timeout=180)
+                    info = json.loads(run.stdout)
+                    if route == "missing":
+                        self.assertEqual((run.returncode, info["ok"], info["code"]), (5, False, "H001"))
+                        self.assertFalse(os.path.lexists(output))
+                        continue
+                    self.assertEqual((run.returncode, info["ok"]), (0, True), run.stderr)
+                    self.assertTrue(host.r5_images.matches(output.read_bytes(), host.target_name()))
+                    result = subprocess.run([output, "--json", "42"], cwd=work, timeout=30,
+                                            capture_output=True, check=True)
+                    report = json.loads(result.stdout)
+                    self.assertEqual((report["ok"], report["value"], report["steps"]),
+                                     (True, "some(41)", 8))
+            self.assertEqual(host.digest(tool), digest)
+            self.assertEqual(host.digest(seed), rehearsal.r4_budget.compiler_pin())
+
     def test_rehearsal_receipt_rejects_partial_or_relabelled_runs(self):
         configured = os.getenv("PEPOLA_R6_EVIDENCE")
         if not configured:
@@ -96,13 +142,16 @@ class HostTests(unittest.TestCase):
         pin = rehearsal.r4_budget.compiler_pin()
         summary = rehearsal.verify_records(source, pin, ticket["sha256"])
         self.assertEqual(ticket["attempt"], summary["attempt"])
-        for fault in ("lost-child", "wrong-exit", "lost-case", "duplicate", "changed-count"):
+        for fault in ("lost-child", "wrong-exit", "lost-case", "duplicate", "changed-count", "wrong-library"):
             with self.subTest(fault=fault), tempfile.TemporaryDirectory() as temp:
                 copy = Path(temp) / "receipt"
                 shutil.copytree(source, copy)
                 path = copy / "requests.jsonl"
                 rows = rehearsal.records(path)
                 cold = next(r for r in rows if r["label"] == "cold")
+                if fault == "wrong-library":
+                    libraries = {r["label"]: r["result"] for r in rows if r["label"].startswith("library-")}
+                    libraries["library-math"]["output_sha256"] = libraries["library-strings"]["output_sha256"]
                 if fault == "lost-child":
                     cold["result"]["events"].pop()
                 if fault == "wrong-exit":
