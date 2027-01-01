@@ -64,6 +64,51 @@ def save_project(folder, files):
     return folder / "main.pep"
 
 
+def windows_sample(args, *, cwd, data, timeout, env):
+    """Read PeakWorkingSetSize while the process object is still held by Popen."""
+    import ctypes
+    from ctypes import wintypes
+
+    class ProcessMemoryCounters(ctypes.Structure):
+        # psapi.h PROCESS_MEMORY_COUNTERS, including the seven trailing SIZE_Ts.
+        _fields_ = [
+            ("cb", wintypes.DWORD), ("page_faults", wintypes.DWORD),
+            ("peak_working_set", ctypes.c_size_t), ("remaining", ctypes.c_size_t * 7),
+        ]
+
+    kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+    kernel.OpenProcess.argtypes = (wintypes.DWORD, wintypes.BOOL, wintypes.DWORD)
+    kernel.OpenProcess.restype = wintypes.HANDLE
+    kernel.CloseHandle.argtypes = (wintypes.HANDLE,)
+    kernel.CloseHandle.restype = wintypes.BOOL
+    kernel.K32GetProcessMemoryInfo.argtypes = (
+        wintypes.HANDLE, ctypes.POINTER(ProcessMemoryCounters), wintypes.DWORD,
+    )
+    kernel.K32GetProcessMemoryInfo.restype = wintypes.BOOL
+    query_limited_information = 0x1000
+    with subprocess.Popen(args, cwd=cwd, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                          stderr=subprocess.PIPE, env=env) as proc:
+        handle = kernel.OpenProcess(query_limited_information, False, proc.pid)
+        try:
+            if not handle:
+                raise ctypes.WinError(ctypes.get_last_error())
+            out, err = proc.communicate(data, timeout=timeout)
+            counters = ProcessMemoryCounters()
+            counters.cb = ctypes.sizeof(counters)
+            if not kernel.K32GetProcessMemoryInfo(handle, ctypes.byref(counters), counters.cb):
+                raise ctypes.WinError(ctypes.get_last_error())
+            require(counters.peak_working_set > 0, "missing peak working set")
+            return subprocess.CompletedProcess(args, proc.returncode, out, err), counters.peak_working_set
+        except BaseException:
+            if proc.poll() is None:
+                proc.kill()
+                proc.communicate()
+            raise
+        finally:
+            if handle and not kernel.CloseHandle(handle):
+                raise ctypes.WinError(ctypes.get_last_error())
+
+
 class Trial:
     """Record actual commands and raw replies even when a later expectation fails."""
 
@@ -104,15 +149,20 @@ class Trial:
         }
         write_json(dest / "request.json", declaration)
         start = time.perf_counter_ns()
-        p = subprocess.run(args, input=stdin, capture_output=True, timeout=300,
-                           cwd=self.root, env=dict(os.environ, LC_ALL="C"))
+        env = dict(os.environ, LC_ALL="C")
+        if os.name == "nt":
+            p, peak_bytes = windows_sample(args, cwd=self.root, data=stdin, timeout=300, env=env)
+        else:
+            p = subprocess.run(args, input=stdin, capture_output=True, timeout=300,
+                               cwd=self.root, env=env)
+            peak_bytes = rss(peak)
         elapsed = time.perf_counter_ns() - start
         (dest / "stdout").write_bytes(p.stdout)
         (dest / "stderr").write_bytes(p.stderr)
         record = {
             "name": label, **declaration, "exit": p.returncode,
             "stdout": sha(p.stdout), "stderr": sha(p.stderr), "elapsed_ns": elapsed,
-            "peak_rss_bytes": rss(peak) if peak.is_file() else None,
+            "peak_rss_bytes": peak_bytes,
         }
         with (self.root / "runs.jsonl").open("a", encoding="utf-8") as log:
             log.write(json.dumps(record) + "\n")

@@ -93,7 +93,22 @@ jobs:
           print("FROZEN=" + str(dest))
           print("FROZEN_PIN=" + pinned["sha256"])
           PY
+      - name: Recheck installed launcher identity on Linux
+        if: runner.os == 'Linux'
+        run: python -B tools/verification/reference_linux.py --source base --output launcher --request "$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-$GITHUB_SHA"
+      - name: R5 and R6 installed host
+        if: ${{ !cancelled() && env.FROZEN != '' }}
+        working-directory: tools
+        run: python -B verification/r6_rehearsal.py --compiler "${{ env.FROZEN }}" --expected-compiler-sha256 "${{ env.FROZEN_PIN }}" --evidence-dir ../installed
+      - name: Regression tests for Stage 0
+        if: ${{ !cancelled() && env.FROZEN != '' }}
+        working-directory: tools
+        env:
+          PEPOLA_R4_COMPILER: ${{ env.FROZEN }}
+          PEPOLA_R6_COMPILER: ${{ env.FROZEN }}
+        run: python -B -m unittest discover -s verification -p "test_r[456]*.py" -v
       - name: R4 sizing
+        if: ${{ !cancelled() && env.FROZEN != '' }}
         working-directory: tools
         run: python -B verification/r4_sizing.py --compiler "${{ env.FROZEN }}" --expected-compiler-sha256 "${{ env.FROZEN_PIN }}" --evidence-dir ../sizing
       - name: R4 program budgets
@@ -109,4 +124,6 @@ jobs:
             evidence/
             sizing/
             budgets/
+            launcher/
+            installed/
           if-no-files-found: warn
