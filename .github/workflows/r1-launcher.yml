@@ -1,0 +1,52 @@
+name: R1 Linux launcher
+on:
+  push:
+    branches: [ci/pepola-r1-5ec213a-01]
+    paths:
+      - .github/workflows/r1-launcher.yml
+      - verification/reference_linux.py
+
+permissions:
+  contents: read
+
+jobs:
+  launcher:
+    name: R1 launcher ${{ matrix.role }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            role: linux-x86_64
+            rust: 1.92.0-x86_64-unknown-linux-gnu
+          - os: ubuntu-24.04-arm
+            role: linux-arm64
+            rust: 1.92.0-aarch64-unknown-linux-gnu
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    env:
+      RUSTUP_TOOLCHAIN: ${{ matrix.rust }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          path: tools
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          path: base
+          ref: 5ec213aad9e322932cee98390b799a825b1adc6a
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.12"
+      - name: Compare loaded images against the archived compiler
+        run: |
+          rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
+          python3 -B tools/verification/reference_linux.py --source base --output launcher \
+            --request "$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-$GITHUB_SHA"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: r1-${{ matrix.role }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: launcher
+          if-no-files-found: warn
