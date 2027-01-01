@@ -11,7 +11,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
-import time
+import threading
 
 import r4_budget
 import r4_sizing
@@ -40,12 +40,18 @@ ENTRIES = {
     "divide": ("r5_session.pep", "divide"),
     "pages": ("r4_pages.pep", "walk_pages"),
     **{name: ("r2_reader.pep", name) for name in CHANNELS},
+    "parse_argv_channel": ("r5_argv.pep", "parse_argv_channel"),
 }
 FAILURES = {"bad_record": "bad_record", "bad_snapshot": "bad_snapshot", "double": "read_failed",
             "drop": "framing", "duplicate": "framing", "replace": "integrity", "stop": "write_failed",
             "zero": "write_failed", "flush": "flush_failed", "missing_tool": "missing_tool",
             "cancel": "cancelled", "link": "link", "deny": "open_denied",
             "cancel_read": "cancelled"}
+# Ordered (label, expected status) pairs, with the Windows filename suffix removed.
+PLAN_SHA = "19a6608792ef4a9d585f3e655351619ff3240dee8d1af45197401e1ef9486691"
+COLD = {"cold", "different-opt", "restored-opt", "status-flush", "baseline-dep",
+        "changed-dep", "restored-dep", "fresh-after-restart", "dense-large-output",
+        "after-oversize-package", "after-bad-frame"}
 ZIG = ("cc", "-target", "x86_64-windows-gnu", "-g0", "-s",
        "-fsanitize-undefined-strip-path-components=-1")
 
@@ -61,7 +67,7 @@ def write_json(path, value):
 
 def inventory_inputs(root=ROOT):
     names = (*HOST, *r6_program.INPUTS, "r6_program.py", "r4_budget.pep", "r4_pages.pep",
-             "r5_session.pep", "r2_reader.pep", "r2_channels.pep", "r2_core.pep",
+             "r5_session.pep", "r5_argv.pep", "r2_reader.pep", "r2_channels.pep", "r2_core.pep",
              "r6_rehearsal.py", "r4_sizing.py", "r5_channels.py", "r2_reader.py",
              "r4_budget.py", "r3_harness.py", "results/reference-r1.json")
     paths = [*ASSETS, *("verification/" + name for name in names)]
@@ -78,10 +84,18 @@ def install(root, compiler, pin, cc, evidence):
     events = []
     for name, (source, entry) in ENTRIES.items():
         target = root / (name + EXE)
-        status, out, err = host.exec_pin(
-            [compiler, "build", HERE / source, "--entry", entry, "--target", "host",
-             "--opt", "2", "-o", target, "--json"], pin, HERE, events, "seed", 180)
-        check(status == 0 and json.loads(out)["ok"], (name, out[:512], err[:512]))
+        status, out, err = host.exec_pin([compiler, "emit-c", HERE / source, "--entry", entry],
+                                         pin, HERE, events, "seed", 180)
+        check(status == 0 and 0 < len(out) <= OUTPUT, (name, err[:512]))
+        libs = ["-lshell32"] if os.name == "nt" else ["-lm"] if sys.platform == "linux" else []
+        with tempfile.TemporaryDirectory(prefix="stage-", dir=root.parent) as tmp:
+            unit = Path(tmp) / "module.c"
+            unit.write_bytes(out)
+            status, _, err = host.exec_pin([cc, *flags, "-std=c11", "-O2", "-ffp-contract=off",
+                                            unit, *libs, "-o", target],
+                                           cc_pin, Path(tmp), events, "driver", 180)
+            check(status == 0 and host.digest(unit) == sha(out), (name, err[:512]))
+            events[-1].update(c_bytes=sha(out), image=host.digest(target), installed=target.name)
         check(host.r5_images.matches(target.read_bytes(), host.target_name()), name)
     for name in ASSETS:
         path = root / name
@@ -89,8 +103,9 @@ def install(root, compiler, pin, cc, evidence):
         shutil.copyfile(ROOT / name, path)
     for name in HOST:
         shutil.copyfile(HERE / name, root / name)
-    version = subprocess.check_output([compiler, "--version"], timeout=15).decode().strip()
-    check(version == "pepola 0.2.3 (K + modules)" and host.digest(compiler) == pin, "seed version")
+    status, data, _ = host.exec_pin([compiler, "--version"], pin, HERE, events, "version", 15)
+    version = data.decode().strip()
+    check(not status and version == "pepola 0.2.3 (K + modules)", "seed version")
     bundle = {"version": version, "target": host.target_name(), "seed": pin, "driver": str(cc),
               "driver_sha256": cc_pin, "driver_args": flags, "files": host.inventory(root)}
     write_json(root / "bundle.json", bundle)
@@ -158,6 +173,17 @@ class Trial:
         check(self.proc.returncode == status and not out and not err,
               (self.proc.returncode, out[:200], err[:1024]))
 
+    def read_reply(self):
+        timer = threading.Timer(210, self.proc.kill)
+        timer.start()
+        try:
+            data = self.proc.stdout.readline(OUTPUT + 1)
+            check(len(data) <= OUTPUT and data.endswith(b"\n"), "missing or oversized host response")
+            return json.loads(data)
+        finally:
+            timer.cancel()
+            timer.join()
+
     def ask(self, label, expected="ok", **options):
         self.seq += 1
         check(not any(row["label"] == label for row in self.rows), "duplicate label " + label)
@@ -168,10 +194,7 @@ class Trial:
             print(json.dumps(planned), file=stream)
         self.proc.stdin.write(json.dumps(request).encode() + b"\n")
         self.proc.stdin.flush()
-        data = self.proc.stdout.readline()
-        if not data:
-            raise ValueError((label, self.proc.poll(), self.proc.stderr.read()[:1000]))
-        result = json.loads(data)
+        result = self.read_reply()
         row = dict(planned, result=result, parent=self.proc.pid, host=self.argv)
         self.rows.append(row)
         with (self.evidence / "requests.jsonl").open("a", encoding="utf-8") as stream:
@@ -388,12 +411,42 @@ def test_and_edit(t):
 def terminal(t):
     t.proc.stdin.write(b"\xff\n")
     t.proc.stdin.flush()
-    result = json.loads(t.proc.stdout.readline())
+    result = t.read_reply()
     check(result == {"status": "input", "hits": 0, "retained": 0}, result)
     t.stop(2)
     t.start()
     fresh = t.ask("after-bad-frame")
     check(not fresh["hits"] and not fresh["worker"]["reuse"], "session failed to reset")
+
+
+def lost_reader(t):
+    """Break the real reporting pipe before starting the isolated host."""
+    work = t.work / "report-test"
+    work.mkdir()
+    shutil.copytree(t.project, work / "project")
+    request = {"id": 1, "version": 1, "command": "build", "mode": 2, "values": [10, 20]}
+    packet = json.dumps(request).encode() + b"\n"
+    reader, writer = os.pipe()
+    os.close(reader)
+    with os.fdopen(writer, "wb") as output:
+        proc = subprocess.run(t.argv, stdout=output, stderr=subprocess.PIPE, input=packet,
+                              env=t.env, cwd=work, timeout=210)
+    check(proc.returncode == 5, ("broken reader", proc.returncode, proc.stderr[:500]))
+    detail = json.loads(proc.stderr)
+    product = work / ("result-1" + EXE)
+    digest = host.digest(product)
+    check(detail == {"id": 1, "status": "ok", "published": True, "report_error": "H001",
+                     "image": digest}, detail)
+    replay = subprocess.run(t.argv, capture_output=True, input=packet, cwd=work, env=t.env,
+                            timeout=60, check=True)
+    check(json.loads(replay.stdout)["status"] == "occupied" and host.digest(product) == digest,
+          "report retry replaced product")
+    events = []
+    status, value, error = host.exec_pin([product], digest, work, events, "product")
+    check((status, value, error) == (0, b"30\n", b""), "broken report damaged program")
+    write_json(t.evidence / "broken-reader.json", {"request": request, "exit": proc.returncode,
+               "diagnostic": detail, "retry": json.loads(replay.stdout), "events": events,
+               "stdout": value.decode()})
 
 
 
@@ -440,8 +493,39 @@ def records(path):
     return [json.loads(line) for line in path.read_bytes().splitlines()]
 
 
-def verify_records(evidence, pin):
+def expected_children(row):
+    req, label, status = row["request"], row["label"], row["expected"]
+    command = req["command"]
+    if status in {"version", "occupied", "asset", "not_regular", "missing", "wrong_target",
+                  "stale"} or label in ("oversize-file", "oversize-package") or command == "version":
+        return []
+    if command == "channel":
+        return [(req["entry"], 0)]
+    if command == "divide":
+        return [("divide", 3 if status == "trap" else 0)]
+    if command in ("edit", "pages"):
+        return [("choose" if command == "edit" else "pages", 0)]
+    if command == "test":
+        return [("policy", 0)] + ([] if label in ("suite-warm", "suite-recover") else [("budget", 0)])
+    check(command in ("echo", "build"), command)
+    if status == "link":
+        return [("rehearse", 0), ("driver", 1)]
+    if label in COLD or label.startswith("profile-"):
+        return [("rehearse", 0), ("driver", 0)]
+    if status in ("bad_record", "bad_snapshot"):
+        return [("rehearse", 1)]
+    if status in ("read_failed", "open_denied", "quota_exceeded") or label == "fail-cancel_read":
+        return [("rehearse", 5)]
+    return [("rehearse", 4 if status == "L001" else 0)]
+
+
+def verify_records(evidence, pin, receipt=None):
+    if receipt is not None:
+        check(host.digest(evidence / "summary.json") == receipt, "wrong external receipt")
     summary = json.loads((evidence / "summary.json").read_bytes())
+    freeze = json.loads((evidence / "freeze.json").read_bytes())
+    check(freeze["attempt"] == summary["attempt"] and freeze["plan"] == PLAN_SHA
+          and freeze["seed"] == pin, "record identity")
     files = {p.name: host.digest(p) for p in evidence.iterdir() if p.name != "summary.json"}
     check(summary["files"] == files and summary["seed"] == pin, "evidence identity")
     rows = records(evidence / "requests.jsonl")
@@ -450,6 +534,27 @@ def verify_records(evidence, pin):
     build = json.loads((evidence / "build.json").read_bytes())
     bundle = build["bundle"]
     check(bundle["seed"] == pin == build["worker"]["compiler_sha256"], "compiler identity")
+    version = ".exe" if bundle["target"] == "windows-x86_64" else ""
+    seed = build["seed_calls"]
+    roles = [("seed", pin), ("driver", bundle["driver_sha256"])] * len(ENTRIES)
+    check([(e["role"], e["sha256"]) for e in seed] == roles + [("version", pin)]
+          and all(e["status"] == 0 for e in seed), "seed route")
+    for i, name in enumerate(ENTRIES):
+        emit, driver = seed[2*i:2*i + 2]
+        check(emit["stdout"] == driver["c_bytes"] and driver["installed"] == name + version
+              and driver["image"] == bundle["files"][name + version], "worker identity")
+    check(bundle["files"]["rehearse" + version] == build["worker"]["sha256"], "bridge identity")
+    pairs = [(p["label"].replace("budget.exe", "budget"), p["expected"]) for p in plan]
+    check(sha(json.dumps(pairs, separators=(",", ":")).encode()) == PLAN_SHA, "changed trial plan")
+    checks = json.loads((evidence / "channels.json").read_bytes())
+    check(set(checks) == {p["label"] for p in plan if p["label"].startswith("a6-")}
+          and len(checks) == summary["channels"], "channel coverage")
+    check(sum(len(r["result"]["events"]) for r in rows) == summary["children"]
+          and sum(p["expected"] != "ok" for p in plan) == summary["negative_controls"], "counts")
+    broken = json.loads((evidence / "broken-reader.json").read_bytes())
+    check(broken["exit"] == 5 and broken["diagnostic"]["published"]
+          and broken["retry"]["status"] == "occupied" and broken["stdout"] == "30\n"
+          and broken["events"][0]["sha256"] == broken["diagnostic"]["image"], "report failure")
     check(len(rows) == len(plan) == summary["requests"], "incomplete execution")
     check(len({row["label"] for row in plan}) == len(plan), "duplicated case")
     index = 0
@@ -458,10 +563,14 @@ def verify_records(evidence, pin):
         result = observed["result"]
         check(i == result["id"] == predicted["request"]["id"] and
               result["status"] == predicted["expected"], i)
+        check([(e["role"], e["status"]) for e in result["events"]] ==
+              expected_children(predicted), ("child route", predicted["label"]))
+        published = predicted["request"]["command"] == "build" and (
+            predicted["expected"] == "ok" or predicted["label"] == "status-flush")
+        check(result["published"] is published, ("publication", i))
         for child in result["events"]:
             role = child["role"]
-            expected = bundle["driver_sha256"] if role == "driver" else bundle["files"][
-                role + (".exe" if bundle["target"] == "windows-x86_64" else "")]
+            expected = bundle["driver_sha256"] if role == "driver" else bundle["files"][role + version]
             check(child["sha256"] == expected and child["parent"] == observed["parent"], i)
         if result["published"]:
             check(index < len(products), "missing product")
@@ -475,6 +584,9 @@ def verify_records(evidence, pin):
 
 
 def run(compiler, output, expected=None):
+    attempt = secrets.token_hex(16)
+    ticket = output.parent / (output.name + ".ticket.json")
+    check(not os.path.lexists(ticket), "use a new ticket path")
     pin = r4_budget.compiler_pin(expected)
     compiler = compiler.resolve(strict=True)
     check(host.digest(compiler) == pin, "incorrect seed")
@@ -483,7 +595,8 @@ def run(compiler, output, expected=None):
     cc = Path(tool).absolute()
     output.mkdir(parents=True)
     inputs = inventory_inputs()
-    write_json(output / "freeze.json", {"files": inputs, "seed": pin, "python": sys.version,
+    write_json(output / "freeze.json", {"attempt": attempt, "plan": PLAN_SHA,
+               "files": inputs, "seed": pin, "python": sys.version,
                "python_sha256": host.digest(Path(sys.executable)), "target": host.target_name(),
                "driver_sha256": host.digest(cc), "faults": FAILURES, "models": r4_sizing.MODELS})
     with tempfile.TemporaryDirectory(prefix="r6 build ") as src, tempfile.TemporaryDirectory(
@@ -507,12 +620,14 @@ def run(compiler, output, expected=None):
             channels = r5_channels.exercise(trial)
             write_json(output / "channels.json", channels)
             terminal(trial)
+            lost_reader(trial)
         finally:
             if trial.proc.poll() is None:
                 trial.stop()
         check(host.inventory(installed) == trial.bundle["files"], "asset not restored")
     reports = [r["result"] for r in trial.rows]
     metrics = {"ok": True, "seed": pin, "target": host.target_name(), "bundle": manifest,
+               "attempt": attempt,
                "requests": len(reports), "programs": sum(r["published"] for r in reports),
                "negative_controls": sum(r["status"] != "ok" for r in reports),
                "host_peak_traced_bytes": max(r["host_peak"] for r in reports),
@@ -520,7 +635,11 @@ def run(compiler, output, expected=None):
                "channels": len(channels), "children": sum(len(r["events"]) for r in reports),
                "files": {p.name: host.digest(p) for p in output.iterdir()}}
     write_json(output / "summary.json", metrics)
-    return verify_records(output, pin)
+    receipt = host.digest(output / "summary.json")
+    validated = verify_records(output, pin, receipt)
+    with ticket.open("x", encoding="utf-8") as f:
+        print(json.dumps({"attempt": attempt, "sha256": receipt}), file=f)
+    return dict(validated, receipt=receipt)
 
 
 def main():

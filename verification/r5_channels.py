@@ -187,6 +187,10 @@ def exercise(trial) -> dict:
                 stream_digest=r2.independent_digest2(packed))
     channel("argv-encoding", "parse_argv_channel", [3, 0, 0], b"check\0bad\xffarg\0",
             status="bad_utf8")
+    packed_long = b"a" * 65535 + b"\0\0--\0--json\0"
+    channel("argv-paged", "parse_argv_channel", [4096, 3, 0], packed_long, status="ok",
+            arg_count=4, empty_args=1, dashdash_index=2, after_dashdash=1,
+            selected_window=b"--json", stream_digest=r2.independent_digest2(packed_long))
 
     # Split within a UTF-8 scalar, escape and CRLF. Keep original byte spans.
     source = b'module m\nfn main()->text!{}="a\xe2\x82\xac\\n"\r\n'

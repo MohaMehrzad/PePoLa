@@ -310,7 +310,7 @@ class Session:
         try:
             require(type(rid) is int and self.previous < rid <= 0xffffffff, "request")
             self.previous = rid
-            require(req.get("version") == 1, "version")
+            require(type(req.get("version")) is int and req["version"] == 1, "version")
             self.check_install()
             project = self.work / "project"
             data = None
@@ -353,8 +353,10 @@ class Session:
                 else:
                     raise Failure("command")
                 if data is not None:
-                    with (self.work / f"bytes-{rid}").open("xb") as stream:
-                        stream.write(data)
+                    private = stage / "payload"
+                    with private.open("xb") as stream:
+                        require(stream.write(data) == len(data), "write_failed")
+                    os.link(private, self.work / f"bytes-{rid}")
                 reply = Sink("flush" if req.get("fault") == "report" else "")
                 try:
                     transfer(b'{"ok":true}\n', rid, REPLY, CHUNK, sink=reply)
@@ -391,6 +393,27 @@ class Session:
         self.cache = self.costs = None
 
 
+def deliver(result):
+    """Keep publication status observable even if the reply reader left."""
+    try:
+        packet = json.dumps(result).encode("ascii") + b"\n"
+        if sys.stdout.buffer.write(packet) != len(packet):
+            raise OSError("incomplete response")
+        sys.stdout.buffer.flush()
+        return True
+    except OSError:
+        # Prevent the interpreter from retrying a broken stream during exit.
+        with open(os.devnull, "wb") as sink:
+            os.dup2(sink.fileno(), sys.stdout.fileno())
+        report = {key: result.get(key) for key in ("id", "status", "published", "image")}
+        report["report_error"] = "H001"
+        try:
+            print(json.dumps(report), file=sys.stderr, flush=True)
+        except OSError:
+            pass  # Both output channels are gone. The process exit still reports failure.
+        return False
+
+
 def serve(pin):
     tracemalloc.start()
     session = Session(HERE, Path.cwd(), pin)
@@ -409,9 +432,9 @@ def serve(pin):
             except (ValueError, Failure) as exc:
                 session.close()
                 result = {"status": getattr(exc, "code", "input"), "hits": 0, "retained": 0}
-                print(json.dumps(result), flush=True)
-                return 2
-            print(json.dumps(result), flush=True)
+                return 2 if deliver(result) else 5
+            if not deliver(result):
+                return 5
         return 0
     finally:
         session.close()
