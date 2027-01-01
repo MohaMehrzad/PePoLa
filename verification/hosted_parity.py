@@ -422,7 +422,9 @@ def check_phase5_live_and_session(tool: Path, target: str):
 
 
 def run_json_script(script: str, extra=(), *, env=None, timeout=600):
-    p = checked_cmd([sys.executable, "-B", HERE / script, *extra], env=env, timeout=timeout)
+    child_env = dict(os.environ if env is None else env)
+    child_env["PYTHONUTF8"] = "1"
+    p = checked_cmd([sys.executable, "-B", HERE / script, *extra], env=child_env, timeout=timeout)
     return strict_json(p.stdout)
 
 

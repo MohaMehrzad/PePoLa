@@ -919,7 +919,9 @@ def main():
                         sha(payload) + "\n", encoding="ascii", newline="\n"
                     )
             report[target] = result
-    print(json.dumps(report, indent=2, ensure_ascii=False, allow_nan=False))
+    sys.stdout.buffer.write(
+        (json.dumps(report, indent=2, ensure_ascii=False, allow_nan=False) + "\n").encode("utf-8")
+    )
 
 
 if __name__ == "__main__":
