@@ -4,6 +4,7 @@ from copy import deepcopy
 import json
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -116,21 +117,25 @@ class ReferenceTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "incompatible native target"):
             ref.driver_args(wrong, main, "windows-x86_64")
 
-    @unittest.skipUnless(os.name == "posix", "use the native false executable as a failed C driver")
     def test_windows_observer_forwards_to_the_pinned_driver_and_keeps_failed_receipt(self):
         cwd = self.folder / "case with spaces"
         cwd.mkdir()
         (cwd / "cc").write_bytes(ref.WINDOWS_DRIVER)
         source = cwd / "module.c"
-        source.write_bytes(b"int main(void) {return 0;}\n")
+        source.write_bytes(b"#error intentional_driver_failure\n")
         args = ["cc", "-target", "x86_64-windows-gnu", str(source), "-o", "program.exe"]
-        tool = Path("/usr/bin/false").resolve(strict=True)
+        if os.name == "nt":
+            zig = shutil.which(os.getenv("ZIG") or "zig")
+            self.assertIsNotNone(zig, "Windows reference tests need Zig")
+            tool = Path(zig).resolve(strict=True)
+        else:
+            tool = Path("/usr/bin/false").resolve(strict=True)
         receipt = self.folder / "children" / "failure.json"
         env = dict(os.environ, PEPOLA_CC=str(tool), PEPOLA_CC_SHA256=ref.file_digest(tool),
                    PEPOLA_RECORD=str(self.folder), PEPOLA_CHILD_RECORD=str(receipt),
                    PEPOLA_DRIVER_DIRECTORY=str(Path(ref.__file__).resolve().parent),
                    PYTHONDONTWRITEBYTECODE="1")
-        child = subprocess.run([sys.executable, *args], cwd=cwd, env=env, timeout=15, capture_output=True)
+        child = subprocess.run([sys.executable, *args], cwd=cwd, env=env, timeout=100, capture_output=True)
         self.assertNotEqual(child.returncode, 0)
         observed = ref.strict_json(receipt.read_bytes())
         self.assertEqual(observed["exit"], child.returncode)
@@ -138,6 +143,10 @@ class ReferenceTests(unittest.TestCase):
         self.assertEqual(observed["compiler_pid"], os.getpid())
         self.assertEqual(observed["executable"], ref.identity(tool, ref.file_digest(tool)))
         self.assertEqual(ref.read(self.folder, observed["source"]), source.read_bytes())
+        if os.name == "nt":
+            self.assertIn(b"intentional_driver_failure", child.stderr)
+            self.assertEqual(ref.read(self.folder, observed["stderr"]), child.stderr)
+        self.assertFalse((cwd / "program.exe").exists())
         self.assertIsNone(observed["image"])
 
     def test_driver_from_another_parent_is_rejected(self):
@@ -228,9 +237,11 @@ class ReferenceTests(unittest.TestCase):
         with self.assertRaises(FileNotFoundError):
             ref.identity(self.folder / "missing", "0" * 64)
 
-    @unittest.skipUnless(os.name == "posix", "shell launcher")
     def test_reject_launcher_even_with_own_digest(self):
         script = Path(__file__).resolve().parents[1] / "pepola"
+        if os.name == "nt":
+            # A Windows executable suffix must not let a script pass as the seed.
+            script = shutil.copyfile(script, self.folder / "pepola.exe")
         with self.assertRaisesRegex(ValueError, "launcher"):
             ref.identity(script, ref.file_digest(script))
 
