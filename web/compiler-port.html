@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#14132c">
+<title>0.5 · Implementation · PePoLa</title>
+<meta name="description" content="PePoLa is an experimental systems language for AI agents. Write, test and compile programs offline on macOS, Linux and Windows.">
+<meta property="og:title" content="PePoLa · 0.5 · Implementation">
+<link rel="canonical" href="https://mohamehrzad.github.io/PePoLa/web/compiler-port.html">
+<meta property="og:url" content="https://mohamehrzad.github.io/PePoLa/web/compiler-port.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="PePoLa">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:image" content="https://mohamehrzad.github.io/PePoLa/brand/PePoLa/Social/PePoLa-card.png">
+<meta property="og:image:alt" content="PePoLa">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<link rel="icon" type="image/x-icon" href="../brand/PePoLa/Web/favicon.ico">
+<link rel="icon" type="image/svg+xml" sizes="any" href="../brand/PePoLa/Web/favicon.svg">
+<link rel="apple-touch-icon" href="../brand/PePoLa/Web/apple-touch-icon.png">
+<script>
+// File URLs cannot load a web app manifest in WebKit.
+if (location.protocol === "https:" || location.protocol === "http:") {
+  const manifest = document.createElement("link")
+  manifest.rel = "manifest"
+  manifest.href = "../brand/PePoLa/Web/site.webmanifest"
+  document.head.append(manifest)
+}
+</script>
+<link rel="stylesheet" href="../web/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap bar">
+<a class="logo" href="../index.html" aria-label="PePoLa home"><picture>
+<source media="screen and (prefers-color-scheme: dark)" srcset="../brand/PePoLa/Logo/PePoLa-reversed.svg">
+<img src="../brand/PePoLa/Logo/PePoLa.svg" width="165" height="30" alt="PePoLa">
+</picture></a>
+<nav aria-label="Main"><a href="../web/play.html">Try it</a><a href="../web/start.html">Docs</a><a href="../web/language.html">Language</a><a href="../PePoLa.html">Research</a><a href="https://github.com/MohaMehrzad/PePoLa">GitHub</a></nav>
+<a class="version" href="../web/hardening.html">v0.2.3</a>
+</div></header>
+<main class="wrap docs" id="main">
+<aside><nav aria-label="Documentation"><strong>Documentation</strong><a href="start.html">Get started</a><a href="agents.html">Agent quick start</a><a href="language.html">Language manual</a><a href="agent-adoption.html">Adoption evidence</a><a href="phase-4d.html">Phase 4D findings</a><a href="roadmap.html">Roadmap</a><a href="0-compiler.html">0-Compiler</a><a href="compiler-readiness.html">0 · Preparation</a><a href="compiler-contract.html">Compiler host interface</a><a aria-current="page" href="compiler-port.html">0.5 · Implementation</a><a href="compiler-validation.html">Compiler validation</a><a href="implementation.html">Toolchain &amp; ABI</a><a href="verification.html">Verification</a><a href="hardening.html">0.2.3 hardening</a><a href="icons.html">File icons</a><a href="editor.html">Editor integration</a><a href="website.html">Website build</a><a href="contributing.html">Contributing</a></nav>
+<nav class="outline" aria-label="On this page"><strong>On this page</strong><a href="#how-to-use-this-plan">How to use this plan</a><a href="#p1-source-files-and-tokens">P1 Source files and tokens</a><a href="#p2-expressions-and-declarations">P2 Expressions and declarations</a><a href="#p3-names-and-module-boundaries">P3 Names and module boundaries</a><a href="#p4-types-and-ownership">P4 Types and ownership</a><a href="#p5-c11-generation-and-the-first-self-build">P5 C11 generation and the first self-build</a><a href="#p6-interpreter-and-execution-traces">P6 Interpreter and execution traces</a><a href="#p7-agent-tools-and-sessions">P7 Agent tools and sessions</a><a href="#p8-command-line-and-distribution">P8 Command line and distribution</a></nav></aside>
+<details class="mobile"><summary>Guides and sections</summary><nav aria-label="Documentation"><strong>Documentation</strong><a href="start.html">Get started</a><a href="agents.html">Agent quick start</a><a href="language.html">Language manual</a><a href="agent-adoption.html">Adoption evidence</a><a href="phase-4d.html">Phase 4D findings</a><a href="roadmap.html">Roadmap</a><a href="0-compiler.html">0-Compiler</a><a href="compiler-readiness.html">0 · Preparation</a><a href="compiler-contract.html">Compiler host interface</a><a aria-current="page" href="compiler-port.html">0.5 · Implementation</a><a href="compiler-validation.html">Compiler validation</a><a href="implementation.html">Toolchain &amp; ABI</a><a href="verification.html">Verification</a><a href="hardening.html">0.2.3 hardening</a><a href="icons.html">File icons</a><a href="editor.html">Editor integration</a><a href="website.html">Website build</a><a href="contributing.html">Contributing</a></nav>
+<nav class="outline" aria-label="On this page"><strong>On this page</strong><a href="#how-to-use-this-plan">How to use this plan</a><a href="#p1-source-files-and-tokens">P1 Source files and tokens</a><a href="#p2-expressions-and-declarations">P2 Expressions and declarations</a><a href="#p3-names-and-module-boundaries">P3 Names and module boundaries</a><a href="#p4-types-and-ownership">P4 Types and ownership</a><a href="#p5-c11-generation-and-the-first-self-build">P5 C11 generation and the first self-build</a><a href="#p6-interpreter-and-execution-traces">P6 Interpreter and execution traces</a><a href="#p7-agent-tools-and-sessions">P7 Agent tools and sessions</a><a href="#p8-command-line-and-distribution">P8 Command line and distribution</a></nav></details>
+<article><h1 id="stage-05--write-the-compiler-in-pepola">Stage 0.5 · Write the compiler in PePoLa</h1>
+<p><a href="0-compiler.html">0-Compiler</a> · <a href="compiler-readiness.html">Stage 0 readiness</a> · <a href="compiler-contract.html">Compiler contract</a> · <a href="compiler-validation.html">Validation and transition</a></p>
+<p><strong>Planned work between Stage 0 and Phase 6.</strong> Start after the <a href="compiler-readiness.html#r6-prove-readiness-for-the-port">connected rehearsal</a> passes. First build a compiler that can read its own source and produce the C11 needed to rebuild itself. Then bring over the tools people and agents use every day. Keep a separate Rust copy for comparisons and recovery.</p>
+<h2 id="how-to-use-this-plan">How to use this plan</h2>
+<p>Follow P1 through P8 in order. P1–P4 form a shared path from source bytes to checked operations. P5 and P6 consume those operations independently. Work in a separate source tree. The filenames below describe a proposed flat <code>compiler/</code> package. Start with <code>main.pep</code> as the entry, give helpers distinct names, import providers directly and keep calls acyclic. Split the package only along boundaries measured in Stage 0.</p>
+<p>Use <strong>B</strong> for the recorded Phase 5 baseline and <strong>R</strong> for the Rust compiler with the Stage 0 prerequisites. Preserve B cases unchanged and track intentional extensions separately. R builds the first version of each component. Send identical inputs to R and the port, retain both outputs and compare against independent expectations. Keep the first disagreement with its source bytes, settings and command. A component passes when its positive and negative cases agree and its resource use fits the declared limits.</p>
+<p>Bring the tested Stage 0 adapter, table layouts, numeric routines, workload measurements and case inventory into the port. Replace rehearsal operations with the real components below. Update the <a href="compiler-readiness.html#r4-size-the-compiler-and-its-work">capacity measurements</a> as each component joins the others. If the combined program exceeds a limit, revisit the affected Stage 0 decision before proceeding.</p>
+<div class="table" role="region" aria-label="Point / What the compiler must handle / What remains open" tabindex="0"><table role="table">
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader" scope="col">Point</th>
+<th role="columnheader" scope="col">What the compiler must handle</th>
+<th role="columnheader" scope="col">What remains open</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td role="cell" data-column="Point">P5 · Restricted build</td>
+<td role="cell" data-column="What the compiler must handle">Every form, library, host operation and output path its own frozen source needs.</td>
+<td role="cell" data-column="What remains open">The rest of the language and the public tool suite.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Point">P8 · Full build</td>
+<td role="cell" data-column="What the compiler must handle">The entire compiler source, both language forms, all supported commands and the agreed platforms.</td>
+<td role="cell" data-column="What remains open">The separate decision to change the default compiler.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="p1-source-files-and-tokens">P1 Source files and tokens</h2>
+<p><strong>Write <code>source.pep</code> and <code>scan.pep</code>.</strong> Ask the host for bytes from the requested entry. Preserve the file identity and original bytes. <a href="../src/syntax.rs">Select the grammar, line 529</a> before scanning literals. After leading whitespace, the complete word <code>module</code> selects named syntax. A prefix such as <code>module2</code> stays in the small K grammar. Read names, numbers, punctuation and literals in order. Record each token's kind and byte range so later steps can quote the original spelling.</p>
+<p><strong>First check.</strong> In <a href="../examples/previous.pep">previous.pep</a>, the name <code>previous</code> occupies bytes 3 through 10, written as the half-open range <code>[3,11)</code>. Feed the file in one piece and again with a split inside the name. In a named module, split a string escape and a multibyte character. Require identical tokens or the same first error. Include empty input, malformed literals, a 65-byte name and one byte beyond the file limit. Reject oversized input before treating a truncated prefix as a program.</p>
+<p>Follow <a href="../src/syntax.rs">tokenization, line 52</a>, <a href="../src/package.rs">source loading</a> and <a href="../src/report.rs">diagnostics</a>. Carry the error code, stage, file and available location through every later step. Count columns in bytes and treat CRLF as a single line break, even across chunks. Preserve the first lexical error in a file before reporting a parser error in that file.</p>
+<h2 id="p2-expressions-and-declarations">P2 Expressions and declarations</h2>
+<p><strong>Write <code>parse.pep</code> and <code>format.pep</code>.</strong> Turn tokens into declarations and nested expressions. Store each expression once in a numbered row. Record the ordered child references in a separate table. An explicit stack remembers unfinished calls as the parser sees opening and closing parentheses. Check depth and table capacity before adding entries. Preserve the difference between a name and a call with zero arguments.</p>
+<p>Use <a href="../src/syntax.rs">syntax, line 196</a> and <a href="../src/lang.rs">source locations</a> to produce both original and canonical byte ranges. The canonical form prints one declaration per line. Preserve literal spelling, sort declared effects as specified and print only the entry file for <code>fmt</code>.</p>
+<p>Check the <a href="../src/cli.rs">formatting limit, line 453</a> separately. At the 256 KiB raw package ceiling, adding a final newline to the entry can leave <code>check</code> successful and make <code>fmt</code> fail with <code>L001</code>. Count the formatted entry plus the <strong>raw</strong> bytes of its imports. Remove one padding byte from an import. Require <code>fmt</code> to succeed and <code>fmt --check</code> to report <code>FMT001</code> until the formatted entry is applied in a disposable copy. Neither command edits the input.</p>
+<p>Keep raw child positions even in invalid calls. During <a href="../src/resolve.rs">form validation, line 120</a>, <code>seq</code> accepts 2–64 arguments, <code>list</code> accepts 1–256, and <code>match</code> needs an odd count from 3 to 129 before its type-specific checks. Replay the <a href="compiler-readiness.html#r3-store-names-and-nested-expressions">oversized form and header cases</a> to detect premature rejection.</p>
+<p><strong>Check the difference between positions and values.</strong> In <code>previous</code>, path <code>[2]</code> names <code>some(sub(n,1))</code> and <code>[2,0]</code> names the subtraction. Insert extra spaces. The original byte positions must move while the canonical positions and paths stay fixed. In <code>let(x,u8(23),x)</code>, the binder occupies position zero, the byte literal is one expression at <code>[1]</code>, and the body is at <code>[2]</code>. Round-trip the result twice. Include unmatched delimiters, trailing input and a file whose printed form exceeds its limit.</p>
+<h2 id="p3-names-and-module-boundaries">P3 Names and module boundaries</h2>
+<p><strong>Write <code>modules.pep</code> and <code>resolve.pep</code>.</strong> Starting at the entry, request only reachable imports. Build a table of modules, declarations, definitions and call edges. Record whether bytes came from an embedded library or a local file. Assign stable identities from the defining module and declaration. Use indexed lookups and explicit work lists for scopes and cycle detection. Preserve first-visit order for package identity.</p>
+<p>Keep <code>math</code>, <code>geometry</code> and <code>strings</code> bound to their embedded sources. Preserve forward calls and reject cycles even through branches that never execute. A visible declaration named <code>hypot3</code> <a href="../src/link.rs">takes precedence, line 62</a> over the named grammar's built-in fallback. Test this with a local function alongside an imported geometry calculation.</p>
+<p><strong>Preserve the first error across the whole program.</strong> After loading the entry and its imports, follow these passes in order.</p>
+<ol type="1">
+<li>For named packages, <a href="../src/link.rs">link declarations</a>, compute record layouts in dependency and declaration order, then <a href="../src/package.rs">validate signature types, line 476</a>. Distinguish a forward field type from an unknown one.</li>
+<li>In both grammars, <a href="../src/resolve.rs">check function names and all parameter names, line 336</a> before checking the structure of the bodies. Then resolve body names and call edges, reject cycles and proceed to P4.</li>
+<li>Compare an early malformed <code>add(1)</code> with a later named function's header. An unknown parameter type must win with <code>T001</code>. A parameter named <code>add</code> with a valid type must win with <code>N001</code>. With a valid header the malformed call gives <code>S001</code>. Check the winning file and range in each case.</li>
+</ol>
+<p>Reproduce <a href="implementation.html#diagnostics-and-traces">source labels</a> with the arithmetic from <a href="compiler-readiness.html#r3-store-names-and-nested-expressions">Stage 0</a>. K uses the raw bytes. Named packages prefix each file with its four-byte little-endian length. Retain the original bytes for exact comparison.</p>
+<p><strong>Check a shared name.</strong> Give two siblings a function named <code>helper</code>. A wrapper in each sibling must call its own helper. A third module importing both must reject an ambiguous call with <code>N001</code>. Remove one direct import and require the remaining helper. Also verify that a transitive import alone cannot make a name visible. Compare paths, qualified symbols and static call edges with the <a href="../src/tests.rs">module tests, line 1294</a>.</p>
+<h2 id="p4-types-and-ownership">P4 Types and ownership</h2>
+<p><strong>Write <code>types.pep</code>, <code>check.pep</code> and <code>loans.pep</code>.</strong> Convert resolved expressions into checked operations with result type, binding rights, required effects, evaluation order and location. Compute storage for each type before generating code. Keep a separate record of which values each branch can read, move or edit. Join the branch records according to the existing rules and check every arm.</p>
+<p>Follow <a href="../src/data.rs">data definitions</a>, <a href="../src/check.rs">type checking</a> and <a href="../src/check_data.rs">ownership checking</a>. Preserve the distinction between inferring a type, checking against an expected type and reading a borrowed view. The editor will need all three.</p>
+<p><strong>Check every function</strong>, including unused helpers. Run the dense R4 package, then corrupt the last unused helper and require the error. Exercise the <a href="compiler-readiness.html#r3-store-names-and-nested-expressions">R3 storage design</a> while source, node rows and child references are live together. Include intermediate values in layout checks. A 4,096-cell list fits, but <code>updated</code> wraps it in an option and exceeds the limit by one cell. Preserve the different K limits.</p>
+<p><strong>Restore state on a retry.</strong> When <code>using_file</code> expects <code>result(T,io_failure)</code>, follow the <a href="../src/check_data.rs">choice of body error type, line 545</a>. Only a first <code>T001</code> with budget left allows the alternate check. Spend one of <a href="../src/check.rs">16 retries per function, line 543</a>, restore ownership and bindings, and truncate the literal table to its saved length. If both attempts fail, report the first error. Test 15, 16 and 17 required retries in one function, a fresh budget in the next, and a move and a literal recorded before the failed attempt.</p>
+<p><strong>Check a plausible bad edit.</strong> In <a href="../examples/buffer.pep">buffer.pep</a>, try to consume the owner while its editable view is active. Require <code>R001</code> even if the replacement produces the expected Boolean type. Check use after move with its original move site, two simultaneous readers, an overlapping writer, an escaping file handle, a missing effect (<code>E001</code>) and an unsupported I/O target (<code>E002</code>). Keep the <a href="../tests/resources.rs">resource tests</a> as independent checks.</p>
+<h2 id="p5-c11-generation-and-the-first-self-build">P5 C11 generation and the first self-build</h2>
+<p><strong>Write <code>emit.pep</code>, <code>layout.pep</code> and the first build entry in <code>main.pep</code>.</strong> Read the checked operations reachable from the requested function. Calculate live storage and work limits, then emit deterministic C11 in a fixed order. Preserve left-to-right evaluation, separate argument values, branch selection, step charges and the first trap. Give generated temporaries numeric identities. Copy reviewed runtime assets by pinned identity. Stream the C through the <a href="compiler-contract.html">host interface</a>, checking each write and the total length.</p>
+<p>Start with the named-module forms used by the compiler. Freeze the exact feature list, including generated helpers, embedded imports and how the named entry connects to the adapter. Refuse unsupported input explicitly. A new feature used to write the compiler must already be understood by R and by the compiler being rebuilt. If one is missing, reduce the source to supported forms or return to Stage 0 and record a new reference.</p>
+<p><strong>Measure the combined entry.</strong> Include <a href="../src/codegen.rs">calls in untaken branches, line 29</a> and add the reserved storage of <a href="../src/module_c.rs">all reachable functions, line 627</a>. Test two individually compilable branches whose combination exceeds the native limit. If R4 selected multiple passes, build every pass and verify all intermediate data, including rejection of stale inputs.</p>
+<p><strong>Plan before sending.</strong> In the <a href="../src/module_c.rs">named output, line 653</a>, storage size, type tables and diagnostic locations precede the function bodies. Use the bounded layout pass or temporary store proved in R6. Change a late expression that alters an early header. For named programs, compare the byte count from <code>check --native</code> with the decoded C from <code>emit-c --json</code>. Before publication a size or write failure must leave the destination untouched. After publication a failed status reply must preserve the complete file.</p>
+<div class="table" role="region" aria-label="Output to implement / Existing source to follow / Distinguishing check" tabindex="0"><table role="table">
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader" scope="col">Output to implement</th>
+<th role="columnheader" scope="col">Existing source to follow</th>
+<th role="columnheader" scope="col">Distinguishing check</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td role="cell" data-column="Output to implement">Named programs</td>
+<td role="cell" data-column="Existing source to follow"><a href="../src/module_c.rs">Module generator</a>, <a href="../native/module.c">values</a>, <a href="../native/resources.c">resource runtime</a>, <a href="../native/module_host.c">module host</a></td>
+<td role="cell" data-column="Distinguishing check">An index expression that mutates a list must still read the correct snapshot. Include the runtime if any reachable function has effects or a resource-bearing parameter, result or slot. Check omission for an ordinary integer-only program. Even <a href="../tests/resources.rs">returning <code>none</code> as <code>option(byte_buf)</code></a> requires it.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Output to implement">K programs</td>
+<td role="cell" data-column="Existing source to follow"><a href="../src/codegen.rs">Generator</a>, <a href="../native/pepola.h">public header</a>, <a href="../native/runtime.c">runtime</a>, <a href="../native/host.c">host</a></td>
+<td role="cell" data-column="Distinguishing check">K <code>emit-c</code> exposes <code>pepola_run</code>. Hosted <code>build</code> adds an executable entry. Exercise both with the <a href="../verification/host.py">host checks</a>.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Output to implement">Shared argument handling</td>
+<td role="cell" data-column="Existing source to follow"><a href="../native/arguments.c">Native arguments</a></td>
+<td role="cell" data-column="Distinguishing check">Invalid encodings and a closed output stream must produce the specified failures.</td>
+</tr>
+</tbody>
+</table></div>
+<p>For the <strong>restricted build</strong>, freeze the compiler source P. R builds G1. G1 rebuilds P into G2. G2 rebuilds the same P into G3. Use the R6 adapter to transport bytes and invoke the C toolchain. After G1, isolate the builders from Rust, Cargo, the original launcher and prior outputs. Compare the C emitted to build G2 and G3, then run independent programs through all three. Follow the <a href="compiler-validation.html#v3-prove-the-compiler-rebuilds-itself">validation procedure</a>. Complete the K path and all remaining named forms before claiming full coverage.</p>
+<h2 id="p6-interpreter-and-execution-traces">P6 Interpreter and execution traces</h2>
+<p><strong>Write <code>values.pep</code>, <code>eval.pep</code> and <code>resources.pep</code>.</strong> Decode inputs as data. Execute checked operations with an explicit stack of calls, local values and pending work. Implement <code>run</code>, <code>test</code>, execution traces and resource events. Keep the interpreter independent of emitted C so the two paths can expose different mistakes.</p>
+<p>Use <a href="../src/inputs.rs">typed inputs</a>, <a href="../src/value.rs">values</a>, <a href="../src/eval.rs">execution</a>, <a href="../src/eval_data.rs">module arithmetic</a> and <a href="../src/resources.rs">resource handling</a>. Reproduce the single rounding of <code>hypot3</code> using the Stage 0 strategy for wider intermediate values. Replay the <a href="../verification/numeric_oracle.py">numeric expectations</a> and <a href="../verification/norms.py">vector lengths</a>. Account for every owner and handle. Distinguish a managed close, an uncertain close transferred to recovery, and host reclamation after a trap or exhausted budget.</p>
+<p><strong>Keep program limits independent.</strong> Replay the <a href="../src/tests.rs">2,001-function chain, line 517</a>. Interpretation must return 77 in 2,001 steps even though native generation exceeds its depth limit. While the compiler holds scratch space, let a program allocate its full 1 MiB and then reduce its quota by one byte. Reset program file slots, identities, cancellation and allocation faults for each test. Confirm that a forced first-allocation failure occurs in each of two tests. Interrupt the interpreter's own work and check that resuming never duplicates a read or a charge.</p>
+<p><strong>Test cleanup under pressure.</strong> Replay the <a href="compiler-contract.html#independent-program-budgets">combined open and recovery limit</a>. Fail a read and both enclosing closes. Preserve the primary error and first secondary error, increment the omitted count to one and test saturation at the maximum. If the body successfully returns an owned buffer but the close fails, <a href="../src/eval.rs">release the undelivered value, line 379</a> exactly once. Verify the resource trace and live counts.</p>
+<p><strong>Keep the streams distinct.</strong> For named files, decode a <a href="../src/inputs.rs">16 MiB input line, line 203</a> incrementally and reject one extra byte. With both trace flags, send execution events first, including a single truncation marker if they exceed 1,024. Then send the resource events even if that limit was reached. Preserve the <a href="../src/cli.rs">cause of a trace write failure, line 628</a>. Replay the <a href="compiler-contract.html#input-and-output-channels">fixture precedence and trace routing cases</a> through each applicable route.</p>
+<p><strong>Check the last step.</strong> With two units of fuel <code>div(1,0)</code> exhausts at <code>[1]</code>. With three it traps at <code>[]</code>. For <code>previous(42)</code> expect <code>some(41)</code> in eight steps. At zero the untaken subtraction must never run. Compare the first failure, path, result and steps with native runs at both optimization levels. For a test suite, preserve the shared fuel budget, completed rows and remaining count when interrupted.</p>
+<h2 id="p7-agent-tools-and-sessions">P7 Agent tools and sessions</h2>
+<p><strong>Write <code>inspect.pep</code>, <code>edits.pep</code>, <code>guide.pep</code> and <code>session.pep</code>.</strong> Reuse checked locations, call edges and ownership information. Keep all proposals separate from the original files.</p>
+<div class="table" role="region" aria-label="Capability / Preserve / Test a misleading success" tabindex="0"><table role="table">
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader" scope="col">Capability</th>
+<th role="columnheader" scope="col">Preserve</th>
+<th role="columnheader" scope="col">Test a misleading success</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td role="cell" data-column="Capability"><a href="../src/editor.rs">Inspection, line 167</a> and <a href="../src/cli.rs">editing commands, line 953</a></td>
+<td role="cell" data-column="Preserve"><code>inspect</code> can follow imports. For <code>preview</code> and <code>choose</code>, open the defining file as the entry. Compare <code>--before</code> with the canonical expression at the path. Check the base ID when provided. Preserve type and mode.</td>
+<td role="cell" data-column="Test a misleading success">Reject stale input and attempts to edit an imported body through its caller. A single passing edit still needs <a href="../verification/edits.py">independent caller checks</a>.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Capability"><a href="../src/repair.rs">Repairs</a> and <a href="../src/guide.rs">offline help</a></td>
+<td role="cell" data-column="Preserve">Recheck <code>fix</code> suggestions against the same dependency bytes. Match <code>doc</code> names, error help and embedded sources.</td>
+<td role="cell" data-column="Test a misleading success">Change an import during a single <code>fix</code> request, before the <a href="../src/repair.rs">final dependency recheck, line 187</a>. Withhold the stale proposal. Test an old <code>--base</code> separately with <code>preview</code>.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Capability"><a href="../src/session.rs">Session reuse</a></td>
+<td role="cell" data-column="Preserve">Re-read sources, invalidate dependent tests, charge cached work and preserve reply framing.</td>
+<td role="cell" data-column="Test a misleading success">Change a helper, run <code>check</code>, then <code>test</code>. Compare with a fresh process. Repeat with a smaller budget and an I/O test.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Preserve independent alternatives.</strong> Parse each replacement as <a href="../src/syntax.rs">one expression, line 566</a>, then recheck it in the full package. Retain the original, working and winning bytes separately. Give each of 16 <code>choose</code> candidates the same test budget. Reject a seventeenth. A passing edit beside an exhausted alternative must return <code>L001</code>. With all comparisons complete, two covered winners give <code>V002</code>. A passing suite that never visited the edit cannot select it. For <code>fix</code>, <a href="../src/repair.rs">more than 12 options, line 163</a> must withhold suggestions. Recheck original sources before returning a proposal.</p>
+<p><strong>Exercise a long-lived session.</strong> Preserve the <a href="language.html#reuse-an-open-session">session protocol</a> and exact reuse counts. Run an invalid command between valid requests, then send invalid UTF-8 in a separate trial. Only the framing failure ends the session. In the <a href="../verification/incremental.py">incremental checks</a>, change an import without changing timestamps, restore it, and verify all affected callers. A changed published binary must leave the private cached copy intact. Changing the optimization level must miss the cache.</p>
+<p>Replay the <a href="../tests/commands.rs">command cases</a> against the selected compiler. In a disposable <a href="../examples/scene/main.pep">scene</a>, replace the state in <a href="../examples/scene/motion.pep">motion</a> with a permanent pause. The edit can type-check. The application must expose the lost movement. Restore the original and require five passing tests and <code>vec3(5.0,2.0,1.0)</code> in 245 steps for inputs <code>4</code> and <code>0.5</code>.</p>
+<h2 id="p8-command-line-and-distribution">P8 Command line and distribution</h2>
+<p><strong>Complete <code>main.pep</code> and write <code>commands.pep</code>, <code>report.pep</code> and <code>build.pep</code>.</strong> Match the <a href="../src/main.rs">entry point</a>, <a href="language.html#command-and-data-protocol">command protocol</a>, <a href="../src/report.rs">diagnostic fields</a>, <a href="../src/build.rs">build behavior</a> and <a href="../src/images.rs">image checks</a>. Compare exit codes, both output streams, JSON, original and canonical spans, source labels and test completion. Include malformed requests, occupied destinations, interrupted builds and wrong-target images. A successful <code>check --native</code> establishes generation limits only. Build and run the actual artifact.</p>
+<p><strong>Run the complete command inventory.</strong> Exercise <code>check</code>, <code>fmt</code>, <code>run</code>, <code>test</code>, <code>inspect</code>, <code>preview</code>, <code>choose</code>, <code>fix</code>, <code>doc</code>, <code>session</code>, <code>emit-c</code> and <code>build</code>, plus help and version. Check stdin conflicts, negative arguments after <code>--</code>, raw <code>fix</code> output without an added newline, failed flushes and the R1 decision on legacy K object targets. Match <a href="../src/cli.rs">target rejections, line 513</a> separately for named programs with and without reachable I/O.</p>
+<p>Include every compiler <code>.pep</code> file and host input in the <a href="../verification/package.py">source inventory</a>, <a href="../pepola">launcher manifest, line 42</a>, <a href="../pepola">private build copy, line 83</a> and byte comparison used when no SHA tool is available. All four must cover the same required compiler inputs. The existing launcher copies Rust sources and invokes Cargo. Keep that recovery route separate. Start the candidate with an empty cache using a verified PePoLa builder and no Rust or Cargo. Test both cache paths, remove a required module and change a runtime asset. Neither stale output nor an implicit Rust build may stand in for a successful rebuild.</p>
+<p>Move a kit to an empty directory without the checkout. Resolve all three embedded libraries, generate both C profiles, verify offline help and version, and repeat with a missing or altered external asset if any are required.</p>
+<p>Freeze the entire source P again. Repeat the full G1 through G3 sequence using this new inventory. Exercise the <a href="../pepola">launcher</a> and <a href="../verification/package.py">kits</a> in clean directories. Identify the actual compiler used in every route. Keep the <a href="website.html">browser compiler</a> explicitly identified as Rust until a replacement passes <a href="runner.test.mjs">browser comparisons</a>, including I/O rejection and trace limits. Preserve independent Python checks and the <a href="editor.html">editor integration</a>.</p>
+<p>Submit separate evidence for self-compilation, command compatibility, each native target and browser status. Use the <a href="compiler-validation.html#v1-freeze-the-reference">V1 runner inventory</a> to verify every executable, including child processes. A different compiler reporting the same version must fail the identity check. Keep Rust-only tests separate. Use the <a href="compiler-validation.html">transition checks</a> before changing any default. Keep the Rust reference and a tested way back.</p>
+<p class="source"><a href="../docs/compiler-port.md">View Markdown source</a></p></article>
+</main>
+<footer class="wrap">
+<a href="../index.html"><img src="../brand/PePoLa/Web/favicon.svg" width="24" height="24" alt=""> PePoLa</a>
+<a href="../web/roadmap.html">Roadmap</a><a href="../web/agent-adoption.html">Adoption evidence</a>
+<a href="../web/verification.html">Verification</a>
+<a href="../web/website.html">Build the site</a>
+<a href="../web/contributing.html">Contributing</a>
+<a href="https://github.com/MohaMehrzad/PePoLa">GitHub</a>
+<a href="../LICENSE">MIT License</a>
+</footer>
+</body></html>

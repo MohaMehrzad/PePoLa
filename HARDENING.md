@@ -9,7 +9,7 @@
 
 Two large finite vectors exposed two opposite errors in `length`. One calculation trapped even though it should have returned the largest finite value. Another silently returned that value when it should have trapped. The new implementation rounds the length once. **Both computers passed 102 hardware checks, 16 local builds and the same 32,768 length examples.** The scene calculation for `4 0.5` still takes exactly 245 expression entries on both. With 244 available, it stops with `L001`.
 
-For agents the most important change is a check before writing code. The host can now [derive the result of one missing test](verification/README.md#supply-one-required-result) from the requirement alone, or point to the input that needs a decision. A second check [discovers applications that use the edited function](verification/README.md#review-an-edit-from-its-callers). Both work offline. PePoLa remains in Phase 4.
+For agents the most important change is a check before writing code. The host can now [derive the result of one missing test](verification/README.md#supply-one-required-result) from the requirement alone, or point to the input that needs a decision. A second check [discovers applications that use the edited function](verification/README.md#review-an-edit-from-its-callers). Both work offline. This report records the 0.2.3 Phase 4 hardening baseline; subsequent Phase 5 bounded-resource and Stage 0 0-Compiler work is tracked in the [roadmap](ROADMAP.md) and [0-Compiler guide](docs/0-compiler.md).
 
 [Current tests](verification/README.md) · [What agents could do](docs/phase-4d.md#one-required-result) · [Repeat the checks](#repeat-the-current-checks) · [Previous audit](#earlier-audit)
 

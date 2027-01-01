@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#14132c">
+<title>0-Compiler · PePoLa</title>
+<meta name="description" content="PePoLa is an experimental systems language for AI agents. Write, test and compile programs offline on macOS, Linux and Windows.">
+<meta property="og:title" content="PePoLa · 0-Compiler">
+<link rel="canonical" href="https://mohamehrzad.github.io/PePoLa/web/0-compiler.html">
+<meta property="og:url" content="https://mohamehrzad.github.io/PePoLa/web/0-compiler.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="PePoLa">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:image" content="https://mohamehrzad.github.io/PePoLa/brand/PePoLa/Social/PePoLa-card.png">
+<meta property="og:image:alt" content="PePoLa">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<link rel="icon" type="image/x-icon" href="../brand/PePoLa/Web/favicon.ico">
+<link rel="icon" type="image/svg+xml" sizes="any" href="../brand/PePoLa/Web/favicon.svg">
+<link rel="apple-touch-icon" href="../brand/PePoLa/Web/apple-touch-icon.png">
+<script>
+// File URLs cannot load a web app manifest in WebKit.
+if (location.protocol === "https:" || location.protocol === "http:") {
+  const manifest = document.createElement("link")
+  manifest.rel = "manifest"
+  manifest.href = "../brand/PePoLa/Web/site.webmanifest"
+  document.head.append(manifest)
+}
+</script>
+<link rel="stylesheet" href="../web/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap bar">
+<a class="logo" href="../index.html" aria-label="PePoLa home"><picture>
+<source media="screen and (prefers-color-scheme: dark)" srcset="../brand/PePoLa/Logo/PePoLa-reversed.svg">
+<img src="../brand/PePoLa/Logo/PePoLa.svg" width="165" height="30" alt="PePoLa">
+</picture></a>
+<nav aria-label="Main"><a href="../web/play.html">Try it</a><a href="../web/start.html">Docs</a><a href="../web/language.html">Language</a><a href="../PePoLa.html">Research</a><a href="https://github.com/MohaMehrzad/PePoLa">GitHub</a></nav>
+<a class="version" href="../web/hardening.html">v0.2.3</a>
+</div></header>
+<main class="wrap docs" id="main">
+<aside><nav aria-label="Documentation"><strong>Documentation</strong><a href="start.html">Get started</a><a href="agents.html">Agent quick start</a><a href="language.html">Language manual</a><a href="agent-adoption.html">Adoption evidence</a><a href="phase-4d.html">Phase 4D findings</a><a href="roadmap.html">Roadmap</a><a aria-current="page" href="0-compiler.html">0-Compiler</a><a href="compiler-readiness.html">0 · Preparation</a><a href="compiler-contract.html">Compiler host interface</a><a href="compiler-port.html">0.5 · Implementation</a><a href="compiler-validation.html">Compiler validation</a><a href="implementation.html">Toolchain &amp; ABI</a><a href="verification.html">Verification</a><a href="hardening.html">0.2.3 hardening</a><a href="icons.html">File icons</a><a href="editor.html">Editor integration</a><a href="website.html">Website build</a><a href="contributing.html">Contributing</a></nav>
+<nav class="outline" aria-label="On this page"><strong>On this page</strong><a href="#the-two-stages">The two stages</a><a href="#one-example-to-follow">One example to follow</a><a href="#how-we-make-the-first-compiler">How we make the first compiler</a><a href="#work-in-order">Work in order</a><a href="#stage-0-checklist">Stage 0 checklist</a><a href="#when-to-move-on">When to move on</a></nav></aside>
+<details class="mobile"><summary>Guides and sections</summary><nav aria-label="Documentation"><strong>Documentation</strong><a href="start.html">Get started</a><a href="agents.html">Agent quick start</a><a href="language.html">Language manual</a><a href="agent-adoption.html">Adoption evidence</a><a href="phase-4d.html">Phase 4D findings</a><a href="roadmap.html">Roadmap</a><a aria-current="page" href="0-compiler.html">0-Compiler</a><a href="compiler-readiness.html">0 · Preparation</a><a href="compiler-contract.html">Compiler host interface</a><a href="compiler-port.html">0.5 · Implementation</a><a href="compiler-validation.html">Compiler validation</a><a href="implementation.html">Toolchain &amp; ABI</a><a href="verification.html">Verification</a><a href="hardening.html">0.2.3 hardening</a><a href="icons.html">File icons</a><a href="editor.html">Editor integration</a><a href="website.html">Website build</a><a href="contributing.html">Contributing</a></nav>
+<nav class="outline" aria-label="On this page"><strong>On this page</strong><a href="#the-two-stages">The two stages</a><a href="#one-example-to-follow">One example to follow</a><a href="#how-we-make-the-first-compiler">How we make the first compiler</a><a href="#work-in-order">Work in order</a><a href="#stage-0-checklist">Stage 0 checklist</a><a href="#when-to-move-on">When to move on</a></nav></details>
+<article><h1 id="0-compiler--pepola-builds-itself">0-Compiler · PePoLa builds itself</h1>
+<p><a href="roadmap.html#what-comes-next">Roadmap</a> · <a href="compiler-readiness.html">Stage 0</a> · <a href="compiler-contract.html">Host interface</a> · <a href="compiler-port.html">Stage 0.5</a> · <a href="compiler-validation.html">Validation</a></p>
+<p><strong>Phase 5 → 0-Compiler → Phase 6.</strong> First give PePoLa what it needs to build a compiler. Then write the compiler in PePoLa and use it to rebuild itself. That last step is called <em>self-hosting</em>.</p>
+<p><strong>Status · Stage 0 in progress.</strong> <a href="compiler-readiness.html#r1-progress">R1 passed</a> for Phase 5 revision <code>5ec213a</code> across all four native targets. <a href="compiler-readiness.html#r2-progress">R2</a> and <a href="compiler-readiness.html#r3-progress">R3</a> have both passed independent adversarial verification on Apple silicon macOS against frozen reference <strong>B</strong> (<code>0</code> compiler extensions required; <a href="compiler-readiness.html#deferred-findings-and-known-limits">five openly tracked deferred items</a> remain open). Non-macOS R2/R3 matrices, <code>R4–R6</code>, and <code>A1–A10</code> remain open. The <a href="implementation.html#execution-paths">working compiler</a> is still written in Rust. Stage 0.5 starts after the readiness checks pass. The milestone labels leave the language version unchanged.</p>
+<h2 id="the-two-stages">The two stages</h2>
+<div class="table" role="region" aria-label="Stage / What we do / How we know it worked" tabindex="0"><table role="table">
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader" scope="col">Stage</th>
+<th role="columnheader" scope="col">What we do</th>
+<th role="columnheader" scope="col">How we know it worked</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td role="cell" data-column="Stage"><strong><a href="compiler-readiness.html">0 · Prepare</a></strong></td>
+<td role="cell" data-column="What we do">Preserve a working compiler. Use it to build a small PePoLa program that reads a project, stores its structure and produces C from the input.</td>
+<td role="cell" data-column="How we know it worked">With Rust and the checkout unavailable, the rehearsal builds and runs different results for different inputs. It recovers from failure and fits the measured workloads. All ten checks below pass.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Stage"><strong><a href="compiler-port.html">0.5 · Build</a></strong></td>
+<td role="cell" data-column="What we do">Write the compiler in ordinary <code>.pep</code> files. Teach it to read programs, check them, explain mistakes and generate code. Bring over the interpreter and tools agents use to inspect changes.</td>
+<td role="cell" data-column="How we know it worked">The new compiler rebuilds its complete source twice without calling the Rust compiler. The builds agree, old projects still work, invalid programs still fail for the right reasons and recovery has been tested.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="one-example-to-follow">One example to follow</h2>
+<p>Open <a href="../examples/previous.pep">previous.pep</a>. It returns the number before its input. For zero there is no previous unsigned number.</p>
+<pre class="pepola"><code>fn previous(n:u32)-&gt;option(u32)!{}=if(eq(n,0),none,some(sub(n,1)))</code></pre>
+<ol type="1">
+<li><strong>Read.</strong> In Stage 0 we check that a program can hold every byte and point to the word <code>previous</code> without losing its place when we read in pieces.</li>
+<li><strong>Understand.</strong> In Stage 0.5 the compiler must recognize the test for zero, make sense of the two possible answers and check the subtraction.</li>
+<li><strong>Run.</strong> At 42 we expect <code>some(41)</code> in eight steps. At zero we expect <code>none</code> in five. A compiler that subtracts before checking for zero can get 42 right and still crash on zero.</li>
+<li><strong>Explain.</strong> Give input 1 only seven steps. A correct implementation stops at the last argument of the subtraction and reports the exact location. See the <a href="compiler-contract.html#follow-one-request">worked comparison</a>.</li>
+</ol>
+<p>This example tests a small part of the language. The <a href="compiler-validation.html#v2-compare-behavior">verification plan</a> adds projects with multiple files, ownership, cleanup failures, agents and native execution.</p>
+<h2 id="how-we-make-the-first-compiler">How we make the first compiler</h2>
+<p>We can use the existing compiler to build the first copy. Each new copy then builds the next from exactly the same PePoLa source.</p>
+<pre class="text"><code>Existing Rust compiler  →  first copy
+First copy              →  second copy
+Second copy             →  third copy</code></pre>
+<p>At each step PePoLa produces C code. A separate C tool turns it into a program the computer can run. In the proposed design, a small <a href="compiler-contract.html">host</a> handles contact with the operating system. The PePoLa code makes every language decision. We can keep this route while working toward self-hosting. Parallel execution and direct machine-code generation can wait.</p>
+<p>Two copies can reproduce the same mistake. We therefore compare the code they generate, test what their programs actually do and check answers specified independently of both compilers.</p>
+<h2 id="work-in-order">Work in order</h2>
+<p>Use this table to decide what can start. The detailed guides give each task an identifier so a failed check points back to the work that needs attention.</p>
+<div class="table" role="region" aria-label="First question / Work to complete / Evidence to review" tabindex="0"><table role="table">
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader" scope="col">First question</th>
+<th role="columnheader" scope="col">Work to complete</th>
+<th role="columnheader" scope="col">Evidence to review</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td role="cell" data-column="First question">What do we preserve?</td>
+<td role="cell" data-column="Work to complete"><a href="compiler-readiness.html#r1-freeze-the-reference">R1 · Baseline</a> and <a href="compiler-validation.html#v1-freeze-the-reference">V1 · Reference inputs</a></td>
+<td role="cell" data-column="Evidence to review">The accepted Phase 5 revision, exact tools and results from all four native targets.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="First question">Can PePoLa carry the workload?</td>
+<td role="cell" data-column="Work to complete"><a href="compiler-readiness.html#r2-read-source-and-preserve-locations">R2–R5 · Read, store, size and transfer</a></td>
+<td role="cell" data-column="Evidence to review">Boundary cases, measured memory and work, plus the <a href="compiler-contract.html#decisions-to-record">interface decisions</a>.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="First question">Can implementation start?</td>
+<td role="cell" data-column="Work to complete"><a href="compiler-readiness.html#r6-prove-readiness-for-the-port">R6 · Readiness rehearsal</a></td>
+<td role="cell" data-column="Evidence to review">A reproducible rehearsal on all four native targets, a frozen seed compiler and the <a href="#stage-0-checklist">Stage 0 checklist</a> with evidence for every row.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="First question">Can it compile its own small core?</td>
+<td role="cell" data-column="Work to complete"><a href="compiler-port.html#p1-source-files-and-tokens">P1–P5 · From tokens to C</a></td>
+<td role="cell" data-column="Evidence to review">A first self-build with an explicit list of supported features. All other inputs get a clear rejection.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="First question">Can it do the full job?</td>
+<td role="cell" data-column="Work to complete"><a href="compiler-port.html#p6-interpreter-and-execution-traces">P6–P8 · Execution, agent tools and distribution</a></td>
+<td role="cell" data-column="Evidence to review">Repeat the build using the entire compiler. Run <a href="compiler-validation.html#v2-compare-behavior">V2–V5</a>, including a recovery rehearsal.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="stage-0-checklist">Stage 0 checklist</h2>
+<p>R1–R6 are the preparation tasks. <strong>A1–A10 are the checks that decide whether those tasks are complete.</strong> Keep one record per check and target. Link the input, command, expected result, actual result and failure control.</p>
+<div class="table" role="region" aria-label="Progress / Evidence" tabindex="0"><table role="table">
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader" scope="col">Progress</th>
+<th role="columnheader" scope="col">Evidence</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td role="cell" data-column="Progress">R1 · Complete</td>
+<td role="cell" data-column="Evidence"><a href="compiler-readiness.html#r1-progress">All nine checks</a> passed. <a href="compiler-validation.html#verify-the-saved-reference">Verify the frozen record</a> before using B.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Progress">R2 · Verified on Apple silicon macOS (5 deferred items open)</td>
+<td role="cell" data-column="Evidence"><a href="compiler-readiness.html#r2-progress">R2 verification (<code>r2-attempt-5</code>)</a> passed <code>25/25</code> groups (<code>9</code> entries / <code>18</code> native binaries, <code>1,844/1,844</code> pre-execution planned runs, <code>1,588/1,588</code> <code>--resource-trace</code> rows checked, <code>439/439</code> multi-route parity groups, <code>22/22</code> tests normal &amp; <code>-O</code> reversed, <code>8/8</code> compiled negative controls + restore, strict duplicate/exit/harness-hash/normalized-pin/spoof rejection, independent adversarial re-audit <strong>PASS</strong>). Five lower-priority items (<code>DEF-01</code>, <code>DEF-02</code>, <code>DEF-04</code>, <code>DEF-05</code>, <code>DEF-06</code>) remain openly tracked in <a href="compiler-readiness.html#deferred-findings-and-known-limits">Deferred findings</a>.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Progress">R3 · Verified on Apple silicon macOS (non-macOS targets open)</td>
+<td role="cell" data-column="Evidence"><a href="compiler-readiness.html#r3-progress">R3 verification (<code>r3-attempt-3</code>)</a> passed <code>12/12</code> groups (<code>23</code> compiled entries / <code>46</code> native binaries across <code>r3_tables.pep</code>, <code>r3_retries.pep</code>, <code>r3_numerics.pep</code>; <code>639/639</code> pre-execution planned runs with exact <code>canonical_cmd</code>/symbol/blob/resource-event validation; partial-record <code>truncated_op</code> and unclosed-call <code>unclosed_call</code> rejection; <code>7/7</code> compiled negative controls; <code>16/16</code> tests normal &amp; <code>-O</code>; reproducible <code>--extended-numerics</code> sweep <code>2,952/2,952</code> across <code>765</code> binade decimals, <code>8</code> edge controls, and <code>211</code> vectors; <code>0</code> B changes required; independent adversarial re-audit <strong>PASS</strong>). Non-macOS targets remain open under <code>DEF-05</code>.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Progress">R4 · Pending</td>
+<td role="cell" data-column="Evidence">Ready to begin sizing once authorized; not started. Measure both compiler and user workloads.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Progress">R5–R6 · Pending</td>
+<td role="cell" data-column="Evidence">Connect the host and install the connected rehearsal.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Progress">A1–A10 · Open</td>
+<td role="cell" data-column="Evidence">The reference tells us what to preserve. Only the PePoLa rehearsal and its supporting trials can pass these checks.</td>
+</tr>
+</tbody>
+</table></div>
+<div class="table" role="region" aria-label="Check / Evidence required before Stage 0.5 / Work this protects" tabindex="0"><table role="table">
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader" scope="col">Check</th>
+<th role="columnheader" scope="col">Evidence required before Stage 0.5</th>
+<th role="columnheader" scope="col">Work this protects</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td role="cell" data-column="Check"><strong>A1 · Run independently</strong></td>
+<td role="cell" data-column="Evidence required before Stage 0.5"><a href="compiler-readiness.html#r6-prove-readiness-for-the-port">The installed rehearsal</a> works without Rust. A good request after a failure matches a fresh run.</td>
+<td role="cell" data-column="Work this protects">P5, P8</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Check"><strong>A2 · Fit the whole job</strong></td>
+<td role="cell" data-column="Evidence required before Stage 0.5"><a href="compiler-readiness.html#r4-size-the-compiler-and-its-work">Combined workloads</a> cover both sizes of compiler, dense input and deep interpreted calls.</td>
+<td role="cell" data-column="Work this protects">P1–P6, P8</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Check"><strong>A3 · Update tables safely</strong></td>
+<td role="cell" data-column="Evidence required before Stage 0.5"><a href="compiler-readiness.html#r3-store-names-and-nested-expressions">Helpers and loops</a> share real working data. A failed update preserves earlier rows.</td>
+<td role="cell" data-column="Work this protects">P1–P5</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Check"><strong>A4 · Report the first error</strong></td>
+<td role="cell" data-column="Evidence required before Stage 0.5"><a href="compiler-readiness.html#r1-freeze-the-reference">Mixed errors</a> and <a href="compiler-readiness.html#r3-store-names-and-nested-expressions">retried checks</a> preserve error order and ownership.</td>
+<td role="cell" data-column="Work this protects">P3, P4, P7</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Check"><strong>A5 · Generate C in order</strong></td>
+<td role="cell" data-column="Evidence required before Stage 0.5"><a href="compiler-contract.html#planning-and-delivering-c">A change in the final record</a> changes an early header and the running program. Incomplete output stays private.</td>
+<td role="cell" data-column="Work this protects">P5, P8</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Check"><strong>A6 · Handle every channel</strong></td>
+<td role="cell" data-column="Evidence required before Stage 0.5"><a href="compiler-contract.html#input-and-output-channels">Source, values, sessions and traces</a> obey their own size, framing and error rules.</td>
+<td role="cell" data-column="Work this protects">P1, P2, P6–P8</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Check"><strong>A7 · Keep budgets separate</strong></td>
+<td role="cell" data-column="Evidence required before Stage 0.5"><a href="compiler-contract.html#independent-program-budgets">A program retains its full allowance</a> while the compiler holds data and performs its own work.</td>
+<td role="cell" data-column="Work this protects">P6, P7</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Check"><strong>A8 · Reuse only valid state</strong></td>
+<td role="cell" data-column="Evidence required before Stage 0.5"><a href="compiler-contract.html#what-a-session-keeps">Sessions</a> preserve valid results through repeated requests and discard stale work.</td>
+<td role="cell" data-column="Work this protects">P7, P8</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Check"><strong>A9 · Identify every executable</strong></td>
+<td role="cell" data-column="Evidence required before Stage 0.5"><a href="compiler-validation.html#v1-freeze-the-reference">The test runner</a> detects a substituted compiler even inside a child process.</td>
+<td role="cell" data-column="Work this protects">P1–P8</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Check"><strong>A10 · Run after installation</strong></td>
+<td role="cell" data-column="Evidence required before Stage 0.5"><a href="compiler-contract.html#compiler-entry-and-installed-files">A relocated installation</a> can find its libraries and runtime. Every supported command and target has a recorded scope.</td>
+<td role="cell" data-column="Work this protects">P3, P5, P8</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="when-to-move-on">When to move on</h2>
+<p><strong>Before extending the seed.</strong> Keep B unchanged. Reproduce any missing capability in the agreed subset, measure a smaller alternative and log the change proposed for R. Repeat V1 on R at R6.</p>
+<p><strong>Before Stage 0.5.</strong> Review R1–R6 and A1–A10 together. If a check fails, save the first disagreement and fix the underlying prerequisite. Repeat affected checks after a change to the seed, host, data layout or platform tools. A successful rehearsal lets us begin the real compiler. The first self-build still lies ahead at P5.</p>
+<p><strong>Before Phase 6.</strong> Review the <a href="compiler-validation.html#evidence-record">evidence record</a> for the full compiler. Keep the first mismatch and its input visible whenever a check fails. Close 0-Compiler only when the required checks pass. Track the browser implementation separately from the native builds.</p>
+<p><strong>Changing the default is a separate decision.</strong> Keep the Rust compiler available for day-to-day work and recovery until that decision. A successful self-build alone leaves the launcher, downloads and published site unchanged.</p>
+<p class="source"><a href="../docs/0-compiler.md">View Markdown source</a></p></article>
+</main>
+<footer class="wrap">
+<a href="../index.html"><img src="../brand/PePoLa/Web/favicon.svg" width="24" height="24" alt=""> PePoLa</a>
+<a href="../web/roadmap.html">Roadmap</a><a href="../web/agent-adoption.html">Adoption evidence</a>
+<a href="../web/verification.html">Verification</a>
+<a href="../web/website.html">Build the site</a>
+<a href="../web/contributing.html">Contributing</a>
+<a href="https://github.com/MohaMehrzad/PePoLa">GitHub</a>
+<a href="../LICENSE">MIT License</a>
+</footer>
+</body></html>

@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#14132c">
+<title>Compiler host interface · PePoLa</title>
+<meta name="description" content="PePoLa is an experimental systems language for AI agents. Write, test and compile programs offline on macOS, Linux and Windows.">
+<meta property="og:title" content="PePoLa · Compiler host interface">
+<link rel="canonical" href="https://mohamehrzad.github.io/PePoLa/web/compiler-contract.html">
+<meta property="og:url" content="https://mohamehrzad.github.io/PePoLa/web/compiler-contract.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="PePoLa">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:image" content="https://mohamehrzad.github.io/PePoLa/brand/PePoLa/Social/PePoLa-card.png">
+<meta property="og:image:alt" content="PePoLa">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<link rel="icon" type="image/x-icon" href="../brand/PePoLa/Web/favicon.ico">
+<link rel="icon" type="image/svg+xml" sizes="any" href="../brand/PePoLa/Web/favicon.svg">
+<link rel="apple-touch-icon" href="../brand/PePoLa/Web/apple-touch-icon.png">
+<script>
+// File URLs cannot load a web app manifest in WebKit.
+if (location.protocol === "https:" || location.protocol === "http:") {
+  const manifest = document.createElement("link")
+  manifest.rel = "manifest"
+  manifest.href = "../brand/PePoLa/Web/site.webmanifest"
+  document.head.append(manifest)
+}
+</script>
+<link rel="stylesheet" href="../web/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap bar">
+<a class="logo" href="../index.html" aria-label="PePoLa home"><picture>
+<source media="screen and (prefers-color-scheme: dark)" srcset="../brand/PePoLa/Logo/PePoLa-reversed.svg">
+<img src="../brand/PePoLa/Logo/PePoLa.svg" width="165" height="30" alt="PePoLa">
+</picture></a>
+<nav aria-label="Main"><a href="../web/play.html">Try it</a><a href="../web/start.html">Docs</a><a href="../web/language.html">Language</a><a href="../PePoLa.html">Research</a><a href="https://github.com/MohaMehrzad/PePoLa">GitHub</a></nav>
+<a class="version" href="../web/hardening.html">v0.2.3</a>
+</div></header>
+<main class="wrap docs" id="main">
+<aside><nav aria-label="Documentation"><strong>Documentation</strong><a href="start.html">Get started</a><a href="agents.html">Agent quick start</a><a href="language.html">Language manual</a><a href="agent-adoption.html">Adoption evidence</a><a href="phase-4d.html">Phase 4D findings</a><a href="roadmap.html">Roadmap</a><a href="0-compiler.html">0-Compiler</a><a href="compiler-readiness.html">0 · Preparation</a><a aria-current="page" href="compiler-contract.html">Compiler host interface</a><a href="compiler-port.html">0.5 · Implementation</a><a href="compiler-validation.html">Compiler validation</a><a href="implementation.html">Toolchain &amp; ABI</a><a href="verification.html">Verification</a><a href="hardening.html">0.2.3 hardening</a><a href="icons.html">File icons</a><a href="editor.html">Editor integration</a><a href="website.html">Website build</a><a href="contributing.html">Contributing</a></nav>
+<nav class="outline" aria-label="On this page"><strong>On this page</strong><a href="#why-a-host-is-useful">Why a host is useful</a><a href="#who-owns-each-decision">Who owns each decision</a><a href="#compiler-entry-and-installed-files">Compiler entry and installed files</a><a href="#one-request-from-start-to-finish">One request from start to finish</a><a href="#input-and-output-channels">Input and output channels</a><a href="#planning-and-delivering-c">Planning and delivering C</a><a href="#independent-program-budgets">Independent program budgets</a><a href="#what-a-session-keeps">What a session keeps</a><a href="#follow-one-request">Follow one request</a><a href="#decisions-to-record">Decisions to record</a></nav></aside>
+<details class="mobile"><summary>Guides and sections</summary><nav aria-label="Documentation"><strong>Documentation</strong><a href="start.html">Get started</a><a href="agents.html">Agent quick start</a><a href="language.html">Language manual</a><a href="agent-adoption.html">Adoption evidence</a><a href="phase-4d.html">Phase 4D findings</a><a href="roadmap.html">Roadmap</a><a href="0-compiler.html">0-Compiler</a><a href="compiler-readiness.html">0 · Preparation</a><a aria-current="page" href="compiler-contract.html">Compiler host interface</a><a href="compiler-port.html">0.5 · Implementation</a><a href="compiler-validation.html">Compiler validation</a><a href="implementation.html">Toolchain &amp; ABI</a><a href="verification.html">Verification</a><a href="hardening.html">0.2.3 hardening</a><a href="icons.html">File icons</a><a href="editor.html">Editor integration</a><a href="website.html">Website build</a><a href="contributing.html">Contributing</a></nav>
+<nav class="outline" aria-label="On this page"><strong>On this page</strong><a href="#why-a-host-is-useful">Why a host is useful</a><a href="#who-owns-each-decision">Who owns each decision</a><a href="#compiler-entry-and-installed-files">Compiler entry and installed files</a><a href="#one-request-from-start-to-finish">One request from start to finish</a><a href="#input-and-output-channels">Input and output channels</a><a href="#planning-and-delivering-c">Planning and delivering C</a><a href="#independent-program-budgets">Independent program budgets</a><a href="#what-a-session-keeps">What a session keeps</a><a href="#follow-one-request">Follow one request</a><a href="#decisions-to-record">Decisions to record</a></nav></details>
+<article><h1 id="where-the-compiler-meets-the-operating-system">Where the compiler meets the operating system</h1>
+<p><a href="0-compiler.html">0-Compiler</a> · <a href="compiler-readiness.html">Stage 0</a> · <a href="compiler-port.html">Stage 0.5</a> · <a href="compiler-validation.html">Validation</a></p>
+<p><strong>Proposed interface for Stage 0.</strong> PePoLa decides what a program means and produces the code. A small adapter called the <em>host</em> moves bytes between the compiler and the computer, runs the selected C tool and delivers the result. We need to test that boundary before we depend on it.</p>
+<h2 id="why-a-host-is-useful">Why a host is useful</h2>
+<p>Imagine compiling a project with 12 files. The compiler needs to follow imports, keep byte positions for error messages, and write out a C program that can be larger than all the input files together. Phase 5 supplies read-only file access and bounded byte buffers. A few details matter.</p>
+<ul>
+<li>A <a href="../src/package.rs">package</a> can contain 32 modules including embedded imports. Phase 5 binds up to eight <a href="../src/resources.rs">fixed file slots, line 254</a> per run. Closing a file does not bind a ninth path. Our proposed host would serve each requested source by a stable file ID from a bounded snapshot. The rehearsal must retrieve a ninth file in the same request. A second option is one packed snapshot with an index of file names, origins, offsets and lengths.</li>
+<li>The <a href="../src/inputs.rs">argument reader, line 156</a> does not accept a <code>byte_buf</code> as a command-line value. The <a href="../native/module_host.c">native printer, line 209</a> displays its identifier. Printing that identifier loses the contents the C tool needs.</li>
+<li>The <a href="../src/module_c.rs">named generator</a> allows up to 8 MiB of C. The <a href="../src/resources.rs">1 MiB ceiling, line 308</a> applies both to one buffer and to the sum of live buffer capacities. Delivering output in checked pieces lets the compiler reuse space as it writes.</li>
+</ul>
+<p>First move known bytes through the interface without a parser. This isolates transport errors. For <a href="compiler-readiness.html#r6-prove-readiness-for-the-port">R6</a>, run a named PePoLa program that computes its output from the input. Copying a prepared C file cannot demonstrate that the program can generate, build and deliver a different result.</p>
+<h2 id="who-owns-each-decision">Who owns each decision</h2>
+<div class="table" role="region" aria-label="PePoLa compiler / Host / Evidence that separates them" tabindex="0"><table role="table">
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader" scope="col">PePoLa compiler</th>
+<th role="columnheader" scope="col">Host</th>
+<th role="columnheader" scope="col">Evidence that separates them</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td role="cell" data-column="PePoLa compiler">Interpret command options, select the entry and decide which modules to request.</td>
+<td role="cell" data-column="Host">Deliver the raw arguments, platform identity and requested file bytes under the permitted root.</td>
+<td role="cell" data-column="Evidence that separates them">Remove an unused sibling. The compiler requests the same modules. Remove an imported one. The compiler reports the missing import.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="PePoLa compiler">Parse, resolve names, check types, ownership and effects, compute source identity and produce diagnostics.</td>
+<td role="cell" data-column="Host">Keep each supplied file snapshot stable for the request. Report I/O errors and changes observed on recheck.</td>
+<td role="cell" data-column="Evidence that separates them">Replay a saved request with an in-memory host. Compare the first error, paths and both raw and formatted byte ranges.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="PePoLa compiler">Interpret the user program, count language steps, determine results and produce trace records.</td>
+<td role="cell" data-column="Host">Provide declared external effects, cancellation and physical resource accounting.</td>
+<td role="cell" data-column="Evidence that separates them">At seven steps <code>previous(1)</code> exhausts its budget. At eight it succeeds. A host write failure never looks like a program trap.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="PePoLa compiler">Generate C11, select the required runtime fragments and specify target and optimization.</td>
+<td role="cell" data-column="Host">Supply the requested pinned fragments, transport the generated bytes and invoke a known tool with separate arguments.</td>
+<td role="cell" data-column="Evidence that separates them">With linking disabled, capture the complete generated C. Changing the C tool alone must leave those bytes unchanged.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="PePoLa compiler">Decide which results are eligible for delivery. Select the expected image format and target.</td>
+<td role="cell" data-column="Host">Check platform and filesystem conditions, stage files privately, validate the image and publish at a fresh destination.</td>
+<td role="cell" data-column="Evidence that separates them">Inject a wrong-target image or occupy the destination. Preserve the existing file and return a failure.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Any platform-specific image inspection delegated to the host must have the same rejection cases as <a href="../src/images.rs">the current image checks</a>. Keep <a href="../native/module.c">native runtime code</a>, <a href="../native/resources.c">resource support</a> and the host in the input inventory. List any logic remaining outside PePoLa. A host that asks the Rust compiler to check syntax, select imports or generate C would invalidate the self-build.</p>
+<h2 id="compiler-entry-and-installed-files">Compiler entry and installed files</h2>
+<p><strong>A1 · Prove how the compiler starts again.</strong> K exposes a callable function. The <a href="../src/module_c.rs">named generator, line 698</a> supplies a whole executable. Its <a href="../native/module_host.c">command-line entry, line 305</a> uses static storage intended for one invocation. In a Phase 5 experiment, calling that entry three times in one process for <code>div(16,d)</code> with inputs 1, 0 and 1 reported 3, 6 and 9 steps. The last request alone took 3.</p>
+<p>Choose a callable named entry with explicit initialization and teardown, or start a fresh process for each request and transfer only approved session state. Record how each compiler generation links the same adapter. Give each transfer an owner and a point when its bytes can be released. Copy or acknowledge output before releasing the producing buffer. A program that uses the same module or function names as the compiler must gain no access to compiler files or build operations.</p>
+<p>Use the updated Rust compiler to build the rehearsal once. Move it to a clean directory without the checkout, Rust compiler, Cargo, source launcher or old outputs. With only the recorded host, assets, system dependencies and C toolchain, repeat success, trap and success with different files and budgets. Compare each result against a fresh run, including steps, errors, handles and output bytes. Trace child processes. Removing the selected builder must prevent a fresh build.</p>
+<p><strong>A10 · Prove what travels with it.</strong> Choose embedded assets or an explicit versioned bundle. Pin the <a href="../src/package.rs">three standard modules, line 20</a>, <a href="../src/codegen.rs">K header, runtime, host and shared argument code, line 7</a>, <a href="../native/module.c">named runtime</a>, <a href="../native/resources.c">resource support</a>, <a href="../native/module_host.c">named host</a>, <a href="../src/guide.rs">command reference</a> and <a href="../src/report.rs">version metadata, line 234</a>. Record the exact installation inventory and digests.</p>
+<p>In the relocated rehearsal, request an embedded module beside a conflicting local file and verify the embedded bytes win. Exercise both C profiles below. Remove or replace a required external asset and require failure before publication. In a separate build directory, change a rehearsal module or embedded asset and prove the proposed <a href="../pepola">launcher inventory, line 42</a> invalidates the old build. Check the <a href="../verification/package.py">kit inventory</a> and <a href="../verification/chips.py">8 MiB image test</a> separately from the generated C limit. Keep the browser's <a href="runner.mjs">own host and limits</a> separate.</p>
+<h2 id="one-request-from-start-to-finish">One request from start to finish</h2>
+<p>The following names describe proposed operations for the compiler implementation. They do not add public PePoLa syntax, system permissions or CLI flags.</p>
+<ol type="1">
+<li><strong>Begin.</strong> Give the request a unique ID, interface version, command arguments, entry identity, target, options and separate limits for the compilation and the user program. Bind a fresh set of input and output handles. Reject unknown versions before reading project data.</li>
+<li><strong>Read.</strong> The compiler asks for the entry, then for a local sibling or a specific embedded source as it follows imports. The host returns an origin, file ID, byte offset, byte count, bytes and either a continuation, end or error. Keep local and embedded origins distinct even if the display names match. Retain the original bytes for error spans. Preserve the <a href="implementation.html#module-identity">existing import rules</a>, including validation of local sibling files.</li>
+<li><strong>Work.</strong> Use the same frozen bytes for every pass and candidate. The compiler owns tables, diagnostics and generated text. The host cannot rewrite line endings or interpret source text. Account for compiler memory and work separately from the input program's fuel. Reject a read past the agreed file or package size.</li>
+<li><strong>Send.</strong> Keep generated C, normal output and diagnostic or trace output separate. For each stream, transfer ordered chunks with request ID, stream ID, offset and payload length. Accept a chunk only at the next expected offset. Check length against remaining capacity before advancing. On a short write, advance by the acknowledged byte count only. A zero-progress write fails. A successful end names the final byte count. Compare actual bytes as well as lengths in the rehearsal.</li>
+<li><strong>Finish.</strong> Successful compilation requires complete input, completed output and a terminal result for this request. For a build, invoke the pinned C tool only after receiving the complete C stream. Check tool status, expected output format and destination before reporting success. Follow <a href="implementation.html#publication-and-boundaries">publication rules</a>. An inspection, preview or comparison leaves source files untouched.</li>
+<li><strong>Stop or reuse.</strong> On cancellation, failed I/O, trap or exhaustion, withhold unfinished artifacts, close or reclaim resources, and retain the first failure plus any cleanup failure. Never publish a partial file. Record a broken reporting stream out of band if it cannot carry its own error. In a session, invalidate incomplete work and ensure the next request cannot see old handles. Recheck source bytes before reusing results or offering a proposal.</li>
+</ol>
+<p><strong>A concrete transfer test.</strong> Give the host the five bytes <code>41 00 E2 82 AC</code> in hexadecimal as transport data. Send <code>41 00 E2</code> at offset 0 and <code>82 AC</code> at offset 3, then end at 5. The embedded zero and the split UTF-8 character must survive. Repeat with the last chunk missing, duplicated, reordered, given the wrong request ID or replaced by two different bytes. The protocol must catch framing errors. The independent byte comparison must also catch a same-length substitution. No damaged fixture qualifies as a pass.</p>
+<h2 id="input-and-output-channels">Input and output channels</h2>
+<p><strong>A6 · Test each channel under its own rules.</strong> At R5 record the encoding, byte limit, framing, destination, completion signal and failure result for each row. Use bounded chunks. Vary the split inside a UTF-8 character, an escape and a CRLF pair. Compare the exact streams and process exit code to the <a href="language.html#command-and-data-protocol">command protocol</a>. Use prepared operations in the Stage 0 trials below. Repeat with the actual commands during Stage 0.5.</p>
+<div class="table" role="region" aria-label="Channel / Required trial" tabindex="0"><table role="table">
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader" scope="col">Channel</th>
+<th role="columnheader" scope="col">Required trial</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td role="cell" data-column="Channel"><a href="../src/main.rs">Command arguments, line 28</a></td>
+<td role="cell" data-column="Required trial">Preserve argument boundaries, spaces and empty arguments. Reject invalid encoding. Test <code>--</code> before negative numbers and before a literal <code>--json</code>.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Channel"><a href="../src/cli.rs">Source bytes, line 324</a></td>
+<td role="cell" data-column="Required trial">Read a file and repeat using <code>-</code> on standard input. Detect byte 65,536 before accepting a prefix. Keep the original bytes. Check a 256 KiB raw package that <a href="../src/cli.rs">fails formatting, line 453</a> when the entry gains one newline. Remove one imported padding byte and require success.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Channel"><a href="../src/inputs.rs">Typed values, line 203</a></td>
+<td role="cell" data-column="Required trial">For a named file with one unsigned parameter, pass spaces ending in <code>7</code> for exactly 16 MiB plus CRLF. Require 7 in the interpreter and <a href="../native/module_host.c">native program, line 265</a>. Accept LF and a final unterminated value. Reject an extra byte of padding, NUL, invalid UTF-8, missing or extra records. Require EOF after the last value. Reject <code>run --stdin</code> with K, source stdin or positional arguments.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Channel"><a href="../src/session.rs">Session requests, line 90</a></td>
+<td role="cell" data-column="Required trial">Use tab-separated tokens, LF or CRLF and a final unterminated request. A bare CR counts as data. Try 65,535 bytes and one more. Require one flushed JSON reply per command. Reject streamed values and trace flags but allow the next request. Bad UTF-8 or excess length ends the session with a fresh error, zero reuse and no previous source identity. Neither <code>quit</code> nor EOF adds a reply.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Channel"><a href="../src/resources.rs">I/O fixtures, line 79</a></td>
+<td role="cell" data-column="Required trial">Accept a valid 65,535-byte fixture. Reject an additional byte with <code>L001</code>, malformed content or NUL with <code>input</code>, and an inaccessible path with <code>H001</code>. Bind a fixture and a different real file to the same slot. Require the fixture bytes.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Channel"><a href="../src/main.rs">Replies and errors, line 75</a></td>
+<td role="cell" data-column="Required trial">A successful plain <code>fix</code> returns its exact bytes without adding a newline. Close the reader before launch, then separately during a long reply. Test a failed final flush. A failed one-shot reply write exits 5. Record interpreter and native exits separately.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Channel"><a href="../src/cli.rs">Trace records, line 628</a></td>
+<td role="cell" data-column="Required trial">Keep execution records and resource events separate internally. Write execution first on standard error. For 600 one-byte allocations and releases with both traces enabled and enough steps, require 1,024 execution records, one truncation marker and all 1,200 resource events. A trace write failure reports <code>H001</code> and retains any execution error as its cause.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Check the final error separately from the trace.</strong> Run the <a href="#follow-one-request">seven-step example</a> with <code>--trace</code> alone. The trace and final JSON error go to standard error. Adding <code>--json</code> moves the final error to standard output. With only <code>--resource-trace</code>, the final error stays plain text on standard error. Require exit 4 in all three cases.</p>
+<p><strong>Preserve error order by route.</strong> For a named program with a <code>u32</code> slot parameter and file access, combine an invalid value <code>x</code> and an absent fixture. The <a href="../src/cli.rs">interpreter, line 574</a> reports <code>input</code> with exit 2. The <a href="../native/module_host.c">native program, line 362</a> loads the fixture first and reports <code>H001</code> with exit 5. Compare each with its own reference until a change is explicitly agreed.</p>
+<p>The build stream carries raw C independently of its JSON representation. Test an output consumer that stops reading. Set a bounded cancellation policy for blocked transfers. If the <a href="../src/build.rs">final file, line 341</a> was already published when reporting failed, record that fact separately. A retry must refuse the occupied destination and preserve its bytes.</p>
+<h2 id="planning-and-delivering-c">Planning and delivering C</h2>
+<p><strong>A5 · Make the last operation affect the first lines.</strong> The <a href="../src/module_c.rs">current emitter, line 627</a> learns the peak storage, type descriptions and diagnostic points while visiting function bodies. It writes them before the bodies. A late change can alter the header.</p>
+<p>At R6, let PePoLa read a small table of prepared operations. Either plan the layout in one bounded pass and write in another, or retain intermediate output in a measured temporary store. Freeze the input between passes. Change the final record's width, source position and value. Require the predicted header, diagnostic location and executed result to change. Compare the decoded <code>emit-c --json</code> bytes against raw C. For a named entry also compare their length to <code>check --native</code> in bytes. Include quotes, escapes and output larger than one buffer.</p>
+<p>Link a K fixture with a caller of <code>pepola_run</code> and run a hosted named fixture requiring resource support. Inject late size overflow, a malformed final record and failed linking. Require no partial destination, no stale temporary data and no change to earlier good outputs.</p>
+<h2 id="independent-program-budgets">Independent program budgets</h2>
+<p><strong>A7 · Keep compiler work separate from user work.</strong> The compiled compiler has its own <a href="../native/module.c">step counter, line 74</a>. Its storage, file bindings, resource identities, cancellation, fault counters and recovery records must remain independent of the program it interprets.</p>
+<ul>
+<li>Keep compiler scratch space live and simulate a program allocating all 1,048,576 bytes. Require success, then a quota error one byte below that allowance and at zero. Use the same slot number for different files on each side. Verify the actual bytes, event identities, close results and recovery counts.</li>
+<li>Separate the eight input bindings from the <a href="../src/resources.rs">shared limit, line 404</a> on open files plus pending recoveries. Force seven uncertain closes, hold one other file open and require the next open to fail with <code>quota_exceeded</code>. With six pending recoveries both opens must fit. Repeat in the <a href="../native/resources.c">native runtime, line 236</a> and start a fresh run with zero pending recoveries.</li>
+<li>Simulate the work of <code>fold(999997,i,a,0,a)</code>. Expect 0 after 1,000,000 program steps. At 999,999 expect <code>L001</code> at path <code>[4]</code>. At zero no expression may execute. Force tiny compiler work intervals around reads, charges and releases. Show how to resume or divide a maximum legal request without repeating any operation. A compiler interruption must be distinguishable from program exhaustion.</li>
+<li>Give two <a href="../src/cli.rs">tests, line 839</a> a shared fuel allowance and a <a href="../src/resources.rs">fresh runtime, line 278</a> each. Force allocation number one to fail in both. For <a href="../src/cli.rs">candidate comparisons, line 1085</a> give each of 16 alternatives its own suite budget. One exhausted alternative must prevent selection even if one other alternative passes.</li>
+</ul>
+<h2 id="what-a-session-keeps">What a session keeps</h2>
+<p><strong>A8 · Measure retained state at R5.</strong> A <a href="../src/session.rs">session, line 6</a> keeps parsed and checked data, test costs and a build artifact. The <a href="../src/build.rs">build cache, line 306</a> may retain generated C and a separate executable up to 8 MiB. Specify a bounded way to hold these bytes outside request-local storage. The host may store opaque bytes. PePoLa decides when to reuse them. Measure peak storage during replacement and release everything when the session ends.</p>
+<ol type="1">
+<li>Rehearse the <a href="../verification/incremental.py">incremental cases</a>. Recheck the entry path for each request. Change and restore an import without changing its timestamp. Compare with a fresh process. Charge cached test costs, rerun when fuel is insufficient and bypass test reuse for I/O, cancellation or a custom resource configuration.</li>
+<li>Build with optimization 2, alter the published file, then build again to a fresh destination. Require the original cached bytes and permissions where applicable. Revalidate the image. Check that changing the C bytes, target or optimization prevents a false hit. Refuse an occupied destination even on a hit.</li>
+<li>Interrupt a request halfway through and repeat with new inputs. Require no stale result, handle or leaked allocation. Separately rehearse one-shot edits with distinct original, candidate and winning bytes. Withhold a tied choice and change a dependency just before the <a href="../src/repair.rs">final repair check, line 187</a>. No stale correction may escape.</li>
+</ol>
+<h2 id="follow-one-request">Follow one request</h2>
+<p>Run these existing commands from a <a href="start.html#build-from-source">built checkout</a>. On Windows use <code>.\target\release\pepola.exe</code>. The last command intentionally fails. Check each result separately.</p>
+<pre class="sh"><code>./target/release/pepola inspect examples/previous.pep --path &#39;[2]&#39; --json
+./target/release/pepola run examples/previous.pep --json -- 1
+./target/release/pepola run examples/previous.pep --json --fuel 7 -- 1</code></pre>
+<div class="table" role="region" aria-label="Operation / Expected observation for the checked-in example" tabindex="0"><table role="table">
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader" scope="col">Operation</th>
+<th role="columnheader" scope="col">Expected observation for the checked-in <a href="../examples/previous.pep">example</a></th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td role="cell" data-column="Operation">Inspect</td>
+<td role="cell" data-column="Expected observation for the checked-in example">The selected expression is <code>some(sub(n,1))</code> of type <code>option(u32)</code>. Its original and formatted byte ranges are both <code>[51,65)</code>.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Operation">Run with normal fuel</td>
+<td role="cell" data-column="Expected observation for the checked-in example">Exit 0, <code>ok</code> true, <code>some(0)</code> in eight steps.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Operation">Run with seven steps</td>
+<td role="cell" data-column="Expected observation for the checked-in example">Exit 4, <code>ok</code> false, <code>L001</code> at path <code>[2,0,1]</code>, range <code>[62,63)</code>, seven steps spent. No successful value.</td>
+</tr>
+</tbody>
+</table></div>
+<p>For an independent control, insert spaces before the body in a disposable copy. The original byte positions and source label should change. The formatted positions, expression path, answers and work should stay the same. Check the <a href="implementation.html#diagnostics-and-traces">diagnostic rules</a> before comparing.</p>
+<p><strong>One subtle difference.</strong> For this small K program, <a href="../src/cli.rs"><code>emit-c</code></a> produces the callable C interface. <code>check --native</code> measures the hosted code that can become a standalone executable. Comparing those two lengths would give a false mismatch. Compare like commands with like commands, and run the actual binary. Named module emission has its <a href="implementation.html#named-module-lowering">own rules</a>.</p>
+<h2 id="decisions-to-record">Decisions to record</h2>
+<p>At the end of Stage 0, record the selected design, alternatives tested, smallest failing input, measurements, reviewer and decision for each row. These choices are open.</p>
+<div class="table" role="region" aria-label="Question / First option to test / What would change the choice" tabindex="0"><table role="table">
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader" scope="col">Question</th>
+<th role="columnheader" scope="col">First option to test</th>
+<th role="columnheader" scope="col">What would change the choice</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td role="cell" data-column="Question">How will bytes cross the boundary?</td>
+<td role="cell" data-column="First option to test">A small, versioned adapter with bounded input and output chunks. Use a disposable C host for the rehearsal.</td>
+<td role="cell" data-column="What would change the choice">If the existing entry interface cannot carry the required state and bytes, specify the smallest additional operation, its effect, lifetime, errors and platform behavior in R. Test a temporary file route against the same cases.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Question">How will we build the compiler within the limits?</td>
+<td role="cell" data-column="First option to test">One sequential package, flat tables and reusable scratch space.</td>
+<td role="cell" data-column="What would change the choice">If the measured compiler does not fit, compare multiple bounded passes with a reviewed limit change. For multiple passes, specify the file format, version, limits, ordering and rejection of stale intermediate data.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Question">Which services remain external?</td>
+<td role="cell" data-column="First option to test">Keep OS access, C tool invocation and reviewed native runtime support outside the compiler.</td>
+<td role="cell" data-column="What would change the choice">If a language decision leaks into the host, move that decision back into the port. Re-run the saved request with two hosts.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Question">What qualifies for the first build?</td>
+<td role="cell" data-column="First option to test">Freeze a list of every operation and runtime asset that the compiler source itself needs.</td>
+<td role="cell" data-column="What would change the choice">A missing operation blocks that build. Implement and verify it in the seed and candidate, or simplify the source and freeze again.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Before <a href="compiler-readiness.html#r6-prove-readiness-for-the-port">R6</a>, capture the actual interface layout, field widths, byte order, lifetime and ownership of each transfer, maximum sizes, error mapping, fixtures and expected bytes. Include the adapter source and its build recipe in the recorded inputs. Reserve the compiler's host privileges for that interface. Programs being compiled retain their own declared effects and file permissions.</p>
+<p><a href="compiler-port.html">Continue to Stage 0.5</a> · <a href="compiler-validation.html">Verify the build and rehearse recovery</a></p>
+<p class="source"><a href="../docs/compiler-contract.md">View Markdown source</a></p></article>
+</main>
+<footer class="wrap">
+<a href="../index.html"><img src="../brand/PePoLa/Web/favicon.svg" width="24" height="24" alt=""> PePoLa</a>
+<a href="../web/roadmap.html">Roadmap</a><a href="../web/agent-adoption.html">Adoption evidence</a>
+<a href="../web/verification.html">Verification</a>
+<a href="../web/website.html">Build the site</a>
+<a href="../web/contributing.html">Contributing</a>
+<a href="https://github.com/MohaMehrzad/PePoLa">GitHub</a>
+<a href="../LICENSE">MIT License</a>
+</footer>
+</body></html>

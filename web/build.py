@@ -26,6 +26,11 @@ GUIDES = {
     "docs/agent-adoption.md": ("agent-adoption", "Adoption evidence"),
     "docs/phase-4d.md": ("phase-4d", "Phase 4D findings"),
     "ROADMAP.md": ("roadmap", "Roadmap"),
+    "docs/0-compiler.md": ("0-compiler", "0-Compiler"),
+    "docs/compiler-readiness.md": ("compiler-readiness", "0 · Preparation"),
+    "docs/compiler-contract.md": ("compiler-contract", "Compiler host interface"),
+    "docs/compiler-port.md": ("compiler-port", "0.5 · Implementation"),
+    "docs/compiler-validation.md": ("compiler-validation", "Compiler validation"),
     "IMPLEMENTATION.md": ("implementation", "Toolchain & ABI"),
     "verification/README.md": ("verification", "Verification"),
     "HARDENING.md": ("hardening", f"{VERSION} hardening"),
@@ -61,7 +66,7 @@ def page(content, slug="", title="Systems programming for AI agents"):
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#14132c">
 <title>{escape(title)} · PePoLa</title>
-<meta name="description" content="PePoLa is an experimental systems language for AI agents. Write, test and compile programs offline on macOS and Windows.">
+<meta name="description" content="PePoLa is an experimental systems language for AI agents. Write, test and compile programs offline on macOS, Linux and Windows.">
 <meta property="og:title" content="PePoLa · {escape(title)}">
 <link rel="canonical" href="{canonical}">
 <meta property="og:url" content="{canonical}">
@@ -121,10 +126,11 @@ def homepage():
         "phase-4d": "See which changes passed tests and which met the full rule.",
         "agent-adoption": "Explore what helped agents and where they went wrong.",
         "roadmap": "Trace the path from bounded programs to applications.",
-        "hardening": "Check the two native targets, rounding, caller review and the earlier 43 findings.",
+        "0-compiler": "See what it will take for PePoLa to compile itself.",
+        "hardening": "Check the native targets, rounding, caller review and the earlier 43 findings.",
         "start": "Run a program and try a change without saving it.",
         "implementation": "Follow a program from source to native code.",
-        "verification": "Reproduce the checks on Apple silicon and Intel.",
+        "verification": "Reproduce the checks on macOS, Linux and Intel Windows.",
         "icons": "Recognize .pep files in your editor and file browser.",
         "editor": "Set up the extension in Antigravity or VS Code.",
     }
@@ -136,7 +142,7 @@ def homepage():
 <section class="hero">
 <div class="intro">
 <h1>Systems programming <br><em>for AI agents.</em></h1>
-<p>PePoLa is an experimental language for native programs on Apple silicon Macs and Intel PCs running Windows. An agent can inspect one expression or write a whole module. The same compiler checks both offline.</p>
+<p>PePoLa is an experimental language for native programs on Apple silicon Macs, Linux (ARM64 and x86-64) and Intel PCs running Windows. An agent can inspect one expression or write a whole module. The same compiler checks both offline.</p>
 <div class="actions"><a class="button" href="web/play.html">Try PePoLa <span>→</span></a>
 <a href="web/start.html">Get started</a></div>
 </div>

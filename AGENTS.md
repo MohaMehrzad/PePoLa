@@ -4,7 +4,7 @@ PePoLa 0.2.3 compiles bounded `.pep` programs. Start with the [build instruction
 
 ## Check one program
 
-Run from the repository root. On Intel Windows use `.\target\release\pepola.exe` in place of `./pepola` after the [Windows build](README.md#from-a-source-checkout-on-windows).
+Run from the repository root on macOS or Linux (Ubuntu 24.04 ARM64 / x86-64). On Intel Windows use `.\target\release\pepola.exe` in place of `./pepola` after the [Windows build](README.md#from-a-source-checkout-on-windows). Use `--target host` or explicit `--target mac-arm64`, `linux-arm64`, `linux-x86_64`, or `windows-x86_64` when building native executables.
 
 ```sh
 ./pepola check examples/previous.pep --json

@@ -9,7 +9,7 @@
 
 PePoLa programs compute typed results from typed inputs. A calling process supplies arguments, limits work and reads the result. Files use UTF-8 with the extension `.pep`. Use `pepola doc --json` for the installed compiler’s forms, embedded libraries, diagnostic codes and limits.
 
-**Scope.** This manual describes what 0.2.3 accepts on Apple silicon macOS and Intel Windows. Source has the same meaning whether an agent writes it directly or proposes one replacement. [Phase 4D](docs/phase-4d.md) adds optional diagnostic and review tools in the source checkout. The grammar and JSON protocol version stay the same. This patch adds a numeric operation in named modules, extra inspection and preview fields, and a uniform error record for a malformed session request.
+**Scope.** This manual describes the named-module and K language accepted on Apple silicon macOS, Linux (Ubuntu 24.04 LTS ARM64 and x86-64) and Intel Windows, including Phase 5 bounded buffers, scoped read-only files, explicit effect sets and resource accounting. Source has the same meaning whether an agent writes it directly or proposes one replacement. [Phase 4D](docs/phase-4d.md) adds optional diagnostic and review tools in the source checkout. The JSON protocol version stays the same.
 
 ## First read
 
@@ -36,8 +36,10 @@ import       = "use" name
 definition   = "struct" name "(" field ("," field)* ")"
              | "enum" name "(" name ("," name)* ")"
 field        = name ":" type
-function     = "fn" name "(" [field ("," field)*] ")" "->" type "!" "{" "}" "=" expression
-type         = "u8" | "u32" | "i32" | "f32" | "bool" | "unit" | "text" | name
+function     = "fn" name "(" [field ("," field)*] ")" "->" type "!" "{" [effect ("," effect)*] "}" "=" expression
+effect       = "alloc" | "cancel" | "io"
+type         = "u8" | "u32" | "i32" | "f32" | "bool" | "unit" | "text"
+             | "byte_buf" | "file" | "io_error" | "io_failure" | name
              | "array" "(" "u8" "," unsigned ")"
              | "list" "(" type "," unsigned ")"
              | "option" "(" type ")" | "result" "(" type "," type ")"
@@ -69,7 +71,11 @@ For tools, `--entry motion::advance` selects an exact function in the loaded gra
 | `list(T,N)` | `list(1,2,3)` | One through 256 elements, all one type, length is part of the type |
 | `option(T)` | `none`, `some(7)` | Absence or one payload |
 | `result(T,E)` | `ok(7)`, `err(u8(1))` | Success or domain error, both ordinary values |
-| Record | `ticket(7,true)` | Positional construction in field order. `field(t,price)` reads by label. |
+| `byte_buf` | `buf_new(64)` | Owned heap-backed byte buffer (max 1 MiB); linear ownership, not copyable |
+| `file` | Bound by `using_file(slot,f,body)` | Scoped read-only host file view; cannot be stored, copied or returned |
+| `io_error` | `io_error(read_failed)` | Built-in resource/I/O error tag (`open_denied`, `open_failed`, `read_failed`, `close_failed`, `close_uncertain`, `cancelled`, `alloc_failed`, `quota_exceeded`) |
+| `io_failure` | `io_failure(primary,secondary,omitted)` | Built-in structured failure record with primary `io_error`, optional first cleanup `io_error` and `u32` omitted count |
+| Record | `ticket(7,true)` | Positional construction in field order. `field(t,price)` reads by label. A record holding an owned field is itself owned. |
 | Enum | `kind(adult)` | One label, no associated payload. `match(k,child,3,adult,7)` covers every variant in order. |
 
 Use an unsigned decimal for a list or array length. A name or fractional length is a syntax error (`P001`, exit 1). A valid integer outside the allowed range gives `L001`, exit 4. K arrays accept 0 through 65,535 bytes. A named module must also fit the 4,096-cell layout limit. A field or variant from an indirect import requires a direct `use` of its defining module (`N001`).
@@ -130,12 +136,38 @@ fn test_no_write()->bool!{}=eq(main(2),list(1,2))
 
 - `var(x,init,body)` creates a local mutable value. `set(x,value)` preserves its type and returns `unit`. `seq(a,b,...)` takes 2 through 64 expressions. All but the last yield `unit`. The result is the final value.
 - `own(buf,list(...),body)` gives a local name exclusive control of a fixed list. The owner is separate from ordinary, copyable value expressions. It expires at scope exit.
-- `borrow(buf,v,body)` locks the owner while `v` allows `len` and `at`. `edit` also allows `write(v,i,value)`, which returns `false` and changes nothing outside the bounds. There is at most one outstanding view per owner. A view cannot be copied, passed as an ordinary value or returned.
+- `borrow(buf,v,body)` locks the owner for reading while `v` allows read operations (`len`/`at` on fixed lists; `buf_len`/`buf_cap`/`buf_at` on `byte_buf`). Multiple nested read-only `borrow`s on the same owner may coexist. `edit` requires exclusive ownership (no active reader or writer) and also allows mutation (`write(v,i,value)` on fixed lists; `buf_push`/`buf_set`/`file_read` on `byte_buf`). A view cannot be copied, passed as an ordinary value or returned.
 - `at(v,i)` observes the list before evaluating `i`. Inside an edit of `list(10,20)`, `at(v,if(write(v,0,99),0,1))` returns `some(10)` and leaves element 0 equal to `99`. Reading `v` in `at` or `len` costs one expression entry and one depth level. The binding targeted by `write` or `freeze` is a label with no separate cost. The [snapshot regression](verification/boundaries.pep) pins the order.
-- `move(buf,next,body)` consumes `buf` and introduces the new owner `next`. `freeze(buf)` consumes the owner and returns an immutable list value. A subsequent use of the old name is an ownership error.
+- `move(buf,next,body)` consumes an owned binding (`own` list or owned value such as `byte_buf`) and introduces the new owner `next`. `move_out(buf)` consumes an owned value in an expression position (such as passing to a callee, storing in an owned record/option/result or returning). `freeze(buf)` consumes an owned fixed list and returns an immutable list value. A subsequent use of the old name fails with `R001` and reports the `moved_at` span of the move.
 - Every arm of an expression must leave outer owners in the same state. A fold step must preserve the incoming state of every outer owner. The checker applies these rules even to a branch that seems unreachable.
 
-To try a rejected case, replace `write(v,i,42)` with `eq(freeze(buf),list(1,2))` in the sample. The owner is locked during `edit`, so checking fails with `R001`. This initial ownership system covers local lists. It supplies no general pointer, allocator, file or thread ownership interface.
+To try a rejected case, replace `write(v,i,42)` with `eq(freeze(buf),list(1,2))` in the sample. The owner is locked during `edit`, so checking fails with `R001`.
+
+### Bounded buffers, scoped files and effects
+
+Named modules support explicit capability effects in function signatures: `!{alloc}` (bounded `byte_buf` allocation), `!{cancel}` (cooperative cancellation queries) and `!{io}` (scoped host file I/O). Canonical formatting sorts declared effects as `alloc,cancel,io` and rejects duplicates or unknown names. Anonymous K files remain strictly `!{}`. Calling a function or primitive whose effects are not declared by the caller fails with `E001`. Targets without a host filesystem interface (such as browser WebAssembly and freestanding builds) reject `!{io}` at check time with `E002`.
+
+```pepola
+module sum4
+fn main(slot:u32)->result(u32,io_failure)!{alloc,io}=using_file(slot,f,res(buf_new(4),b,res(edit(b,v,file_read(f,v,4)),n,ok(borrow(b,r,add(opt(buf_at(r,0),0,x0,widen(x0)),opt(buf_at(r,1),0,x1,widen(x1))))),e2,err(e2)),e1,err(e1)))
+```
+
+| Form | Effect | Meaning |
+|---|---|---|
+| `buf_new(cap)` | `alloc` | Allocate an owned `byte_buf` with capacity `cap` (0..1,048,576) within `--max-bytes`. Returns `result(byte_buf,io_error)`. |
+| `buf_len(v)`, `buf_cap(v)`, `buf_at(v,i)` | none | Read length, capacity or `option(u8)` byte at index `i` through a `borrow` or `edit` view of a `byte_buf`. |
+| `buf_push(v,b)`, `buf_set(v,i,b)` | none | Append byte `b` (returns `false` when full) or overwrite byte at `i` (returns `false` out of bounds) through an `edit` view. |
+| `move_out(x)` | none | Move an owned value (`byte_buf` or record/option/result containing one) out of an unborrowed owner binding. |
+| `using_file(slot,f,body)` | `io` | Open host capability `slot` (`u32`), bind scoped view `f:file` for `body` (`result(T,io_error)` or `result(T,io_failure)`), close once on every managed exit (spending zero language steps) and return `result(T,io_failure)`. |
+| `file_read(f,v,max)` | `io` | Read up to `max` bytes from scoped file `f` into editable `byte_buf` view `v`, capped by remaining buffer capacity. Returns `result(u32,io_error)`. |
+| `cancelled()` | `cancel` | Return `true` when the host has signalled cooperative cancellation. |
+| `io_error(tag)`, `io_failure(p,s,o)` | none | Construct built-in error values; inspect `io_failure` fields via `field(err,primary)`, `field(err,secondary)` and `field(err,omitted)`. |
+
+- **Ownership and lifetime rules:** `byte_buf` (and any `struct`, `option` or `result` containing one) is owned: it cannot be used with `eq`, `var`, `list`, partial `field` extraction or after being moved. Unmoved owned values are released deterministically in LIFO order when their binding, fold iteration or function exits. A `file` view is strictly scoped to its `using_file` body and cannot be stored in any record, option, result or list, nor returned.
+- **Host-bound capability slots:** Programs never pass OS path strings. The host binds read-only regular, non-symlink files explicitly with `--read-file SLOT=PATH`. Unbound slots return `io_error(open_denied)`.
+- **Single-close and double-failure semantics:** `using_file` calls close at most once on every managed exit. If the body returned `ok(val)` and close fails, any unreturned owned value is released and `err(io_failure(close_err,none,0))` is returned. If the body returned `err(primary)` and close fails, `primary` is preserved and close becomes `secondary` (nested extra failures increment `omitted`). An uncertain close (`close_uncertain`) transfers the obligation into a pre-reserved recovery slot rather than retrying close.
+- **Traps and fuel exhaustion (Two-Layer Abort):** If a trap (`trap.*`) or fuel exhaustion (`L001`) fires while owned buffers or open files are live, language execution halts immediately at the offending site without running managed `using_file` cleanup. The JSON diagnostic records `"aborted":true` and `"aborted_identities":[...]` listing every live resource ID. Once the diagnostic is finalized, the host boundary immediately reclaims those handles and buffers (`supervisor_reclaim_after_abort`) so repeated runs and open sessions leak zero OS descriptors or heap allocations while never reporting an abort as a managed close.
+- **Accounting:** Pass `--resource-trace` to write per-identity resource lifecycle events (`buf_alloc`, `buf_free`, `file_open`, `file_close`, `file_close_fail`, `file_close_uncertain`, `recovery_transfer`, `supervisor_reclaim`, etc.) as JSON Lines on stderr. Every managed run satisfies per-identity conservation (`opening + created + imported = released + exported + closing`).
 
 ## Embedded modules
 
@@ -160,8 +192,8 @@ Run `pepola doc geometry` for the installed source and guidance. Checkout edits 
 ```text
 pepola check FILE [--native [--entry NAME]]
 pepola fmt FILE [--check]
-pepola run FILE [--entry NAME] [--fuel N] [--trace] [--stdin | ARG ...]
-pepola test FILE [--fuel N]
+pepola run FILE [--entry NAME] [--fuel N] [--max-bytes N] [--read-file SLOT=PATH ...] [--io-fixture PATH] [--trace] [--resource-trace] [--stdin | ARG ...]
+pepola test FILE [--fuel N] [--max-bytes N] [--read-file SLOT=PATH ...] [--io-fixture PATH]
 pepola inspect FILE [--entry NAME] [--path PATH]
 pepola preview FILE [--entry NAME] --path PATH --before OLD --expr NEW [--base ID]
 pepola choose FILE [--entry NAME] --path PATH --before OLD --candidate A --candidate B [--base ID] [--fuel N]
@@ -169,7 +201,7 @@ pepola fix FILE
 pepola doc [NAME]
 pepola session FILE [--json]
 pepola emit-c FILE [--entry NAME]
-pepola build FILE -o OUTPUT [--entry NAME] [--opt 0|2] [--target host|mac-arm64|windows-x86_64]
+pepola build FILE -o OUTPUT [--entry NAME] [--opt 0|2] [--target host|mac-arm64|linux-arm64|linux-x86_64|windows-x86_64]
 ```
 
 Append `--json` for one versioned record. Session output is always JSON Lines. `check` validates a whole program. `check --native` also generates hosted C in memory for the selected entry and reports its symbol and C byte count. It runs no external compiler or linker. `--entry` on `check` requires `--native`. The original K-only `build` targets `cortex-m4` and `rv32imac` remain legacy object selectors outside current testing.
@@ -220,6 +252,7 @@ Use LF or CRLF for requests. A final unterminated line is accepted. A bare CR is
 | Module value | Up to 4,096 32-bit cells. Text uses 256, arrays use at least one and otherwise their length, and tagged types use one plus the largest payload. |
 | Native entry | At most 128 active functions and 4,096 reachable expression nodes. Named modules also cap value cells at 4 MiB and generated C at 8 MiB. |
 | Work and trace | Default 1,000,000 expression entries per run or suite. `--fuel` accepts 0 through 4,294,967,295. One candidate gets one suite budget. Traces retain 1,024 events plus a truncation marker when needed. |
+| Phase 5 resources | Single `byte_buf` capacity up to 1,048,576 bytes (1 MiB); default `--max-bytes` quota 1,048,576 bytes; at most 64 live buffers, 8 open files and 8 recovery slots per run. Managed cleanup (including `using_file` close) spends zero language steps and cannot exhaust fuel once the body completes. |
 
 A valid source can exceed native limits. Use `check --native` before building. Each nested binder adds depth. A flat `seq` can reduce nesting but still consumes nodes. The [capacity example](verification/results/corrective.json) runs 1,100 assignments in 4,448 steps and fails native generation at the 4,096-node ceiling. Split or simplify the expression, or use `fold` for repeated work. A fuel budget counts expression entries, including selected function bodies. It cannot bound physical execution time or compiler memory.
 

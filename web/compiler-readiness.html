@@ -1,0 +1,441 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#14132c">
+<title>0 · Preparation · PePoLa</title>
+<meta name="description" content="PePoLa is an experimental systems language for AI agents. Write, test and compile programs offline on macOS, Linux and Windows.">
+<meta property="og:title" content="PePoLa · 0 · Preparation">
+<link rel="canonical" href="https://mohamehrzad.github.io/PePoLa/web/compiler-readiness.html">
+<meta property="og:url" content="https://mohamehrzad.github.io/PePoLa/web/compiler-readiness.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="PePoLa">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:image" content="https://mohamehrzad.github.io/PePoLa/brand/PePoLa/Social/PePoLa-card.png">
+<meta property="og:image:alt" content="PePoLa">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<link rel="icon" type="image/x-icon" href="../brand/PePoLa/Web/favicon.ico">
+<link rel="icon" type="image/svg+xml" sizes="any" href="../brand/PePoLa/Web/favicon.svg">
+<link rel="apple-touch-icon" href="../brand/PePoLa/Web/apple-touch-icon.png">
+<script>
+// File URLs cannot load a web app manifest in WebKit.
+if (location.protocol === "https:" || location.protocol === "http:") {
+  const manifest = document.createElement("link")
+  manifest.rel = "manifest"
+  manifest.href = "../brand/PePoLa/Web/site.webmanifest"
+  document.head.append(manifest)
+}
+</script>
+<link rel="stylesheet" href="../web/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap bar">
+<a class="logo" href="../index.html" aria-label="PePoLa home"><picture>
+<source media="screen and (prefers-color-scheme: dark)" srcset="../brand/PePoLa/Logo/PePoLa-reversed.svg">
+<img src="../brand/PePoLa/Logo/PePoLa.svg" width="165" height="30" alt="PePoLa">
+</picture></a>
+<nav aria-label="Main"><a href="../web/play.html">Try it</a><a href="../web/start.html">Docs</a><a href="../web/language.html">Language</a><a href="../PePoLa.html">Research</a><a href="https://github.com/MohaMehrzad/PePoLa">GitHub</a></nav>
+<a class="version" href="../web/hardening.html">v0.2.3</a>
+</div></header>
+<main class="wrap docs" id="main">
+<aside><nav aria-label="Documentation"><strong>Documentation</strong><a href="start.html">Get started</a><a href="agents.html">Agent quick start</a><a href="language.html">Language manual</a><a href="agent-adoption.html">Adoption evidence</a><a href="phase-4d.html">Phase 4D findings</a><a href="roadmap.html">Roadmap</a><a href="0-compiler.html">0-Compiler</a><a aria-current="page" href="compiler-readiness.html">0 · Preparation</a><a href="compiler-contract.html">Compiler host interface</a><a href="compiler-port.html">0.5 · Implementation</a><a href="compiler-validation.html">Compiler validation</a><a href="implementation.html">Toolchain &amp; ABI</a><a href="verification.html">Verification</a><a href="hardening.html">0.2.3 hardening</a><a href="icons.html">File icons</a><a href="editor.html">Editor integration</a><a href="website.html">Website build</a><a href="contributing.html">Contributing</a></nav>
+<nav class="outline" aria-label="On this page"><strong>On this page</strong><a href="#r1-freeze-the-reference">R1 Freeze the reference</a><a href="#r2-read-source-and-preserve-locations">R2 Read source and preserve locations</a><a href="#r3-store-names-and-nested-expressions">R3 Store names and nested expressions</a><a href="#r4-size-the-compiler-and-its-work">R4 Size the compiler and its work</a><a href="#r5-connect-the-compiler-to-the-host">R5 Connect the compiler to the host</a><a href="#r6-prove-readiness-for-the-port">R6 Prove readiness for the port</a></nav></aside>
+<details class="mobile"><summary>Guides and sections</summary><nav aria-label="Documentation"><strong>Documentation</strong><a href="start.html">Get started</a><a href="agents.html">Agent quick start</a><a href="language.html">Language manual</a><a href="agent-adoption.html">Adoption evidence</a><a href="phase-4d.html">Phase 4D findings</a><a href="roadmap.html">Roadmap</a><a href="0-compiler.html">0-Compiler</a><a aria-current="page" href="compiler-readiness.html">0 · Preparation</a><a href="compiler-contract.html">Compiler host interface</a><a href="compiler-port.html">0.5 · Implementation</a><a href="compiler-validation.html">Compiler validation</a><a href="implementation.html">Toolchain &amp; ABI</a><a href="verification.html">Verification</a><a href="hardening.html">0.2.3 hardening</a><a href="icons.html">File icons</a><a href="editor.html">Editor integration</a><a href="website.html">Website build</a><a href="contributing.html">Contributing</a></nav>
+<nav class="outline" aria-label="On this page"><strong>On this page</strong><a href="#r1-freeze-the-reference">R1 Freeze the reference</a><a href="#r2-read-source-and-preserve-locations">R2 Read source and preserve locations</a><a href="#r3-store-names-and-nested-expressions">R3 Store names and nested expressions</a><a href="#r4-size-the-compiler-and-its-work">R4 Size the compiler and its work</a><a href="#r5-connect-the-compiler-to-the-host">R5 Connect the compiler to the host</a><a href="#r6-prove-readiness-for-the-port">R6 Prove readiness for the port</a></nav></details>
+<article><h1 id="stage-0--prepare-pepola-to-build-its-compiler">Stage 0 · Prepare PePoLa to build its compiler</h1>
+<p><a href="0-compiler.html">0-Compiler</a> · <a href="compiler-contract.html">Compiler contract</a> · <a href="compiler-port.html">Stage 0.5</a> · <a href="compiler-validation.html">Validation</a></p>
+<p><strong>R1 passed across four native targets. R2 (<code>r2-attempt-5</code>) and R3 (<code>r3-attempt-3</code>) have both passed independent adversarial verification on Apple silicon macOS against frozen reference B (<code>0</code> compiler extensions required; <a href="#deferred-findings-and-known-limits">five lower-priority deferred items</a> and non-macOS R2/R3 targets remain open); R4 remains pending.</strong> The goal of Stage 0 is a small named PePoLa program that reads a project, stores what it found and generates a working program from those records. After the first build, the rehearsal must work without Rust or the source checkout. Start with small experiments, then run them together. Track the <a href="0-compiler.html#stage-0-checklist">ten readiness checks</a> throughout.</p>
+<p>For example, reading <code>add(10,20)</code> takes ten bytes. A compiler also has to remember where the call appeared, which two arguments belong to it and where to point if the second argument is wrong. A whole project multiplies that work across thousands of expressions. Stage 0 tests the storage and operations those jobs require. <a href="compiler-port.html">Stage 0.5</a> writes the compiler itself.</p>
+<div class="table" role="region" aria-label="Work / What to deliver / Start after" tabindex="0"><table role="table">
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader" scope="col">Work</th>
+<th role="columnheader" scope="col">What to deliver</th>
+<th role="columnheader" scope="col">Start after</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td role="cell" data-column="Work"><a href="#r1-freeze-the-reference">R1</a></td>
+<td role="cell" data-column="What to deliver">Behavior table, executable identities and register of changes</td>
+<td role="cell" data-column="Start after">Phase 5 evidence review</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Work"><a href="#r2-read-source-and-preserve-locations">R2</a></td>
+<td role="cell" data-column="What to deliver">Byte reader, locations and limits for each kind of input</td>
+<td role="cell" data-column="Start after">R1</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Work"><a href="#r3-store-names-and-nested-expressions">R3</a></td>
+<td role="cell" data-column="What to deliver">Working tables, undo operations and exact numeric results in PePoLa</td>
+<td role="cell" data-column="Start after">R1</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Work"><a href="#r4-size-the-compiler-and-its-work">R4</a></td>
+<td role="cell" data-column="What to deliver">Measured models of the first compiler, complete compiler and user workloads</td>
+<td role="cell" data-column="Start after">R2 and R3</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Work"><a href="#r5-connect-the-compiler-to-the-host">R5</a></td>
+<td role="cell" data-column="What to deliver">Installed adapter, assets, persistent sessions and isolated program budgets</td>
+<td role="cell" data-column="Start after">Design with R2, size with R4</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Work"><a href="#r6-prove-readiness-for-the-port">R6</a></td>
+<td role="cell" data-column="What to deliver">An independent, repeatable rehearsal and frozen seed</td>
+<td role="cell" data-column="Start after">R1–R5</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="r1-freeze-the-reference">R1 Freeze the reference</h2>
+<p>Keep two distinct builds of the Rust compiler. Both may report the same version.</p>
+<ul>
+<li><strong>B</strong> is the unchanged Phase 5 reference. Select the exact revision after reviewing its results on Apple silicon macOS, Linux ARM64 and x86-64, and Windows x86-64. Keep the sources, toolchain versions, build settings, executable hashes, data and per-platform results together. Distinguish hosted runs from historical physical PC runs.</li>
+<li><strong>R</strong> is the Rust compiler that can build the proposed PePoLa compiler. Start from B. Add only prerequisites justified by the trials below. For each addition record the failing example, affected interface, alternative tried, new bound and compatibility checks. If B suffices, record the same build in both roles. Freeze R at R6.</li>
+</ul>
+<p>Use the <a href="language.html">language manual</a>, <a href="implementation.html">implementation</a> and <a href="verification.html">verification guide</a> together. Capture working and rejected programs in both the small <code>fn</code> grammar and the extended <code>module</code> grammar. Preserve exact input bytes, diagnostics, exit codes, values, work counts and emitted C. Resolve conflicting evidence before adopting a result as expected behavior.</p>
+<p><strong>A4 · Record which error wins.</strong> Give B inputs with more than one error. Save the first code, stage, file, symbol, path and both ranges when available. In a named module put <code>add(1)</code> in an early body and give a later function a parameter of unknown type. Expect <code>T001</code>. Replace that parameter with <code>add:u32</code> and expect <code>N001</code>. Only a valid header exposes the original <code>S001</code>. <a href="../src/package.rs">Signatures, line 476</a> and <a href="../src/resolve.rs">parameter conflicts, line 352</a> can precede body errors. Add competing import, layout, cycle, type, ownership and effect errors. Test K separately.</p>
+<p><strong>A9 and A10 · Define the job.</strong> Record the <a href="../src/cli.rs">command surface, line 12</a> for <code>doc</code>, <code>check</code>, <code>fix</code>, <code>fmt</code>, <code>inspect</code>, <code>preview</code>, <code>choose</code>, <code>run</code>, <code>test</code>, <code>build</code>, <code>emit-c</code> and <code>session</code>, plus help and version. Map every applicable command, mode and target to positive and negative cases. Record exclusions with reasons, including the disposition of legacy K object builds and the separate browser scope. Capture <code>doc --json</code> and compare its advertised limits with <a href="language.html#limits">the manual</a> and observed boundaries. Include limits outside that list, such as live resources, candidate counts and trace retention.</p>
+<p><strong>Pass when</strong> a clean repeat of B reproduces the agreed baseline and the <a href="compiler-validation.html#v1-freeze-the-reference">runner controls</a> reject an altered result, a missing or duplicate case and a same-version binary substitution at each selection point. Run these controls first with B and repeat with R at R6. Separate Rust-only tests from evidence for a replacement. Recheck affected trials after any change to R.</p>
+<h3 id="r1-progress">R1 progress</h3>
+<p><strong>Nine checks passed on 1 January 2027.</strong> B is Phase 5 revision <a href="https://github.com/MohaMehrzad/PePoLa/commit/5ec213aad9e322932cee98390b799a825b1adc6a"><code>5ec213a</code></a>. Keep that source unchanged. The revised test and the reference runner belong to the verification work that follows it.</p>
+<div class="table" role="region" aria-label="Check / Result" tabindex="0"><table role="table">
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader" scope="col">Check</th>
+<th role="columnheader" scope="col">Result</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td role="cell" data-column="Check"><strong>B1 · Archive and rebuild</strong></td>
+<td role="cell" data-column="Result"><strong>Verified locally.</strong> Two independent Apple silicon builds matched byte for byte. The explicit host target reproduced the Mac kit compiler. The default Cargo target produced a different, repeatable binary. Record the exact build command.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Check"><strong>B2 · Verify saved platform reports</strong></td>
+<td role="cell" data-column="Result"><strong>Verified for this revision.</strong> The <a href="../verification/reference_platforms.py">platform check</a> binds the saved comparison to the source inventory, all four native targets and two Windows runs of 102 cases each.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Check"><strong>B3 · Correct the closed pipe test</strong></td>
+<td role="cell" data-column="Result"><strong>Reproduced and corrected in the test.</strong> A parallel child retained a reader, so a write succeeded. The <a href="../tests/native.rs">test, line 373</a> now verifies a broken pipe before launching either execution path. It still requires exit 5 on the first run.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Check"><strong>B4 · Compare compiler behavior</strong></td>
+<td role="cell" data-column="Result"><strong>Verified on Apple silicon.</strong> The <a href="../verification/reference_cases.py">148 reference cases</a> cover both grammars, all 12 commands, help, version, all six exit statuses and six builds with execution. Competing errors cover headers, imports, layouts, cycles, ownership and effects.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Check"><strong>B5 · Test the local runner</strong></td>
+<td role="cell" data-column="Result"><strong>Verified for direct local runs.</strong> Two clean builds, the Mac kit and the default Cargo build agreed on replies, work and generated C. Thirteen controls caught altered, missing, duplicated, replayed or substituted evidence. The <a href="../verification/reference.py">runner</a> records process IDs, arguments, inputs, streams, C driver calls and output bytes. A separate Mac session trial detected a substituted cached image.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Check"><strong>B6 · Run the browser examples</strong></td>
+<td role="cell" data-column="Result"><strong>Verified locally.</strong> The <a href="../verification/reference_web.py">browser check</a> compared the staged and embedded compiler, scripts and page against pinned inputs. Both local sites returned <code>some(41)</code> in eight steps and <code>none</code> in five.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Check"><strong>B7 · Complete target coverage</strong></td>
+<td role="cell" data-column="Result"><strong>Verified.</strong> The <a href="https://github.com/MohaMehrzad/PePoLa/actions/runs/53134129320">native run</a> compared each kit with a fresh build on Linux ARM64, Linux x86-64 and two separate Windows x86-64 runners. All 148 cases passed on every run. Both Windows runners used the same pinned kit.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Check"><strong>B8 · Verify every remaining build route</strong></td>
+<td role="cell" data-column="Result"><strong>Verified for the <a href="compiler-validation.html#r1-coverage-and-exceptions">R1 routes</a>.</strong> Two Apple silicon runs recorded 377 observations each and rejected 25 substitutions each. Both <a href="https://github.com/MohaMehrzad/PePoLa/actions/runs/53134868786">Linux launchers</a> reproduced their kits, caught a wrong cached image and recovered. The <a href="https://github.com/MohaMehrzad/PePoLa/actions/runs/53134581672">hosted browser checks</a> caught all 17 substitutions and removals.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Check"><strong>B9 · Accept and freeze the reference</strong></td>
+<td role="cell" data-column="Result"><strong>Accepted.</strong> The <a href="../verification/reference_freeze.py">offline verifier</a> reproduced the <a href="../verification/results/reference-r1.json">frozen record</a> from a separate extraction of 3,612 files. Ten deliberate changes failed and the restored evidence passed. Keep B unchanged and use the <a href="../docs/gemini-xhigh-0-compiler-handoff.md">handoff</a> for R2 and R3.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Change register.</strong> The pipe correction affects only the test setup and failure messages. The compiler, runtime, language limits and expected exit codes are unchanged. The first failure did not identify which of the two execution paths ran. Both paths reproduced the retained-reader behavior in isolation.</p>
+<h2 id="r2-read-source-and-preserve-locations">R2 Read source and preserve locations</h2>
+<p>Keep each source as immutable bytes. Store its file identity and a pair of byte offsets for each item. For <code>add(10,20)</code>, the second number occupies <code>[7,9)</code>. Start at byte 7 and stop before byte 9. If spaces change, an editor still needs the range in the original file as well as the one in the formatted version.</p>
+<p>Use <a href="language.html#bounded-buffers-scoped-files-and-effects">Phase 5 buffers and file reads</a> for the trial. A <a href="language.html#values">text value</a> holds 255 UTF-8 bytes. Use short text where it fits and byte ranges for source, large messages and output. Track how many bytes each read delivered. A full destination leaves no room to detect another byte, so check for excess data separately.</p>
+<div class="table" role="region" aria-label="Trial / Required observation" tabindex="0"><table role="table">
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader" scope="col">Trial</th>
+<th role="columnheader" scope="col">Required observation</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td role="cell" data-column="Trial">Split the same input after every byte, including inside a multibyte character, an escape and the arrow in a function signature</td>
+<td role="cell" data-column="Required observation">Reassembling the bytes yields exactly the original. Locations stay identical across chunk sizes.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Trial">Compare LF, CRLF and bare CR in source, with extra spaces and a multibyte character before an error</td>
+<td role="cell" data-column="Required observation">Each raw range selects the intended bytes. Compare <a href="../src/report.rs">one-based byte columns, line 67</a> and count CRLF as one newline. Formatting valid variants gives the same canonical spelling. Keep the original source labels separate.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Trial">Exercise 64- and 65-byte names, 255- and 256-byte decoded text, and 65,535- and 65,536-byte files</td>
+<td role="cell" data-column="Required observation">Record B's acceptance or rejection and the first diagnostic. Check the formatted size separately.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Trial">Present empty input, malformed UTF-8, an incomplete escape and a read failure after a valid prefix</td>
+<td role="cell" data-column="Required observation">Retain the offending bytes and distinguish an I/O failure from end of input. No prefix can be reported as a successful whole file.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>A2 · Count the right bytes.</strong> A named package can pass <code>check</code> at 262,144 raw bytes and fail <code>fmt</code> when the entry gains a final newline. Repeat after removing a single padding byte from a dependency. <a href="../src/cli.rs">Formatting, line 453</a> counts the canonical entry plus the original imported bytes. A successful format must be readable again. Test a shared dependency, embedded source and an entry provided on stdin.</p>
+<p><strong>A6 · Change input modes.</strong> Replay the <a href="compiler-contract.html#input-and-output-channels">channel tests</a> using small pieces, including a legal 16 MiB typed line, a one-byte excess and a session ending during a request. Apply the correct EOF rule per channel. Preserve exact bytes for an edit recheck and never read a consumed stdin stream again.</p>
+<p><strong>Pass when</strong> the <a href="../src/syntax.rs">scanner, line 52</a> and <a href="implementation.html#diagnostics-and-traces">location rules</a> agree with the trial across chunk sizes, including the first rejected byte. The trial can use preselected ranges. Implementing token recognition belongs in the port.</p>
+<h3 id="r2-progress">R2 progress</h3>
+<p><strong>Verified and independently signed off on Apple silicon macOS (<code>Darwin arm64</code>, <code>r2-attempt-5</code>, 1 January 2027) against frozen Phase 5 reference compiler B (<code>5ec213aad9e322932cee98390b799a825b1adc6a</code>, Apple silicon SHA-256 <code>1642511e292ba72d3898b9e334ffea1c48d6f7300be533846ff362e8b61317e8</code>).</strong> All figures below come programmatically from the verified Apple silicon evidence bundle:</p>
+<ul>
+<li><strong>PePoLa implementation (3 canonical modules, 92 functions, 85,188 B total, 9 compiled entries / 18 native binaries):</strong> <a href="../verification/r2_core.pep">r2_core.pep</a> (<code>5,749</code> B, <code>1ea48336adedc0c221fbbfafa44efb30418325101c7cd443fbf107bc14ad5ece</code>), <a href="../verification/r2_channels.pep">r2_channels.pep</a> (<code>35,268</code> B, <code>7660694c4a22c146d710210ae79b369afc021bb000513dd598ffa9ae66b7569f</code>), and <a href="../verification/r2_reader.pep">r2_reader.pep</a> (<code>44,171</code> B, <code>e17eb7f19bb6384f1c5fc6fdd20509fc44acc94bc3bc9f6cdb492057170be309</code>), orchestrated by <a href="../verification/r2_reader.py">r2_reader.py</a> (<code>3eca2a6b67a02fcf350b66f41bd0cbe608cb03ffd65dae1330e75c81b4e60147</code>) and <a href="../verification/test_r2_reader.py">test_r2_reader.py</a> (<code>d9e260155ea30e61358cea1d8416b9308672a7a1e2caa10d6262ac01cca7ee43</code>).</li>
+<li><strong>Verified R2 capabilities across <code>interp</code>, <code>-O0</code>, and <code>-O2</code> (independent adversarial re-audit PASS):</strong>
+<ul>
+<li><strong>Source &amp; formatted location fidelity:</strong> Split-read invariance across all byte splits (<code>41 00 E2 82 AC</code> 3+2 and all boundaries, UTF-8, escapes, function arrows, LF/CRLF/CR), canonical effect reordering (<code>{alloc,io}</code>, <code>{ alloc , io }</code>, <code>{alloc,cancel,io}</code>) preserving exact delimiter spans, <code>discontiguous</code> reporting on reordered comma-touching spans, and <code>out_of_bounds</code> guards on reversed or oversized ranges.</li>
+<li><strong>First-diagnostic precedence:</strong> 2-priority deferred error tracking matches B left-to-right across <code>text256+@</code> (<code>[287,288)</code> <code>(3,1)</code>), <code>text256+\xff</code>, <code>text256</code> alone (<code>[28,286)</code> <code>(2,20)</code>), and <code>{io,io}+@</code> (<code>[34,35)</code>).</li>
+<li><strong>Single-use stdin, edit recheck &amp; package accounting:</strong> <code>recheck_edit</code> retains original bytes without re-reading consumed stdin, matches <code>file_open_fail</code> (<code>src_opens=0, orig_survived=false</code>), handles partial reads, and locates <code>size_65536_Z.pep</code> overflow at <code>(3,1)</code> (<code>edit_span=(65535,65536)</code>, <code>b"Z"</code>). <code>check_package</code> rejects stdin slot aliasing, <code>dep_id == 0</code>, conflicting bindings, and duplicate slots with <code>bad_identity</code> and <code>0</code> opens, verifies shared + embedded <code>stdlib/math.pep</code>, checks per-module canonical limits, and requires <code>raw_ok</code> before <code>fmt_ok</code> (262,145 B raw package rejected even if formatted size fits).</li>
+<li><strong>Channel framing &amp; fixture validation (<code>DEF-03</code> closed):</strong> Lossless <code>reply_offset</code> windowing + <code>replies_digest</code> distinguishes 67-reply session streams at positions 65–66, preserves completed prior replies on read/close failure, and prioritizes request-length <code>limit_exceeded</code> over <code>bad_utf8</code>; <code>validate_fixture_channel</code> applies whole-buffer NUL/UTF-8 pre-scan before line semantics (<code>slot=8\n#\x00\n</code> -&gt; <code>bad_control</code>, <code>slot=8\n#\xff\n</code> -&gt; <code>bad_utf8</code>) and <code>\r</code> whitespace trimming matching B/native.</li>
+<li><strong>Hardened verification integrity (<code>DEF-07</code> &amp; audit Issue B closed):</strong> Digest verified before <code>--version</code> with platform pin override forbidden; pre-execution deterministic <code>predictions.json</code> enumerates all <code>1,844</code> planned POSIX runs (<code>1,843</code> on Windows) with exact <code>case_key</code>, <code>canonical_cmd</code>, <code>config_key</code>, <code>stdin_sha256</code>, <code>expected_exit</code>, and <code>expected_count</code>; disk-backed <code>validate_evidence_bundle</code> recomputes <code>canonical_cmd</code>/<code>config_key</code> from raw rows (rejecting duplicate substitution even with forged <code>case_key</code>), enforces per-row <code>exit_code</code>, live <code>r2_harness_sha256</code>, live <code>.pep</code> hashes, normalized <code>Darwin</code>/<code>macOS</code> and <code>AMD64</code>/<code>x86_64</code> host-pin matching (requiring explicit <code>expected_compiler_sha256</code> on unpinned hosts to block platform spoofing), universal <code>verify_resource_conservation</code> on all <code>1,588</code> <code>--resource-trace</code> rows, and 3-route (<code>interp == O0 == O2</code>) JSON &amp; trace parity across all <code>439</code> multi-route groups; demand-driven threaded pipe deadline I/O provides Windows portability; <strong>8</strong> compiled planted negative controls (<code>NC1..NC8</code>) + clean restore pass across <code>interp</code>, <code>-O0</code>, and <code>-O2</code>.</li>
+</ul></li>
+<li><strong>Authoritative Apple silicon results (<code>r2-attempt-5</code>):</strong> <code>25/25</code> PASS (<code>1,844/1,844</code> planned runs, <code>0</code> timeouts, <code>0</code> leaks), <code>22/22</code> <code>test_r2_reader.py</code> PASS in normal order (<code>96.15s</code>), reversed order under <code>python3 -O</code> (<code>94.83s</code>), and clean checkout env (<code>92.14s</code>), isolated <code>test_10</code> PASS (<code>35.73s</code>). Key measured steps: 5-byte <code>3+2</code> split <code>729</code>; exact/over <code>698</code>/<code>700</code>; empty <code>340</code>; 65,535 ok / fmt-over / 65,536 <code>' '</code> &amp; <code>'Z'</code> <code>12,651,856</code> / <code>16,379,916</code> / <code>1,705,637</code> / <code>1,705,637</code>; <code>recheck_edit</code> <code>267,794</code>; <code>16 MiB + CRLF</code> <code>805,313,008</code> steps at <code>65,536</code> B peak (interp <code>6.6049s</code> / <code>-O0</code> <code>2.2634s</code> / <code>-O2</code> <code>0.2342s</code>).</li>
+<li><strong>Remaining deferred items:</strong> Five lower-priority items (<code>DEF-01</code>, <code>DEF-02</code>, <code>DEF-04</code>, <code>DEF-05</code>, <code>DEF-06</code>) remain openly tracked in the <a href="#deferred-findings-and-known-limits">Deferred findings and known limits</a> table below. <strong>Non-macOS targets, R4–R6, and A1–A10 remain open.</strong></li>
+</ul>
+<h2 id="r3-store-names-and-nested-expressions">R3 Store names and nested expressions</h2>
+<p>Start with small fixed tables. Give every row a number so one record can refer to another without copying its contents. For <code>add(10,20)</code>, two rows describe the numbers and a third refers to them in order. An explicit stack of unfinished calls lets a loop process nesting while keeping PePoLa's <a href="language.html#files-and-packages">acyclic call rule</a>.</p>
+<div class="table" role="region" aria-label="Need / First design to try / Test that could disprove it" tabindex="0"><table role="table">
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader" scope="col">Need</th>
+<th role="columnheader" scope="col">First design to try</th>
+<th role="columnheader" scope="col">Test that could disprove it</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td role="cell" data-column="Need">Find declarations</td>
+<td role="cell" data-column="First design to try">Store module identity, spelling range and declaration ID. Search a small table in declaration order.</td>
+<td role="cell" data-column="Test that could disprove it">Two siblings declare the same name. Both must survive. An ambiguous direct use must stay ambiguous. Measure repeated misses on long, similar names.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Need">Hold expressions and arguments</td>
+<td role="cell" data-column="First design to try">Separate rows for nodes and child IDs. Use a stack with a checked top index.</td>
+<td role="cell" data-column="Test that could disprove it">Reconstruct a deeply nested call and a wide call with nested children. Compare the entire child order. Reject overflow and underflow without modifying prior rows.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Need">Grow storage</td>
+<td role="cell" data-column="First design to try">Try fixed pages, then packed records in owned byte buffers if needed. Store lengths and check every index, size calculation and write.</td>
+<td role="cell" data-column="Test that could disprove it">Fill the last slot, attempt one more, then reuse storage for a fresh request. No stale reference may select a new row.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Exercise real ownership transfers. <a href="language.html#variables-and-owned-lists">Borrowed views</a> stay local, and owned buffers have restrictions on storage and extraction. Demonstrate how helpers inspect and update a table without leaking a view or losing its owner. If encoding a computed word into bytes is impractical, compare a bounded conversion helper with a table of words. Require an explicit failure on out-of-range conversion. Measure before introducing general collections, arenas or new language forms.</p>
+<p><strong>A3 · Exercise one complete update.</strong> Keep the source, a name table, a node table and a cursor live together. Look up a name, append a node and return an updated cursor through a helper inside a loop. Interrupt a write halfway, undo the partial row, then insert again. Compare the previous rows, live owners and next ID. Include a stale ID, a repeated spelling in another module and a failed capacity check. Test splitting and reconstructing a computed word, including 0, 255, 256 and 4,294,967,295. Single-byte conversion must reject 256. In Phase 5, <code>u8(255)</code> is a literal. <code>u8(256)</code> fails with <code>T001</code> and <code>u8(x)</code> fails with <code>S001</code>. Prove the computed conversion independently.</p>
+<p>Use these Phase 5 controls to rule out layouts that look convenient but cannot work.</p>
+<ul>
+<li>A helper cannot receive an ordinary argument that is a <a href="../src/check.rs">borrowed view, line 358</a>. A record that owns a buffer prevents even <a href="../src/check_data.rs">reading its scalar field, line 95</a>. Compare a packed buffer moved through a fold with separate scalar state. Check every outer owner at loop exit.</li>
+<li>A page of 16 lists of 256 words fits 4,096 cells. <code>updated</code> wraps it in an <a href="../src/data.rs">option, line 278</a>, so the result requires 4,097 cells and fails with <code>L001</code>. Test 15 rows, 16 rows and an in-place edit. Size all intermediate results and wrappers.</li>
+</ul>
+<p><strong>A4 · Undo a failed check.</strong> Model an eligible <a href="../src/check_data.rs#L545"><code>using_file</code> retry</a> with a typed result whose body ends in <code>err(e)</code> for a bound <code>io_failure</code>. Make the first attempt move a buffer, add a binding and store a text literal before the type mismatch. On retry, restore access rights, bindings and the literal count. Keep the attempt spent. If both attempts fail, retain the first error. Exercise 15, 16 and 17 such cases in one function, then start a fresh function. The <a href="../src/check.rs">current allowance, line 543</a> is 16 per function. With the same need for an alternative, the seventeenth fails with <code>T001</code>. Also prove a first error other than <code>T001</code> does not trigger the alternate check.</p>
+<p><strong>Allow room for invalid input.</strong> Preserve the order of raw arguments even when the <a href="../src/resolve.rs">form checker, line 120</a> will reject them. A 257-argument list expression gives <code>S001</code>, while the <a href="../src/syntax.rs">type, line 272</a> <code>list(u32,257)</code> gives <code>L001</code>. Add a bad signature to the first case and check which error wins. Do not let a 256-row working table decide the diagnostic.</p>
+<p><strong>Check numeric compatibility early.</strong> Run the following trials as compiled PePoLa using only the proposed implementation subset. Keep independent expected answers and the measured cost of each representation.</p>
+<ul>
+<li>Reproduce <a href="../src/lang.rs">64-bit source labels, line 281</a> using bounded parts if needed. Check <a href="../src/package.rs">module order and length prefixes, line 103</a> as well as a whitespace-only edit. Retain the bytes for exact comparison.</li>
+<li>Check <a href="../src/data.rs">decimal reading and printing, line 144</a> for tiny values, signed zero, overflow and rounding boundaries. Compare exact binary32 results and printed spellings.</li>
+<li>Test a bounded arithmetic strategy for <a href="../src/eval_data.rs">vector length, line 31</a>, where the reference uses wider intermediates. Use the <a href="../verification/norms.py">independent rational checks</a> for halfway values and values on either side. Rounding each square to binary32 can change the result.</li>
+</ul>
+<p><strong>Pass when</strong> all state and arithmetic trials work in the proposed subset, including failures. Save the representation, maximum scratch space and first rejected size. A result obtained only in Rust or Python leaves the corresponding PePoLa operation open.</p>
+<h3 id="r3-progress">R3 progress</h3>
+<p><strong>Verified and independently signed off on Apple silicon macOS (<code>Darwin arm64</code>, <code>r3-attempt-3</code>, 1 January 2027) in unchanged frozen Phase 5 reference compiler B (<code>5ec213aad9e322932cee98390b799a825b1adc6a</code>, Apple silicon SHA-256 <code>1642511e292ba72d3898b9e334ffea1c48d6f7300be533846ff362e8b61317e8</code>).</strong> All R3 working-table, expression-stack, ownership/rollback (<code>A3</code>), <code>using_file</code> retry (<code>A4</code>), and numeric compatibility trials compiled and passed across <code>interp</code>, <code>-O0</code>, and <code>-O2</code> with <code>0</code> language extensions required and <code>0</code> resource leaks:</p>
+<ul>
+<li><strong>PePoLa implementation (3 canonical modules, 88,689 B total, 23 compiled entries / 46 native binaries):</strong> <a href="../verification/r3_tables.pep">r3_tables.pep</a> (<code>48,862</code> B, <code>fc1443ef3e11f7ef030da10d27b8cb6a124fb3f16199988c91a90081305f0933</code>, 9 entries), <a href="../verification/r3_retries.pep">r3_retries.pep</a> (<code>14,055</code> B, <code>4c2d4b796dbed7d1ae49c5185ddffd78a6e17f7ca7b283839a53c68b197f9328</code>, 6 entries), and <a href="../verification/r3_numerics.pep">r3_numerics.pep</a> (<code>25,772</code> B, <code>a2b46c0d1d9e08ec286b2136ff71efceffe841c473755e14a5bf594e799fc433</code>, 8 entries), orchestrated by <a href="../verification/r3_harness.py">r3_harness.py</a> (<code>7a7d0e305caa09e7609399391a6f6384d172e5dd0d5da610c6d6e12fe8104393</code>) and <a href="../verification/test_r3.py">test_r3.py</a> (<code>43e683845a1b4626b5b0ce85e140668503fec8d27b35944b6b510dd6a2bf2a5b</code>).</li>
+<li><strong>Verified capabilities (<code>interp</code> == <code>-O0</code> == <code>-O2</code>, independent adversarial re-audit PASS):</strong>
+<ul>
+<li><strong>Tables &amp; hardened expression stack (audit Issue A closed):</strong> 3-row <code>add(10,20)</code> reconstruction (<code>8,226</code> steps) + <code>65</code> B overflow probe rejection (<code>quota_exceeded</code>, <code>0</code> leaks); sibling-module ambiguity, 64-byte miss scaling, and graceful <code>num_decls=103</code> (<code>name_full</code>) / reversed-span (<code>bad_span</code>) rejection without traps; depth-20 deep (<code>106,569</code> steps) &amp; 18-node wide (<code>72,162</code> steps) explicit stacks; overflow/underflow/stale-ID rejection; upfront 12-byte op-stream alignment rejecting <code>35</code> B partial close, <code>37</code> B trailer, <code>49</code> B excess+1 B, and <code>1..11</code>/<code>13</code> B partials with <code>truncated_op</code> (<code>root_id=row_id(0,0)</code>, <code>walk_count=0</code>, <code>3,119</code> steps); EOF and <code>op=4</code> reset checks rejecting <code>24</code> B unclosed call, <code>12</code> B single open, <code>48</code> B nested unfinished, <code>60</code> B valid+unclosed (preserving prior completed <code>root_id=row_id(1,1)</code>), and <code>72</code> B unclosed+reset with <code>unclosed_call</code>; unknown opcode rejection (<code>bad_op</code>); <code>48</code> B excess close preserving <code>stack_underflow</code> and prior valid rows (<code>11,185</code> steps); and clean <code>0</code>-leak recovery on subsequent valid <code>36</code> B requests (<code>10,950</code> steps).</li>
+<li><strong>Ownership, bounds &amp; <code>using_file</code> retries (<code>A3</code> &amp; <code>A4</code>):</strong> <code>A3</code> live update + helper-in-loop rollback with distinct sibling spans, live <code>stored_gen</code> reads, and pre-reinsert <code>rb_bytes_zeroed</code> byte inspection comparing 4 separate owned buffers (<code>9,559</code> steps, <code>664</code> B peak) vs packed buffer (<code>27,673</code> steps, <code>640</code> B peak); computed <code>u32&lt;-&gt;u8</code> / <code>le4</code> conversions &amp; B static controls (<code>T001</code>/<code>S001</code>/<code>R001</code>); 15×256 <code>updated</code> vs 16×256 in-place (<code>4,096</code> cells) vs 16×256 <code>updated</code> (<code>4,097</code> cells <code>L001</code>); 257-argument preservation (<code>676,634</code> steps) &amp; B diagnostic precedence; <code>A4</code> <code>using_file</code> retries at 15/16/17 + fresh function reset (<code>16</code> emitted C literals verified inside offloaded <code>142,158</code> B blob proving rollback) + double/triple <code>io_failure</code>.</li>
+<li><strong>Numeric compatibility (standard matrix vs reproducible extended sweep):</strong> Exact 64-bit FNV-1a <code>source_id</code> in 4×16-bit limbs matching <code>examples/previous.pep</code> (<code>k-67-b2b8715aa90b39ec</code>), 4-module <code>examples/scene</code> (<code>m-2418-be674af29ff556ba</code>, <code>690,385</code> steps), <code>65,535</code> B exact (<code>18,353,599</code> steps), and <code>65,536</code> B overflow rejection; 20-limb decimal/binary32 parser &amp; printer and exact 64-bit dyadic <code>hypot3_exact</code> verified in the standard R3 matrix (<code>28</code> decimal boundary cases including <code>-0.0</code> <code>0x80000000</code>, <code>exp == 1</code>, subnormals, overflow; <code>48</code> vector checks where naive binary32 squaring fails). Separately, run <code>python3 -B verification/r3_harness.py --extended-numerics</code> to execute the reproducible extended sweep across all <code>255</code> binary32 binades (<code>765</code> finite values) + <code>8</code> edge controls + <code>211</code> independent rational vectors via <a href="../verification/norms.py">norms.py</a> across <code>interp</code>, <code>-O0</code>, and <code>-O2</code> (<code>2,952/2,952</code> observations, <code>0</code> mismatches, decimal max <code>185,035</code> steps, vector max <code>18,074</code> steps).</li>
+<li><strong>Hardened verification integrity (audit Issue B closed):</strong> <code>12/12</code> groups PASS across <code>639/639</code> pre-execution planned runs (<code>predictions.json</code>, <code>plan_sha256=0e52b25e80ae198de044eaf155e88d0997aa961138ff3fb3ba01a9ecee4907a7</code>) binding every run to <code>canonical_cmd</code>, <code>expected_symbol</code>, <code>expect_resource_trace</code>, <code>expected_stdin_sha256</code>, and <code>expected_exit</code>, with full blob verification, strict <code>*_truncated</code> enforcement, active file/buffer event-lifecycle validation (<code>file_read</code>, <code>file_read_fail</code>, <code>file_cancel</code>, cap checks, unknown-event rejection), normalized <code>Darwin</code>/<code>macOS</code> and <code>AMD64</code>/<code>x86_64</code> host-pin enforcement, <strong>7/7</strong> compiled planted mutants caught across all 3 routes (<code>swap_add_children</code>, <code>bypass_stale_gen</code>, <code>naive_binary32_norm</code>, <code>broken_a3_rollback</code>, <code>broken_a3_buf_undo</code>, <code>bypass_stack_alignment</code>, <code>bypass_unclosed_check</code>), and <code>16/16</code> <code>test_r3.py</code> PASS in normal and <code>-O</code> mode (<code>11</code> unit/trust tests pass without local frozen B on clean checkouts).</li>
+</ul></li>
+<li><strong>Open scope:</strong> Non-macOS frozen-B matrices (<code>DEF-05</code>), R4–R6, and A1–A10 remain open.</li>
+</ul>
+<h3 id="deferred-findings-and-known-limits">Deferred findings and known limits</h3>
+<p>Deferred does <strong>not</strong> mean resolved. Every lower-priority item discovered during independent Stage 0 audits remains visible here until independently verified and closed.</p>
+<div class="table" role="region" aria-label="ID / Description / Severity / Status / Owner / Target milestone / Required verification" tabindex="0"><table role="table">
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader" scope="col">ID</th>
+<th role="columnheader" scope="col">Description</th>
+<th role="columnheader" scope="col">Severity</th>
+<th role="columnheader" scope="col">Status</th>
+<th role="columnheader" scope="col">Owner</th>
+<th role="columnheader" scope="col">Target milestone</th>
+<th role="columnheader" scope="col">Required verification</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td role="cell" data-column="ID"><strong>DEF-01</strong></td>
+<td role="cell" data-column="Description">Long packed command-line arguments exceeding <code>65,535</code> aggregate UTF-8 bytes are rejected at offset <code>65,535</code> by <code>parse_argv_channel</code> even where host OS <code>ARG_MAX</code> accepts longer single arguments.</td>
+<td role="cell" data-column="Severity">Medium (transport boundary)</td>
+<td role="cell" data-column="Status"><strong>Open</strong></td>
+<td role="cell" data-column="Owner">R2 / R5 Track</td>
+<td role="cell" data-column="Target milestone"><strong>R5</strong></td>
+<td role="cell" data-column="Required verification">Stream packed argv beyond <code>65,535</code> aggregate bytes across pages/continuation; verify tail bytes, UTF-8/NUL splits, empty args, and <code>--</code> literals across <code>interp</code>, <code>-O0</code>, <code>-O2</code>.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="ID"><strong>DEF-02</strong></td>
+<td role="cell" data-column="Description"><code>read_session_stream</code> validates session framing, commands, flag names, arity, duplicates, and mode requirements, leaving syntactic option-value payload parsing (<code>--fuel</code>/<code>--max-bytes</code>/<code>--read-file</code>/<code>--path</code>) and signature-dependent program-argument validation for later dispatch.</td>
+<td role="cell" data-column="Severity">Low–Medium</td>
+<td role="cell" data-column="Status"><strong>Open</strong></td>
+<td role="cell" data-column="Owner">R2 / Stage 0.5 Track</td>
+<td role="cell" data-column="Target milestone"><strong>Optional R2 follow-up (value syntax) / Stage 0.5 · P7 (full CLI dispatch)</strong></td>
+<td role="cell" data-column="Required verification">Validate decimal <code>--fuel</code>/<code>--max-bytes</code>, <code>0..7=PATH</code>, <code>--opt</code>, <code>--target</code>, and <code>[u16,...]</code> <code>--path</code>, plus signature-dependent program inputs in <code>P7</code> against B.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="ID"><strong>DEF-03</strong></td>
+<td role="cell" data-column="Description">Uncommon fixture CR whitespace trimming and competing whole-frame NUL/UTF-8 vs slot-semantic errors in <code>validate_fixture_channel</code>.</td>
+<td role="cell" data-column="Severity">Low–Medium</td>
+<td role="cell" data-column="Status"><strong>Resolved (R2)</strong></td>
+<td role="cell" data-column="Owner">R2 Track</td>
+<td role="cell" data-column="Target milestone"><strong>Closed in R2</strong></td>
+<td role="cell" data-column="Required verification">Verified whole-buffer NUL/UTF-8 pre-scan and <code>\r</code> trimming across <code>interp</code>, <code>-O0</code>, <code>-O2</code>, B, and native <code>read_transport</code>.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="ID"><strong>DEF-04</strong></td>
+<td role="cell" data-column="Description">Exact kernel-level flush-only syscall fault injection on Channel 6 (frozen B has no write-succeed-then-flush-fail hook; pre-launch, mid-stream, <code>LineWriter</code>, <code>_IOFBF</code>, and live session broken-pipe exit-5 paths are verified).</td>
+<td role="cell" data-column="Severity">Low</td>
+<td role="cell" data-column="Status"><strong>Open</strong></td>
+<td role="cell" data-column="Owner">R5 Track</td>
+<td role="cell" data-column="Target milestone"><strong>R5 (Host Adapter)</strong></td>
+<td role="cell" data-column="Required verification">Implement a controlled R5 host sink that records successful write(s) followed by an injected flush failure and verify exit <code>5</code>, clean cleanup, and zero partial publication.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="ID"><strong>DEF-05</strong></td>
+<td role="cell" data-column="Description">Authoritative R2 and R3 frozen-B verification matrices have run on Apple silicon macOS (<code>Darwin arm64</code>) only; Linux ARM64, Linux x86-64, and Windows x86-64 frozen-B matrices remain open (hosted CI runs repository-wide compiler and unit tests on macOS, Ubuntu x86-64, and Windows x86-64).</td>
+<td role="cell" data-column="Severity">Medium (port gate)</td>
+<td role="cell" data-column="Status"><strong>Open</strong></td>
+<td role="cell" data-column="Owner">Release / Cross-Platform QA</td>
+<td role="cell" data-column="Target milestone"><strong>R6 (Multi-Target Rehearsal)</strong></td>
+<td role="cell" data-column="Required verification">Run full R2 and R3 matrices against pinned platform B binaries on Linux ARM64, Linux x86-64, and Windows x86-64 with recorded digests and results.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="ID"><strong>DEF-06</strong></td>
+<td role="cell" data-column="Description">Full lexical numeric literal validation (<code>00</code>, <code>1e5</code>, <code>1.2.3</code>) is outside R2's minimal <code>analyze_source</code> scope (token recognition belongs in Stage 0.5 <code>P1</code>).</td>
+<td role="cell" data-column="Severity">Low</td>
+<td role="cell" data-column="Status"><strong>Open</strong></td>
+<td role="cell" data-column="Owner">Stage 0.5 Track</td>
+<td role="cell" data-column="Target milestone"><strong>Stage 0.5 · P1</strong></td>
+<td role="cell" data-column="Required verification">Implement complete numeric lexer in <code>P1</code> and verify malformed numbers, negatives, and binary32 edge spellings against B's lexical suite.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="ID"><strong>DEF-07</strong></td>
+<td role="cell" data-column="Description">Per-route execution counts on sampled split points (<code>route_counts</code> cross-checked against <code>raw-runs.jsonl</code>, superseded by full pre-execution per-case multiset validation in <code>r2-attempt-5</code>).</td>
+<td role="cell" data-column="Severity">Low</td>
+<td role="cell" data-column="Status"><strong>Resolved (R2)</strong></td>
+<td role="cell" data-column="Owner">R2 Track</td>
+<td role="cell" data-column="Target milestone"><strong>Closed in R2</strong></td>
+<td role="cell" data-column="Required verification">Verified exact <code>predictions.json</code> multiset and <code>route_counts</code> enforcement across all <code>1,844</code> rows plus negative controls.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="r4-size-the-compiler-and-its-work">R4 Size the compiler and its work</h2>
+<p>Measure two separate workloads. <strong>Building the compiler</strong> must fit the compiler source and its generated program. <strong>Running the compiler</strong> must fit the user project, temporary tables and output. A successful run on a tiny file answers only part of the second question.</p>
+<div class="table" role="region" aria-label="Phase 5 boundary / What to measure" tabindex="0"><table role="table">
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader" scope="col">Phase 5 boundary</th>
+<th role="columnheader" scope="col">What to measure</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td role="cell" data-column="Phase 5 boundary"><a href="../src/package.rs">32 modules and 256 KiB per package</a>, including embedded imports</td>
+<td role="cell" data-column="What to measure">Raw and formatted bytes per file, whole package bytes and import count. Include a shared dependency.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Phase 5 boundary"><a href="../src/data.rs">4,096 cells per value</a>, <a href="../src/codegen.rs">4,096 reachable nodes and 128 active calls</a></td>
+<td role="cell" data-column="What to measure">Largest record or page, generated helper count, reachable nodes and deepest call chain per entry. Splitting files alone leaves the reachable work unchanged.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Phase 5 boundary"><a href="../src/module_c.rs">4 MiB of static value storage and 8 MiB of generated C</a> for a named entry</td>
+<td role="cell" data-column="What to measure">Peak reserved cells and output bytes with all required runtime support included.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Phase 5 boundary"><a href="../src/data.rs">1 MiB per buffer</a> and <a href="../src/resources.rs">1 MiB maximum total live capacity, line 269</a>, <a href="../src/resources.rs">64 live buffers and eight open files</a></td>
+<td role="cell" data-column="What to measure">Simultaneously live input, tables, scratch space and output. The byte quota can be reduced. Raising it above 1 MiB cannot increase the total. Allow for cleanup during errors.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Phase 5 boundary"><a href="language.html#limits">Names, expression depth, definition and type limits</a></td>
+<td role="cell" data-column="What to measure">Count parameters, binders, labels, ordered children and intermediate type depth. Include 64 versus 65 parameters, 64 expression levels, named layouts at depth 32 and lists at 256 items. K and named limits differ.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Phase 5 boundary"><a href="../src/resources.rs">Eight places for open files and pending recoveries together, line 404</a>, the <a href="../src/cli.rs">test budget, line 839</a> and the <a href="../verification/chips.py">native image check</a></td>
+<td role="cell" data-column="What to measure">Record the peak combined count, fault counters, steps per test and per suite, emitted C, cached bytes and actual executable size separately. The platform verifier's 8 MiB image rule is distinct from the C limit.</td>
+</tr>
+</tbody>
+</table></div>
+<p>For scale, at Phase 5 revision <code>5ec213a</code>, the 24 Rust files under <code>src/</code> excluding <code>src/tests.rs</code> total 359,823 bytes. The PePoLa package ceiling is 262,144 bytes. The Rust count gives context only. Estimate actual PePoLa needs with representative record layouts, generated call shapes and measured output sizes. Repeat on the real port as it grows.</p>
+<p>For each limit, test below, at and above it with other limits held clear. Record construction cost, elapsed time, peak memory, fuel and the first failure. Keep the compiler's own fuel separate from the work charged to the program it compiles. <a href="../verification/results/corrective.json">An earlier experiment</a> ran in 4,448 steps yet failed native generation. Repeat that distinction using <a href="../verification/corrective.py">the capacity case</a>, native preflight, actual builds and execution.</p>
+<p><strong>A2 · Combine the limits.</strong> Model the <a href="compiler-port.html#how-to-use-this-plan">restricted P5 and complete P8 builds</a> separately. For each, generate representative PePoLa bodies and entry points with real parameter widths, helper calls, tables, branches and output operations. A package of empty functions tests filenames only. Include standard modules and the actual adapter. Make the full model select among commands while original and candidate data, diagnostics and session storage are live. Record each assumption, size estimate and growth margin before running it.</p>
+<div class="table" role="region" aria-label="Required control / Failure it exposes" tabindex="0"><table role="table">
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader" scope="col">Required control</th>
+<th role="columnheader" scope="col">Failure it exposes</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td role="cell" data-column="Required control">Check two helpers separately, each reaching eight distinct 256-item list constructors. Then put both behind the same conditional entry, even with a constant condition.</td>
+<td role="cell" data-column="Failure it exposes"><a href="../src/codegen.rs">Native generation, line 29</a> counts both paths. Each set can fit alone while their combined 4,112 constructor and literal nodes already exceed 4,096. Reuse the <a href="../verification/storage.py">exact static storage case</a> and add one more word. <a href="../src/module_c.rs">Each reachable function, line 627</a> also reserves space.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Required control">Check a four-file project with a constant entry and 400 unused helpers, each returning a list of 256 zeroes. Replace the last literal in the last helper with <code>true</code>.</td>
+<td role="cell" data-column="Failure it exposes"><a href="../src/check.rs">Checking, line 483</a> must detect the type error even if the entry executes one node. There are 102,801 nodes in the valid example. At an illustrative 12 bytes per node, one resident byte table would need 1,233,612 bytes before child references or source. Measure the chosen design.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Required control">Interpret <a href="../src/tests.rs">a chain of 2,001 functions, line 517</a> and then request native code. Compare <a href="../src/tests.rs">a 65,535-byte array parameter, line 262</a> in K and in a named module.</td>
+<td role="cell" data-column="Failure it exposes">The interpreter must still return 77 even though native depth first fails at 129. K accepts that array type. A named layout rejects it. The compiler's own limits must leave room to represent both cases.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Required control">Replay the <a href="../src/tests.rs">binding depth example, line 951</a> with 62 and 63 nested sequences around <code>freeze(buf)</code> inside <code>own</code>.</td>
+<td role="cell" data-column="Failure it exposes">At 62, require 128 steps and exhaustion with 127. At 63, require <code>L001</code> during checking. The binding reference adds no executable child. K can use <code>freeze</code> as an ordinary function name.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Required control">Reuse one enum through the <a href="../src/tests.rs">nested result and record example, line 893</a>. Also give two sibling modules different types with the same name.</td>
+<td role="cell" data-column="Failure it exposes">The reference shares a single variant descriptor and emits less than 32 KiB for the nested example. Bound storage by shared definitions while keeping distinct nominal types separate.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>A7 · Measure nested execution.</strong> Keep compiler scratch space live during the <a href="compiler-contract.html#independent-program-budgets">program budget trials</a>. Measure the work to read, process and report a result in addition to the steps charged to the simulated user. Show how a maximum legal user budget and a whole series of candidates can finish without overflowing the compiler's own counters. Repeat under a deliberately small outer allowance. Include the cost of restoring partially completed work.</p>
+<p><strong>Keep user limits independent.</strong> If a model fails, test compact storage or streaming, then compare <a href="compiler-contract.html#decisions-to-record">separate bounded passes</a> with a reviewed change to a specific compiler limit. Reject stale or incompatible intermediate files. If the compiler needs extra capacity, run the same over-limit input as an ordinary project. It must still fail at B's boundary unless a change to the language has been reviewed separately.</p>
+<p><strong>Pass when</strong> both models build and run within their agreed margins, user cases preserve their expected behavior and excess work fails predictably. Compare cold and repeated requests. Measure memory in the host as well as in PePoLa. Complete R4 with the actual R5 adapter. Repeat the measurements on the real port at P5 and P8 or sooner if a margin is consumed.</p>
+<h2 id="r5-connect-the-compiler-to-the-host">R5 Connect the compiler to the host</h2>
+<p>Follow the <a href="compiler-contract.html">compiler contract</a>. The host handles operating system access, transport, tool invocation and publication. PePoLa decides language meaning, import selection, diagnostics and generated code. Keep the first path sequential.</p>
+<ol type="1">
+<li><strong>Read a complete project.</strong> A package may contain 32 modules. Only eight <a href="../src/resources.rs">read slots</a> exist. Demonstrate how the host serves an immutable set of files across that boundary. Include a missing sibling, a changed file, a symlink import and a local file named like an embedded library.</li>
+<li><strong>Transfer real bytes.</strong> The current <a href="../src/inputs.rs">argument reader, line 156</a> cannot accept a buffer as an ordinary argument. The <a href="../native/module_host.c">native printer, line 208</a> displays a buffer identifier. Use the proposed byte interface to move a known payload in both directions. Compare every byte, including zero, across multiple chunks. Exercise output larger than a single buffer. Reject truncated, reordered or excess output.</li>
+<li><strong>Generate and build.</strong> A prepared C fixture and the <a href="../src/build.rs">old builder</a> can diagnose a transport problem. For acceptance, use <a href="compiler-contract.html#planning-and-delivering-c">PePoLa-generated output</a> and invoke the pinned C tool through the proposed adapter without the Rust builder. Run the result. Repeat with a missing tool, a broken output stream, a failed link and an occupied destination. Preserve prior output and remove temporary files.</li>
+<li><strong>Interrupt each step.</strong> Exercise denied reads, quota exhaustion, cancellation, traps, and a failed read followed by failed cleanup. Compare <a href="../tests/resources.rs">resource tests</a>, live counts and reported errors. Repeat within one session to expose accumulating resources. If requests run in separate processes, measure the surviving host and its retained state between requests. Keep <a href="language.html#bounded-buffers-scoped-files-and-effects">browser and freestanding I/O restrictions</a> intact.</li>
+</ol>
+<p><strong>A1 and A10 · Install the rehearsal.</strong> Choose and document a reusable entry with explicit reset or an isolated process per request. A named program normally runs through a <a href="../native/module_host.c">single-use command line, line 305</a>. Reusing that static state can accumulate steps. Prove the <a href="compiler-contract.html#compiler-entry-and-installed-files">installed file and entry rules</a> after relocating the program. Include embedded imports, both K and named runtime variants, version reporting and a changed asset.</p>
+<p><strong>A6–A8 · Run more than one request.</strong> Combine <a href="compiler-contract.html#input-and-output-channels">all channels</a>, independent program resources and <a href="compiler-contract.html#what-a-session-keeps">session storage</a>. Retain a valid result, fail midway through the next request and replay the first. Verify the expected reuse counters separately from the result. Include a changed and restored dependency, a failed output flush after publication and a session that ends with a malformed frame.</p>
+<p><strong>Pass when</strong> the installed program completes those operations under the <a href="compiler-contract.html#decisions-to-record">recorded interface</a> using only its declared assets and host services. Save the host source, build recipe, actual input list and first failure from every negative test.</p>
+<h2 id="r6-prove-readiness-for-the-port">R6 Prove readiness for the port</h2>
+<p>Run <strong>one connected experiment</strong> on each of the four native targets. Use prepared operation records so that writing a general scanner and parser stays in Stage 0.5. Keep the expected output with the independent test runner. The rehearsal sees only the inputs.</p>
+<ol type="1">
+<li><strong>Build and isolate.</strong> Freeze R and the exact feature list for the exercise. Repeat V1 on R. Build the named rehearsal with R. Move it and its declared assets to a clean directory without the checkout, Rust, Cargo, old launcher, prior outputs or caches. Record every child executable and file it consumes.</li>
+<li><strong>Read and remember.</strong> Read a 32-module snapshot, including a ninth source, two equal names in different modules and an embedded import. Split an input token across chunks. Populate the R3 tables, undo a partial update and use the R4 workload sizes.</li>
+<li><strong>Produce different programs.</strong> Let a final record add a number to a list. For example, use 10 and 20, then append 7. Have PePoLa compute an early count, locations and C for the sum. Check counts 2 and 3, sums 30 and 37, exact expected streams and independently executed results. Change another value without changing the number of records. Repeat with fresh inputs selected after the rehearsal is built. Include a K callable fixture and a named resource case.</li>
+<li><strong>Break and recover.</strong> Vary one cause at a time. Damage the last record, drop a chunk, deny a read, remove an asset, interrupt a write, force a late size error or fail cleanup. Require a specific failure and intact earlier results. If only the final status write failed after publication, verify the newly completed file and refuse a second publication there. Repeat a good request after each failure. Compare fresh and reused state, including nested budgets, handles, counters and publication outcome.</li>
+<li><strong>Review the proof.</strong> Check the <a href="0-compiler.html#stage-0-checklist">ten readiness rows</a> against the frozen inputs. Record measured margins, actual commands, runner identities, failed controls, expected and observed results and a reviewer for every target. A missed failure control, hidden dependency or unexplained difference leaves R6 open.</li>
+</ol>
+<p><strong>Pass when</strong> R1–R6 and A1–A10 have reproducible evidence for the same design. Hand over B and R identities, prerequisite decisions, measured ceilings, the host contract and the <a href="compiler-validation.html#evidence-record">evidence record</a>. If the rehearsal needs another change to R, freeze it again and repeat the affected checks. Begin <a href="compiler-port.html">Stage 0.5</a> with the scanner. Self-compilation still lies ahead.</p>
+<p class="source"><a href="../docs/compiler-readiness.md">View Markdown source</a></p></article>
+</main>
+<footer class="wrap">
+<a href="../index.html"><img src="../brand/PePoLa/Web/favicon.svg" width="24" height="24" alt=""> PePoLa</a>
+<a href="../web/roadmap.html">Roadmap</a><a href="../web/agent-adoption.html">Adoption evidence</a>
+<a href="../web/verification.html">Verification</a>
+<a href="../web/website.html">Build the site</a>
+<a href="../web/contributing.html">Contributing</a>
+<a href="https://github.com/MohaMehrzad/PePoLa">GitHub</a>
+<a href="../LICENSE">MIT License</a>
+</footer>
+</body></html>

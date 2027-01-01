@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#14132c">
 <title>Website build · PePoLa</title>
-<meta name="description" content="PePoLa is an experimental systems language for AI agents. Write, test and compile programs offline on macOS and Windows.">
+<meta name="description" content="PePoLa is an experimental systems language for AI agents. Write, test and compile programs offline on macOS, Linux and Windows.">
 <meta property="og:title" content="PePoLa · Website build">
 <link rel="canonical" href="https://mohamehrzad.github.io/PePoLa/web/website.html">
 <meta property="og:url" content="https://mohamehrzad.github.io/PePoLa/web/website.html">
@@ -42,9 +42,9 @@ if (location.protocol === "https:" || location.protocol === "http:") {
 <a class="version" href="../web/hardening.html">v0.2.3</a>
 </div></header>
 <main class="wrap docs" id="main">
-<aside><nav aria-label="Documentation"><strong>Documentation</strong><a href="start.html">Get started</a><a href="agents.html">Agent quick start</a><a href="language.html">Language manual</a><a href="agent-adoption.html">Adoption evidence</a><a href="phase-4d.html">Phase 4D findings</a><a href="roadmap.html">Roadmap</a><a href="implementation.html">Toolchain &amp; ABI</a><a href="verification.html">Verification</a><a href="hardening.html">0.2.3 hardening</a><a href="icons.html">File icons</a><a href="editor.html">Editor integration</a><a aria-current="page" href="website.html">Website build</a><a href="contributing.html">Contributing</a></nav>
+<aside><nav aria-label="Documentation"><strong>Documentation</strong><a href="start.html">Get started</a><a href="agents.html">Agent quick start</a><a href="language.html">Language manual</a><a href="agent-adoption.html">Adoption evidence</a><a href="phase-4d.html">Phase 4D findings</a><a href="roadmap.html">Roadmap</a><a href="0-compiler.html">0-Compiler</a><a href="compiler-readiness.html">0 · Preparation</a><a href="compiler-contract.html">Compiler host interface</a><a href="compiler-port.html">0.5 · Implementation</a><a href="compiler-validation.html">Compiler validation</a><a href="implementation.html">Toolchain &amp; ABI</a><a href="verification.html">Verification</a><a href="hardening.html">0.2.3 hardening</a><a href="icons.html">File icons</a><a href="editor.html">Editor integration</a><a aria-current="page" href="website.html">Website build</a><a href="contributing.html">Contributing</a></nav>
 <nav class="outline" aria-label="On this page"><strong>On this page</strong><a href="#which-page-answers-which-question">Which page answers which question</a><a href="#edit-and-rebuild">Edit and rebuild</a><a href="#run-the-playground-locally">Run the playground locally</a><a href="#open-the-playground-offline">Open the playground offline</a><a href="#rebuild-the-research-index">Rebuild the research index</a><a href="#check-the-result">Check the result</a></nav></aside>
-<details class="mobile"><summary>Guides and sections</summary><nav aria-label="Documentation"><strong>Documentation</strong><a href="start.html">Get started</a><a href="agents.html">Agent quick start</a><a href="language.html">Language manual</a><a href="agent-adoption.html">Adoption evidence</a><a href="phase-4d.html">Phase 4D findings</a><a href="roadmap.html">Roadmap</a><a href="implementation.html">Toolchain &amp; ABI</a><a href="verification.html">Verification</a><a href="hardening.html">0.2.3 hardening</a><a href="icons.html">File icons</a><a href="editor.html">Editor integration</a><a aria-current="page" href="website.html">Website build</a><a href="contributing.html">Contributing</a></nav>
+<details class="mobile"><summary>Guides and sections</summary><nav aria-label="Documentation"><strong>Documentation</strong><a href="start.html">Get started</a><a href="agents.html">Agent quick start</a><a href="language.html">Language manual</a><a href="agent-adoption.html">Adoption evidence</a><a href="phase-4d.html">Phase 4D findings</a><a href="roadmap.html">Roadmap</a><a href="0-compiler.html">0-Compiler</a><a href="compiler-readiness.html">0 · Preparation</a><a href="compiler-contract.html">Compiler host interface</a><a href="compiler-port.html">0.5 · Implementation</a><a href="compiler-validation.html">Compiler validation</a><a href="implementation.html">Toolchain &amp; ABI</a><a href="verification.html">Verification</a><a href="hardening.html">0.2.3 hardening</a><a href="icons.html">File icons</a><a href="editor.html">Editor integration</a><a aria-current="page" href="website.html">Website build</a><a href="contributing.html">Contributing</a></nav>
 <nav class="outline" aria-label="On this page"><strong>On this page</strong><a href="#which-page-answers-which-question">Which page answers which question</a><a href="#edit-and-rebuild">Edit and rebuild</a><a href="#run-the-playground-locally">Run the playground locally</a><a href="#open-the-playground-offline">Open the playground offline</a><a href="#rebuild-the-research-index">Rebuild the research index</a><a href="#check-the-result">Check the result</a></nav></details>
 <article><h1 id="pepola-website">PePoLa website</h1>
 <p>Open <a href="../index.html">the homepage</a> in a complete checkout or extracted source archive. Keep the folders together. The guides work offline. The <a href="play.html">playground</a> runs in a <a href="#open-the-playground-offline">portable build</a> or from a local HTTP server. External references require a connection.</p>
@@ -68,6 +68,10 @@ if (location.protocol === "https:" || location.protocol === "http:") {
 <tr role="row">
 <td role="cell" data-column="Question">What did the five agent studies show?</td>
 <td role="cell" data-column="Source"><a href="phase-4d.html">Phase 4D findings</a>, <a href="verification.html#review-an-edit-from-its-callers">review procedure</a> and <a href="roadmap.html">roadmap</a></td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Question">How will PePoLa compile itself?</td>
+<td role="cell" data-column="Source"><a href="0-compiler.html">0-Compiler</a>, <a href="compiler-readiness.html">readiness</a>, <a href="compiler-contract.html">host interface</a>, <a href="compiler-port.html">implementation plan</a> and <a href="compiler-validation.html">validation</a></td>
 </tr>
 <tr role="row">
 <td role="cell" data-column="Question">Where are the earlier studies?</td>

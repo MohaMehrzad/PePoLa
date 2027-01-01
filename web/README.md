@@ -14,6 +14,7 @@ Open [the homepage](../index.html) in a complete checkout or extracted source ar
 | What works in 0.2.3? | [Manual](../LANGUAGE.md), [implementation](../IMPLEMENTATION.md) and [verification](../verification/README.md) |
 | Why study agent usability now? | [Adoption assessment](../docs/agent-adoption.md) with public examples and limits |
 | What did the five agent studies show? | [Phase 4D findings](../docs/phase-4d.md), [review procedure](../verification/README.md#review-an-edit-from-its-callers) and [roadmap](../ROADMAP.md) |
+| How will PePoLa compile itself? | [0-Compiler](../docs/0-compiler.md), [readiness](../docs/compiler-readiness.md), [host interface](../docs/compiler-contract.md), [implementation plan](../docs/compiler-port.md) and [validation](../docs/compiler-validation.md) |
 | Where are the earlier studies? | [Research guide](../RESEARCH.md), [offline reader](../PePoLa.html) and [section index](../PePoLa-index.txt) |
 
 ## Edit and rebuild

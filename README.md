@@ -5,9 +5,9 @@
 
 # PePoLa 0.2.3
 
-PePoLa is an experimental systems programming language for AI agents. An agent can inspect one expression, compare proposed changes, run tests and build native code with the same compiler. Everything runs offline on Apple silicon Macs and Intel Windows PCs. No model, API key or training is required.
+PePoLa is an experimental systems programming language for AI agents. An agent can inspect one expression, compare proposed changes, run tests and build native code with the same compiler. Everything runs offline on Apple silicon Macs, Linux (Ubuntu 24.04 LTS ARM64 and x86-64) and Intel Windows PCs. No model, API key or training is required.
 
-[**Download the published playground**](https://github.com/MohaMehrzad/PePoLa/archive/refs/heads/site-preview.zip) · [Agent quick start](AGENTS.md) · [Language manual](LANGUAGE.md) · [Working examples](#working-examples) · [Phase 4D results](docs/phase-4d.md) · [Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md) · [MIT License](LICENSE)
+[**Download the published playground**](https://github.com/MohaMehrzad/PePoLa/archive/refs/heads/site-preview.zip) · [Agent quick start](AGENTS.md) · [Language manual](LANGUAGE.md) · [Working examples](#working-examples) · [Phase 4D results](docs/phase-4d.md) · [0-Compiler](docs/0-compiler.md) · [Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md) · [MIT License](LICENSE)
 
 ```text
 fn previous(n:u32)->option(u32)!{}=if(eq(n,0),none,some(sub(n,1)))
@@ -49,6 +49,23 @@ To cross-compile from the Mac, put Zig 0.15.2 on `PATH` or set `ZIG` to its exec
 ```sh
 ./pepola build examples/scene --target windows-x86_64 -o my-scene.exe
 ```
+
+## From a source checkout on Linux (Ubuntu 24.04 LTS)
+
+Install Rust and Cargo 1.92.0 (with `rustfmt` and `clippy`), Python 3.12+, GCC or Clang with `libc6-dev` and `libm`, `binutils` (`readelf`), `util-linux` (`flock`) and GNU `time` (plus `libclang-rt-18-dev` for ASan/UBSan checks). Use `linux-arm64` on `aarch64` or `linux-x86_64` on `x86_64`.
+
+```sh
+cargo build --release --locked --offline
+./pepola --version
+./pepola run examples/previous.pep 42
+./pepola check examples/scene --native
+./pepola test examples/scene
+./pepola run examples/scene 4 0.5 --json
+./pepola build examples/scene --target host -o my-scene
+./my-scene 4 0.5 --json
+```
+
+Both `host` and the matching explicit target (`--target linux-arm64` or `--target linux-x86_64`) compile C11 with `cc` and `-lm` and validate the resulting ELF64 executable before publication. Requesting an explicit target for a different OS or CPU architecture fails cleanly without writing output.
 
 ## From a source checkout on Windows
 
@@ -144,14 +161,16 @@ printf 'check\ntest\ntest\nrun\t4\t0.5\nquit\n' | ./pepola session examples/scen
 
 The session reuses unchanged work while re-reading source content. Its JSON results expose reuse counts, program labels, errors and fuel. See the [editing protocol](LANGUAGE.md#editing-with-an-agent), [task guide](docs/authoring.md) and [numeric card](PePoLa-card.txt). The card covers one constrained K expression only.
 
-## Run it on the two target computers
+## Run it on the target platforms
 
-Here, **native** means machine code running directly under macOS or 64-bit Windows. These observations come from the two local 0.2.3 kits.
+Here, **native** means machine code running directly under macOS, Linux (Ubuntu 24.04 glibc) or 64-bit Windows. The published 0.2.3 kit receipts below come from physical Mac and Windows hardware runs; frozen Phase 5 reference revision `5ec213a` ([R1](docs/compiler-readiness.md#r1-progress)) passed all 148 reference cases across all four native targets (including hosted Linux ARM64/x86-64 and two independent hosted Windows x86-64 runs). Stage 0 [R2](docs/compiler-readiness.md#r2-progress) and [R3](docs/compiler-readiness.md#r3-progress) matrices are verified on Apple silicon macOS, with non-macOS R2/R3 frozen-B matrices tracked openly for R6 while GitHub Actions checks compiler, native and Python unit suites on macOS, Ubuntu x86-64 and Windows x86-64.
 
-| Target | Current evidence | Start in the extracted kit |
+| Target | Status | Start in the extracted kit |
 |---|---|---|
-| Apple silicon · `mac-arm64` | Apple M4 Pro passed [102 hardware checks](verification/results/v0.2.3/chips.json) and [16 local builds](verification/results/v0.2.3/kits.json). | `./pepola run examples/scene 4 0.5` |
-| Intel PC · `windows-x86_64` | Intel Core i9-14900 passed [102 hardware checks](verification/results/v0.2.3/chips.json) and [16 Windows-local builds](verification/results/v0.2.3/windows-kit.json). | `.\pepola.exe run examples/scene 4 0.5` |
+| Apple silicon · `mac-arm64` | Published 0.2.3: Apple M4 Pro passed [102 hardware checks](verification/results/v0.2.3/chips.json) and [16 local builds](verification/results/v0.2.3/kits.json). Frozen Phase 5 R1 (`148/148`) plus Stage 0 R2 and R3 verified locally; GitHub Actions checks `macos-26`. | `./pepola run examples/scene 4 0.5` |
+| Linux ARM64 · `linux-arm64` | Ubuntu 24.04 LTS glibc: 102 native checks, GCC + Clang builds, ASan/UBSan/LSan, standalone kit verification, and hosted R1 reference (`148/148`). Non-macOS R2/R3 frozen-B matrices open for R6. | `./pepola run examples/scene 4 0.5` |
+| Linux x86-64 · `linux-x86_64` | Ubuntu 24.04 LTS glibc: 102 native checks, GCC + Clang builds, ASan/UBSan/LSan, standalone kit verification, and hosted R1 reference (`148/148`); GitHub Actions checks release, WebAssembly and site builds on `ubuntu-24.04`. Non-macOS R2/R3 frozen-B matrices open for R6. | `./pepola run examples/scene 4 0.5` |
+| Intel PC · `windows-x86_64` | Published 0.2.3: Intel Core i9-14900 passed [102 hardware checks](verification/results/v0.2.3/chips.json) and [16 Windows-local builds](verification/results/v0.2.3/windows-kit.json). Frozen Phase 5 R1 passed `148/148` on two independent hosted Windows x86-64 jobs; GitHub Actions checks `windows-2025`. Physical PC re-runs and Windows R2/R3 frozen-B matrices remain tracked separately. | `.\pepola.exe run examples/scene 4 0.5` |
 
 If you have the local build collection, find the kits under `pepola-out/v0.2.3`. The kits are local verification artifacts. A Git clone contains the [buildable source](#build-from-source). Both kits include the compiler, ten native executables, their sources, the approved PePoLa artwork, optional file icons, checksums and `START.md`. Extract a kit into a fresh folder. The ordinary checks run offline without build tools. Use `./verify.sh` on macOS or `.\verify.ps1` in Windows PowerShell where script policy permits.
 
@@ -163,6 +182,8 @@ To test compilation as well, run `pwsh -NoProfile -File ./verify.ps1 -Build` on 
 
 ## Scope
 
-The verified subset covers bounded value programs, named packages, three small standard modules, controlled local mutation and scoped ownership of fixed lists. General heap resources, safe threads, application I/O libraries and a source debugger remain future work. An [agent trial](verification/README.md#agent-usability) found substantial differences between existing agents. Universal success and language-wide leak freedom remain open goals.
+**Next milestone after Phase 5 · [0-Compiler](docs/0-compiler.md).** Stage 0 prepares the language and tools. Stage 0.5 builds a compiler written in PePoLa. The [current compiler](IMPLEMENTATION.md) is written in Rust and emits C11.
+
+The verified subset covers bounded value programs, named packages, three small standard modules, controlled local mutation, scoped ownership of fixed lists, and the Phase 5 bounded buffer (`byte_buf`), capability-slot read-only file (`using_file`) and explicit effect (`!{alloc,cancel,io}`) slice. Generational pools/arenas, writable file/network I/O, safe threads and a source debugger remain future work. An [agent trial](verification/README.md#agent-usability) found substantial differences between existing agents. Universal success and language-wide leak freedom remain open goals.
 
 Use the [current roadmap](ROADMAP.md) for sequencing and the [language manual](LANGUAGE.md) for accepted source. The [research guide](RESEARCH.md), [offline reader](PePoLa.html) and [chapter index](PePoLa-index.txt) connect the original studies to the current decisions. Their public examples and answers are unsuitable for blind evaluation.
