@@ -22,6 +22,7 @@ if str(VERIFICATION_DIR) not in sys.path:
 
 import numeric_oracle as no
 import r3_harness as r3
+from r4_budget import compiler_pin
 
 
 def _resolve_live_compiler() -> Path | None:
@@ -30,7 +31,9 @@ def _resolve_live_compiler() -> Path | None:
         val = os.environ.get(env_name)
         if val is not None:
             p = Path(val)
-            return p if p.is_file() else None
+            if not p.is_file():
+                raise FileNotFoundError(f"{env_name} points to a missing compiler")
+            return p
     if os.environ.get("PEPOLA_R3_NO_DEFAULT_B") == "1":
         return None
     if r3.DEFAULT_FROZEN_B.is_file():
@@ -42,8 +45,8 @@ def _require_verified_b_or_skip(case: unittest.TestCase) -> Path:
     comp = _resolve_live_compiler()
     if comp is None:
         case.skipTest("frozen B not present (clean checkout / no PEPOLA_R3_COMPILER or PEPOLA_R2_COMPILER)")
-    if r3.expected_b_sha256_for_host() is None:
-        case.skipTest("host platform has no pinned frozen B SHA-256 yet")
+    # Check the host-specific R1 kit before even the direct subprocess tests.
+    r3.verify_compiler_identity(comp, mode="verify", expected_sha256=compiler_pin())
     return comp
 
 
@@ -964,8 +967,6 @@ class R3HarnessTrustTests(unittest.TestCase):
 class R3LiveFrozenBTests(unittest.TestCase):
     def test_all_three_modules_pass_fmt_and_check_under_frozen_b(self) -> None:
         comp = _require_verified_b_or_skip(self)
-        ident = r3.verify_compiler_identity(comp, mode="verify")
-        self.assertTrue(ident["verified_b"])
         for pep in r3.R3_MODULES:
             p_fmt = subprocess.run([str(comp), "fmt", str(pep), "--check", "--json"], capture_output=True, text=True, timeout=30.0)
             self.assertEqual(p_fmt.returncode, 0, f"fmt --check failed on {pep}: {p_fmt.stdout}")
@@ -979,7 +980,7 @@ class R3LiveFrozenBTests(unittest.TestCase):
             existing.mkdir()
             (existing / "prior.txt").write_text("old", encoding="utf-8")
             with self.assertRaises(r3.VerificationError) as ctx:
-                r3.R3Runner(compiler=comp, evidence_dir=existing, mode="verify")
+                r3.R3Runner(compiler=comp, evidence_dir=existing, mode="verify", expected_sha256=compiler_pin())
             self.assertIn("already exists", str(ctx.exception))
 
     def test_issue_a_stack_cases_and_recovery_across_all_three_routes(self) -> None:
@@ -1096,9 +1097,16 @@ class R3LiveFrozenBTests(unittest.TestCase):
             self.assertNotEqual(err2, "unclosed_call", "unclosed mutant should fail to reject 24B unclosed")
 
     def test_saved_attempt3_bundle_and_negative_controls_if_present(self) -> None:
-        ev_src = r3.ROOT / "pepola-out" / "0-Compiler" / "r3-attempt-3" / "matrix-v2"
-        if not (ev_src / "r3-evidence.json").is_file():
-            self.skipTest("r3-attempt-3/matrix-v2 evidence bundle not present")
+        configured = os.environ.get("PEPOLA_R3_EVIDENCE")
+        default = r3.ROOT / "pepola-out" / "0-Compiler" / "r3-attempt-3" / "matrix-v2"
+        ev_src = Path(configured) if configured is not None else default
+        if configured is None and not (ev_src / "r3-evidence.json").is_file():
+            self.skipTest("no R3 evidence bundle configured or saved locally")
+        pin = compiler_pin() if configured is not None else None
+
+        def validate(path: Path) -> None:
+            r3.validate_evidence_bundle(path, expected_compiler_sha256=pin)
+
         with tempfile.TemporaryDirectory(prefix="pepola-r3-a3neg-") as td:
             ev = Path(td) / "matrix-v2"
             shutil.copytree(ev_src, ev)
@@ -1114,8 +1122,8 @@ class R3LiveFrozenBTests(unittest.TestCase):
                 ev_path.write_text(orig_ev, encoding="utf-8")
                 sum_path.write_text(orig_sum, encoding="utf-8")
 
-            # 1. Untouched real Attempt 3 matrix-v2 bundle passes
-            r3.validate_evidence_bundle(ev)
+            # 1. Untouched real R3 bundle passes
+            validate(ev)
 
             rows = [json.loads(ln) for ln in orig_raw.splitlines() if ln.strip()]
             idx_pos = [i for i, r in enumerate(rows) if r["tag"] == "T10c_dec:0.0" and r["route"] == "interp"][0]
@@ -1126,7 +1134,7 @@ class R3LiveFrozenBTests(unittest.TestCase):
             bad_dup[idx_neg] = dict(bad_dup[idx_pos], seq=bad_dup[idx_neg]["seq"])
             raw_path.write_text("\n".join(json.dumps(r, separators=(",", ":")) for r in bad_dup) + "\n", encoding="utf-8")
             with self.assertRaises(r3.VerificationError):
-                r3.validate_evidence_bundle(ev)
+                validate(ev)
             restore()
 
             # 3. R3-BYPASS-1: tag-forged cross-entry swap (T8_retry_15 <- T8_retry_16 across all 3 routes) -> REJECTED!
@@ -1137,7 +1145,7 @@ class R3LiveFrozenBTests(unittest.TestCase):
                 bad_b1[i15] = dict(bad_b1[i16], seq=bad_b1[i15]["seq"], tag="T8_retry_15")
             raw_path.write_text("\n".join(json.dumps(r, separators=(",", ":")) for r in bad_b1) + "\n", encoding="utf-8")
             with self.assertRaises(r3.VerificationError):
-                r3.validate_evidence_bundle(ev)
+                validate(ev)
             restore()
 
             # 4. R3-BYPASS-2: tag-forged same-error swap (T3i_partial_35B <- T3k_trailer_37B across all 3 routes) -> REJECTED!
@@ -1148,7 +1156,7 @@ class R3LiveFrozenBTests(unittest.TestCase):
                 bad_b2[i35] = dict(bad_b2[i37], seq=bad_b2[i35]["seq"], tag="T3i_partial_35B")
             raw_path.write_text("\n".join(json.dumps(r, separators=(",", ":")) for r in bad_b2) + "\n", encoding="utf-8")
             with self.assertRaises(r3.VerificationError):
-                r3.validate_evidence_bundle(ev)
+                validate(ev)
             restore()
 
             # 5. R3-BYPASS-3: replace T10c_dec:-0.0 cmd with T10c_dec:0.0 cmd (keeping stdout) -> REJECTED!
@@ -1156,7 +1164,7 @@ class R3LiveFrozenBTests(unittest.TestCase):
             bad_b3[idx_neg]["cmd"] = list(bad_b3[idx_pos]["cmd"])
             raw_path.write_text("\n".join(json.dumps(r, separators=(",", ":")) for r in bad_b3) + "\n", encoding="utf-8")
             with self.assertRaises(r3.VerificationError):
-                r3.validate_evidence_bundle(ev)
+                validate(ev)
             restore()
 
             # 6. R3-BYPASS-4: strip --resource-trace / flip stderr_truncated & stdout_truncated -> REJECTED!
@@ -1168,7 +1176,7 @@ class R3LiveFrozenBTests(unittest.TestCase):
             bad_b4a[idx_pos]["stderr_sha256"] = r3.sha256_bytes(orphan_err.encode("utf-8"))
             raw_path.write_text("\n".join(json.dumps(r, separators=(",", ":")) for r in bad_b4a) + "\n", encoding="utf-8")
             with self.assertRaises(r3.VerificationError):
-                r3.validate_evidence_bundle(ev)
+                validate(ev)
             restore()
 
             bad_b4b = copy.deepcopy(rows)
@@ -1176,7 +1184,7 @@ class R3LiveFrozenBTests(unittest.TestCase):
             bad_b4b[idx_pos]["stderr_head"] = orphan_err
             raw_path.write_text("\n".join(json.dumps(r, separators=(",", ":")) for r in bad_b4b) + "\n", encoding="utf-8")
             with self.assertRaises(r3.VerificationError):
-                r3.validate_evidence_bundle(ev)
+                validate(ev)
             restore()
 
             bad_b4c = copy.deepcopy(rows)
@@ -1185,7 +1193,7 @@ class R3LiveFrozenBTests(unittest.TestCase):
             bad_b4c[i15_int]["stdout_head"] = '{"ok":false,"code":"TAMPERED"}'
             raw_path.write_text("\n".join(json.dumps(r, separators=(",", ":")) for r in bad_b4c) + "\n", encoding="utf-8")
             with self.assertRaises(r3.VerificationError):
-                r3.validate_evidence_bundle(ev)
+                validate(ev)
             restore()
 
             # 7. Wrong exit=99 on raw row -> REJECTED!
@@ -1193,7 +1201,7 @@ class R3LiveFrozenBTests(unittest.TestCase):
             bad_exit[idx_pos]["exit"] = 99
             raw_path.write_text("\n".join(json.dumps(r, separators=(",", ":")) for r in bad_exit) + "\n", encoding="utf-8")
             with self.assertRaises(r3.VerificationError):
-                r3.validate_evidence_bundle(ev)
+                validate(ev)
             restore()
 
             # 8. Tampered r3_harness_sha256 -> REJECTED!
@@ -1202,7 +1210,7 @@ class R3LiveFrozenBTests(unittest.TestCase):
             ev_path.write_text(json.dumps(bad_h, indent=2, sort_keys=True) + "\n", encoding="utf-8")
             sum_path.write_text(r3.format_summary_md(bad_h), encoding="utf-8")
             with self.assertRaises(r3.VerificationError):
-                r3.validate_evidence_bundle(ev)
+                validate(ev)
             restore()
 
             # 9. Two matching wrong compiler SHA-256s on macOS report -> REJECTED!
@@ -1216,11 +1224,11 @@ class R3LiveFrozenBTests(unittest.TestCase):
             ev_path.write_text(json.dumps(bad_sha, indent=2, sort_keys=True) + "\n", encoding="utf-8")
             sum_path.write_text(r3.format_summary_md(bad_sha), encoding="utf-8")
             with self.assertRaises(r3.VerificationError):
-                r3.validate_evidence_bundle(ev)
+                validate(ev)
             restore()
 
-            # 10. Restored real Attempt 3 matrix-v2 bundle passes again!
-            r3.validate_evidence_bundle(ev)
+            # 10. Restored real R3 bundle passes again!
+            validate(ev)
 
 
 if __name__ == "__main__":
