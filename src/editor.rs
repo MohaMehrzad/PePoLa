@@ -40,6 +40,7 @@ pub struct Slot<'a> {
     visible: Vec<(&'a str, &'a Type)>,
     parent: Option<&'a Expr>,
     access: BTreeMap<&'a str, (&'static str, &'a Type)>,
+    effects: crate::lang::Effects,
 }
 
 fn child(node: &Expr, index: u16) -> Option<&Expr> {
@@ -48,16 +49,17 @@ fn child(node: &Expr, index: u16) -> Option<&Expr> {
         .find(|e| e.site.path.last() == Some(&index))
 }
 
-pub fn locate<'a>(f: &'a Function, path: &[u16]) -> Outcome<Slot<'a>> {
+pub fn locate<'a>(p: &'a Program, f: &'a Function, path: &[u16]) -> Outcome<Slot<'a>> {
     let mut expr = f.body.as_ref();
     let mut parent = None;
     let mut resources: BTreeMap<&str, (&str, &Type)> = BTreeMap::new();
-    let mut visible = f
-        .sig
-        .params
-        .iter()
-        .map(|(n, t)| (n.text.as_str(), t))
-        .collect::<Vec<_>>();
+    let mut visible = Vec::new();
+    for (n, t) in &f.sig.params {
+        visible.push((n.text.as_str(), t));
+        if p.package.types.is_owned(t) {
+            resources.insert(n.text.as_str(), ("owner", t));
+        }
+    }
     for &i in path {
         let next = child(expr, i).ok_or_else(|| {
             issue(
@@ -71,7 +73,7 @@ pub fn locate<'a>(f: &'a Function, path: &[u16]) -> Outcome<Slot<'a>> {
         // Earlier strict operands can consume an outer owner. A branch sees
         // only its selector's effects. Checked alternatives agree at the join.
         let preceding = match expr.op {
-            Op::If | Op::Opt(_) | Op::Res(_, _) | Op::Data(Data::Match) => usize::from(i != 0),
+            Op::If | Op::Opt(..) | Op::Res(..) | Op::Data(Data::Match) => usize::from(i != 0),
             _ => parts
                 .iter()
                 .take_while(|e| e.site.path.last() != Some(&i))
@@ -79,7 +81,8 @@ pub fn locate<'a>(f: &'a Function, path: &[u16]) -> Outcome<Slot<'a>> {
         };
         let mut done: Vec<&Expr> = parts[..preceding].iter().collect();
         while let Some(earlier) = done.pop() {
-            if let Op::Data(Data::Freeze(owner) | Data::Move(owner, _)) = earlier.op
+            if let Op::Data(Data::Freeze(owner) | Data::Take(owner) | Data::Move(owner, _, _)) =
+                earlier.op
                 && let Some((state, _)) = resources.get_mut(f.slots[owner].as_str())
             {
                 *state = "moved";
@@ -94,7 +97,7 @@ pub fn locate<'a>(f: &'a Function, path: &[u16]) -> Outcome<Slot<'a>> {
             (Op::Data(Data::Own(x)), 2, t) => {
                 resources.insert(&f.slots[x], ("owner", t));
             }
-            (Op::Data(Data::Move(old, new)), 2, _) => {
+            (Op::Data(Data::Move(old, new, _)), 2, _) => {
                 resources.insert(&f.slots[old], ("moved", &f.slot_types[old]));
                 resources.insert(&f.slots[new], ("owner", &f.slot_types[new]));
             }
@@ -108,13 +111,44 @@ pub fn locate<'a>(f: &'a Function, path: &[u16]) -> Outcome<Slot<'a>> {
                     ),
                 );
             }
-            (Op::Let(x), 2, t) => visible.push((&f.slots[x], t)),
-            (Op::Opt(x), 3, Type::Option(t)) => visible.push((&f.slots[x], t)),
-            (Op::Res(x, _), 2, Type::Result(t, _)) => visible.push((&f.slots[x], t)),
-            (Op::Res(_, e), 4, Type::Result(_, t)) => visible.push((&f.slots[e], t)),
-            (Op::Fold(index, acc), 4, _) => {
+            (Op::Data(Data::UsingFile(file_slot, _)), 2, _) => {
+                resources.insert(&f.slots[file_slot], ("scoped", &f.slot_types[file_slot]));
+            }
+            (Op::Let(x, _), 2, t) => {
+                if p.package.types.is_owned(t) {
+                    resources.insert(&f.slots[x], ("owner", t));
+                } else {
+                    visible.push((&f.slots[x], t));
+                }
+            }
+            (Op::Opt(x, _), 3, Type::Option(t)) => {
+                if p.package.types.is_owned(t) {
+                    resources.insert(&f.slots[x], ("owner", t));
+                } else {
+                    visible.push((&f.slots[x], t));
+                }
+            }
+            (Op::Res(x, _, _, _), 2, Type::Result(t, _)) => {
+                if p.package.types.is_owned(t) {
+                    resources.insert(&f.slots[x], ("owner", t));
+                } else {
+                    visible.push((&f.slots[x], t));
+                }
+            }
+            (Op::Res(_, _, e, _), 4, Type::Result(_, t)) => {
+                if p.package.types.is_owned(t) {
+                    resources.insert(&f.slots[e], ("owner", t));
+                } else {
+                    visible.push((&f.slots[e], t));
+                }
+            }
+            (Op::Fold(index, acc, _), 4, _) => {
                 visible.push((&f.slots[index], &Type::U32));
-                visible.push((&f.slots[acc], &parts[1].ty));
+                if p.package.types.is_owned(&parts[1].ty) {
+                    resources.insert(&f.slots[acc], ("owner", &parts[1].ty));
+                } else {
+                    visible.push((&f.slots[acc], &parts[1].ty));
+                }
             }
             _ => (),
         }
@@ -126,6 +160,7 @@ pub fn locate<'a>(f: &'a Function, path: &[u16]) -> Outcome<Slot<'a>> {
         visible,
         parent,
         access: resources,
+        effects: f.sig.effects,
     })
 }
 
@@ -169,9 +204,10 @@ impl Slot<'_> {
             })
             .collect::<Vec<_>>()
             .join(",");
+        let effects = self.effects.json_array();
         let text = if as_json {
             format!(
-                r#"{{"ok":true,"symbol":{},{},"before":{},"type":{},"mode":"{mode}","inputs":{{{names}}},"bindings":{{{access}}},"effects":[],"parent":{}}}"#,
+                r#"{{"ok":true,"symbol":{},{},"before":{},"type":{},"mode":"{mode}","inputs":{{{names}}},"bindings":{{{access}}},"effects":{effects},"parent":{}}}"#,
                 json(symbol),
                 site_fields(&e.site),
                 json(before),

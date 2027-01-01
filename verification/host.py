@@ -13,11 +13,16 @@ import sys
 import tempfile
 import tomllib
 
+from chips import zig
 from frames import corpus
 
 ROOT = Path(__file__).resolve().parent.parent
 VERSION = tomllib.loads((ROOT / "Cargo.toml").read_text())["package"]["version"]
-TOOL = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else ROOT / "target/release/pepola"
+TOOL = (
+    Path(sys.argv[1]).resolve()
+    if len(sys.argv) > 1
+    else ROOT / ("target/release/pepola.exe" if os.name == "nt" else "target/release/pepola")
+)
 MAX = 2**32 - 1
 OPS = ["add", "sub", "mul", "div", "rem", "wrap_add", "lt", "eq"]
 
@@ -44,27 +49,52 @@ def invoke(*args, src: bytes = b"", expected=0, **kw) -> subprocess.CompletedPro
 def compile_object(directory: Path, source: bytes, label: str, opt: int):
     generated = invoke(TOOL, "emit-c", "-", src=source).stdout
     assert b"stdio.h" not in generated and b"malloc(" not in generated
-    library = directory / f"{label}-{opt}.so"
-    shared = "-dynamiclib" if sys.platform == "darwin" else "-shared"
-    invoke(
-        "cc",
-        "-std=c11",
-        f"-O{opt}",
-        "-Wall",
-        "-Wextra",
-        "-Werror",
-        "-pedantic",
-        "-ffreestanding",
-        "-fno-builtin",
-        "-fPIC",
-        shared,
-        "-x",
-        "c",
-        "-",
-        "-o",
-        library,
-        src=generated,
-    )
+    if os.name == "nt":
+        library = directory / f"{label}-{opt}.dll"
+        invoke(
+            zig(),
+            "cc",
+            "-target",
+            "x86_64-windows-gnu",
+            "-std=c11",
+            f"-O{opt}",
+            "-Wall",
+            "-Wextra",
+            "-Werror",
+            "-pedantic",
+            "-ffreestanding",
+            "-fno-builtin",
+            "-shared",
+            "-Wl,--export-all-symbols",
+            "-x",
+            "c",
+            "-",
+            "-o",
+            library,
+            src=generated,
+        )
+    else:
+        library = directory / f"{label}-{opt}.so"
+        shared = "-dynamiclib" if sys.platform == "darwin" else "-shared"
+        invoke(
+            "cc",
+            "-std=c11",
+            f"-O{opt}",
+            "-Wall",
+            "-Wextra",
+            "-Werror",
+            "-pedantic",
+            "-ffreestanding",
+            "-fno-builtin",
+            "-fPIC",
+            shared,
+            "-x",
+            "c",
+            "-",
+            "-o",
+            library,
+            src=generated,
+        )
     call = ct.CDLL(str(library)).pepola_run
     call.argtypes = [ct.POINTER(Value), ct.c_uint32, ct.c_uint32, ct.POINTER(Result)]
     call.restype = ct.c_uint32
@@ -281,7 +311,8 @@ def hosted(directory: Path, opt: int) -> int:
     ]
     count = 0
     for i, (src, cases) in enumerate(examples):
-        binary = directory / f"test program {opt} {i}"
+        suffix = ".exe" if os.name == "nt" else ""
+        binary = directory / f"test program {opt} {i}{suffix}"
         build = decode(
             invoke(TOOL, "build", "-", "--json", "--opt", str(opt), "-o", binary, src=src).stdout
         )
@@ -346,7 +377,7 @@ def main():
     if not __debug__:
         raise SystemExit("Run verification with Python assertions enabled")
     if len(sys.argv) == 1:
-        invoke(ROOT / "pepola", "--version")
+        invoke(TOOL if os.name == "nt" else ROOT / "pepola", "--version")
     identity = provenance(TOOL)
     traces()
     with tempfile.TemporaryDirectory(prefix="pepola-host-") as temp:

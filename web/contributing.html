@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#14132c">
 <title>Contributing · PePoLa</title>
-<meta name="description" content="PePoLa is an experimental systems language for AI agents. Write, test and compile programs offline on macOS and Windows.">
+<meta name="description" content="PePoLa is an experimental systems language for AI agents. Write, test and compile programs offline on macOS, Linux and Windows.">
 <meta property="og:title" content="PePoLa · Contributing">
 <link rel="canonical" href="https://mohamehrzad.github.io/PePoLa/web/contributing.html">
 <meta property="og:url" content="https://mohamehrzad.github.io/PePoLa/web/contributing.html">
@@ -58,14 +58,14 @@ if (location.protocol === "https:" || location.protocol === "http:") {
 </ul>
 <p><a href="https://github.com/MohaMehrzad/PePoLa/issues/new/choose">Choose an issue form</a> to report a bug, describe an agent usability problem or propose a change. Replace private details with a small, invented case.</p>
 <h2 id="check-a-change">Check a change</h2>
-<p><a href="start.html#build-from-source">Build from source</a> with Rust 1.92 or newer. The Mac native tests use the Apple Command Line Tools. Run the following from the project root on an Apple silicon Mac with Python 3.11 or newer.</p>
+<p><a href="start.html#build-from-source">Build from source</a> with Rust 1.92 or newer. Mac native tests use the Apple Command Line Tools; Linux native tests use Ubuntu 24.04 LTS (ARM64 or x86-64) with GCC or Clang, <code>libc6-dev</code>, <code>libm</code>, <code>libclang-rt-18-dev</code> and GNU <code>time</code>. Run the following from the project root on macOS or Linux with Python 3.11 or newer.</p>
 <pre class="sh"><code>cargo fmt --all -- --check
 cargo clippy --locked --offline --all-targets -- -D warnings
 cargo test --locked --offline
 cargo test --locked --offline --release
 ./pepola --version
 python3 -B -m unittest discover -s verification -p &#39;test_*.py&#39;</code></pre>
-<p>On Windows use <a href="start.html#from-a-source-checkout-on-windows">the Windows source instructions</a> and <code>cargo test --release --locked --offline --bin pepola --test commands</code> for compiler and CLI tests. For native code generation, also verify a standalone executable against the interpreter on the affected platform. The <a href="verification.html">verification guide</a> distinguishes compiler checks, native execution, the local kits and historical runs.</p>
+<p>On Windows use <a href="start.html#from-a-source-checkout-on-windows">the Windows source instructions</a>, Rust 1.92.0 (<code>x86_64-pc-windows-gnu</code>) and Zig 0.15.2, and run <code>cargo test --locked --offline</code> and <code>cargo test --locked --offline --release</code> (or <code>python -B verification/hosted_parity.py verify-windows-a</code> for full parity). For native code generation, also verify a standalone executable against the interpreter on the affected platform. The <a href="verification.html">verification guide</a> distinguishes compiler checks, native execution, hosted CI parity, local kits and historical physical runs.</p>
 <h2 id="keep-source-and-outputs-together">Keep source and outputs together</h2>
 <p>Edit the Markdown or generator, then <a href="website.html">rebuild the site</a>. Check the <a href="editor.html">editor package</a> if its sources changed. A playground change also needs the <a href="website.html#run-the-playground-locally">browser comparison</a>. Keep the <a href="../PePoLa-observations.txt">original observations</a> and historical receipts intact.</p>
 <p>Review the list of inputs in <a href="../verification/package.py">the packager</a>. After reviewing your changes, refresh the source manifest once, then verify in another unused directory. These artifacts stay under <code>target/</code>.</p>

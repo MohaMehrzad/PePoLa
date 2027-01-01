@@ -36,6 +36,20 @@ impl Descriptors {
             Type::Unit => ("PPM_UNIT", "", 0),
             Type::Bool => ("PPM_BOOL_VALUE", "", 0),
             Type::Text => ("PPM_TEXT", "", 0),
+            Type::ByteBuf => ("PPM_BUF", "", 0),
+            Type::File => ("PPM_U32", "", 0),
+            Type::IoError => {
+                for &v in crate::data::IO_ERRORS {
+                    self.labels.push(json(v));
+                }
+                ("PPM_VARIANT", "io_error", crate::data::IO_ERRORS.len())
+            }
+            Type::IoFailure => {
+                children.push(self.register(types, &Type::IoError));
+                children.push(self.register(types, &Type::Option(Type::IoError.into())));
+                children.push(self.register(types, &Type::U32));
+                ("PPM_RECORD", "io_failure", 3)
+            }
             Type::Array(n) => ("PPM_BYTES", "", usize::from(*n)),
             Type::List(t, n) => {
                 children.push(self.register(types, t));
@@ -112,6 +126,7 @@ fn table(out: &mut String, name: &str, items: &[usize]) {
 
 struct Emitter<'a> {
     p: &'a Program,
+    registry: Descriptors,
     code: String,
     cells: usize,
     peak: usize,
@@ -126,6 +141,13 @@ struct Emitter<'a> {
 impl Emitter<'_> {
     fn width(&self, ty: &Type) -> usize {
         width(&self.p.package.types, ty)
+    }
+
+    fn release_slot(&mut self, slot: usize) {
+        let ty = &self.p.functions[self.id].slot_types[slot];
+        let ty_id = self.registry.register(&self.p.package.types, ty);
+        let cell = self.slot(slot);
+        self.line(format!("pp_release_value(s,{ty_id},s->m+{cell});"));
     }
 
     fn reserve(&mut self, ty: &Type, at: &Expr) -> Outcome<usize> {
@@ -190,19 +212,24 @@ impl Emitter<'_> {
                 let prefix = if i == 0 { "" } else { "else " };
                 self.line(format!("{prefix}if (s->m[{selector}] == {i}) {{"));
             } else {
-                let test = if matches!(e.op, Op::Opt(_)) { "!" } else { "" };
+                let test = if matches!(e.op, Op::Opt(..)) { "!" } else { "" };
                 self.line(format!("if ({test}s->m[{selector}]) {{"));
             }
             self.indent += 1;
             let binding = match (e.op, i) {
-                (Op::Opt(x), 1) | (Op::Res(x, _), 0) | (Op::Res(_, x), 1) => Some(x),
+                (Op::Opt(x, rel), 1) | (Op::Res(x, rel, _, _), 0) | (Op::Res(_, _, x, rel), 1) => {
+                    Some((x, rel))
+                }
                 _ => None,
             };
-            if let Some(x) = binding {
+            if let Some((x, _)) = binding {
                 self.bind(x, selector + 1);
             }
             let value = self.expr(arm)?;
             self.copy(dst, value, self.width(&e.ty));
+            if let Some((x, true)) = binding {
+                self.release_slot(x);
+            }
             self.cells = arm_start;
             self.indent -= 1;
             self.line("}");
@@ -210,7 +237,14 @@ impl Emitter<'_> {
         Ok(())
     }
 
-    fn fold(&mut self, e: &Expr, dst: usize, index: usize, acc: usize) -> Outcome<()> {
+    fn fold(
+        &mut self,
+        e: &Expr,
+        dst: usize,
+        index: usize,
+        acc: usize,
+        release: bool,
+    ) -> Outcome<()> {
         let n = self.expr(&e.children[0])?;
         let init = self.expr(&e.children[1])?;
         let w = self.width(&e.ty);
@@ -225,6 +259,9 @@ impl Emitter<'_> {
         self.copy(self.slot(acc), dst, w);
         let next = self.expr(&e.children[2])?;
         self.copy(dst, next, w);
+        if release {
+            self.release_slot(acc);
+        }
         self.indent -= 1;
         self.line("}");
         Ok(())
@@ -291,7 +328,9 @@ impl Emitter<'_> {
         match op {
             Data::Signed(v) => self.line(format!("s->m[{dst}]={}u;", v as u32)),
             Data::Float(v) => self.line(format!("s->m[{dst}]={v}u;")),
-            Data::Variant(_, tag) => self.line(format!("s->m[{dst}]={tag};")),
+            Data::Variant(_, tag) | Data::IoErrVariant(tag) => {
+                self.line(format!("s->m[{dst}]={tag};"))
+            }
             Data::Text(index) => {
                 let text = &self.p.functions[self.id].literals[index];
                 let mut values = text.len().to_string();
@@ -301,7 +340,7 @@ impl Emitter<'_> {
                 self.line(format!("static const word literal{id}[{n}]={{{values}}};"));
                 self.line(format!("copy_words(s->m+{dst},literal{id},{n});"));
             }
-            Data::List | Data::Struct(_) => {
+            Data::List | Data::Struct(_) | Data::IoFailureVal => {
                 let mut start = dst;
                 for (&arg, child) in args.iter().zip(&e.children) {
                     let w = self.width(&child.ty);
@@ -310,18 +349,22 @@ impl Emitter<'_> {
                 }
             }
             Data::Field(index) => {
-                let types = &self.p.package.types;
-                let Type::Named(name) = &e.children[0].ty else {
-                    unreachable!()
+                let offset = if e.children[0].ty == Type::IoFailure {
+                    [0usize, 1, 3][index]
+                } else {
+                    let types = &self.p.package.types;
+                    let Type::Named(name) = &e.children[0].ty else {
+                        unreachable!()
+                    };
+                    let Shape::Struct(fields) = &types.definitions[types.find(name).unwrap()].shape
+                    else {
+                        unreachable!()
+                    };
+                    fields[..index]
+                        .iter()
+                        .map(|(_, t)| self.width(t))
+                        .sum::<usize>()
                 };
-                let Shape::Struct(fields) = &types.definitions[types.find(name).unwrap()].shape
-                else {
-                    unreachable!()
-                };
-                let offset = fields[..index]
-                    .iter()
-                    .map(|(_, t)| self.width(t))
-                    .sum::<usize>();
                 self.copy(dst, args[0] + offset, n);
             }
             Data::Loan(..) => self.copy(dst, args[0], n),
@@ -329,7 +372,48 @@ impl Emitter<'_> {
                 self.copy(self.slot(slot), args[0], self.width(&e.children[0].ty));
                 self.line(format!("s->m[{dst}]=0;"));
             }
-            Data::Freeze(slot) => self.copy(dst, self.slot(slot), n),
+            Data::Freeze(slot) | Data::Take(slot) => self.copy(dst, self.slot(slot), n),
+            Data::BufNew => {
+                self.line(format!("clear_words(s->m+{dst},{n});"));
+                self.line(format!(
+                    "if (pp_buf_new(s,s->m[{}],s->m+{dst}+1,s->m+{dst}+1)) s->m[{dst}]=1;",
+                    args[0]
+                ));
+            }
+            Data::BufLen(owner) => self.line(format!(
+                "s->m[{dst}]=pp_buf_len(s,s->m[{}]);",
+                self.slot(owner)
+            )),
+            Data::BufCap(owner) => self.line(format!(
+                "s->m[{dst}]=pp_buf_cap(s,s->m[{}]);",
+                self.slot(owner)
+            )),
+            Data::BufAt(owner) => self.line(format!(
+                "pp_buf_at(s,s->m[{}],s->m[{}],s->m+{dst});",
+                self.slot(owner),
+                args[0]
+            )),
+            Data::BufPush(owner) => self.line(format!(
+                "s->m[{dst}]=pp_buf_push(s,s->m[{}],s->m[{}]);",
+                self.slot(owner),
+                args[0]
+            )),
+            Data::BufSet(owner) => self.line(format!(
+                "s->m[{dst}]=pp_buf_set(s,s->m[{}],s->m[{}],s->m[{}]);",
+                self.slot(owner),
+                args[0],
+                args[1]
+            )),
+            Data::FileRead(file_slot, owner) => {
+                self.line(format!("clear_words(s->m+{dst},{n});"));
+                self.line(format!(
+                    "pp_file_read(s,s->m[{}],s->m[{}],s->m[{}],s->m+{dst});",
+                    self.slot(file_slot),
+                    self.slot(owner),
+                    args[0]
+                ));
+            }
+            Data::Cancelled => self.line(format!("s->m[{dst}]=(word)(s->res.cancelled!=0);")),
             Data::Write(slot) => {
                 let (count, w) = self.items(&self.p.functions[self.id].slot_types[slot]);
                 self.line(format!(
@@ -388,8 +472,8 @@ impl Emitter<'_> {
         let site = self.site(e);
         let w = self.width(&e.ty);
         match e.op {
-            Op::If | Op::Opt(_) | Op::Res(..) | Op::Data(Data::Match) => self.branch(e, dst)?,
-            Op::Fold(i, a) => self.fold(e, dst, i, a)?,
+            Op::If | Op::Opt(..) | Op::Res(..) | Op::Data(Data::Match) => self.branch(e, dst)?,
+            Op::Fold(i, a, rel) => self.fold(e, dst, i, a, rel)?,
             Op::Data(Data::Seq) => {
                 let (last, discarded) = e.children.split_last().expect("nonempty sequence");
                 for child in discarded {
@@ -399,17 +483,60 @@ impl Emitter<'_> {
                 let value = self.expr(last)?;
                 self.copy(dst, value, w);
             }
-            Op::Let(slot) | Op::Data(Data::Var(slot) | Data::Own(slot)) => {
+            Op::Let(slot, rel) => {
+                let init = self.expr(&e.children[0])?;
+                self.bind(slot, init);
+                let body = self.expr(&e.children[1])?;
+                self.copy(dst, body, w);
+                if rel {
+                    self.release_slot(slot);
+                }
+            }
+            Op::Data(Data::Var(slot) | Data::Own(slot)) => {
                 let init = self.expr(&e.children[0])?;
                 self.bind(slot, init);
                 let body = self.expr(&e.children[1])?;
                 self.copy(dst, body, w);
             }
-            Op::Data(Data::Move(from, to)) => {
+            Op::Data(Data::Move(from, to, rel)) => {
                 // The ownership checker prevents all further reads of the source.
                 self.bind(to, self.slot(from));
                 let value = self.expr(&e.children[0])?;
                 self.copy(dst, value, w);
+                if rel {
+                    self.release_slot(to);
+                }
+            }
+            Op::Data(Data::UsingFile(file_slot, body_is_failure)) => {
+                let cap_cell = self.expr(&e.children[0])?;
+                let fcell = self.reserve(&Type::File, e)?;
+                self.bind(file_slot, fcell);
+                let Type::Result(ok_ty, _) = &e.children[1].ty else {
+                    unreachable!("checked using_file body result")
+                };
+                let ok_ty_id = self.registry.register(&self.p.package.types, ok_ty);
+                self.line("{");
+                self.indent += 1;
+                self.line("word pp_fslot = 0, pp_oerr = 0;");
+                self.line(format!(
+                    "if (!pp_file_open(s, s->m[{cap_cell}], &pp_fslot, &pp_oerr)) {{"
+                ));
+                self.indent += 1;
+                self.line(format!("clear_words(s->m+{dst},{w});"));
+                self.line(format!("s->m[{dst}+1]=pp_oerr;"));
+                self.indent -= 1;
+                self.line("} else {");
+                self.indent += 1;
+                self.line(format!("s->m[{fcell}] = pp_fslot;"));
+                let body_cell = self.expr(&e.children[1])?;
+                self.line(format!(
+                    "pp_finish_using_file(s, pp_fslot, {}, {ok_ty_id}, s->m+{body_cell}, s->m+{dst}, {w});",
+                    u8::from(body_is_failure)
+                ));
+                self.indent -= 1;
+                self.line("}");
+                self.indent -= 1;
+                self.line("}");
             }
             Op::Prim(p @ (Prim::At | Prim::Len)) if matches!(e.children[0].op, Op::View(_)) => {
                 let view = &e.children[0];
@@ -472,8 +599,21 @@ impl Emitter<'_> {
 }
 
 pub fn emit(p: &Program, entry: usize, order: &[usize]) -> Outcome<String> {
+    let has_resources = order.iter().any(|&id| {
+        let f = &p.functions[id];
+        !f.sig.effects.is_empty()
+            || p.package.types.uses_resources(&f.sig.result)
+            || f.sig
+                .params
+                .iter()
+                .any(|(_, t)| p.package.types.uses_resources(t))
+            || f.slot_types
+                .iter()
+                .any(|t| p.package.types.uses_resources(t))
+    });
     let mut emitter = Emitter {
         p,
+        registry: Descriptors::default(),
         code: String::new(),
         cells: 0,
         peak: 0,
@@ -496,25 +636,39 @@ pub fn emit(p: &Program, entry: usize, order: &[usize]) -> Outcome<String> {
         emitter.line(format!("static void fn{id}(state *s) {{"));
         emitter.indent = 1;
         emitter.returns[id] = emitter.expr(&f.body)?;
+        for &slot in &f.exit_releases {
+            emitter.release_slot(slot);
+        }
         emitter.cells = emitter.peak;
         emitter.indent = 0;
         emitter.line("}");
     }
     let sig = &p.functions[entry].sig;
     let types = &p.package.types;
-    let mut registry = Descriptors::default();
     let inputs = sig
         .params
         .iter()
-        .map(|(_, ty)| registry.register(types, ty))
+        .map(|(_, ty)| emitter.registry.register(types, ty))
         .collect::<Vec<_>>();
-    let result = registry.register(types, &sig.result);
+    let result = emitter.registry.register(types, &sig.result);
     let mut out = format!(
         "/* PePoLa module, {} */\n#define PP_CELLS {}\n#define PP_TEXT_MAX {MAX_TEXT}\n",
         p.source_id, emitter.peak
     );
+    if has_resources {
+        out.push_str("#define PP_HAS_RESOURCES 1\n");
+    }
+    writeln!(
+        out,
+        "#define PP_META {}",
+        json(&metadata(Some(&p.source_id)))
+    )
+    .unwrap();
     out.push_str(include_str!("../native/module.c"));
-    registry.write(&mut out);
+    emitter.registry.write(&mut out);
+    if has_resources {
+        out.push_str(include_str!("../native/resources.c"));
+    }
     table(&mut out, "inputs", &inputs);
     table(&mut out, "locations", &emitter.params[entry]);
     out.push_str("static const char *const pp_expected[]={");
@@ -534,12 +688,6 @@ pub fn emit(p: &Program, entry: usize, order: &[usize]) -> Outcome<String> {
     )
     .unwrap();
     out.push_str(&emitter.code);
-    writeln!(
-        out,
-        "#define PP_META {}",
-        json(&metadata(Some(&p.source_id)))
-    )
-    .unwrap();
     writeln!(out, "#define PP_NAME {}", json(&sig.name.text)).unwrap();
     writeln!(
         out,

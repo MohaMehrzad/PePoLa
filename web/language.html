@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#14132c">
 <title>Language manual · PePoLa</title>
-<meta name="description" content="PePoLa is an experimental systems language for AI agents. Write, test and compile programs offline on macOS and Windows.">
+<meta name="description" content="PePoLa is an experimental systems language for AI agents. Write, test and compile programs offline on macOS, Linux and Windows.">
 <meta property="og:title" content="PePoLa · Language manual">
 <link rel="canonical" href="https://mohamehrzad.github.io/PePoLa/web/language.html">
 <meta property="og:url" content="https://mohamehrzad.github.io/PePoLa/web/language.html">
@@ -49,7 +49,7 @@ if (location.protocol === "https:" || location.protocol === "http:") {
 <article><h1 id="pepola-023-language-manual">PePoLa 0.2.3 language manual</h1>
 <p><a href="start.html">Run the examples</a> · <a href="implementation.html">Toolchain and ABI</a> · <a href="verification.html">Checks</a></p>
 <p>PePoLa programs compute typed results from typed inputs. A calling process supplies arguments, limits work and reads the result. Files use UTF-8 with the extension <code>.pep</code>. Use <code>pepola doc --json</code> for the installed compiler’s forms, embedded libraries, diagnostic codes and limits.</p>
-<p><strong>Scope.</strong> This manual describes what 0.2.3 accepts on Apple silicon macOS and Intel Windows. Source has the same meaning whether an agent writes it directly or proposes one replacement. <a href="phase-4d.html">Phase 4D</a> adds optional diagnostic and review tools in the source checkout. The grammar and JSON protocol version stay the same. This patch adds a numeric operation in named modules, extra inspection and preview fields, and a uniform error record for a malformed session request.</p>
+<p><strong>Scope.</strong> This manual describes the named-module and K language accepted on Apple silicon macOS, Linux (Ubuntu 24.04 LTS ARM64 and x86-64) and 64-bit Windows (x86-64), including Phase 5 bounded buffers, scoped read-only files, explicit effect sets and resource accounting. Source has the same meaning whether an agent writes it directly or proposes one replacement. <a href="phase-4d.html">Phase 4D</a> adds optional diagnostic and review tools in the source checkout. The JSON protocol version stays the same.</p>
 <h2 id="first-read">First read</h2>
 <pre class="pepola"><code>module fare
 enum kind(child,adult)
@@ -67,8 +67,10 @@ import       = &quot;use&quot; name
 definition   = &quot;struct&quot; name &quot;(&quot; field (&quot;,&quot; field)* &quot;)&quot;
              | &quot;enum&quot; name &quot;(&quot; name (&quot;,&quot; name)* &quot;)&quot;
 field        = name &quot;:&quot; type
-function     = &quot;fn&quot; name &quot;(&quot; [field (&quot;,&quot; field)*] &quot;)&quot; &quot;-&gt;&quot; type &quot;!&quot; &quot;{&quot; &quot;}&quot; &quot;=&quot; expression
-type         = &quot;u8&quot; | &quot;u32&quot; | &quot;i32&quot; | &quot;f32&quot; | &quot;bool&quot; | &quot;unit&quot; | &quot;text&quot; | name
+function     = &quot;fn&quot; name &quot;(&quot; [field (&quot;,&quot; field)*] &quot;)&quot; &quot;-&gt;&quot; type &quot;!&quot; &quot;{&quot; [effect (&quot;,&quot; effect)*] &quot;}&quot; &quot;=&quot; expression
+effect       = &quot;alloc&quot; | &quot;cancel&quot; | &quot;io&quot;
+type         = &quot;u8&quot; | &quot;u32&quot; | &quot;i32&quot; | &quot;f32&quot; | &quot;bool&quot; | &quot;unit&quot; | &quot;text&quot;
+             | &quot;byte_buf&quot; | &quot;file&quot; | &quot;io_error&quot; | &quot;io_failure&quot; | name
              | &quot;array&quot; &quot;(&quot; &quot;u8&quot; &quot;,&quot; unsigned &quot;)&quot;
              | &quot;list&quot; &quot;(&quot; type &quot;,&quot; unsigned &quot;)&quot;
              | &quot;option&quot; &quot;(&quot; type &quot;)&quot; | &quot;result&quot; &quot;(&quot; type &quot;,&quot; type &quot;)&quot;
@@ -144,9 +146,29 @@ expression   = literal | name | name &quot;(&quot; [expression (&quot;,&quot; ex
 <td role="cell" data-column="Rule">Success or domain error, both ordinary values</td>
 </tr>
 <tr role="row">
+<td role="cell" data-column="Type"><code>byte_buf</code></td>
+<td role="cell" data-column="Source example"><code>buf_new(64)</code></td>
+<td role="cell" data-column="Rule">Owned heap-backed byte buffer (max 1 MiB); linear ownership, not copyable</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Type"><code>file</code></td>
+<td role="cell" data-column="Source example">Bound by <code>using_file(slot,f,body)</code></td>
+<td role="cell" data-column="Rule">Scoped read-only host file view; cannot be stored, copied or returned</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Type"><code>io_error</code></td>
+<td role="cell" data-column="Source example"><code>io_error(read_failed)</code></td>
+<td role="cell" data-column="Rule">Built-in resource/I/O error tag (<code>open_denied</code>, <code>open_failed</code>, <code>read_failed</code>, <code>close_failed</code>, <code>close_uncertain</code>, <code>cancelled</code>, <code>alloc_failed</code>, <code>quota_exceeded</code>)</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Type"><code>io_failure</code></td>
+<td role="cell" data-column="Source example"><code>io_failure(primary,secondary,omitted)</code></td>
+<td role="cell" data-column="Rule">Built-in structured failure record with primary <code>io_error</code>, optional first cleanup <code>io_error</code> and <code>u32</code> omitted count</td>
+</tr>
+<tr role="row">
 <td role="cell" data-column="Type">Record</td>
 <td role="cell" data-column="Source example"><code>ticket(7,true)</code></td>
-<td role="cell" data-column="Rule">Positional construction in field order. <code>field(t,price)</code> reads by label.</td>
+<td role="cell" data-column="Rule">Positional construction in field order. <code>field(t,price)</code> reads by label. A record holding an owned field is itself owned.</td>
 </tr>
 <tr role="row">
 <td role="cell" data-column="Type">Enum</td>
@@ -277,12 +299,74 @@ fn test_no_write()-&gt;bool!{}=eq(main(2),list(1,2))</code></pre>
 <ul>
 <li><code>var(x,init,body)</code> creates a local mutable value. <code>set(x,value)</code> preserves its type and returns <code>unit</code>. <code>seq(a,b,...)</code> takes 2 through 64 expressions. All but the last yield <code>unit</code>. The result is the final value.</li>
 <li><code>own(buf,list(...),body)</code> gives a local name exclusive control of a fixed list. The owner is separate from ordinary, copyable value expressions. It expires at scope exit.</li>
-<li><code>borrow(buf,v,body)</code> locks the owner while <code>v</code> allows <code>len</code> and <code>at</code>. <code>edit</code> also allows <code>write(v,i,value)</code>, which returns <code>false</code> and changes nothing outside the bounds. There is at most one outstanding view per owner. A view cannot be copied, passed as an ordinary value or returned.</li>
+<li><code>borrow(buf,v,body)</code> locks the owner for reading while <code>v</code> allows read operations (<code>len</code>/<code>at</code> on fixed lists; <code>buf_len</code>/<code>buf_cap</code>/<code>buf_at</code> on <code>byte_buf</code>). Multiple nested read-only <code>borrow</code>s on the same owner may coexist. <code>edit</code> requires exclusive ownership (no active reader or writer) and also allows mutation (<code>write(v,i,value)</code> on fixed lists; <code>buf_push</code>/<code>buf_set</code>/<code>file_read</code> on <code>byte_buf</code>). A view cannot be copied, passed as an ordinary value or returned.</li>
 <li><code>at(v,i)</code> observes the list before evaluating <code>i</code>. Inside an edit of <code>list(10,20)</code>, <code>at(v,if(write(v,0,99),0,1))</code> returns <code>some(10)</code> and leaves element 0 equal to <code>99</code>. Reading <code>v</code> in <code>at</code> or <code>len</code> costs one expression entry and one depth level. The binding targeted by <code>write</code> or <code>freeze</code> is a label with no separate cost. The <a href="../verification/boundaries.pep">snapshot regression</a> pins the order.</li>
-<li><code>move(buf,next,body)</code> consumes <code>buf</code> and introduces the new owner <code>next</code>. <code>freeze(buf)</code> consumes the owner and returns an immutable list value. A subsequent use of the old name is an ownership error.</li>
+<li><code>move(buf,next,body)</code> consumes an owned binding (<code>own</code> list or owned value such as <code>byte_buf</code>) and introduces the new owner <code>next</code>. <code>move_out(buf)</code> consumes an owned value in an expression position (such as passing to a callee, storing in an owned record/option/result or returning). <code>freeze(buf)</code> consumes an owned fixed list and returns an immutable list value. A subsequent use of the old name fails with <code>R001</code> and reports the <code>moved_at</code> span of the move.</li>
 <li>Every arm of an expression must leave outer owners in the same state. A fold step must preserve the incoming state of every outer owner. The checker applies these rules even to a branch that seems unreachable.</li>
 </ul>
-<p>To try a rejected case, replace <code>write(v,i,42)</code> with <code>eq(freeze(buf),list(1,2))</code> in the sample. The owner is locked during <code>edit</code>, so checking fails with <code>R001</code>. This initial ownership system covers local lists. It supplies no general pointer, allocator, file or thread ownership interface.</p>
+<p>To try a rejected case, replace <code>write(v,i,42)</code> with <code>eq(freeze(buf),list(1,2))</code> in the sample. The owner is locked during <code>edit</code>, so checking fails with <code>R001</code>.</p>
+<h3 id="bounded-buffers-scoped-files-and-effects">Bounded buffers, scoped files and effects</h3>
+<p>Named modules support explicit capability effects in function signatures: <code>!{alloc}</code> (bounded <code>byte_buf</code> allocation), <code>!{cancel}</code> (cooperative cancellation queries) and <code>!{io}</code> (scoped host file I/O). Canonical formatting sorts declared effects as <code>alloc,cancel,io</code> and rejects duplicates or unknown names. Anonymous K files remain strictly <code>!{}</code>. Calling a function or primitive whose effects are not declared by the caller fails with <code>E001</code>. Targets without a host filesystem interface (such as browser WebAssembly and freestanding builds) reject <code>!{io}</code> at check time with <code>E002</code>.</p>
+<pre class="pepola"><code>module sum4
+fn main(slot:u32)-&gt;result(u32,io_failure)!{alloc,io}=using_file(slot,f,res(buf_new(4),b,res(edit(b,v,file_read(f,v,4)),n,ok(borrow(b,r,add(opt(buf_at(r,0),0,x0,widen(x0)),opt(buf_at(r,1),0,x1,widen(x1))))),e2,err(e2)),e1,err(e1)))</code></pre>
+<div class="table" role="region" aria-label="Form / Effect / Meaning" tabindex="0"><table role="table">
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader" scope="col">Form</th>
+<th role="columnheader" scope="col">Effect</th>
+<th role="columnheader" scope="col">Meaning</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td role="cell" data-column="Form"><code>buf_new(cap)</code></td>
+<td role="cell" data-column="Effect"><code>alloc</code></td>
+<td role="cell" data-column="Meaning">Allocate an owned <code>byte_buf</code> with capacity <code>cap</code> (0..1,048,576) within <code>--max-bytes</code>. Returns <code>result(byte_buf,io_error)</code>.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Form"><code>buf_len(v)</code>, <code>buf_cap(v)</code>, <code>buf_at(v,i)</code></td>
+<td role="cell" data-column="Effect">none</td>
+<td role="cell" data-column="Meaning">Read length, capacity or <code>option(u8)</code> byte at index <code>i</code> through a <code>borrow</code> or <code>edit</code> view of a <code>byte_buf</code>.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Form"><code>buf_push(v,b)</code>, <code>buf_set(v,i,b)</code></td>
+<td role="cell" data-column="Effect">none</td>
+<td role="cell" data-column="Meaning">Append byte <code>b</code> (returns <code>false</code> when full) or overwrite byte at <code>i</code> (returns <code>false</code> out of bounds) through an <code>edit</code> view.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Form"><code>move_out(x)</code></td>
+<td role="cell" data-column="Effect">none</td>
+<td role="cell" data-column="Meaning">Move an owned value (<code>byte_buf</code> or record/option/result containing one) out of an unborrowed owner binding.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Form"><code>using_file(slot,f,body)</code></td>
+<td role="cell" data-column="Effect"><code>io</code></td>
+<td role="cell" data-column="Meaning">Open host capability <code>slot</code> (<code>u32</code>), bind scoped view <code>f:file</code> for <code>body</code> (<code>result(T,io_error)</code> or <code>result(T,io_failure)</code>), close once on every managed exit (spending zero language steps) and return <code>result(T,io_failure)</code>.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Form"><code>file_read(f,v,max)</code></td>
+<td role="cell" data-column="Effect"><code>io</code></td>
+<td role="cell" data-column="Meaning">Read up to <code>max</code> bytes from scoped file <code>f</code> into editable <code>byte_buf</code> view <code>v</code>, capped by remaining buffer capacity. Returns <code>result(u32,io_error)</code>.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Form"><code>cancelled()</code></td>
+<td role="cell" data-column="Effect"><code>cancel</code></td>
+<td role="cell" data-column="Meaning">Return <code>true</code> when the host has signalled cooperative cancellation.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Form"><code>io_error(tag)</code>, <code>io_failure(p,s,o)</code></td>
+<td role="cell" data-column="Effect">none</td>
+<td role="cell" data-column="Meaning">Construct built-in error values; inspect <code>io_failure</code> fields via <code>field(err,primary)</code>, <code>field(err,secondary)</code> and <code>field(err,omitted)</code>.</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Ownership and lifetime rules:</strong> <code>byte_buf</code> (and any <code>struct</code>, <code>option</code> or <code>result</code> containing one) is owned: it cannot be used with <code>eq</code>, <code>var</code>, <code>list</code>, partial <code>field</code> extraction or after being moved. Unmoved owned values are released deterministically in LIFO order when their binding, fold iteration or function exits. A <code>file</code> view is strictly scoped to its <code>using_file</code> body and cannot be stored in any record, option, result or list, nor returned.</li>
+<li><strong>Host-bound capability slots:</strong> Programs never pass OS path strings. The host binds read-only regular, non-symlink files explicitly with <code>--read-file SLOT=PATH</code>. Unbound slots return <code>io_error(open_denied)</code>.</li>
+<li><strong>Single-close and double-failure semantics:</strong> <code>using_file</code> calls close at most once on every managed exit. If the body returned <code>ok(val)</code> and close fails, any unreturned owned value is released and <code>err(io_failure(close_err,none,0))</code> is returned. If the body returned <code>err(primary)</code> and close fails, <code>primary</code> is preserved and close becomes <code>secondary</code> (nested extra failures increment <code>omitted</code>). An uncertain close (<code>close_uncertain</code>) transfers the obligation into a pre-reserved recovery slot rather than retrying close.</li>
+<li><strong>Traps and fuel exhaustion (Two-Layer Abort):</strong> If a trap (<code>trap.*</code>) or fuel exhaustion (<code>L001</code>) fires while owned buffers or open files are live, language execution halts immediately at the offending site without running managed <code>using_file</code> cleanup. The JSON diagnostic records <code>"aborted":true</code> and <code>"aborted_identities":[...]</code> listing every live resource ID. Once the diagnostic is finalized, the host boundary immediately reclaims those handles and buffers (<code>supervisor_reclaim_after_abort</code>) so repeated runs and open sessions leak zero OS descriptors or heap allocations while never reporting an abort as a managed close.</li>
+<li><strong>Accounting:</strong> Pass <code>--resource-trace</code> to write per-identity resource lifecycle events (<code>buf_alloc</code>, <code>buf_free</code>, <code>file_open</code>, <code>file_close</code>, <code>file_close_fail</code>, <code>file_close_uncertain</code>, <code>recovery_transfer</code>, <code>supervisor_reclaim</code>, etc.) as JSON Lines on stderr. Every managed run satisfies per-identity conservation (<code>opening + created + imported = released + exported + closing</code>).</li>
+</ul>
 <h2 id="embedded-modules">Embedded modules</h2>
 <div class="table" role="region" aria-label="Import / Definitions" tabindex="0"><table role="table">
 <thead role="rowgroup">
@@ -314,8 +398,8 @@ fn test_no_write()-&gt;bool!{}=eq(main(2),list(1,2))</code></pre>
 <h2 id="command-and-data-protocol">Command and data protocol</h2>
 <pre class="text"><code>pepola check FILE [--native [--entry NAME]]
 pepola fmt FILE [--check]
-pepola run FILE [--entry NAME] [--fuel N] [--trace] [--stdin | ARG ...]
-pepola test FILE [--fuel N]
+pepola run FILE [--entry NAME] [--fuel N] [--max-bytes N] [--read-file SLOT=PATH ...] [--io-fixture PATH] [--trace] [--resource-trace] [--stdin | ARG ...]
+pepola test FILE [--fuel N] [--max-bytes N] [--read-file SLOT=PATH ...] [--io-fixture PATH]
 pepola inspect FILE [--entry NAME] [--path PATH]
 pepola preview FILE [--entry NAME] --path PATH --before OLD --expr NEW [--base ID]
 pepola choose FILE [--entry NAME] --path PATH --before OLD --candidate A --candidate B [--base ID] [--fuel N]
@@ -323,7 +407,7 @@ pepola fix FILE
 pepola doc [NAME]
 pepola session FILE [--json]
 pepola emit-c FILE [--entry NAME]
-pepola build FILE -o OUTPUT [--entry NAME] [--opt 0|2] [--target host|mac-arm64|windows-x86_64]</code></pre>
+pepola build FILE -o OUTPUT [--entry NAME] [--opt 0|2] [--target host|mac-arm64|linux-arm64|linux-x86_64|windows-x86_64]</code></pre>
 <p>Append <code>--json</code> for one versioned record. Session output is always JSON Lines. <code>check</code> validates a whole program. <code>check --native</code> also generates hosted C in memory for the selected entry and reports its symbol and C byte count. It runs no external compiler or linker. <code>--entry</code> on <code>check</code> requires <code>--native</code>. The original K-only <code>build</code> targets <code>cortex-m4</code> and <code>rv32imac</code> remain legacy object selectors outside current testing.</p>
 <p>Use <code>-</code> for source on stdin in one-shot commands. <code>session -</code> and <code>run - --stdin</code> are invalid because stdin already has another job. Supply values in data notation, including plain decimal for a parameter already typed <code>u8</code> or <code>i32</code>. Whitespace around constructor parentheses and inner values is allowed, as in <code>ok (some (u8 (5)))</code>. Use <code>--</code> before negative positional arguments and quote punctuation in a shell. Passing <code>add(1,2)</code> to a <code>u32</code> parameter fails.</p>
 <p>For a named module from disk, <code>run FILE --stdin</code> reads one UTF-8 value per line, in parameter order. Use LF or CRLF and EOF after the last value. The final line can omit its terminator. Blank or extra records, embedded NUL, malformed UTF-8 and values over 16 MiB per line fail. The native module executable supports the same mode. It accommodates values that exceed the operating system's command-line length.</p>
@@ -383,6 +467,10 @@ pepola build FILE -o OUTPUT [--entry NAME] [--opt 0|2] [--target host|mac-arm64|
 <tr role="row">
 <td role="cell" data-column="Resource">Work and trace</td>
 <td role="cell" data-column="Limit">Default 1,000,000 expression entries per run or suite. <code>--fuel</code> accepts 0 through 4,294,967,295. One candidate gets one suite budget. Traces retain 1,024 events plus a truncation marker when needed.</td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Resource">Phase 5 resources</td>
+<td role="cell" data-column="Limit">Single <code>byte_buf</code> capacity up to 1,048,576 bytes (1 MiB); default <code>--max-bytes</code> quota 1,048,576 bytes; at most 64 live buffers, 8 open files and 8 recovery slots per run. Managed cleanup (including <code>using_file</code> close) spends zero language steps and cannot exhaust fuel once the body completes.</td>
 </tr>
 </tbody>
 </table></div>

@@ -8,8 +8,21 @@ pub const MAX_TEXT: usize = 255;
 pub const MAX_ITEMS: usize = 256;
 pub const MAX_WORDS: usize = 4096;
 pub const MAX_TYPE_DEPTH: usize = 32;
+pub const MAX_BUF_BYTES: usize = 1_048_576;
+pub const DEFAULT_MAX_BYTES: usize = 1_048_576;
 // A call-only fallback, never a reserved source name.
 pub const HYPOT3: &str = "$hypot3";
+
+pub const IO_ERRORS: &[&str] = &[
+    "open_denied",
+    "open_failed",
+    "read_failed",
+    "close_failed",
+    "close_uncertain",
+    "cancelled",
+    "alloc_failed",
+    "quota_exceeded",
+];
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Shape {
@@ -50,25 +63,52 @@ pub enum Data {
     Set(usize),
     Seq,
     Own(usize),
-    Move(usize, usize),
+    Move(usize, usize, bool),
+    Take(usize),
     Loan(usize, usize, bool),
     Write(usize),
     Freeze(usize),
+    BufNew,
+    BufLen(usize),
+    BufCap(usize),
+    BufAt(usize),
+    BufPush(usize),
+    BufSet(usize),
+    UsingFile(usize, bool),
+    FileRead(usize, usize),
+    Cancelled,
+    IoErrVariant(usize),
+    IoFailureVal,
 }
 
 pub fn is_builtin(name: &str) -> bool {
     arity(name).is_some()
         || matches!(
             name,
-            "module" | "use" | "struct" | "enum" | "f32" | "text" | "list" | "seq" | "match"
+            "module"
+                | "use"
+                | "struct"
+                | "enum"
+                | "f32"
+                | "text"
+                | "byte_buf"
+                | "file"
+                | "io_error"
+                | "io_failure"
+                | "list"
+                | "seq"
+                | "match"
         )
 }
 
 pub fn arity(name: &str) -> Option<usize> {
     Some(match name {
-        "i32" | "chars" | "sqrt" | "to_f32" | "freeze" => 1,
-        "field" | "concat" | "set" => 2,
-        HYPOT3 | "updated" | "var" | "own" | "move" | "borrow" | "edit" | "write" => 3,
+        "cancelled" => 0,
+        "i32" | "chars" | "sqrt" | "to_f32" | "freeze" | "move_out" | "buf_new" | "buf_len"
+        | "buf_cap" | "io_error" => 1,
+        "field" | "concat" | "set" | "buf_at" | "buf_push" => 2,
+        HYPOT3 | "updated" | "var" | "own" | "move" | "borrow" | "edit" | "write" | "buf_set"
+        | "using_file" | "file_read" | "io_failure" => 3,
         _ => return None,
     })
 }
@@ -157,6 +197,51 @@ impl Types {
         self.names.get(name).copied()
     }
 
+    pub fn is_owned(&self, ty: &Type) -> bool {
+        match ty {
+            Type::ByteBuf => true,
+            Type::Option(t) | Type::List(t, _) => self.is_owned(t),
+            Type::Result(a, b) => self.is_owned(a) || self.is_owned(b),
+            Type::Named(name) => self.find(name).is_some_and(|id| {
+                matches!(
+                    &self.definitions[id].shape,
+                    Shape::Struct(fields) if fields.iter().any(|(_, t)| self.is_owned(t))
+                )
+            }),
+            _ => false,
+        }
+    }
+
+    pub fn contains_scoped(&self, ty: &Type) -> bool {
+        match ty {
+            Type::File => true,
+            Type::Option(t) | Type::List(t, _) => self.contains_scoped(t),
+            Type::Result(a, b) => self.contains_scoped(a) || self.contains_scoped(b),
+            Type::Named(name) => self.find(name).is_some_and(|id| {
+                matches!(
+                    &self.definitions[id].shape,
+                    Shape::Struct(fields) if fields.iter().any(|(_, t)| self.contains_scoped(t))
+                )
+            }),
+            _ => false,
+        }
+    }
+
+    pub fn uses_resources(&self, ty: &Type) -> bool {
+        match ty {
+            Type::ByteBuf | Type::File | Type::IoError | Type::IoFailure => true,
+            Type::Option(t) | Type::List(t, _) => self.uses_resources(t),
+            Type::Result(a, b) => self.uses_resources(a) || self.uses_resources(b),
+            Type::Named(name) => self.find(name).is_some_and(|id| {
+                matches!(
+                    &self.definitions[id].shape,
+                    Shape::Struct(fields) if fields.iter().any(|(_, t)| self.uses_resources(t))
+                )
+            }),
+            _ => false,
+        }
+    }
+
     // Both the number of cells and the nesting depth of by-value layouts are bounded.
     pub fn layout(&self, ty: &Type) -> Outcome<(usize, usize)> {
         let (words, depth) = match ty {
@@ -173,20 +258,50 @@ impl Types {
                 })?
             }
             Type::List(t, n) => {
+                if self.contains_scoped(t) {
+                    return Err(issue(
+                        "R001",
+                        "ownership",
+                        "scoped file handles cannot be stored in a list",
+                    ));
+                }
+                if self.is_owned(t) {
+                    return Err(issue(
+                        "R001",
+                        "ownership",
+                        "fixed lists hold copyable values; owned buffers cannot be stored in a list",
+                    ));
+                }
                 let (width, depth) = self.layout(t)?;
                 (width * usize::from(*n), depth + 1)
             }
             Type::Option(t) => {
+                if self.contains_scoped(t) {
+                    return Err(issue(
+                        "R001",
+                        "ownership",
+                        "scoped file handles cannot be stored in an option",
+                    ));
+                }
                 let (width, depth) = self.layout(t)?;
                 (width + 1, depth + 1)
             }
             Type::Result(good, bad) => {
+                if self.contains_scoped(good) || self.contains_scoped(bad) {
+                    return Err(issue(
+                        "R001",
+                        "ownership",
+                        "scoped file handles cannot be stored in a result",
+                    ));
+                }
                 let (w1, d1) = self.layout(good)?;
                 let (w2, d2) = self.layout(bad)?;
                 (1 + w1.max(w2), 1 + d1.max(d2))
             }
             Type::Array(n) => (usize::from(*n).max(1), 2),
             Type::Text => (1 + MAX_TEXT, 1),
+            Type::IoFailure => (4, 3),
+            Type::ByteBuf | Type::File | Type::IoError => (1, 1),
             _ => (1, 1),
         };
         Self::limit(words, depth)
@@ -225,6 +340,14 @@ impl Types {
             Shape::Struct(fields) => {
                 for (field, ty) in fields {
                     unique(field)?;
+                    if self.contains_scoped(ty) {
+                        return Err(issue(
+                            "R001",
+                            "ownership",
+                            "scoped file handles cannot be stored in a struct",
+                        )
+                        .at(field.span));
+                    }
                     let (w, h) = self.layout(ty).map_err(|e| e.at(field.span))?;
                     width += w;
                     depth = depth.max(1 + h);

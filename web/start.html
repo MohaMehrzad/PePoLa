@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#14132c">
 <title>Get started · PePoLa</title>
-<meta name="description" content="PePoLa is an experimental systems language for AI agents. Write, test and compile programs offline on macOS and Windows.">
+<meta name="description" content="PePoLa is an experimental systems language for AI agents. Write, test and compile programs offline on macOS, Linux and Windows.">
 <meta property="og:title" content="PePoLa · Get started">
 <link rel="canonical" href="https://mohamehrzad.github.io/PePoLa/web/start.html">
 <meta property="og:url" content="https://mohamehrzad.github.io/PePoLa/web/start.html">
@@ -43,11 +43,11 @@ if (location.protocol === "https:" || location.protocol === "http:") {
 </div></header>
 <main class="wrap docs" id="main">
 <aside><nav aria-label="Documentation"><strong>Documentation</strong><a aria-current="page" href="start.html">Get started</a><a href="agents.html">Agent quick start</a><a href="language.html">Language manual</a><a href="agent-adoption.html">Adoption evidence</a><a href="phase-4d.html">Phase 4D findings</a><a href="roadmap.html">Roadmap</a><a href="implementation.html">Toolchain &amp; ABI</a><a href="verification.html">Verification</a><a href="hardening.html">0.2.3 hardening</a><a href="icons.html">File icons</a><a href="editor.html">Editor integration</a><a href="website.html">Website build</a><a href="contributing.html">Contributing</a></nav>
-<nav class="outline" aria-label="On this page"><strong>On this page</strong><a href="#build-from-source">Build from source</a><a href="#from-a-source-checkout-on-the-mac">From a source checkout on the Mac</a><a href="#from-a-source-checkout-on-windows">From a source checkout on Windows</a><a href="#what-agents-can-do-today">What agents can do today</a><a href="#your-first-program">Your first program</a><a href="#working-examples">Working examples</a><a href="#give-an-agent-a-small-task">Give an agent a small task</a><a href="#run-it-on-the-two-target-computers">Run it on the two target computers</a><a href="#scope">Scope</a></nav></aside>
+<nav class="outline" aria-label="On this page"><strong>On this page</strong><a href="#build-from-source">Build from source</a><a href="#from-a-source-checkout-on-the-mac">From a source checkout on the Mac</a><a href="#from-a-source-checkout-on-linux-ubuntu-2404-lts">From a source checkout on Linux (Ubuntu 24.04 LTS)</a><a href="#from-a-source-checkout-on-windows">From a source checkout on Windows</a><a href="#what-agents-can-do-today">What agents can do today</a><a href="#your-first-program">Your first program</a><a href="#working-examples">Working examples</a><a href="#give-an-agent-a-small-task">Give an agent a small task</a><a href="#run-it-on-the-target-platforms">Run it on the target platforms</a><a href="#scope">Scope</a></nav></aside>
 <details class="mobile"><summary>Guides and sections</summary><nav aria-label="Documentation"><strong>Documentation</strong><a aria-current="page" href="start.html">Get started</a><a href="agents.html">Agent quick start</a><a href="language.html">Language manual</a><a href="agent-adoption.html">Adoption evidence</a><a href="phase-4d.html">Phase 4D findings</a><a href="roadmap.html">Roadmap</a><a href="implementation.html">Toolchain &amp; ABI</a><a href="verification.html">Verification</a><a href="hardening.html">0.2.3 hardening</a><a href="icons.html">File icons</a><a href="editor.html">Editor integration</a><a href="website.html">Website build</a><a href="contributing.html">Contributing</a></nav>
-<nav class="outline" aria-label="On this page"><strong>On this page</strong><a href="#build-from-source">Build from source</a><a href="#from-a-source-checkout-on-the-mac">From a source checkout on the Mac</a><a href="#from-a-source-checkout-on-windows">From a source checkout on Windows</a><a href="#what-agents-can-do-today">What agents can do today</a><a href="#your-first-program">Your first program</a><a href="#working-examples">Working examples</a><a href="#give-an-agent-a-small-task">Give an agent a small task</a><a href="#run-it-on-the-two-target-computers">Run it on the two target computers</a><a href="#scope">Scope</a></nav></details>
+<nav class="outline" aria-label="On this page"><strong>On this page</strong><a href="#build-from-source">Build from source</a><a href="#from-a-source-checkout-on-the-mac">From a source checkout on the Mac</a><a href="#from-a-source-checkout-on-linux-ubuntu-2404-lts">From a source checkout on Linux (Ubuntu 24.04 LTS)</a><a href="#from-a-source-checkout-on-windows">From a source checkout on Windows</a><a href="#what-agents-can-do-today">What agents can do today</a><a href="#your-first-program">Your first program</a><a href="#working-examples">Working examples</a><a href="#give-an-agent-a-small-task">Give an agent a small task</a><a href="#run-it-on-the-target-platforms">Run it on the target platforms</a><a href="#scope">Scope</a></nav></details>
 <article><h1 id="pepola-023">PePoLa 0.2.3</h1>
-<p>PePoLa is an experimental systems programming language for AI agents. An agent can inspect one expression, compare proposed changes, run tests and build native code with the same compiler. Everything runs offline on Apple silicon Macs and Intel Windows PCs. No model, API key or training is required.</p>
+<p>PePoLa is an experimental systems programming language for AI agents. An agent can inspect one expression, compare proposed changes, run tests and build native code with the same compiler. Everything runs offline on Apple silicon Macs, Linux (Ubuntu 24.04 LTS ARM64 and x86-64) and 64-bit Windows (x86-64). No model, API key or training is required.</p>
 <p><a href="https://github.com/MohaMehrzad/PePoLa/archive/refs/heads/site-preview.zip"><strong>Download the published playground</strong></a> · <a href="agents.html">Agent quick start</a> · <a href="language.html">Language manual</a> · <a href="#working-examples">Working examples</a> · <a href="phase-4d.html">Phase 4D results</a> · <a href="roadmap.html">Roadmap</a> · <a href="contributing.html">Contributing</a> · <a href="../LICENSE">MIT License</a></p>
 <pre class="text"><code>fn previous(n:u32)-&gt;option(u32)!{}=if(eq(n,0),none,some(sub(n,1)))</code></pre>
 <p>Give <a href="../examples/previous.pep">previous.pep</a> the input <code>42</code> and it returns <code>some(41)</code>. At <code>0</code> it returns <code>none</code>. The program has to account for the boundary before subtracting.</p>
@@ -69,8 +69,19 @@ cd PePoLa</code></pre>
 <p><code>check --native</code> also verifies that the selected entry can generate hosted C. It requires no C compiler and writes no executable. Both runs produce <code>vec3(5.0,2.0,1.0)</code> in 245 expression entries. The <a href="../examples/scene/main.pep">scene</a> advances a body by four half-second steps using <a href="../examples/scene/motion.pep">motion</a>, <a href="../stdlib/geometry.pep">geometry</a> and <a href="../stdlib/math.pep">math</a>. Use a fresh output name for each build. The executable runs independently.</p>
 <p>To cross-compile from the Mac, put Zig 0.15.2 on <code>PATH</code> or set <code>ZIG</code> to its executable. An empty <code>ZIG</code> allows the normal search. If neither supplies Zig, the source launcher also looks for <code>$HOME/Library/Caches/PePoLa/tools-0.1.0/ziglang/zig</code>. A standalone compiler has no cache-directory fallback. Local Windows x64 builds also use Zig. Existing programs and the interpreter run without it.</p>
 <pre class="sh"><code>./pepola build examples/scene --target windows-x86_64 -o my-scene.exe</code></pre>
+<h2 id="from-a-source-checkout-on-linux-ubuntu-2404-lts">From a source checkout on Linux (Ubuntu 24.04 LTS)</h2>
+<p>Install Rust and Cargo 1.92.0 (with <code>rustfmt</code> and <code>clippy</code>), Python 3.12+, GCC or Clang with <code>libc6-dev</code> and <code>libm</code>, <code>binutils</code> (<code>readelf</code>), <code>util-linux</code> (<code>flock</code>) and GNU <code>time</code> (plus <code>libclang-rt-18-dev</code> for ASan/UBSan checks). Use <code>linux-arm64</code> on <code>aarch64</code> or <code>linux-x86_64</code> on <code>x86_64</code>.</p>
+<pre class="sh"><code>cargo build --release --locked --offline
+./pepola --version
+./pepola run examples/previous.pep 42
+./pepola check examples/scene --native
+./pepola test examples/scene
+./pepola run examples/scene 4 0.5 --json
+./pepola build examples/scene --target host -o my-scene
+./my-scene 4 0.5 --json</code></pre>
+<p>Both <code>host</code> and the matching explicit target (<code>--target linux-arm64</code> or <code>--target linux-x86_64</code>) compile C11 with <code>cc</code> and <code>-lm</code> and validate the resulting ELF64 executable before publication. Requesting an explicit target for a different OS or CPU architecture fails cleanly without writing output.</p>
 <h2 id="from-a-source-checkout-on-windows">From a source checkout on Windows</h2>
-<p>Open PowerShell in the project folder. The Intel PC source build was checked with Rust 1.92.0 for <code>x86_64-pc-windows-gnu</code>. Use a Windows Rust toolchain with its matching linker. The <a href="https://rust-lang.github.io/rustup/installation/windows.html">Rust Windows setup guide</a> describes the options.</p>
+<p>Open PowerShell in the project folder. Both hosted Windows x64 (<code>windows-2025</code>) and historical Intel PC source builds use Rust 1.92.0 for <code>x86_64-pc-windows-gnu</code>. Use a Windows Rust toolchain with its matching linker. The <a href="https://rust-lang.github.io/rustup/installation/windows.html">Rust Windows setup guide</a> describes the options.</p>
 <pre class="powershell"><code>cargo build --release --locked --offline
 .\target\release\pepola.exe --version
 .\target\release\pepola.exe run examples/previous.pep 42
@@ -174,35 +185,45 @@ printf &#39;check\ntest\ntest\nrun\t4\t0.5\nquit\n&#39; | ./pepola session examp
 <li>Compare the original bytes again. Stage the proposed result separately and run independent cases from the application root. Test the callers of an edited dependency. For native work, also check generation, build and run on the required target.</li>
 </ol>
 <p>The session reuses unchanged work while re-reading source content. Its JSON results expose reuse counts, program labels, errors and fuel. See the <a href="language.html#editing-with-an-agent">editing protocol</a>, <a href="../PePoLa.html#authoring">task guide</a> and <a href="../PePoLa-card.txt">numeric card</a>. The card covers one constrained K expression only.</p>
-<h2 id="run-it-on-the-two-target-computers">Run it on the two target computers</h2>
-<p>Here, <strong>native</strong> means machine code running directly under macOS or 64-bit Windows. These observations come from the two local 0.2.3 kits.</p>
-<div class="table" role="region" aria-label="Target / Current evidence / Start in the extracted kit" tabindex="0"><table role="table">
+<h2 id="run-it-on-the-target-platforms">Run it on the target platforms</h2>
+<p>Here, <strong>native</strong> means machine code running directly under macOS, Linux (Ubuntu 24.04 glibc) or 64-bit Windows. Historical 0.2.3 kit receipts below come from the physical Apple M4 Pro and Intel Core i9-14900 runs and remain untouched under <code>verification/results/v0.2.3/</code>. Current Phases 1–5 parity adds hosted GitHub Actions verification on <code>ubuntu-24.04-arm</code>, <code>ubuntu-24.04</code>, and <code>windows-2025</code> (independent Build A and clean Replay B) compared against a fresh local Apple M4 Pro run at the same commit SHA.</p>
+<div class="table" role="region" aria-label="Target / Status / Start in the extracted kit" tabindex="0"><table role="table">
 <thead role="rowgroup">
 <tr role="row">
 <th role="columnheader" scope="col">Target</th>
-<th role="columnheader" scope="col">Current evidence</th>
+<th role="columnheader" scope="col">Status</th>
 <th role="columnheader" scope="col">Start in the extracted kit</th>
 </tr>
 </thead>
 <tbody role="rowgroup">
 <tr role="row">
 <td role="cell" data-column="Target">Apple silicon · <code>mac-arm64</code></td>
-<td role="cell" data-column="Current evidence">Apple M4 Pro passed <a href="../verification/results/v0.2.3/chips.json">102 hardware checks</a> and <a href="../verification/results/v0.2.3/kits.json">16 local builds</a>.</td>
+<td role="cell" data-column="Status">Published 0.2.3: Apple M4 Pro passed <a href="../verification/results/v0.2.3/chips.json">102 hardware checks</a> and <a href="../verification/results/v0.2.3/kits.json">16 local builds</a>. Refreshed locally on the same commit.</td>
 <td role="cell" data-column="Start in the extracted kit"><code>./pepola run examples/scene 4 0.5</code></td>
 </tr>
 <tr role="row">
-<td role="cell" data-column="Target">Intel PC · <code>windows-x86_64</code></td>
-<td role="cell" data-column="Current evidence">Intel Core i9-14900 passed <a href="../verification/results/v0.2.3/chips.json">102 hardware checks</a> and <a href="../verification/results/v0.2.3/windows-kit.json">16 Windows-local builds</a>.</td>
+<td role="cell" data-column="Target">Linux ARM64 · <code>linux-arm64</code></td>
+<td role="cell" data-column="Status">Ubuntu 24.04 LTS glibc (<code>ubuntu-24.04-arm</code> + local Docker ARM64 VM): 102 checks, GCC + Clang builds, ASan/UBSan/LSan and standalone kit verification.</td>
+<td role="cell" data-column="Start in the extracted kit"><code>./pepola run examples/scene 4 0.5</code></td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Target">Linux x86-64 · <code>linux-x86_64</code></td>
+<td role="cell" data-column="Status">Ubuntu 24.04 LTS glibc (<code>ubuntu-24.04</code> native x86-64 runner): 102 checks, GCC + Clang builds, ASan/UBSan/LSan and standalone kit verification.</td>
+<td role="cell" data-column="Start in the extracted kit"><code>./pepola run examples/scene 4 0.5</code></td>
+</tr>
+<tr role="row">
+<td role="cell" data-column="Target">Windows x64 · <code>windows-x86_64</code></td>
+<td role="cell" data-column="Status">Published 0.2.3: Intel Core i9-14900 passed <a href="../verification/results/v0.2.3/chips.json">102 hardware checks</a> and <a href="../verification/results/v0.2.3/windows-kit.json">16 Windows-local builds</a>. Current Phases 1–5 parity verified on hosted <code>windows-2025</code> (Build A + independent Replay B).</td>
 <td role="cell" data-column="Start in the extracted kit"><code>.\pepola.exe run examples/scene 4 0.5</code></td>
 </tr>
 </tbody>
 </table></div>
-<p>If you have the local build collection, find the kits under <code>pepola-out/v0.2.3</code>. The kits are local verification artifacts. A Git clone contains the <a href="#build-from-source">buildable source</a>. Both kits include the compiler, ten native executables, their sources, the approved PePoLa artwork, optional file icons, checksums and <code>START.md</code>. Extract a kit into a fresh folder. The ordinary checks run offline without build tools. Use <code>./verify.sh</code> on macOS or <code>.\verify.ps1</code> in Windows PowerShell where script policy permits.</p>
-<p>To test compilation as well, run <code>pwsh -NoProfile -File ./verify.ps1 -Build</code> on the Mac with Apple Clang or <code>.\verify.ps1 -Build</code> on the PC with Zig. Each compiles eight entry points at <code>-O0</code> and <code>-O2</code> in temporary storage and compares them with the interpreter. The <a href="verification.html#native-computers">102-case comparison</a> is a separate test. The <a href="verification.html#full-run-without-ssh">Intel check archive</a> also works offline.</p>
+<p>If you have the local build collection, find the 0.2.3 kits under <code>pepola-out/v0.2.3</code>. The kits are verification artifacts. A Git clone contains the <a href="#build-from-source">buildable source</a>. Each platform kit includes the compiler, ten native executables, their sources, the approved PePoLa artwork, optional file icons (editor extension on all targets; OS installers on macOS and Windows), checksums and <code>START.md</code>. Extract a kit into a fresh folder. The ordinary checks run offline without build tools: use <code>./verify.sh</code> on macOS or Linux (Linux <code>./verify.sh</code> requires <code>python3</code> and <code>sha256sum</code>), <code>.\verify.ps1</code> on Intel Windows PCs, or <code>.\verify.ps1 -Hosted</code> on hosted x64 Windows VMs where script policy permits.</p>
+<p>To test compilation as well, run <code>pwsh -NoProfile -File ./verify.ps1 -Build</code> on macOS with Apple Clang, <code>./verify.sh --build</code> on Linux with GCC or Clang, or <code>.\verify.ps1 -Build</code> (<code>.\verify.ps1 -Hosted -Build</code> for hosted kits) on Windows with Zig 0.15.2. Each compiles eight entry points at <code>-O0</code> and <code>-O2</code> in temporary storage and compares them with the interpreter. The <a href="verification.html#native-computers">102-case comparison</a> is a separate test. The <a href="verification.html#full-run-without-ssh">Intel check archive</a> also works offline.</p>
 <p><strong>Upgrading from 0.2.2</strong> — Rebuild native programs that use <code>geometry</code>. Its <a href="language.html#embedded-modules">length calculation</a> rounds once and can change the last digit, whether overflow traps and the number of steps. A <a href="play.html?example=length">halfway example</a> shows the effect of the smallest positive component. Refresh source IDs, budget expectations and agent tasks. <code>inspect</code> and <code>preview</code> add JSON fields. The grammar stays the same.</p>
 <p><strong>Upgrading from 0.2.1</strong> — Recheck saved code and refresh edit IDs and fuel budgets. Module names and function selection now distinguish unrelated declarations. A loan read has its own <code>view</code> mode. The embedded <a href="../stdlib/math.pep">math</a> and <a href="../stdlib/geometry.pep">geometry</a> sources changed. Read the <a href="hardening.html">audit results</a> before reusing old expectations.</p>
 <h2 id="scope">Scope</h2>
-<p>The verified subset covers bounded value programs, named packages, three small standard modules, controlled local mutation and scoped ownership of fixed lists. General heap resources, safe threads, application I/O libraries and a source debugger remain future work. An <a href="verification.html#agent-usability">agent trial</a> found substantial differences between existing agents. Universal success and language-wide leak freedom remain open goals.</p>
+<p>The verified subset covers bounded value programs, named packages, three small standard modules, controlled local mutation, scoped ownership of fixed lists, and the Phase 5 bounded buffer (<code>byte_buf</code>), capability-slot read-only file (<code>using_file</code>) and explicit effect (<code>!{alloc,cancel,io}</code>) slice. Generational pools/arenas, writable file/network I/O, safe threads and a source debugger remain future work. An <a href="verification.html#agent-usability">agent trial</a> found substantial differences between existing agents. Universal success and language-wide leak freedom remain open goals.</p>
 <p>Use the <a href="roadmap.html">current roadmap</a> for sequencing and the <a href="language.html">language manual</a> for accepted source. The <a href="../PePoLa.html#overview">research guide</a>, <a href="../PePoLa.html">offline reader</a> and <a href="../PePoLa-index.txt">chapter index</a> connect the original studies to the current decisions. Their public examples and answers are unsuitable for blind evaluation.</p>
 <p class="source"><a href="../README.md">View Markdown source</a></p></article>
 </main>

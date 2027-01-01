@@ -5,7 +5,7 @@
 
 # PePoLa 0.2.3
 
-PePoLa is an experimental systems programming language for AI agents. An agent can inspect one expression, compare proposed changes, run tests and build native code with the same compiler. Everything runs offline on Apple silicon Macs and Intel Windows PCs. No model, API key or training is required.
+PePoLa is an experimental systems programming language for AI agents. An agent can inspect one expression, compare proposed changes, run tests and build native code with the same compiler. Everything runs offline on Apple silicon Macs, Linux (Ubuntu 24.04 LTS ARM64 and x86-64) and 64-bit Windows (x86-64). No model, API key or training is required.
 
 [**Download the published playground**](https://github.com/MohaMehrzad/PePoLa/archive/refs/heads/site-preview.zip) · [Agent quick start](AGENTS.md) · [Language manual](LANGUAGE.md) · [Working examples](#working-examples) · [Phase 4D results](docs/phase-4d.md) · [Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md) · [MIT License](LICENSE)
 
@@ -50,9 +50,26 @@ To cross-compile from the Mac, put Zig 0.15.2 on `PATH` or set `ZIG` to its exec
 ./pepola build examples/scene --target windows-x86_64 -o my-scene.exe
 ```
 
+## From a source checkout on Linux (Ubuntu 24.04 LTS)
+
+Install Rust and Cargo 1.92.0 (with `rustfmt` and `clippy`), Python 3.12+, GCC or Clang with `libc6-dev` and `libm`, `binutils` (`readelf`), `util-linux` (`flock`) and GNU `time` (plus `libclang-rt-18-dev` for ASan/UBSan checks). Use `linux-arm64` on `aarch64` or `linux-x86_64` on `x86_64`.
+
+```sh
+cargo build --release --locked --offline
+./pepola --version
+./pepola run examples/previous.pep 42
+./pepola check examples/scene --native
+./pepola test examples/scene
+./pepola run examples/scene 4 0.5 --json
+./pepola build examples/scene --target host -o my-scene
+./my-scene 4 0.5 --json
+```
+
+Both `host` and the matching explicit target (`--target linux-arm64` or `--target linux-x86_64`) compile C11 with `cc` and `-lm` and validate the resulting ELF64 executable before publication. Requesting an explicit target for a different OS or CPU architecture fails cleanly without writing output.
+
 ## From a source checkout on Windows
 
-Open PowerShell in the project folder. The Intel PC source build was checked with Rust 1.92.0 for `x86_64-pc-windows-gnu`. Use a Windows Rust toolchain with its matching linker. The [Rust Windows setup guide](https://rust-lang.github.io/rustup/installation/windows.html) describes the options.
+Open PowerShell in the project folder. Both hosted Windows x64 (`windows-2025`) and historical Intel PC source builds use Rust 1.92.0 for `x86_64-pc-windows-gnu`. Use a Windows Rust toolchain with its matching linker. The [Rust Windows setup guide](https://rust-lang.github.io/rustup/installation/windows.html) describes the options.
 
 ```powershell
 cargo build --release --locked --offline
@@ -144,18 +161,20 @@ printf 'check\ntest\ntest\nrun\t4\t0.5\nquit\n' | ./pepola session examples/scen
 
 The session reuses unchanged work while re-reading source content. Its JSON results expose reuse counts, program labels, errors and fuel. See the [editing protocol](LANGUAGE.md#editing-with-an-agent), [task guide](docs/authoring.md) and [numeric card](PePoLa-card.txt). The card covers one constrained K expression only.
 
-## Run it on the two target computers
+## Run it on the target platforms
 
-Here, **native** means machine code running directly under macOS or 64-bit Windows. These observations come from the two local 0.2.3 kits.
+Here, **native** means machine code running directly under macOS, Linux (Ubuntu 24.04 glibc) or 64-bit Windows. Historical 0.2.3 kit receipts below come from the physical Apple M4 Pro and Intel Core i9-14900 runs and remain untouched under `verification/results/v0.2.3/`. Current Phases 1–5 parity adds hosted GitHub Actions verification on `ubuntu-24.04-arm`, `ubuntu-24.04`, and `windows-2025` (independent Build A and clean Replay B) compared against a fresh local Apple M4 Pro run at the same commit SHA.
 
-| Target | Current evidence | Start in the extracted kit |
+| Target | Status | Start in the extracted kit |
 |---|---|---|
-| Apple silicon · `mac-arm64` | Apple M4 Pro passed [102 hardware checks](verification/results/v0.2.3/chips.json) and [16 local builds](verification/results/v0.2.3/kits.json). | `./pepola run examples/scene 4 0.5` |
-| Intel PC · `windows-x86_64` | Intel Core i9-14900 passed [102 hardware checks](verification/results/v0.2.3/chips.json) and [16 Windows-local builds](verification/results/v0.2.3/windows-kit.json). | `.\pepola.exe run examples/scene 4 0.5` |
+| Apple silicon · `mac-arm64` | Published 0.2.3: Apple M4 Pro passed [102 hardware checks](verification/results/v0.2.3/chips.json) and [16 local builds](verification/results/v0.2.3/kits.json). Refreshed locally on the same commit. | `./pepola run examples/scene 4 0.5` |
+| Linux ARM64 · `linux-arm64` | Ubuntu 24.04 LTS glibc (`ubuntu-24.04-arm` + local Docker ARM64 VM): 102 checks, GCC + Clang builds, ASan/UBSan/LSan and standalone kit verification. | `./pepola run examples/scene 4 0.5` |
+| Linux x86-64 · `linux-x86_64` | Ubuntu 24.04 LTS glibc (`ubuntu-24.04` native x86-64 runner): 102 checks, GCC + Clang builds, ASan/UBSan/LSan and standalone kit verification. | `./pepola run examples/scene 4 0.5` |
+| Windows x64 · `windows-x86_64` | Published 0.2.3: Intel Core i9-14900 passed [102 hardware checks](verification/results/v0.2.3/chips.json) and [16 Windows-local builds](verification/results/v0.2.3/windows-kit.json). Current Phases 1–5 parity verified on hosted `windows-2025` (Build A + independent Replay B). | `.\pepola.exe run examples/scene 4 0.5` |
 
-If you have the local build collection, find the kits under `pepola-out/v0.2.3`. The kits are local verification artifacts. A Git clone contains the [buildable source](#build-from-source). Both kits include the compiler, ten native executables, their sources, the approved PePoLa artwork, optional file icons, checksums and `START.md`. Extract a kit into a fresh folder. The ordinary checks run offline without build tools. Use `./verify.sh` on macOS or `.\verify.ps1` in Windows PowerShell where script policy permits.
+If you have the local build collection, find the 0.2.3 kits under `pepola-out/v0.2.3`. The kits are verification artifacts. A Git clone contains the [buildable source](#build-from-source). Each platform kit includes the compiler, ten native executables, their sources, the approved PePoLa artwork, optional file icons (editor extension on all targets; OS installers on macOS and Windows), checksums and `START.md`. Extract a kit into a fresh folder. The ordinary checks run offline without build tools: use `./verify.sh` on macOS or Linux (Linux `./verify.sh` requires `python3` and `sha256sum`), `.\verify.ps1` on Intel Windows PCs, or `.\verify.ps1 -Hosted` on hosted x64 Windows VMs where script policy permits.
 
-To test compilation as well, run `pwsh -NoProfile -File ./verify.ps1 -Build` on the Mac with Apple Clang or `.\verify.ps1 -Build` on the PC with Zig. Each compiles eight entry points at `-O0` and `-O2` in temporary storage and compares them with the interpreter. The [102-case comparison](verification/README.md#native-computers) is a separate test. The [Intel check archive](verification/README.md#full-run-without-ssh) also works offline.
+To test compilation as well, run `pwsh -NoProfile -File ./verify.ps1 -Build` on macOS with Apple Clang, `./verify.sh --build` on Linux with GCC or Clang, or `.\verify.ps1 -Build` (`.\verify.ps1 -Hosted -Build` for hosted kits) on Windows with Zig 0.15.2. Each compiles eight entry points at `-O0` and `-O2` in temporary storage and compares them with the interpreter. The [102-case comparison](verification/README.md#native-computers) is a separate test. The [Intel check archive](verification/README.md#full-run-without-ssh) also works offline.
 
 **Upgrading from 0.2.2** — Rebuild native programs that use `geometry`. Its [length calculation](LANGUAGE.md#embedded-modules) rounds once and can change the last digit, whether overflow traps and the number of steps. A [halfway example](web/play.html?example=length) shows the effect of the smallest positive component. Refresh source IDs, budget expectations and agent tasks. `inspect` and `preview` add JSON fields. The grammar stays the same.
 
@@ -163,6 +182,6 @@ To test compilation as well, run `pwsh -NoProfile -File ./verify.ps1 -Build` on 
 
 ## Scope
 
-The verified subset covers bounded value programs, named packages, three small standard modules, controlled local mutation and scoped ownership of fixed lists. General heap resources, safe threads, application I/O libraries and a source debugger remain future work. An [agent trial](verification/README.md#agent-usability) found substantial differences between existing agents. Universal success and language-wide leak freedom remain open goals.
+The verified subset covers bounded value programs, named packages, three small standard modules, controlled local mutation, scoped ownership of fixed lists, and the Phase 5 bounded buffer (`byte_buf`), capability-slot read-only file (`using_file`) and explicit effect (`!{alloc,cancel,io}`) slice. Generational pools/arenas, writable file/network I/O, safe threads and a source debugger remain future work. An [agent trial](verification/README.md#agent-usability) found substantial differences between existing agents. Universal success and language-wide leak freedom remain open goals.
 
 Use the [current roadmap](ROADMAP.md) for sequencing and the [language manual](LANGUAGE.md) for accepted source. The [research guide](RESEARCH.md), [offline reader](PePoLa.html) and [chapter index](PePoLa-index.txt) connect the original studies to the current decisions. Their public examples and answers are unsuitable for blind evaluation.

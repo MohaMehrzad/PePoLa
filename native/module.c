@@ -1,6 +1,15 @@
 /* PePoLa's bounded module value operations. All layout offsets and widths are
  * constants emitted by the checker. Text stores a length and one UTF-8 byte
  * per cell. Inactive payloads and unused text cells are always zero. */
+#if !defined(_WIN32)
+#ifdef __APPLE__
+#ifndef _DARWIN_C_SOURCE
+#define _DARWIN_C_SOURCE
+#endif
+#elif !defined(_POSIX_C_SOURCE)
+#define _POSIX_C_SOURCE 200809L
+#endif
+#endif
 #include <float.h>
 #include <inttypes.h>
 #include <math.h>
@@ -11,6 +20,15 @@
 #ifdef _WIN32
 #include <fcntl.h>
 #include <io.h>
+#ifdef PP_HAS_RESOURCES
+#define WIN32_LEAN_AND_MEAN
+#include <windows.h>
+#endif
+#elif defined(PP_HAS_RESOURCES)
+#include <errno.h>
+#include <fcntl.h>
+#include <sys/stat.h>
+#include <unistd.h>
 #endif
 _Static_assert(sizeof(float) == 4 && FLT_RADIX == 2 && FLT_MANT_DIG == 24 &&
                FLT_MAX_EXP == 128, "PePoLa requires binary32 float");
@@ -18,11 +36,45 @@ _Static_assert(DBL_MANT_DIG == 53 && DBL_MAX_EXP == 1024,
                "PePoLa requires binary64 double");
 typedef uint32_t word;
 typedef enum { PPM_U8, PPM_U32, PPM_I32, PPM_F32, PPM_BOOL_VALUE, PPM_UNIT, PPM_TEXT, PPM_BYTES, PPM_LIST, PPM_RECORD,
-               PPM_VARIANT, PPM_OPTION, PPM_RESULT } kind;
+               PPM_VARIANT, PPM_OPTION, PPM_RESULT, PPM_BUF } kind;
 typedef struct { kind tag; word width, count, base; const char *name; } descriptor;
 typedef struct { const char *symbol, *path; word start, end, raw_start, raw_end; } point;
+#ifdef PP_HAS_RESOURCES
+enum { PP_MAX_BUFS = 64, PP_MAX_FILES = 8, PP_MAX_RECOVERY = 8 };
+typedef struct { uint64_t id; uint8_t *ptr; word len, cap; int live; } pp_buf_entry;
+typedef struct {
+    int present, has_open_error, has_read_error, has_close_error, close_uncertain, cancel_on_read;
+    word open_error, read_error, close_error;
+    size_t read_error_after, bytes_len;
+    uint8_t *bytes;
+} pp_slot_fixture;
+typedef struct {
+    uint64_t id;
+    int live, is_fixture;
+    word fixture_slot;
+    size_t pos;
+#ifdef _WIN32
+    HANDLE handle;
+#else
+    int fd;
+#endif
+} pp_file_entry;
+typedef struct {
+    uint64_t next_id;
+    word max_bytes, live_bytes, peak_bytes, alloc_attempts, fail_alloc_at, recovery_count;
+    int cancelled, trace;
+    const char *read_paths[PP_MAX_FILES];
+    pp_slot_fixture fixture_slots[PP_MAX_FILES];
+    pp_buf_entry bufs[PP_MAX_BUFS];
+    pp_file_entry files[PP_MAX_FILES];
+    uint64_t recovery_ids[PP_MAX_RECOVERY];
+} pp_resources;
+#endif
 typedef struct {
     word fuel, steps, error, site;
+#ifdef PP_HAS_RESOURCES
+    pp_resources res;
+#endif
     word m[PP_CELLS];
 } state;
 enum { PPM_SUCCESS, PPM_OVERFLOW, PPM_DIVISION, PPM_DOMAIN_ERROR, PPM_NONFINITE, PPM_CAPACITY, PPM_EXHAUSTED };

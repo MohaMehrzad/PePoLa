@@ -1,20 +1,30 @@
 # Offline verification. Pass -Build to also compile in a fresh temporary directory.
-param([switch]$Build)
+# Pass -Hosted on hosted Windows x64 runners (AMD or Intel x64) for hosted kit reports.
+param([switch]$Build, [switch]$Hosted)
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 $windows = [Environment]::OSVersion.Platform -eq 'Win32NT'
+$cpuVendor = $null
 if ($windows) {
     $cpu = Get-CimInstance Win32_Processor | Select-Object -First 1
-    if ($cpu.Manufacturer -ne 'GenuineIntel' -or $cpu.Architecture -ne 9 -or
-        $cpu.AddressWidth -ne 64 -or ![Environment]::Is64BitProcess) { throw 'Expected Intel x64' }
+    $cpuVendor = $cpu.Manufacturer.Trim()
+    if ($cpu.Architecture -ne 9 -or $cpu.AddressWidth -ne 64 -or ![Environment]::Is64BitProcess) {
+        throw 'Expected 64-bit x64 Windows'
+    }
+    if ($Hosted) {
+        if ($cpuVendor -cnotmatch '^[A-Za-z0-9_]+$') { throw "Unexpected CPU vendor $cpuVendor" }
+        $family = 'Windows-x86_64-' + $cpuVendor
+    } else {
+        if ($cpuVendor -cne 'GenuineIntel') { throw 'Expected Intel x64' }
+        $family = 'GenuineIntel-x86_64'
+    }
     $device = $cpu.Name.Trim()
-    $family = 'GenuineIntel-x86_64'
     $suffix = '.exe'
-} elseif ($IsMacOS -and [Runtime.InteropServices.RuntimeInformation]::ProcessArchitecture.ToString() -eq 'Arm64') {
+} elseif (!$Hosted -and $IsMacOS -and [Runtime.InteropServices.RuntimeInformation]::ProcessArchitecture.ToString() -eq 'Arm64') {
     $device = & sysctl -n machdep.cpu.brand_string
     $family = 'Apple-arm64'
     $suffix = ''
-} else { throw 'Expected Intel Windows or Apple silicon macOS' }
+} else { throw 'Expected Intel Windows (or hosted x64 with -Hosted) or Apple silicon macOS' }
 
 # Fixed argument lines go directly to the program. Capture the redirected
 # bytes before any shell newline conversion or console-code-page decoding.
@@ -163,10 +173,25 @@ function Test-PePoLaBuilds {
         })
         if ($runs.Count -ne 16) { throw 'Missing host builds' }
         if ($extraValues -ne 24 -or $rejected -ne 2) { throw 'Incomplete boundary checks' }
+        $explicitChecked = $false
+        if ($Hosted -and $windows) {
+            $expPath = Join-Path $scratch 'scene explicit windows-x86_64.exe'
+            $expBuilt = Invoke-PePoLaCapture $Tool ('build examples/scene --target windows-x86_64 --opt 2 --json -o "' + $expPath + '"')
+            if (!$expBuilt.result.ok -or $expBuilt.result.target -cne 'windows-x86_64' -or !(Test-Path -LiteralPath $expPath -PathType Leaf)) {
+                throw 'No explicit windows-x86_64 output'
+            }
+            $expRef = Invoke-PePoLaCapture $Tool 'run examples/scene --json -- 4 0.5'
+            $expRun = Invoke-PePoLaCapture $expPath '--json -- 4 0.5'
+            if (!$expRun.result.ok -or ![string]::Equals($expRun.raw,$expRef.raw,[StringComparison]::Ordinal) -or
+                $expRun.result.source_id -cne $expBuilt.result.source_id) { throw 'Explicit target mismatch' }
+            $explicitChecked = $true
+        }
     } finally { Remove-Item -Recurse -Force -LiteralPath $scratch }
     if (Test-Path -LiteralPath $scratch) { throw 'Build cleanup failed' }
-    return [ordered]@{driver=$compiler;cleaned=$true;spacedPath=$true;invalidPathsRejected=$rejected;lfStdoutAndStderr=$true
+    $out = [ordered]@{driver=$compiler;cleaned=$true;spacedPath=$true;invalidPathsRejected=$rejected;lfStdoutAndStderr=$true
         byteComparisons=$runs.Count;extraValues=$extraValues;builds=$runs}
+    if ($Hosted) { $out['explicitTargetChecked'] = $explicitChecked }
+    return $out
 }
 
 Push-Location -LiteralPath $PSScriptRoot
@@ -196,6 +221,7 @@ try {
         if ($program -ne 'scene') { [void]$required.Add('examples/' + $program + '.pep') }
     }
     $previous = ''
+    $seenNames = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
     foreach ($line in [IO.File]::ReadAllLines((Join-Path $PSScriptRoot 'SHA256SUMS'))) {
         if ($line -cnotmatch '^([0-9a-f]{64})  ([a-zA-Z0-9_./-]+)$') { throw 'Invalid manifest' }
         $expected = $Matches[1]
@@ -203,11 +229,21 @@ try {
         if (!$required.Remove($name) -or [string]::CompareOrdinal($previous,$name) -ge 0) {
             throw "Unexpected, repeated or unordered kit member $name"
         }
+        [void]$seenNames.Add($name)
         $previous = $name
         $actual = (Get-FileHash -LiteralPath (Join-Path $PSScriptRoot $name) -Algorithm SHA256).Hash
         if ($actual -ne $expected) { throw "Hash mismatch for $name" }
     }
     if ($required.Count) { throw 'Kit manifest is incomplete' }
+    if ($Hosted) {
+        $rootLen = $PSScriptRoot.TrimEnd('\','/').Length + 1
+        foreach ($item in Get-ChildItem -LiteralPath $PSScriptRoot -Recurse -File) {
+            $rel = $item.FullName.Substring($rootLen).Replace('\','/')
+            if ($rel -cne 'SHA256SUMS' -and $rel -cne '.DS_Store' -and !$seenNames.Contains($rel)) {
+                throw "Unexpected extra kit file $rel"
+            }
+        }
+    }
     $tool = Join-Path $PSScriptRoot ('pepola' + $suffix)
     $suitePath = Join-Path $PSScriptRoot 'checks/suites.jsonl'
     $suites = [IO.File]::ReadAllLines($suitePath)
@@ -267,6 +303,10 @@ try {
         tool_version=$scene.tool_version;compiler_sha256=(Get-FileHash -LiteralPath $tool).Hash.ToLowerInvariant()
         suite_sha256=(Get-FileHash -LiteralPath $suitePath).Hash.ToLowerInvariant()
         tests=$count;scopeTests=$scopes.tests.Count;boundaryTests=$boundary.tests.Count;binaries=$examples.Count;scene=$scene;frames=$frames}
+    if ($Hosted) {
+        $report['hosted'] = $true
+        $report['cpu_vendor'] = $cpuVendor
+    }
     if ($Build) { $report['local_build'] = Test-PePoLaBuilds $tool }
     $report | ConvertTo-Json -Depth 8
 } finally { Pop-Location }

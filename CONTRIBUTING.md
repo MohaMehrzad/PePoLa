@@ -15,7 +15,7 @@ PePoLa is licensed under the [MIT License](LICENSE). Keep the copyright and perm
 
 ## Check a change
 
-[Build from source](README.md#build-from-source) with Rust 1.92 or newer. The Mac native tests use the Apple Command Line Tools. Run the following from the project root on an Apple silicon Mac with Python 3.11 or newer.
+[Build from source](README.md#build-from-source) with Rust 1.92 or newer. Mac native tests use the Apple Command Line Tools; Linux native tests use Ubuntu 24.04 LTS (ARM64 or x86-64) with GCC or Clang, `libc6-dev`, `libm`, `libclang-rt-18-dev` and GNU `time`. Run the following from the project root on macOS or Linux with Python 3.11 or newer.
 
 ```sh
 cargo fmt --all -- --check
@@ -26,7 +26,7 @@ cargo test --locked --offline --release
 python3 -B -m unittest discover -s verification -p 'test_*.py'
 ```
 
-On Windows use [the Windows source instructions](README.md#from-a-source-checkout-on-windows) and `cargo test --release --locked --offline --bin pepola --test commands` for compiler and CLI tests. For native code generation, also verify a standalone executable against the interpreter on the affected platform. The [verification guide](verification/README.md) distinguishes compiler checks, native execution, the local kits and historical runs.
+On Windows use [the Windows source instructions](README.md#from-a-source-checkout-on-windows), Rust 1.92.0 (`x86_64-pc-windows-gnu`) and Zig 0.15.2, and run `cargo test --locked --offline` and `cargo test --locked --offline --release` (or `python -B verification/hosted_parity.py verify-windows-a` for full parity). For native code generation, also verify a standalone executable against the interpreter on the affected platform. The [verification guide](verification/README.md) distinguishes compiler checks, native execution, hosted CI parity, local kits and historical physical runs.
 
 ## Keep source and outputs together
 

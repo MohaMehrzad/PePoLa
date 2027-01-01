@@ -130,6 +130,8 @@ static int read_value(const char **s, word id, word *d) {
             d+=types[elem].width;
         }
         return accept(s,")");
+    case PPM_BUF:
+        return 0;
     }
     return 0;
 }
@@ -203,6 +205,9 @@ static void show(word id,const word *v,int json) {
         }
         putchar(')');
         break;
+    case PPM_BUF:
+        printf("byte_buf(%" PRIu32 ")",*v);
+        break;
     }
 }
 
@@ -229,7 +234,20 @@ static int report_result(int json, const state *s) {
     if (json) {
         printf("{" PP_META "\"ok\":false,\"code\":\"%s\",\"stage\":\"eval\",\"symbol\":\"%s\",\"path\":%s,"
                "\"span\":[%" PRIu32 ",%" PRIu32 "],\"source_span\":[%" PRIu32 ",%" PRIu32 "],"
-               "\"steps\":%" PRIu32 "}\n",code,p.symbol,p.path,p.start,p.end,p.raw_start,p.raw_end,s->steps);
+               "\"steps\":%" PRIu32,code,p.symbol,p.path,p.start,p.end,p.raw_start,p.raw_end,s->steps);
+#ifdef PP_HAS_RESOURCES
+        uint64_t live_ids[PP_MAX_FILES + PP_MAX_BUFS];
+        size_t nlive = pp_collect_live_ids(s, live_ids);
+        if (nlive) {
+            fputs(",\"aborted\":true,\"aborted_identities\":[", stdout);
+            for (size_t i = 0; i < nlive; ++i) {
+                if (i) putchar(',');
+                printf("%" PRIu64, live_ids[i]);
+            }
+            putchar(']');
+        }
+#endif
+        puts("}");
     } else fprintf(stderr,"%s in %s at %s after %" PRIu32 " steps\n",code,p.symbol,p.path,s->steps);
     return s->error==PPM_EXHAUSTED?4:3;
 }
@@ -288,6 +306,11 @@ static int pp_cli(int argc, char **argv) {
     static state storage;
     state *s=&storage;
     s->fuel=PP_FUEL;
+#ifdef PP_HAS_RESOURCES
+    pp_res_init(s);
+    int seen_max_bytes=0, seen_fixture=0;
+    const char *fixture_path=NULL;
+#endif
     int json=0, positional=0, seen_fuel=0, use_stdin=0, invalid=0;
     const char *args[PP_ARITY+1];
     int count=0;
@@ -302,28 +325,112 @@ static int pp_cli(int argc, char **argv) {
                 seen_fuel=1;
                 if (!digit(*p) || !decimal(&p,&s->fuel) || *p) invalid=1;
                 else ++i;
+#ifdef PP_HAS_RESOURCES
+            } else if (!strcmp(arg,"--resource-trace") && !s->res.trace) {
+                s->res.trace=1;
+            } else if (!strcmp(arg,"--max-bytes") && i+1<argc && !seen_max_bytes) {
+                const char *p=argv[i+1];
+                word lim=0;
+                seen_max_bytes=1;
+                if (!digit(*p) || !decimal(&p,&lim) || *p) invalid=1;
+                else { s->res.max_bytes=lim<1048576u?lim:1048576u; ++i; }
+            } else if (!strcmp(arg,"--read-file") && i+1<argc) {
+                const char *spec=argv[++i];
+                const char *eq=strchr(spec,'=');
+                if (!eq || !eq[1] || eq==spec) invalid=1;
+                else {
+                    char num[16];
+                    size_t nlen=(size_t)(eq-spec);
+                    word slot=0;
+                    if (nlen>=sizeof num) invalid=1;
+                    else {
+                        memcpy(num,spec,nlen); num[nlen]=0;
+                        if (!pp_parse_u32_strict(num,&slot) || slot>=PP_MAX_FILES || s->res.read_paths[slot]) invalid=1;
+                        else s->res.read_paths[slot]=eq+1;
+                    }
+                }
+            } else if (!strcmp(arg,"--io-fixture") && i+1<argc && !seen_fixture) {
+                seen_fixture=1;
+                fixture_path=argv[++i];
+                if (!*fixture_path) invalid=1;
+#endif
             } else invalid=1;
         } else if (count<=PP_ARITY) args[count++]=arg;
     }
     if (invalid || (use_stdin && count))
         return error_input(json,1,"expected [--fuel N] [--json] [--stdin | arguments]");
+#ifdef PP_HAS_RESOURCES
+    if (fixture_path) {
+        int loaded=pp_load_fixture(s,fixture_path);
+        if (loaded==-2) {
+            pp_supervisor_teardown(s);
+            if (json) puts("{" PP_META "\"ok\":false,\"code\":\"L001\",\"stage\":\"io\",\"message\":\"io fixture exceeds 65535 bytes\"}");
+            else fputs("L001 [io] io fixture exceeds 65535 bytes\n",stderr);
+            return 4;
+        }
+        if (loaded<0) {
+            pp_supervisor_teardown(s);
+            if (json) puts("{" PP_META "\"ok\":false,\"code\":\"H001\",\"stage\":\"io\",\"message\":\"cannot open io fixture\"}");
+            else fputs("H001 [io] cannot open io fixture\n",stderr);
+            return 5;
+        }
+        if (!loaded) {
+            pp_supervisor_teardown(s);
+            return error_input(json,0,"invalid io fixture");
+        }
+    }
+#endif
     if (use_stdin) {
 #ifdef _WIN32
         /* The CRT's text mode can convert an embedded Ctrl-Z to end of input. */
-        if (_setmode(_fileno(stdin), _O_BINARY) == -1) return stream_failure(json);
+        if (_setmode(_fileno(stdin), _O_BINARY) == -1) {
+#ifdef PP_HAS_RESOURCES
+            pp_supervisor_teardown(s);
+#endif
+            return stream_failure(json);
+        }
 #endif
         const char *message="expected one UTF-8 line per argument, each at most 16 MiB";
         int ok=stream_inputs(s,PP_ARITY,&message);
-        if (ok<0) return stream_failure(json);
-        if (!ok) return error_input(json,0,message);
-    } else if (count!=PP_ARITY) return error_input(json,0,"wrong argument count");
+        if (ok<0) {
+#ifdef PP_HAS_RESOURCES
+            pp_supervisor_teardown(s);
+#endif
+            return stream_failure(json);
+        }
+        if (!ok) {
+#ifdef PP_HAS_RESOURCES
+            pp_supervisor_teardown(s);
+#endif
+            return error_input(json,0,message);
+        }
+    } else if (count!=PP_ARITY) {
+#ifdef PP_HAS_RESOURCES
+        pp_supervisor_teardown(s);
+#endif
+        return error_input(json,0,"wrong argument count");
+    }
     for (int i=0;i<count;++i) {
         const char *p=args[i];
-        if (strlen(p)>PP_VALUE_MAX || !read_value(&p,inputs[i],s->m+locations[i]))
+        if (strlen(p)>PP_VALUE_MAX || !read_value(&p,inputs[i],s->m+locations[i])) {
+#ifdef PP_HAS_RESOURCES
+            pp_supervisor_teardown(s);
+#endif
             return error_input(json,0,pp_expected[i]);
+        }
         space(&p);
-        if (*p) return error_input(json,0,pp_expected[i]);
+        if (*p) {
+#ifdef PP_HAS_RESOURCES
+            pp_supervisor_teardown(s);
+#endif
+            return error_input(json,0,pp_expected[i]);
+        }
     }
     PP_ENTRY(s);
-    return report_result(json,s);
+    int code=report_result(json,s);
+#ifdef PP_HAS_RESOURCES
+    if (!s->error) pp_release_value(s,PP_RETURN,s->m+PP_RESULT_CELL);
+    pp_supervisor_teardown(s);
+#endif
+    return code;
 }

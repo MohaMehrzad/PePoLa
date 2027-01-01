@@ -7,6 +7,8 @@ pub enum Value {
     Signed(i32),
     Float(u32),
     Text(Rc<str>),
+    ByteBuf(u64),
+    File(u64),
     Group(Rc<str>, Rc<[Value]>),
     Variant(Rc<str>, Rc<str>, usize),
     Word(u32),
@@ -36,6 +38,8 @@ impl fmt::Display for Value {
             Self::Signed(n) => write!(f, "i32({n})"),
             Self::Float(bits) => f.write_str(&crate::data::print_float(*bits)),
             Self::Text(s) => f.write_str(&crate::report::json(s)),
+            Self::ByteBuf(id) => write!(f, "byte_buf({id})"),
+            Self::File(id) => write!(f, "file({id})"),
             Self::Variant(name, variant, _) => {
                 write!(f, "{}({variant})", crate::lang::spelling(name))
             }

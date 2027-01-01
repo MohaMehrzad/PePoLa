@@ -244,3 +244,21 @@ test("the editor attributes the standard function and keeps local declarations u
     "fn main()->u32!{}=hypot3(1,2,3)\n"
   assert.equal(compare("run", local, "").value, "3")
 })
+
+test("wasm allows bounded byte_buf (!{alloc}) and rejects host !{io} with E002", () => {
+  const allocSrc =
+    "module demo\n" +
+    "fn main()->u32!{alloc}=res(buf_new(4),b,let(ok1,edit(b,v,buf_push(v,u8(42))),borrow(b,r,opt(buf_at(r,0),0,x,widen(x)))),e,0)\n"
+  assert.equal(compare("run", allocSrc, "").value, "42")
+
+  const ioSrc =
+    "module demo\n" +
+    "fn main()->result(u32,io_failure)!{io}=using_file(0,f,ok(1))\n"
+  for (const mode of ["check", "run"]) {
+    const res = invoke(module, mode, ioSrc, "")
+    assert.equal(res.status, 1)
+    assert.equal(res.reply.ok, false)
+    assert.equal(res.reply.code, "E002")
+    assert.equal(res.reply.stage, "target")
+  }
+})

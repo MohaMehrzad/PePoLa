@@ -214,8 +214,10 @@ pub fn open_regular(path: &Path, follow: bool) -> std::io::Result<fs::File> {
         use std::os::unix::fs::OpenOptionsExt;
         #[cfg(target_os = "macos")]
         let (nonblock, nofollow) = (0x4, 0x100); // Darwin fcntl.h
-        #[cfg(target_os = "linux")]
-        let (nonblock, nofollow) = (0x800, 0x20000); // Linux fcntl.h
+        #[cfg(all(target_os = "linux", target_arch = "aarch64"))]
+        let (nonblock, nofollow) = (0x800, 0x8000); // Linux arch/arm64/include/uapi/asm/fcntl.h
+        #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
+        let (nonblock, nofollow) = (0x800, 0x20000); // Linux include/uapi/asm-generic/fcntl.h
         options.custom_flags(nonblock | if follow { 0 } else { nofollow });
     }
     #[cfg(windows)]

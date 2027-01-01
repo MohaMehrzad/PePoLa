@@ -1,5 +1,8 @@
 /* Link this file separately from the emitted PePoLa translation unit.
  * All cases, budgets and expected results come from the independent Python oracle. */
+#if defined(__linux__) && !defined(_POSIX_C_SOURCE)
+#define _POSIX_C_SOURCE 200809L
+#endif
 #include "pepola.h"
 #include <stdio.h>
 #include <string.h>
@@ -15,11 +18,24 @@
 static const char *machine(void) {
     unsigned a, b, c, d;
     __cpuid(0, a, b, c, d);
-    char vendor[12];
+    char vendor[13];
     memcpy(vendor, &b, 4);
     memcpy(vendor + 4, &d, 4);
     memcpy(vendor + 8, &c, 4);
+    vendor[12] = 0;
+#ifdef PP_HOSTED_WINDOWS
+    if (!a) return NULL;
+    for (int i = 0; i < 12; ++i) {
+        unsigned char ch = (unsigned char)vendor[i];
+        if (!((ch >= 'A' && ch <= 'Z') || (ch >= 'a' && ch <= 'z') ||
+              (ch >= '0' && ch <= '9') || ch == '_')) return NULL;
+    }
+    static char hosted_label[32];
+    snprintf(hosted_label, sizeof hosted_label, "Windows-x86_64-%s", vendor);
+    return hosted_label;
+#else
     return a && !memcmp(vendor, "GenuineIntel", 12) ? "GenuineIntel-x86_64" : NULL;
+#endif
 }
 static uint64_t peak(void) {
     PROCESS_MEMORY_COUNTERS p;
@@ -49,8 +65,28 @@ static double now(void) {
     if (clock_gettime(CLOCK_MONOTONIC_RAW, &t)) return -1;
     return t.tv_sec + t.tv_nsec * 1e-9;
 }
+#elif defined(__linux__) && (defined(__aarch64__) || defined(__x86_64__))
+#include <sys/resource.h>
+#include <time.h>
+static const char *machine(void) {
+#if defined(__aarch64__)
+    return "Linux-arm64";
 #else
-#error This test requires Apple silicon macOS or Intel x64 Windows.
+    return "Linux-x86_64";
+#endif
+}
+static uint64_t peak(void) {
+    struct rusage p;
+    /* Linux getrusage reports ru_maxrss in KiB. Normalize to bytes. */
+    return getrusage(RUSAGE_SELF, &p) == 0 ? (uint64_t)p.ru_maxrss * 1024u : 0;
+}
+static double now(void) {
+    struct timespec t;
+    if (clock_gettime(CLOCK_MONOTONIC, &t)) return -1;
+    return t.tv_sec + t.tv_nsec * 1e-9;
+}
+#else
+#error This test requires Apple silicon macOS, Linux (arm64/x86_64), or Intel x64 Windows.
 #endif
 
 /* little-endian u32 length, u32 budget, byte result, 34 initialized bytes */

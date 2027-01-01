@@ -25,10 +25,28 @@ from frames import corpus
 from evidence import provenance, same, strict_json
 
 ROOT = Path(__file__).resolve().parents[1]
-TOOL = ROOT / "target/release/pepola"
+TOOL = ROOT / ("target/release/pepola.exe" if os.name == "nt" else "target/release/pepola")
+LAUNCHER = TOOL if os.name == "nt" else ROOT / "pepola"
 HERE = ROOT / "verification"
 ARM = "mac-arm64"
+LINUX_ARM64 = "linux-arm64"
+LINUX_X64 = "linux-x86_64"
+LINUX_TARGETS = (LINUX_ARM64, LINUX_X64)
 INTEL = "windows-x86_64"
+
+
+def host_target():
+    sys_name = platform.system()
+    mach = platform.machine().lower()
+    if sys_name == "Darwin" and mach == "arm64":
+        return ARM
+    if sys_name == "Linux" and mach in ("aarch64", "arm64"):
+        return LINUX_ARM64
+    if sys_name == "Linux" and mach in ("x86_64", "amd64"):
+        return LINUX_X64
+    if sys_name == "Windows" and mach in ("amd64", "x86_64"):
+        return INTEL
+    raise ValueError(f"unsupported host platform {sys_name} {mach}")
 FRAME = "[" + ",".join(map(str, [2, 255, 2, 1] + [0] * 30)) + "]"
 EXAMPLES = (
     "core",
@@ -207,13 +225,107 @@ def image(path, target):
             if traits & 0x20000000 and addr <= entry < addr + min(virtual, nbytes):
                 found = True
         require(found, "missing executable PE entry")
+    elif target in LINUX_TARGETS:
+        expected_machine = 183 if target == LINUX_ARM64 else 62
+        require(len(data) >= 64, "short ELF64 header")
+        require(
+            data[:4] == b"\x7fELF"
+            and data[4] == 2
+            and data[5] == 1
+            and data[6] == 1
+            and data[7] in (0, 3)
+            and data[8] == 0
+            and data[9:16] == b"\x00" * 7,
+            "expected ELF64 little-endian binary",
+        )
+        e_type, e_machine, e_version, e_entry, e_phoff, e_shoff = struct.unpack_from(
+            "<HHIQQQ", data, 16
+        )
+        e_ehsize, e_phentsize, e_phnum, e_shentsize, e_shnum = struct.unpack_from(
+            "<HHHHH", data, 52
+        )
+        require(
+            e_type in (2, 3)
+            and e_machine == expected_machine
+            and e_version == 1
+            and e_entry != 0
+            and e_ehsize == 64
+            and e_phentsize == 56
+            and 1 <= e_phnum <= 1024
+            and e_phoff >= 64
+            and e_phoff + e_phnum * 56 <= len(data)
+            and (
+                e_shnum == 0
+                or (e_shentsize == 64 and e_shoff >= 64 and e_shoff + e_shnum * 64 <= len(data))
+            ),
+            f"invalid ELF64 header for {target}",
+        )
+        has_load = False
+        executable_entry = False
+        has_interp = False
+        has_dynamic = False
+        is_pie = False
+        for i in range(e_phnum):
+            pos = e_phoff + i * 56
+            p_type, p_flags, p_offset, p_vaddr, _, p_filesz, p_memsz = struct.unpack_from(
+                "<IIQQQQQ", data, pos
+            )
+            if p_type == 1:
+                require(
+                    p_filesz <= p_memsz and p_offset + p_filesz <= len(data),
+                    "ELF64 PT_LOAD extent",
+                )
+                has_load = True
+                if (
+                    p_flags & 1
+                    and p_filesz > 0
+                    and p_vaddr <= e_entry < p_vaddr + p_filesz
+                    and not (p_offset == 0 and p_vaddr == 0 and e_entry < 64)
+                ):
+                    executable_entry = True
+            elif p_type == 3:
+                require(
+                    not has_interp
+                    and 3 <= p_filesz <= 4096
+                    and p_filesz <= p_memsz
+                    and p_offset + p_filesz <= len(data),
+                    "ELF64 PT_INTERP extent",
+                )
+                interp = data[p_offset : p_offset + p_filesz]
+                require(
+                    interp.startswith(b"/") and interp.endswith(b"\x00") and b"\x00" not in interp[:-1],
+                    "invalid ELF64 PT_INTERP",
+                )
+                has_interp = True
+            elif p_type == 2:
+                require(
+                    not has_dynamic
+                    and p_filesz <= p_memsz
+                    and p_offset + p_filesz <= len(data)
+                    and p_filesz % 16 == 0,
+                    "ELF64 PT_DYNAMIC extent",
+                )
+                has_dynamic = True
+                if e_type == 3:
+                    for j in range(min(p_filesz // 16, 4096)):
+                        d_tag, d_val = struct.unpack_from("<QQ", data, p_offset + j * 16)
+                        if d_tag == 0:
+                            break
+                        if d_tag == 0x6FFFFFFB and d_val & 0x08000000:
+                            is_pie = True
+        require(
+            has_load and executable_entry and (e_type == 2 or has_interp or is_pie),
+            f"expected a complete {target} ELF64 executable",
+        )
     else:
         raise ValueError("unknown image target")
 
 
-def make_suite(directory, target, windows_compiler=None):
+def make_suite(directory, target, windows_compiler=None, *, hosted=False):
+    if target == INTEL and windows_compiler is None and host_target() == INTEL:
+        windows_compiler = TOOL
     require(
-        target == ARM or windows_compiler is not None,
+        target != INTEL or windows_compiler is not None,
         "a complete Intel suite needs --windows-compiler",
     )
     suffix = ".exe" if target == INTEL else ""
@@ -236,9 +348,12 @@ def make_suite(directory, target, windows_compiler=None):
                 "-s",
                 "-g0",
                 "-fsanitize-undefined-strip-path-components=-1",
+                *(["-DPP_HOSTED_WINDOWS"] if hosted else []),
             ]
             if target == INTEL
             else ["clang", "-arch", "arm64"]
+            if target == ARM
+            else ["cc"]
         )
         run(
             *cc,
@@ -264,7 +379,7 @@ def make_suite(directory, target, windows_compiler=None):
             src = case_source(example)
             binary = directory / (example.replace("/", "_") + opt + suffix)
             if binary.name not in files:
-                run(ROOT / "pepola", "build", src, "-o", binary, "--opt", opt, "--target", target)
+                run(LAUNCHER, "build", src, "-o", binary, "--opt", opt, "--target", target)
                 image(binary, target)
                 files[binary.name] = sha(binary.read_bytes())
             code = 4 if answer == "L001" else 3 if answer.startswith("trap.") else 0
@@ -298,7 +413,7 @@ def make_suite(directory, target, windows_compiler=None):
                 }
             )
             expected.append(failure)
-    compiler = TOOL if target == ARM else windows_compiler
+    compiler = TOOL if target != INTEL else windows_compiler
     image(compiler, target)
     program = "pepola" + suffix
     shutil.copy2(compiler, directory / program)
@@ -400,6 +515,52 @@ def mac_execute(directory, cases, files):
     return {
         "processor": processor,
         "os": "macOS " + platform.mac_ver()[0],
+        "files": files,
+        "lf_records": len(results),
+        "runs": results,
+    }
+
+
+def linux_os_label():
+    pretty = f"Linux {platform.release()}"
+    os_release = Path("/etc/os-release")
+    if os_release.is_file():
+        for line in os_release.read_text(encoding="utf-8", errors="replace").splitlines():
+            if line.startswith("PRETTY_NAME="):
+                pretty = line.split("=", 1)[1].strip().strip('"')
+                break
+    return f"{pretty} (kernel {platform.release()})"
+
+
+def linux_execute(directory, cases, files, target):
+    require(platform.system() == "Linux" and host_target() == target, f"matching Linux host required for {target}")
+    results = []
+    for index, case in enumerate(cases):
+        output = run(
+            directory / case["binary"],
+            *case["arguments"],
+            cwd=directory,
+            expected=case["exit"],
+            data=base64.b64decode(case.get("input", "")),
+        )
+        require(
+            output.startswith(b"{")
+            and output.endswith(b"\n")
+            and output.count(b"\n") == 1
+            and b"\r" not in output,
+            f"expected one LF-terminated JSON record at {index}",
+        )
+        results.append(
+            {
+                "index": index,
+                "binary": case["binary"],
+                "exit": case["exit"],
+                "result": strict_json(output),
+            }
+        )
+    return {
+        "processor": f"Linux {platform.machine()}",
+        "os": linux_os_label(),
         "files": files,
         "lf_records": len(results),
         "runs": results,
@@ -556,12 +717,59 @@ DECODER_FIELDS = frozenset(
 )
 
 
-def verify_decoder(result, target):
-    cpu = "Apple-arm64" if target == ARM else "GenuineIntel-x86_64"
+def windows_execute(directory, cases, files):
+    require(os.name == "nt" and host_target() == INTEL, "native Windows x64 required")
+    results = []
+    for index, case in enumerate(cases):
+        output = run(
+            directory / case["binary"],
+            *case["arguments"],
+            cwd=directory,
+            expected=case["exit"],
+            data=base64.b64decode(case.get("input", "")),
+        )
+        require(
+            output.startswith(b"{")
+            and output.endswith(b"\n")
+            and output.count(b"\n") == 1
+            and b"\r" not in output,
+            f"expected one LF-terminated JSON record at {index}",
+        )
+        results.append(
+            {
+                "index": index,
+                "binary": case["binary"],
+                "exit": case["exit"],
+                "result": strict_json(output),
+            }
+        )
+    return {
+        "processor": platform.processor() or "x86_64",
+        "os": f"Windows {platform.version()}",
+        "files": files,
+        "lf_records": len(results),
+        "runs": results,
+    }
+
+
+def verify_decoder(result, target, *, hosted=False):
+    if target == INTEL and hosted:
+        cpu_ok = (
+            isinstance(result.get("cpu"), str)
+            and re.fullmatch(r"Windows-x86_64-[A-Za-z0-9_]+", result["cpu"]) is not None
+        )
+    else:
+        cpu = {
+            ARM: "Apple-arm64",
+            INTEL: "GenuineIntel-x86_64",
+            LINUX_ARM64: "Linux-arm64",
+            LINUX_X64: "Linux-x86_64",
+        }[target]
+        cpu_ok = result.get("cpu") == cpu
     require(
         isinstance(result, dict)
         and result.keys() == DECODER_FIELDS
-        and result["cpu"] == cpu
+        and cpu_ok
         and same(
             [result["rows"], result["one_short"], result["repeat"]],
             [11276, 11276, [20000, 10000, 30000]],
@@ -578,7 +786,7 @@ def verify_decoder(result, target):
     )
 
 
-def verify(report, cases, expected, target):
+def verify(report, cases, expected, target, *, hosted=False):
     """Return a newly attributed inventory. Only raw receiver rows omit inputs."""
     require(
         type(report.get("runs")) is list
@@ -607,7 +815,7 @@ def verify(report, cases, expected, target):
         require(type(row["exit"]) is int and row["exit"] == case["exit"], "exit mismatch")
         result = row["result"]
         if reference is None:
-            verify_decoder(result, target)
+            verify_decoder(result, target, hosted=hosted)
         else:
             require(same(result, reference), (case, result, reference))
         attributed.append({**row, **inputs})
@@ -630,25 +838,59 @@ def main():
     parser.add_argument(
         "--windows-compiler", type=Path, help="include the freshly built Intel Windows tool"
     )
+    parser.add_argument(
+        "--hosted-windows",
+        action="store_true",
+        help="run the 102-case suite locally on a hosted Windows x64 VM",
+    )
     args = parser.parse_args()
     if (args.pc or args.cross) and not args.windows_compiler:
         parser.error("--pc and --cross need --windows-compiler for the full 102-case plan")
     if args.windows_compiler and not (args.pc or args.cross):
         parser.error("--windows-compiler requires --cross or --pc")
-    version = run(ROOT / "pepola", "--version").decode().strip()
+    version = run(LAUNCHER, "--version").decode().strip()
     if args.keep:
         args.keep.mkdir(mode=0o700)
-    report = {
-        **provenance(),
-        "compiler": version,
-        "toolchain": run("clang", "--version").decode().splitlines()[0],
-    }
-    for target in [ARM] + ([INTEL] if args.cross or args.pc else []):
+    host = host_target()
+    if args.hosted_windows:
+        require(host == INTEL and not args.pc and not args.cross, "hosted Windows x64 required")
+        zig_ver = run(zig(), "version").decode().strip()
+        report = {
+            **provenance(),
+            "compiler": version,
+            "toolchain": "Zig " + zig_ver,
+            "zig": zig_ver,
+            "hosted": True,
+        }
+        targets = [INTEL]
+    else:
+        cc_bin = "clang" if host == ARM else "cc"
+        report = {
+            **provenance(),
+            "compiler": version,
+            "toolchain": (
+                "Zig " + run(zig(), "version").decode().strip()
+                if host == INTEL
+                else run(cc_bin, "--version").decode().splitlines()[0]
+            ),
+        }
+        targets = [host] + ([INTEL] if args.cross or args.pc else [])
+    for target in targets:
         with tempfile.TemporaryDirectory(prefix="pepola-chips-") as tmp:
             directory = Path(tmp)
-            files, cases, expected = make_suite(directory, target, args.windows_compiler)
+            hosted = args.hosted_windows and target == INTEL
+            files, cases, expected = make_suite(
+                directory, target, args.windows_compiler, hosted=hosted
+            )
             if target == ARM:
                 result = mac_execute(directory, cases, files)
+            elif target in LINUX_TARGETS:
+                result = linux_execute(directory, cases, files, target)
+            elif hosted:
+                payload = bundle(directory, cases, files)
+                result = windows_execute(directory, cases, files)
+                result["bundle_sha256"] = sha(payload)
+                result["hosted"] = True
             else:
                 report["zig"] = run(zig(), "version").decode().strip()
                 payload = bundle(directory, cases, files)
@@ -657,12 +899,12 @@ def main():
                 else:
                     result = pc_execute(payload, files, args.pc)
                     result["bundle_sha256"] = result["archive"]
-            if target == ARM or args.pc:
-                result["runs"] = verify(result, cases, expected, target)
+            if target != INTEL or args.pc or hosted:
+                result["runs"] = verify(result, cases, expected, target, hosted=hosted)
                 result["executed"] = True
             result["planned_cases"] = len(cases)
             result["compiler_cases"] = sum(c["binary"] in ("pepola", "pepola.exe") for c in cases)
-            result["compiler_sha256"] = files["pepola" if target == ARM else "pepola.exe"]
+            result["compiler_sha256"] = files["pepola" if target != INTEL else "pepola.exe"]
             require(result["compiler_cases"] == 26, "incomplete compiler coverage")
             result["file_bytes"] = {name: (directory / name).stat().st_size for name in files}
             if args.keep:
@@ -671,6 +913,9 @@ def main():
                 for name, digest in files.items():
                     shutil.copy2(directory / name, sub / name)
                     require(sha((sub / name).read_bytes()) == digest, "retained file changed")
+                if hosted:
+                    (args.keep / "bundle.zip").write_bytes(payload)
+                    (args.keep / "bundle.sha256").write_text(sha(payload) + "\n", encoding="ascii")
             report[target] = result
     print(json.dumps(report, indent=2, ensure_ascii=False, allow_nan=False))
 

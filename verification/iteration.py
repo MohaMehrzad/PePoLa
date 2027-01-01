@@ -5,14 +5,15 @@ from evidence import provenance
 import hashlib
 import json
 from math import ceil
+import os
 from pathlib import Path
 import random
 import subprocess
 import time
 
 ROOT = Path(__file__).resolve().parent.parent
-LAUNCHER = ROOT / "pepola"
-BINARY = ROOT / "target/release/pepola"
+BINARY = ROOT / ("target/release/pepola.exe" if os.name == "nt" else "target/release/pepola")
+LAUNCHER = BINARY if os.name == "nt" else ROOT / "pepola"
 CONDITIONS = ("check", "reject", "run", "direct_check")
 BASELINE = "1d843e6cb31568047407b7fffa22af749347acdabcd6e826bb7978dfdbef6467"
 

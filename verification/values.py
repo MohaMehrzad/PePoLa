@@ -1,20 +1,22 @@
-"""Differential testing of the v0.2 module evaluator and emitted C on Apple silicon."""
+"""Differential testing of the v0.2 module evaluator and emitted C across host targets."""
 
 from collections import Counter
 from pathlib import Path
 import json
 import math
 import itertools
+import os
 import random
 import subprocess
 import tempfile
 
-from chips import ARM, HERE, ROOT, TOOL, image, require, run
+from chips import ARM, HERE, INTEL, LAUNCHER, LINUX_TARGETS, ROOT, TOOL, host_target, image, require, run
 from evidence import provenance
 from numeric_oracle import canonical, grid, magnitude as exact_length, rounded, vectors
 
 MIN, MAX = -(2**31), 2**31 - 1
-MODES = ("O0", "O2", "asan_ubsan")
+MODES = ("O0", "O2") if os.name == "nt" else ("O0", "O2", "asan_ubsan")
+EXE_SUFFIX = ".exe" if os.name == "nt" else ""
 
 
 def call(args, data=b""):
@@ -43,14 +45,16 @@ class Programs:
         self.entries[path] = ["--entry", entry]
         generated = run(TOOL, "emit-c", path, *self.entries[path])
         (self.root / f"{label}.c").write_bytes(generated)
+        target = host_target()
         for mode in MODES:
-            dest = self.root / f"{label}-{mode}"
+            dest = self.root / f"{label}-{mode}{EXE_SUFFIX}"
             if mode == "asan_ubsan":
+                arch_flags = ["-arch", "arm64"] if target == ARM else []
+                libs = ["-lm"] if target in LINUX_TARGETS else []
                 run(
                     "clang",
                     "-std=c11",
-                    "-arch",
-                    "arm64",
+                    *arch_flags,
                     "-O1",
                     "-g0",
                     "-fsanitize-undefined-strip-path-components=-1",
@@ -62,6 +66,7 @@ class Programs:
                     "-Werror",
                     "-Wno-unused-function",
                     f"{label}.c",
+                    *libs,
                     "-o",
                     dest.name,
                     cwd=self.root,
@@ -72,14 +77,14 @@ class Programs:
                     "build",
                     path,
                     "--target",
-                    ARM,
+                    target,
                     "--opt",
                     mode[-1],
                     "-o",
                     dest,
                     *self.entries[path],
                 )
-            image(dest, ARM)
+            image(dest, target)
             self.binaries += 1
         return path
 
@@ -115,7 +120,7 @@ class Programs:
         self.programs[path.stem] += 1
         self.codes[ref.get("code", "success")] += 1
         for mode in MODES:
-            binary = self.root / f"{path.stem}-{mode}"
+            binary = self.root / f"{path.stem}-{mode}{EXE_SUFFIX}"
             status, native = call([binary, *options], data)
             require(status == code, (path.name, mode, arguments, ref, native))
             if status == 0:
@@ -153,6 +158,71 @@ class Programs:
 
     def leaks(self, path, stdin, expected_status=0):
         # Keep the complete local tool output private. Record only status and visibility limits.
+        status, ref = call([TOOL, "run", path, "--json", "--stdin"], stdin)
+        if host_target() == INTEL:
+            binary = self.root / f"{path.stem}-O2{EXE_SUFFIX}"
+            result = subprocess.run(
+                [binary, "--json", "--stdin"],
+                input=stdin,
+                capture_output=True,
+                timeout=40,
+            )
+            require(
+                status == expected_status
+                and result.returncode == expected_status
+                and not result.stderr,
+                (path.name, status, result.returncode, result.stderr[:300]),
+            )
+            row = json.loads(result.stdout)
+            require(
+                all(
+                    ref.get(k) == row.get(k)
+                    for k in ("source_id", "ok", "code", "stage", "value", "steps")
+                ),
+                "wrong program under Windows leak-parity run",
+            )
+            self.leak_runs.append(
+                {
+                    "program": path.stem,
+                    "expected_program_exit": expected_status,
+                    "tool": "windows-no-sanitizer",
+                    "observed_leaks": None,
+                    "restricted": True,
+                }
+            )
+            return
+        if host_target() in LINUX_TARGETS:
+            binary = self.root / f"{path.stem}-asan_ubsan"
+            result = subprocess.run(
+                [binary, "--json", "--stdin"],
+                input=stdin,
+                capture_output=True,
+                timeout=40,
+            )
+            require(
+                status == expected_status
+                and result.returncode == expected_status
+                and not result.stderr,
+                (path.name, status, result.returncode, result.stderr[:300]),
+            )
+            row = json.loads(result.stdout)
+            require(
+                all(
+                    ref.get(k) == row.get(k)
+                    for k in ("source_id", "ok", "code", "stage", "value", "steps")
+                ),
+                "wrong program under asan_ubsan leak check",
+            )
+            self.leak_runs.append(
+                {
+                    "program": path.stem,
+                    "expected_program_exit": expected_status,
+                    "tool": "clang-asan-ubsan",
+                    "observed_leaks": 0,
+                    "restricted": False,
+                }
+            )
+            return
         binary = self.root / f"{path.stem}-O2"
         result = subprocess.run(
             ["leaks", "-quiet", "-atExit", "--", binary, "--json", "--stdin"],
@@ -161,7 +231,6 @@ class Programs:
             timeout=40,
         )
         output = result.stderr + result.stdout
-        status, ref = call([TOOL, "run", path, "--json", "--stdin"], stdin)
         require(
             status == expected_status and result.returncode == 0,
             (path.name, status, result.returncode),
@@ -512,7 +581,7 @@ def exercise(suite):
 
 
 def main():
-    run(ROOT / "pepola", "--version")
+    run(LAUNCHER, "--version")
     with tempfile.TemporaryDirectory(prefix="pepola-values-") as temp:
         suite = Programs(Path(temp))
         results = exercise(suite)

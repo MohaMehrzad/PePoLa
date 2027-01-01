@@ -13,7 +13,13 @@ fn pipe(args: &[&str], source: &[u8], expected: i32) -> Output {
         .stderr(Stdio::piped())
         .spawn()
         .unwrap();
-    child.stdin.take().unwrap().write_all(source).unwrap();
+    if let Err(err) = child.stdin.take().unwrap().write_all(source) {
+        assert_eq!(
+            err.kind(),
+            std::io::ErrorKind::BrokenPipe,
+            "{args:?}: {err}"
+        );
+    }
     let out = child.wait_with_output().unwrap();
     assert_eq!(out.status.code(), Some(expected), "{args:?}: {out:?}");
     out

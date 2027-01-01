@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#14132c">
 <title>Agent quick start · PePoLa</title>
-<meta name="description" content="PePoLa is an experimental systems language for AI agents. Write, test and compile programs offline on macOS and Windows.">
+<meta name="description" content="PePoLa is an experimental systems language for AI agents. Write, test and compile programs offline on macOS, Linux and Windows.">
 <meta property="og:title" content="PePoLa · Agent quick start">
 <link rel="canonical" href="https://mohamehrzad.github.io/PePoLa/web/agents.html">
 <meta property="og:url" content="https://mohamehrzad.github.io/PePoLa/web/agents.html">
@@ -49,7 +49,7 @@ if (location.protocol === "https:" || location.protocol === "http:") {
 <article><h1 id="pepola-for-coding-agents">PePoLa for coding agents</h1>
 <p>PePoLa 0.2.3 compiles bounded <code>.pep</code> programs. Start with the <a href="start.html#build-from-source">build instructions</a>. No model, account or online service is required to run the compiler.</p>
 <h2 id="check-one-program">Check one program</h2>
-<p>Run from the repository root. On Intel Windows use <code>.\target\release\pepola.exe</code> in place of <code>./pepola</code> after the <a href="start.html#from-a-source-checkout-on-windows">Windows build</a>.</p>
+<p>Run from the repository root on macOS or Linux (Ubuntu 24.04 ARM64 / x86-64). On 64-bit Windows use <code>.\target\release\pepola.exe</code> in place of <code>./pepola</code> after the <a href="start.html#from-a-source-checkout-on-windows">Windows build</a>. Use <code>--target host</code> or explicit <code>--target mac-arm64</code>, <code>linux-arm64</code>, <code>linux-x86_64</code>, or <code>windows-x86_64</code> when building native executables.</p>
 <pre class="sh"><code>./pepola check examples/previous.pep --json
 ./pepola inspect examples/previous.pep --path &#39;[2]&#39; --json
 ./pepola run examples/previous.pep --json -- 42

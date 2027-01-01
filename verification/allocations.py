@@ -1,4 +1,4 @@
-"""Test every growth failure of the generated input adapter on macOS ARM64."""
+"""Test every growth failure of the generated input adapter across host targets."""
 
 from evidence import provenance
 
@@ -8,11 +8,12 @@ from pathlib import Path
 import subprocess
 import tempfile
 
-from chips import ARM, HERE, ROOT, TOOL, image, require, run
+from chips import ARM, HERE, INTEL, LAUNCHER, LINUX_TARGETS, TOOL, host_target, image, require, run, zig
 
 
 def main():
-    run(ROOT / "pepola", "--version")
+    target = host_target()
+    run(LAUNCHER, "--version")
     with tempfile.TemporaryDirectory(prefix="pepola allocations ") as tmp:
         path = Path(tmp)
         src = b"""module meter
@@ -21,28 +22,53 @@ fn main(s:text,i:u32)->u32!{}=own(xs,list(len(s),1),let(w,edit(xs,v,write(v,1,i)
         program = run(TOOL, "emit-c", "-", data=src)
         (path / "program.c").write_bytes(program)
         (path / "allocations.c").write_bytes((HERE / "allocations.c").read_bytes())
-        exe = path / "meter"
-        run(
-            "clang",
-            "-arch",
-            "arm64",
-            "-std=c11",
-            "-O1",
-            "-g0",
-            "-fsanitize-undefined-strip-path-components=-1",
-            "-ffp-contract=off",
-            "-Wall",
-            "-Wextra",
-            "-Werror",
-            "-Wno-unused-function",
-            "-fsanitize=address,undefined",
-            "-fno-sanitize-recover=all",
-            "allocations.c",
-            "-o",
-            exe.name,
-            cwd=path,
-        )
-        image(exe, ARM)
+        exe = path / ("meter.exe" if target == INTEL else "meter")
+        if target == INTEL:
+            run(
+                zig(),
+                "cc",
+                "-target",
+                "x86_64-windows-gnu",
+                "-std=c11",
+                "-O1",
+                "-g0",
+                "-s",
+                "-fsanitize-undefined-strip-path-components=-1",
+                "-ffp-contract=off",
+                "-Wall",
+                "-Wextra",
+                "-Werror",
+                "-Wno-unused-function",
+                "allocations.c",
+                "-lshell32",
+                "-o",
+                exe.name,
+                cwd=path,
+            )
+        else:
+            arch_flags = ["-arch", "arm64"] if target == ARM else []
+            libs = ["-lm"] if target in LINUX_TARGETS else []
+            run(
+                "clang",
+                *arch_flags,
+                "-std=c11",
+                "-O1",
+                "-g0",
+                "-fsanitize-undefined-strip-path-components=-1",
+                "-ffp-contract=off",
+                "-Wall",
+                "-Wextra",
+                "-Werror",
+                "-Wno-unused-function",
+                "-fsanitize=address,undefined",
+                "-fno-sanitize-recover=all",
+                "allocations.c",
+                *libs,
+                "-o",
+                exe.name,
+                cwd=path,
+            )
+        image(exe, target)
         rows = []
 
         def probe(case, data, status, expected, fail=0, fuel=100):

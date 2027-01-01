@@ -316,6 +316,90 @@ pub const MODULE: &[Rule] = &[
         "list(T,N)",
         "Consume the owner and return its immutable list.",
     ),
+    (
+        "byte_buf",
+        "byte_buf",
+        "owned type",
+        "Unique bounded heap byte buffer. Created with buf_new, transferred with move or move_out, and released deterministically on managed scope exit.",
+    ),
+    (
+        "file",
+        "file",
+        "scoped type",
+        "Scoped read-only file handle bound by using_file. Cannot be stored, moved or returned.",
+    ),
+    (
+        "io_error",
+        "io_error(read_failed)",
+        "enum",
+        "Built-in resource error with variants open_denied, open_failed, read_failed, close_failed, close_uncertain, cancelled, alloc_failed and quota_exceeded.",
+    ),
+    (
+        "io_failure",
+        "io_failure(primary,secondary,omitted)",
+        "struct",
+        "Structured managed failure returned by using_file preserving primary io_error, optional secondary close io_error and omitted secondary count.",
+    ),
+    (
+        "move_out",
+        "move_out(owner)",
+        "T",
+        "Consume a live owned binding (such as byte_buf) and yield its value for return, call or aggregate construction.",
+    ),
+    (
+        "buf_new",
+        "buf_new(cap)",
+        "result(byte_buf,io_error)",
+        "Requires !{alloc}. Allocate a zero-initialized bounded byte_buf up to cap bytes within the active byte quota.",
+    ),
+    (
+        "buf_len",
+        "buf_len(view)",
+        "u32",
+        "Initialized byte count of a borrowed or edited byte_buf view.",
+    ),
+    (
+        "buf_cap",
+        "buf_cap(view)",
+        "u32",
+        "Allocated byte capacity of a borrowed or edited byte_buf view.",
+    ),
+    (
+        "buf_at",
+        "buf_at(view,i)",
+        "option(u8)",
+        "Checked read of initialized byte i from a borrowed or edited byte_buf view.",
+    ),
+    (
+        "buf_push",
+        "buf_push(view,byte)",
+        "bool",
+        "Requires an edit loan of byte_buf. Append one u8 if len < cap; otherwise return false.",
+    ),
+    (
+        "buf_set",
+        "buf_set(view,i,byte)",
+        "bool",
+        "Requires an edit loan of byte_buf. Overwrite initialized byte i; out-of-bounds returns false.",
+    ),
+    (
+        "using_file",
+        "using_file(slot,f,body)",
+        "result(T,io_failure)",
+        "Requires !{io}. Acquire authorized capability slot, expose scoped handle f in body, and run exactly one managed close (spending zero language steps) on managed exit.",
+    ),
+    (
+        "file_read",
+        "file_read(f,view,max)",
+        "result(u32,io_error)",
+        "Requires !{io}. Read up to max bytes from scoped file f into an edit loan of byte_buf, checking cooperative cancellation.",
+    ),
+    (
+        "cancelled",
+        "cancelled()",
+        "bool",
+        "Requires !{cancel}. Return whether cooperative cancellation has been requested.",
+    ),
 ];
 
 const DIAGNOSTICS: &[(&str, &str)] = &[
@@ -338,6 +422,14 @@ const DIAGNOSTICS: &[(&str, &str)] = &[
     (
         "T001",
         "Compare expected_type and actual_type when present. Check both arms, even the inactive one.",
+    ),
+    (
+        "E001",
+        "Declare the required effect in the function signature (!{alloc}, !{cancel}, !{io}).",
+    ),
+    (
+        "E002",
+        "Effect !{io} requires a hosted desktop target and is rejected on WebAssembly and freestanding C.",
     ),
     (
         "R001",
@@ -487,6 +579,7 @@ pub fn lookup(args: &[String]) -> Outcome<String> {
         ("native_nodes", MAX_NODES),
         ("module_native_cells", MAX_CELLS),
         ("module_c_bytes", MAX_C),
+        ("max_buf_bytes", crate::data::MAX_BUF_BYTES),
     ];
     Ok(if machine {
         let limits = limits

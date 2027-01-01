@@ -1,0 +1,319 @@
+name: PePoLa platform parity
+
+on:
+  push:
+    branches:
+      - 'ci/pepola-parity-*'
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04-arm
+            target: linux-arm64
+            rust: 1.92.0-aarch64-unknown-linux-gnu
+          - os: ubuntu-24.04
+            target: linux-x86_64
+            rust: 1.92.0-x86_64-unknown-linux-gnu
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    env:
+      RUSTUP_TOOLCHAIN: ${{ matrix.rust }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Install Linux C toolchains and verification utilities
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            gcc clang libclang-rt-18-dev libc6-dev binutils file util-linux time make zip unzip
+          rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --component rustfmt,clippy
+      - name: Record runner and toolchain environment
+        run: |
+          uname -a
+          cat /etc/os-release
+          getconf GNU_LIBC_VERSION
+          rustc -vV
+          cargo --version
+          gcc --version | head -n 1
+          clang --version | head -n 1
+          python3 --version
+      - name: Format, lint and build release compiler offline
+        run: |
+          cargo fmt --all -- --check
+          cargo clippy --locked --offline --all-targets -- -D warnings
+          RUSTFLAGS="--remap-path-prefix=$HOME=/toolchain" cargo build --locked --offline --release
+      - name: Run full Linux parity suite with GCC
+        run: |
+          mkdir -p "$RUNNER_TEMP/gcc-bin" "$RUNNER_TEMP/linux-out"
+          ln -sf "$(command -v gcc)" "$RUNNER_TEMP/gcc-bin/cc"
+          PATH="$RUNNER_TEMP/gcc-bin:$PATH" python3 -B verification/hosted_parity.py verify-linux \
+            --compiler-label gcc \
+            --out "$RUNNER_TEMP/linux-out"
+      - name: Run isolated Clang compiler comparison
+        run: |
+          mkdir -p "$RUNNER_TEMP/clang-bin"
+          ln -sf "$(command -v clang)" "$RUNNER_TEMP/clang-bin/cc"
+          PATH="$RUNNER_TEMP/clang-bin:$PATH" python3 -B verification/hosted_parity.py verify-linux \
+            --compiler-label clang \
+            --out "$RUNNER_TEMP/linux-out"
+      - name: Stage allowlisted Linux parity evidence
+        if: always()
+        run: |
+          mkdir -p "$RUNNER_TEMP/upload"
+          printf 'target=%s\njob_status=%s\nrun_id=%s\nattempt=%s\n' "${{ matrix.target }}" "${{ job.status }}" "${{ github.run_id }}" "${{ github.run_attempt }}" > "$RUNNER_TEMP/upload/job-status.txt"
+          cp -f "$RUNNER_TEMP/linux-out"/summary-linux-*.json "$RUNNER_TEMP/upload/" 2>/dev/null || true
+          cp -f "$RUNNER_TEMP/linux-out"/chips-*.json "$RUNNER_TEMP/upload/" 2>/dev/null || true
+          cp -f "$RUNNER_TEMP/linux-out"/kit-checks.json "$RUNNER_TEMP/upload/" 2>/dev/null || true
+          cp -f "$RUNNER_TEMP/linux-out/kit"/PePoLa-0.2.3-${{ matrix.target }}.zip "$RUNNER_TEMP/upload/" 2>/dev/null || true
+          ls -la "$RUNNER_TEMP/upload"
+      - name: Upload Linux parity evidence and release kit
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: parity-${{ matrix.target }}-run${{ github.run_id }}-a${{ github.run_attempt }}
+          path: ${{ runner.temp }}/upload
+          if-no-files-found: error
+
+  windows-a:
+    runs-on: windows-2025
+    timeout-minutes: 45
+    outputs:
+      bundle_sha256: ${{ steps.verify.outputs.bundle_sha256 }}
+    env:
+      RUSTUP_TOOLCHAIN: 1.92.0-x86_64-pc-windows-gnu
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Set up GNU Rust toolchain
+        shell: bash
+        run: rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --component rustfmt,clippy
+      - name: Set up pinned Zig 0.15.2 for Windows x64
+        shell: pwsh
+        working-directory: ${{ runner.temp }}
+        run: |
+          $url = 'https://ziglang.org/download/0.15.2/zig-x86_64-windows-0.15.2.zip'
+          Invoke-WebRequest -Uri $url -OutFile zig.zip
+          if ((Get-FileHash zig.zip -Algorithm SHA256).Hash -ne '3a0ed1e8799a2f8ce2a6e6290a9ff22e6906f8227865911fb7ddedc3cc14cb0c') {
+            throw 'Unexpected Zig distribution'
+          }
+          Expand-Archive -Path zig.zip -DestinationPath tools
+          $zig = (Resolve-Path 'tools/zig-x86_64-windows-0.15.2/zig.exe').Path
+          "ZIG=$zig" >> $env:GITHUB_ENV
+          & $zig version
+      - name: Record Windows runner environment
+        shell: pwsh
+        run: |
+          rustc -vV
+          cargo --version
+          python --version
+          & $env:ZIG version
+          Get-CimInstance Win32_Processor | Select-Object -First 1 Name,Manufacturer,Architecture,AddressWidth | Format-List
+          [Environment]::OSVersion.VersionString
+          [Environment]::Is64BitProcess
+      - name: Format, lint and build release compiler offline
+        shell: pwsh
+        run: |
+          cargo fmt --all -- --check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cargo clippy --locked --offline --all-targets -- -D warnings
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $env:RUSTFLAGS = "--remap-path-prefix=$($env:USERPROFILE)=/toolchain"
+          cargo build --locked --offline --release
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Run Windows A build, tests, Phase 5 live OS/handle checks, 102-case suite and kit
+        id: verify
+        shell: pwsh
+        run: |
+          $out = Join-Path $env:RUNNER_TEMP 'win-a-out'
+          python -B verification/hosted_parity.py verify-windows-a --out $out
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Stage Windows A deterministic bundle
+        if: success()
+        shell: pwsh
+        run: |
+          $b = Join-Path $env:RUNNER_TEMP 'win-a-out\bundle'
+          Get-ChildItem -LiteralPath $b
+      - name: Upload deterministic Windows 102-case bundle
+        if: success()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: parity-windows-bundle-run${{ github.run_id }}-a${{ github.run_attempt }}
+          path: ${{ runner.temp }}/win-a-out/bundle
+          if-no-files-found: error
+      - name: Stage allowlisted Windows A observations and kit
+        if: always()
+        shell: pwsh
+        run: |
+          $up = Join-Path $env:RUNNER_TEMP 'win-a-upload'
+          New-Item -ItemType Directory -Force -Path $up | Out-Null
+          "job_status=${{ job.status }}`nrun_id=${{ github.run_id }}`nattempt=${{ github.run_attempt }}" | Set-Content -LiteralPath (Join-Path $up 'job-status.txt') -Encoding utf8NoBOM
+          $src = Join-Path $env:RUNNER_TEMP 'win-a-out'
+          foreach ($f in 'summary-windows-a.json','run-a-receipt.json','chips-windows-a.json') {
+            $p = Join-Path $src $f
+            if (Test-Path -LiteralPath $p) { Copy-Item -LiteralPath $p -Destination $up }
+          }
+          $kit = Join-Path $src 'kit\PePoLa-0.2.3-windows-x86_64-hosted.zip'
+          if (Test-Path -LiteralPath $kit) { Copy-Item -LiteralPath $kit -Destination $up }
+          Get-ChildItem -LiteralPath $up
+      - name: Upload Windows A observations and kit
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: parity-windows-a-run${{ github.run_id }}-a${{ github.run_attempt }}
+          path: ${{ runner.temp }}/win-a-upload
+          if-no-files-found: error
+
+  windows-b:
+    needs: [windows-a]
+    runs-on: windows-2025
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Download only the verified Windows A 102-case bundle
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: parity-windows-bundle-run${{ github.run_id }}-a${{ github.run_attempt }}
+          path: ${{ runner.temp }}/bundle
+      - name: Replay 102 cases without recompiling on clean Windows runner
+        shell: pwsh
+        run: |
+          $out = Join-Path $env:RUNNER_TEMP 'win-b-out'
+          $bundle = Join-Path $env:RUNNER_TEMP 'bundle\bundle.zip'
+          python -B verification/hosted_parity.py verify-windows-b `
+            --bundle $bundle `
+            --expected-sha '${{ needs.windows-a.outputs.bundle_sha256 }}' `
+            --out $out
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Ensure Windows B status file exists
+        if: always()
+        shell: pwsh
+        run: |
+          $out = Join-Path $env:RUNNER_TEMP 'win-b-out'
+          New-Item -ItemType Directory -Force -Path $out | Out-Null
+          "job_status=${{ job.status }}`nrun_id=${{ github.run_id }}`nattempt=${{ github.run_attempt }}" | Set-Content -LiteralPath (Join-Path $out 'job-status.txt') -Encoding utf8NoBOM
+      - name: Upload Windows B independent replay observations
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: parity-windows-b-run${{ github.run_id }}-a${{ github.run_attempt }}
+          path: ${{ runner.temp }}/win-b-out
+          if-no-files-found: error
+
+  site:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      RUSTUP_TOOLCHAIN: "1.92.0"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+          package-manager-cache: false
+      - name: Set up Rust, WASI, Pandoc and headless Chromium
+        working-directory: ${{ runner.temp }}
+        run: |
+          rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --component rust-docs --target wasm32-wasip1
+          curl -fsSL --retry 3 -o pandoc.tar.gz https://github.com/jgm/pandoc/releases/download/3.9.0.2/pandoc-3.9.0.2-linux-amd64.tar.gz
+          echo 'a69abfababda8a56969a254b09f9553a7be89ddec00d4e0fe9fd585d71a67508  pandoc.tar.gz' | sha256sum -c -
+          tar xzf pandoc.tar.gz
+          echo "$PWD/pandoc-3.9.0.2/bin" >> "$GITHUB_PATH"
+          mkdir -p "$RUNNER_TEMP/pw"
+          npm --prefix "$RUNNER_TEMP/pw" install --no-save playwright@1.58.2
+          "$RUNNER_TEMP/pw/node_modules/.bin/playwright" install chromium
+      - name: Check generated docs, editor, source inventory and study ledgers
+        run: |
+          python3 -B web/build.py --check
+          python3 -B integrations/editor/build.py --check
+          python3 -B verification/package.py source --output target/review
+          python3 -B verification/tracked.py
+          python3 -B verification/routes.py
+          python3 -B verification/expressions.py
+          python3 -B verification/replies.py
+          python3 -B verification/decisions.py
+      - name: Build desktop and WASI compilers, run Node parity and stage disposable sites
+        run: |
+          cargo build --release --locked --offline
+          cargo build --release --locked --offline --target wasm32-wasip1
+          node --test web/runner.test.mjs
+          python3 -B web/pages.py --output target/site/PePoLa
+          python3 -B web/pages.py --portable --output target/portable/PePoLa
+      - name: Verify regular and portable playgrounds in headless Chromium
+        run: |
+          mkdir -p "$RUNNER_TEMP/site-out"
+          python3 -B verification/hosted_parity.py verify-site-browser \
+            --site-dir target/site/PePoLa \
+            --portable-dir target/portable/PePoLa \
+            --playwright-dir "$RUNNER_TEMP/pw" \
+            --out "$RUNNER_TEMP/site-out/site-browser-report.json"
+      - name: Ensure site status file exists
+        if: always()
+        run: |
+          mkdir -p "$RUNNER_TEMP/site-out"
+          printf 'job_status=%s\nrun_id=%s\nattempt=%s\n' "${{ job.status }}" "${{ github.run_id }}" "${{ github.run_attempt }}" > "$RUNNER_TEMP/site-out/job-status.txt"
+      - name: Upload site verification report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: parity-site-run${{ github.run_id }}-a${{ github.run_attempt }}
+          path: ${{ runner.temp }}/site-out
+          if-no-files-found: error
+
+  final-comparison:
+    if: always()
+    needs: [linux, windows-a, windows-b, site]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Download all parity evidence artifacts for this run and attempt
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: parity-*-run${{ github.run_id }}-a${{ github.run_attempt }}
+          path: ${{ runner.temp }}/all-artifacts
+      - name: Cross-check conclusions, M4 independent repeat and cross-host parity
+        env:
+          JOB_CONCLUSIONS: ${{ toJSON(needs) }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/final-out"
+          CONCLUSIONS=$(python3 -B -c 'import json, os; n = json.loads(os.environ["JOB_CONCLUSIONS"]); print(json.dumps({"linux": n["linux"]["result"], "windows_a": n["windows-a"]["result"], "windows_b": n["windows-b"]["result"], "site": n["site"]["result"]}))')
+          python3 -B verification/hosted_parity.py compare-final \
+            --artifacts "$RUNNER_TEMP/all-artifacts" \
+            --conclusions "$CONCLUSIONS" \
+            --out "$RUNNER_TEMP/final-out/final-comparison.json"
+      - name: Upload final comparison report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: parity-final-comparison-run${{ github.run_id }}-a${{ github.run_attempt }}
+          path: ${{ runner.temp }}/final-out
+          if-no-files-found: error

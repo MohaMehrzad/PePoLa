@@ -18,10 +18,13 @@ const HELP: &str = r#"PePoLa · offline language tools
                        [--base SOURCE_ID] [--json]
   pepola choose   FILE --path PATH --before OLD --candidate EXPR --candidate EXPR
                        [--entry NAME] [--base SOURCE_ID] [--fuel N] [--json]
-  pepola run      FILE [--entry NAME] [--fuel N] [--trace] [--json] [--stdin | ARG ...]
-  pepola test     FILE [--fuel N] [--json]
+  pepola run      FILE [--entry NAME] [--fuel N] [--max-bytes N]
+                       [--read-file SLOT=PATH ...] [--io-fixture PATH]
+                       [--trace] [--resource-trace] [--json] [--stdin | ARG ...]
+  pepola test     FILE [--fuel N] [--max-bytes N] [--read-file SLOT=PATH ...]
+                       [--io-fixture PATH] [--json]
   pepola build    FILE -o OUTPUT [--entry NAME] [--opt 0|2] [--json]
-                       [--target host|mac-arm64|windows-x86_64]
+                       [--target host|mac-arm64|linux-arm64|linux-x86_64|windows-x86_64]
   pepola emit-c   FILE [--entry NAME] [--json]
   pepola session  FILE [--json]     read check, test, run, inspect or build requests
 
@@ -31,10 +34,14 @@ check --native checks hosted C generation without invoking a C compiler.
 Arguments are values such as 7, true, '[2,0,255,1]', 'some(7)' or none.
 Tests are zero-argument functions named test_* that return bool.
 The default budget is 1000000 expression entries per run or test suite.
+--max-bytes sets the byte_buf allocation cap (default 1048576). --read-file binds
+a read-only regular file to a numeric slot; --io-fixture loads deterministic I/O
+faults; --resource-trace writes resource lifecycle JSON Lines to standard error.
 Formatting and previews write to standard output. --check compares without edits.
 Use [] for a body and zero-based paths such as [0,1] for a child expression.
-Build creates a new executable. Use Apple Clang for mac-arm64 and Zig for
-windows-x86_64. Host selects Zig on Windows x64 and cc elsewhere. emit-c writes C11.
+Build creates a new executable. Use Apple Clang for mac-arm64, cc for matching
+linux-arm64 or linux-x86_64 hosts, and Zig for windows-x86_64. Host selects Zig
+on Windows x64 and cc elsewhere. emit-c writes C11.
 Legacy K object targets cortex-m4 and rv32imac remain available outside desktop checks.
 Use --json for one result record. run --trace writes JSON Lines to standard error.
 "#;
@@ -75,6 +82,10 @@ struct Options<'a> {
     args: Vec<&'a str>,
     entry: Option<&'a str>,
     fuel: Option<u32>,
+    max_bytes: Option<u32>,
+    read_files: Vec<(u32, String)>,
+    io_fixture: Option<&'a str>,
+    resource_trace: bool,
     path: Option<Vec<u16>>,
     before: Option<&'a str>,
     base: Option<&'a str>,
@@ -125,6 +136,42 @@ impl<'a> Options<'a> {
                     "--check" if command == "fmt" && !opt.check => opt.check = true,
                     "--stdin" if command == "run" && !opt.stdin => opt.stdin = true,
                     "--trace" if command == "run" && !opt.trace => opt.trace = true,
+                    "--resource-trace" if command == "run" && !opt.resource_trace => {
+                        opt.resource_trace = true;
+                    }
+                    "--max-bytes"
+                        if matches!(command, "run" | "test") && opt.max_bytes.is_none() =>
+                    {
+                        opt.max_bytes =
+                            Some(it.next().and_then(value::decimal).ok_or_else(|| {
+                                usage("--max-bytes requires a decimal u32 count")
+                            })?);
+                    }
+                    "--read-file"
+                        if matches!(command, "run" | "test")
+                            && opt.read_files.len() < crate::resources::MAX_FILES =>
+                    {
+                        let spec = it
+                            .next()
+                            .ok_or_else(|| usage("--read-file requires SLOT=PATH"))?;
+                        let (slot_s, path_s) = spec
+                            .split_once('=')
+                            .filter(|(_, p)| !p.is_empty())
+                            .ok_or_else(|| usage("--read-file requires SLOT=PATH"))?;
+                        let slot = value::decimal(slot_s)
+                            .filter(|&n| (n as usize) < crate::resources::MAX_FILES)
+                            .ok_or_else(|| usage("--read-file slot must be in 0..7"))?;
+                        opt.read_files.push((slot, path_s.to_owned()));
+                    }
+                    "--io-fixture"
+                        if matches!(command, "run" | "test") && opt.io_fixture.is_none() =>
+                    {
+                        opt.io_fixture = Some(
+                            it.next()
+                                .filter(|s| !s.is_empty())
+                                .ok_or_else(|| usage("--io-fixture requires a file path"))?,
+                        );
+                    }
                     "--path"
                         if matches!(command, "inspect" | "preview" | "choose")
                             && opt.path.is_none() =>
@@ -169,12 +216,14 @@ impl<'a> Options<'a> {
                         opt.target = Some(match it.next() {
                             Some("host") => build::Target::Host,
                             Some("mac-arm64") => build::Target::MacArm64,
+                            Some("linux-arm64") => build::Target::LinuxArm64,
+                            Some("linux-x86_64") => build::Target::LinuxX64,
                             Some("windows-x86_64") => build::Target::WindowsX64,
                             Some("cortex-m4") => build::Target::CortexM4,
                             Some("rv32imac") => build::Target::Rv32imac,
                             _ => {
                                 return Err(usage(
-                                    "expected --target host, mac-arm64, windows-x86_64 or legacy K object cortex-m4, rv32imac",
+                                    "expected --target host, mac-arm64, linux-arm64, linux-x86_64, windows-x86_64 or legacy K object cortex-m4, rv32imac",
                                 ));
                             }
                         });
@@ -281,6 +330,7 @@ fn read(context: &mut Context, path: &str, session: bool) -> Outcome<()> {
             && (matches!(path, "/dev/stdin" | "/dev/stdout" | "/dev/stderr")
                 || path
                     .strip_prefix("/dev/fd/")
+                    .or_else(|| path.strip_prefix("/proc/self/fd/"))
                     .is_some_and(|fd| !fd.is_empty() && fd.bytes().all(|b| b.is_ascii_digit())));
         if session && descriptor {
             return Err(usage(
@@ -443,7 +493,13 @@ fn dispatch(
         "test" => test(p, opt, context, cache, None),
         "run" => run(p, opt),
         "emit-c" => {
-            let source = codegen::emit(p, opt.entry(p)?, codegen::Target::Freestanding)?;
+            let entry = opt.entry(p)?;
+            let profile = if p.package.extended() {
+                codegen::Target::Host
+            } else {
+                codegen::Target::Freestanding
+            };
+            let source = codegen::emit(p, entry, profile)?;
             Ok(Reply::ok(if opt.json {
                 format!(r#"{{"ok":true,"source":{}}}"#, json(&source))
             } else {
@@ -454,6 +510,31 @@ fn dispatch(
             let entry = opt.entry(p)?;
             let output = opt.output.expect("validated build destination");
             let target = opt.target.unwrap_or_default();
+            if !target.hosted() {
+                let mut todo = vec![entry];
+                let mut seen = vec![false; p.functions.len()];
+                while let Some(id) = todo.pop() {
+                    if std::mem::replace(&mut seen[id], true) {
+                        continue;
+                    }
+                    let f = &p.functions[id];
+                    if f.sig.effects.io {
+                        return Err(p.package.in_function(
+                            id,
+                            issue(
+                                "E002",
+                                "target",
+                                format!(
+                                    "effect !{{io}} is not supported for target {}",
+                                    target.name()
+                                ),
+                            )
+                            .in_node(&f.sig.name.text, &f.body.site),
+                        ));
+                    }
+                    todo.extend(codegen::callees(f));
+                }
+            }
             if p.package.extended() && !target.hosted() {
                 return Err(usage("modules require a hosted executable target"));
             }
@@ -525,18 +606,29 @@ fn run(p: &Program, opt: &Options<'_>) -> Outcome<Reply> {
             })
             .collect::<Outcome<Vec<_>>>()?
     };
+    let host = crate::resources::HostConfig {
+        max_bytes: opt
+            .max_bytes
+            .unwrap_or(crate::data::DEFAULT_MAX_BYTES as u32),
+        read_files: opt.read_files.clone(),
+        io_fixture: opt.io_fixture.map(str::to_owned),
+        resource_trace: opt.resource_trace,
+    };
     let mut events = Vec::new();
-    let result = eval::run(
+    let mut res_events = Vec::new();
+    let result = eval::run_with(
         p,
         id,
         inputs,
         opt.fuel.unwrap_or(DEFAULT_FUEL),
         opt.trace.then_some(&mut events),
+        &host,
+        opt.resource_trace.then_some(&mut res_events),
     );
-    if opt.trace {
+    if opt.trace || opt.resource_trace {
         let mut stderr = io::stderr().lock();
-        if let Err(e) = events
-            .into_iter()
+        let mut all = events.into_iter().chain(res_events);
+        if let Err(e) = all
             .try_for_each(|event| {
                 writeln!(
                     stderr,
@@ -573,7 +665,10 @@ fn signature(f: &Function) -> String {
         .map(|(n, t)| format!("{}:{t}", n.text))
         .collect::<Vec<_>>()
         .join(",");
-    format!("fn {}({params})->{}!{{}}", f.sig.name.text, f.sig.result)
+    format!(
+        "fn {}({params})->{}!{{{}}}",
+        f.sig.name.text, f.sig.result, f.sig.effects
+    )
 }
 
 fn inspect(p: &Program, opt: &Options<'_>) -> Outcome<Reply> {
@@ -609,7 +704,7 @@ fn inspect(p: &Program, opt: &Options<'_>) -> Outcome<Reply> {
     if let Some(path) = &opt.path {
         let id = opt.entry(p)?;
         let f = &p.functions[id];
-        return editor::locate(f, path)
+        return editor::locate(p, f, path)
             .and_then(|slot| slot.describe(p, &f.sig.name.text, opt.json))
             .map_err(|e| p.package.in_function(id, e))
             .map(|text| attributed(id, text));
@@ -745,9 +840,23 @@ fn test(
     let mut remaining = fuel;
     let mut rows = Vec::new();
     let mut failed = 0;
+    let host = crate::resources::HostConfig {
+        max_bytes: opt
+            .max_bytes
+            .unwrap_or(crate::data::DEFAULT_MAX_BYTES as u32),
+        read_files: opt.read_files.clone(),
+        io_fixture: opt.io_fixture.map(str::to_owned),
+        resource_trace: false,
+    };
+    let prepared = crate::resources::PreparedHost::from_config(&host)?;
+    let custom_host =
+        opt.max_bytes.is_some() || !opt.read_files.is_empty() || opt.io_fixture.is_some();
     for (id, f) in &tests {
         let name = &f.sig.name.text;
         let result = if let Some(cache) = cache.as_mut()
+            && !custom_host
+            && !f.sig.effects.io
+            && !f.sig.effects.cancel
             && let Some(steps) = cache.passed[*id]
             && steps <= remaining
         {
@@ -757,11 +866,23 @@ fn test(
                 steps,
             })
         } else {
-            eval::observed(p, *id, vec![], remaining, None, coverage.as_deref_mut())
+            eval::observed_prepared(
+                p,
+                *id,
+                vec![],
+                remaining,
+                None,
+                coverage.as_deref_mut(),
+                &prepared,
+                None,
+            )
         };
         let (pass, steps, why) = match result {
             Ok(done) => (done.value == value::Value::Bool(true), done.steps, None),
             Err(err) => {
+                if err.stage != "eval" {
+                    return Err(err);
+                }
                 let steps = err.steps.unwrap_or(0);
                 let diagnostic = err.render(&context.file, &context.source, opt.json);
                 if err.code == "L001" {
@@ -782,7 +903,12 @@ fn test(
                 (false, steps, Some(diagnostic))
             }
         };
-        if pass && let Some(cache) = cache.as_mut() {
+        if pass
+            && !custom_host
+            && !f.sig.effects.io
+            && !f.sig.effects.cancel
+            && let Some(cache) = cache.as_mut()
+        {
             cache.passed[*id] = Some(steps);
         }
         remaining -= steps;
@@ -844,7 +970,7 @@ fn validate_slot<'p>(p: &'p Program, opt: &Options<'_>) -> Outcome<(usize, &'p E
         ));
     }
     let path = opt.path.as_deref().expect("validated preview path");
-    let slot = editor::locate(f, path)?;
+    let slot = editor::locate(p, f, path)?;
     let e = slot.expr;
     if Some(editor::snippet(p, e, &f.sig.name.text)) != opt.before {
         return Err(issue("V001", "slot", "the slot differs from --before")
@@ -887,7 +1013,7 @@ fn revised_program(
         Some(&p.package),
     )?;
     context.source_id = Some(revised.source_id.clone());
-    let target = editor::locate(&revised.functions[id], path)?.expr;
+    let target = editor::locate(&revised, &revised.functions[id], path)?.expr;
     if target.mode() != e.mode() {
         return Err(issue(
             "T001",
@@ -984,7 +1110,7 @@ fn choose(p: &Program, opt: &Options<'_>) -> Outcome<Reply> {
             Err(err)
                 if matches!(
                     err.code,
-                    "P001" | "T001" | "N001" | "R001" | "S001" | "L001"
+                    "P001" | "T001" | "N001" | "R001" | "S001" | "L001" | "E001" | "E002"
                 ) && err.origin.is_none() =>
             {
                 err.code

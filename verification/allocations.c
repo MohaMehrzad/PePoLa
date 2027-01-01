@@ -1,5 +1,8 @@
 /* Compile in a scratch directory with the generated "program.c" next to this
  * file. Interpose only the generated source's explicit allocation calls. */
+#if !defined(_WIN32) && !defined(__APPLE__) && !defined(_POSIX_C_SOURCE)
+#define _POSIX_C_SOURCE 200809L
+#endif
 #include <stdio.h>
 #include <stdlib.h>
 

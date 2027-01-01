@@ -39,7 +39,7 @@ def same(left, right):
 def provenance(tool=None):
     root = Path(__file__).resolve().parents[1]
     if tool is None:
-        tool = root / "target/release/pepola"
+        tool = root / ("target/release/pepola.exe" if os.name == "nt" else "target/release/pepola")
     version = VERSION
     actual = subprocess.check_output([tool, "--version"], timeout=15).decode().strip()
     if actual != f"pepola {version} (K + modules)":

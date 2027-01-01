@@ -41,6 +41,9 @@ impl Session {
         if opt.trace {
             return Err(usage("run --trace in a standalone process"));
         }
+        if opt.resource_trace {
+            return Err(usage("run --resource-trace in a standalone process"));
+        }
         read(ctx, file, true)?;
         let dirty = self.compiler.update(&ctx.source, file)?;
         let p = &self

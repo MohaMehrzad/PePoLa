@@ -14,6 +14,8 @@ pub struct Diagnostic {
     pub site: Option<Site>,
     pub steps: Option<u32>,
     pub mismatch: Option<(Type, Type)>,
+    pub moved_at: Option<Span>,
+    pub aborted_identities: Vec<u64>,
     pub cause: Option<Failure>,
     pub edits: Vec<crate::repair::Edit>,
     pub origin: Option<(String, std::rc::Rc<[u8]>)>,
@@ -29,6 +31,8 @@ pub fn issue(code: &'static str, stage: &'static str, message: impl Into<String>
         site: None,
         steps: None,
         mismatch: None,
+        moved_at: None,
+        aborted_identities: Vec::new(),
         cause: None,
         edits: Vec::new(),
         origin: None,
@@ -143,6 +147,18 @@ impl Diagnostic {
                     json(&actual.to_string())
                 )
                 .unwrap();
+            }
+            if let Some(span) = self.moved_at {
+                write!(out, r#","moved_at":[{},{}]"#, span.start, span.end).unwrap();
+            }
+            if !self.aborted_identities.is_empty() {
+                let ids = self
+                    .aborted_identities
+                    .iter()
+                    .map(u64::to_string)
+                    .collect::<Vec<_>>()
+                    .join(",");
+                write!(out, r#","aborted":true,"aborted_identities":[{ids}]"#).unwrap();
             }
             if let Some(cause) = &self.cause {
                 write!(out, ",\"cause\":{}", cause.render(file, src, true)).unwrap();

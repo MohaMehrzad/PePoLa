@@ -6,12 +6,14 @@ from contextlib import contextmanager
 import json
 import os
 from pathlib import Path
+import queue
 import select
 import subprocess
 import tempfile
+import threading
 import time
 
-from chips import ARM, ROOT, TOOL, image, require, run, sha
+from chips import INTEL, LAUNCHER, ROOT, TOOL, host_target, image, require, run, sha
 from iteration import graph, label, summary
 
 ENTRY = """module app
@@ -46,22 +48,56 @@ def session(path, tool=TOOL, prefix=()):
         bufsize=0,
     )
 
+    if os.name == "nt":
+        lines = queue.Queue()
+
+        def reader():
+            try:
+                while True:
+                    chunk = proc.stdout.readline()
+                    lines.put(chunk)
+                    if not chunk:
+                        break
+            except Exception as exc:
+                lines.put(exc)
+
+        thread = threading.Thread(target=reader, daemon=True)
+        thread.start()
+
     def send(*args):
         line = "\t".join(map(str, args)).encode() + b"\n"
         require(proc.stdin.write(line) == len(line), "incomplete request")
-        require(select.select([proc.stdout], [], [], 30)[0], "session did not reply")
-        reply = proc.stdout.readline()
+        proc.stdin.flush()
+        if os.name == "nt":
+            try:
+                reply = lines.get(timeout=30)
+            except queue.Empty:
+                raise ValueError("session did not reply") from None
+            if isinstance(reply, Exception):
+                raise reply
+        else:
+            require(select.select([proc.stdout], [], [], 30)[0], "session did not reply")
+            reply = proc.stdout.readline()
         require(reply.endswith(b"\n"), ("session stopped", proc.poll()))
         return json.loads(reply)
 
     try:
         yield send
-        out, err = proc.communicate(b"quit\n", timeout=5)
-        require(proc.returncode == 0 and not out and not err, ("session exit", out, err))
+        if os.name == "nt":
+            proc.stdin.write(b"quit\n")
+            proc.stdin.flush()
+            proc.stdin.close()
+            proc.wait(timeout=5)
+            err = proc.stderr.read()
+            tail = lines.get(timeout=5)
+            require(proc.returncode == 0 and not tail and not err, ("session exit", tail, err))
+        else:
+            out, err = proc.communicate(b"quit\n", timeout=5)
+            require(proc.returncode == 0 and not out and not err, ("session exit", out, err))
     finally:
         if proc.poll() is None:
             proc.kill()
-            proc.communicate()
+            proc.wait(timeout=5)
 
 
 def edits(folder):
@@ -132,9 +168,22 @@ def edits(folder):
         compare("missing leaf", "check", exit=1, code="M001")
         target = folder / "other.pep"
         target.write_text(LEAF)
-        leaf.symlink_to(target)
+        junction_used = False
+        try:
+            leaf.symlink_to(target)
+        except OSError:
+            if os.name != "nt":
+                raise
+            # Unprivileged Windows accounts without Developer Mode can still create an NTFS junction.
+            jtarget = folder / "junction-target"
+            jtarget.mkdir(exist_ok=True)
+            subprocess.run(["cmd", "/C", "mklink", "/J", str(leaf), str(jtarget)], check=True, capture_output=True)
+            junction_used = True
         compare("symlink", "check", exit=1, code="M001")
-        leaf.unlink()
+        if junction_used:
+            leaf.rmdir()
+        else:
+            leaf.unlink()
         leaf.write_text(LEAF)
         compare("valid dependency again", "test", tests=2)
         change(leaf, LEAF.replace("answer()", "answer(x:u32)").replace("=42", "=x"))
@@ -157,11 +206,14 @@ def edits(folder):
             require(refused["exit"] == 2 and refused["code"] == "usage", refused)
         compare("recovery after protocol errors", "test", tests=2)
 
+        target = host_target()
+        suffix = ".exe" if target == INTEL else ""
+
         def build(name, expected, hit=False, opt="2"):
-            dest = folder / ("output " + name)
-            reply = send("build", "--target", ARM, "--opt", opt, "-o", dest)
+            dest = folder / ("output " + name + suffix)
+            reply = send("build", "--target", target, "--opt", opt, "-o", dest)
             require(reply["exit"] == 0 and reply["reused"]["binary"] == hit, reply)
-            image(dest, ARM)
+            image(dest, target)
             got = json.loads(run(dest, "--json"))
             require(
                 got == json.loads(run(TOOL, "run", folder, "--json")) and got["value"] == expected,
@@ -174,7 +226,7 @@ def edits(folder):
         mode = original.stat().st_mode & 0o777
         digest = sha(original.read_bytes())
         original.write_bytes(b"tampered")
-        protected = send("build", "--target", ARM, "--opt", "2", "-o", original)
+        protected = send("build", "--target", target, "--opt", "2", "-o", original)
         require(
             protected["exit"] == 5
             and protected["code"] == "H001"
@@ -291,7 +343,7 @@ def measure(folder):
 
 
 def main():
-    version = run(ROOT / "pepola", "--version").decode().strip()
+    version = run(LAUNCHER, "--version").decode().strip()
     with tempfile.TemporaryDirectory(prefix="pepola session ") as tmp:
         directory = Path(tmp)
         print(
