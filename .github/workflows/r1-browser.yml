@@ -1,0 +1,73 @@
+name: R1 browser reference
+on:
+  push:
+    branches: [ci/pepola-r1-5ec213a-01]
+    paths:
+      - .github/workflows/r1-browser.yml
+      - verification/reference_browser*.mjs
+      - verification/reference_web.py
+
+permissions:
+  contents: read
+
+jobs:
+  browser:
+    name: R1 browser
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      RUSTUP_TOOLCHAIN: "1.92.0-x86_64-unknown-linux-gnu"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          path: tools
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          path: base
+          ref: 5ec213aad9e322932cee98390b799a825b1adc6a
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: "24"
+          package-manager-cache: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.12"
+      - name: Check the source and isolate two builds
+        run: |
+          python3 -B -c "from tools.verification.reference_host import verify_base, Path; verify_base(Path('base').resolve())"
+          mkdir second reports
+          git -C base archive HEAD | tar -xf - -C second
+          rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --component rust-docs --target wasm32-wasip1
+          rustc -vV > reports/toolchain.txt
+          node --version >> reports/toolchain.txt
+          google-chrome --version >> reports/toolchain.txt
+          echo "$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-$GITHUB_SHA" > reports/request.txt
+          for src in base second; do
+            (cd "$src"
+              cargo build --release --offline --locked
+              cargo build --release --offline --locked --target wasm32-wasip1)
+          done
+          cmp base/target/release/pepola second/target/release/pepola
+          cmp base/target/wasm32-wasip1/release/pepola.wasm second/target/wasm32-wasip1/release/pepola.wasm
+          cp second/target/wasm32-wasip1/release/pepola.wasm reports/
+          cp second/target/release/pepola reports/desktop.bin
+          cd base
+          cargo build --locked --offline
+          python3 -B web/pages.py --output target/hosted
+          python3 -B web/pages.py --portable --output target/portable
+      - name: Check worker and desktop identities and substitution controls
+        run: |
+          node tools/verification/reference_browser.mjs --source "$PWD/base" \
+            --manifest-sha256 5bbd490d40983ec1d8eec02777f0d772b18b17403a4b4f00007845a6276a8bd0 \
+            --sha256 "$(sha256sum reports/pepola.wasm | cut -d' ' -f1)" \
+            --desktop-sha256 "$(sha256sum reports/desktop.bin | cut -d' ' -f1)" \
+            --alternate-desktop "$PWD/base/target/debug/pepola" --output "$PWD/reports/browser"
+      - name: Preserve the evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: r1-browser-${{ github.run_id }}-${{ github.run_attempt }}
+          path: reports
+          if-no-files-found: warn
