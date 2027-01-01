@@ -8,7 +8,21 @@ import tempfile
 import zipfile
 
 from evidence import CURRENT, VERSION, strict_json
-from chips import ARM, EXAMPLES, HERE, INTEL, ROOT, TOOL, image, require, run, sha
+from chips import (
+    ARM,
+    EXAMPLES,
+    HERE,
+    INTEL,
+    LINUX_ARM64,
+    LINUX_TARGETS,
+    LINUX_X64,
+    ROOT,
+    TOOL,
+    image,
+    require,
+    run,
+    sha,
+)
 
 MANIFEST = HERE / "results" / "inputs.sha256"
 LOGOS = ("brand/PePoLa/Logo/PePoLa.svg", "brand/PePoLa/Logo/PePoLa-reversed.svg")
@@ -25,6 +39,8 @@ MAC_ICONS = (
 WINDOWS_ICONS = ("integrations/windows/file_icon.py", "integrations/windows/pep.ico")
 KIT_RESOURCES = {
     ARM: (*KIT_FILES, EDITOR_ICON, *MAC_ICONS),
+    LINUX_ARM64: (*KIT_FILES, EDITOR_ICON),
+    LINUX_X64: (*KIT_FILES, EDITOR_ICON),
     INTEL: (*KIT_FILES, EDITOR_ICON, *WINDOWS_ICONS),
 }
 HEADER = f"""<picture>
@@ -98,6 +114,7 @@ GLOBS = (
     "docs/*.md",
     "stdlib/*.pep",
     "verification/*.py",
+    "verification/*.mjs",
     "verification/*.pep",
     "verification/*.ps1",
     "verification/*.swift",
@@ -208,25 +225,45 @@ def sources(directory, refresh):
 
 def quickstart(target, executed):
     windows = target == INTEL
+    linux = target in LINUX_TARGETS
     tool = r".\pepola.exe" if windows else "./pepola"
     demo = r".\bin\scene.exe" if windows else "./bin/scene"
     verifier = r".\verify.ps1" if windows else "./verify.sh"
-    shell = "PowerShell" if windows else "Terminal"
+    shell = "PowerShell" if windows else "a POSIX shell" if linux else "Terminal"
     language = "powershell" if windows else "sh"
     state = (
         "The verification suite ran on this target."
         if executed
-        else "This build was cross-compiled. Execution on the Intel PC is still unverified."
+        else "This build was cross-compiled. Execution on the target machine is still unverified."
     )
-    build = "Zig 0.15.2 on PATH or selected by ZIG" if windows else "Apple Clang and a linker"
+    build = (
+        "Zig 0.15.2 on PATH or selected by ZIG"
+        if windows
+        else "GCC or Clang with libc and libm development headers"
+        if linux
+        else "Apple Clang and a linker"
+    )
     built = "my-scene.exe" if windows else "my-scene"
-    local_check = r".\verify.ps1 -Build" if windows else "pwsh -NoProfile -File ./verify.ps1 -Build"
+    local_check = (
+        r".\verify.ps1 -Build"
+        if windows
+        else "./verify.sh --build"
+        if linux
+        else "pwsh -NoProfile -File ./verify.ps1 -Build"
+    )
+    local_check_note = (
+        "This optional check needs Python 3, a supported C compiler and a writable temporary directory."
+        if linux
+        else "This optional check needs PowerShell and a writable temporary directory."
+    )
     icon_help = (
         "For Windows Explorer, keep the kit in a stable folder and use Python 3. "
         "Run `py -3 integrations/windows/file_icon.py status` and then "
         "`py -3 integrations/windows/file_icon.py install`. Before moving the kit, run "
         "`py -3 integrations/windows/file_icon.py remove`."
         if windows
+        else "No OS file-manager icon installer is bundled for Linux; install the editor extension below if desired."
+        if linux
         else "For Finder, run `bash integrations/macos/icon.sh install`. With Swift installed, "
         "run `bash integrations/macos/icon.sh check` to confirm the icon on an existing and a "
         "new file. To unregister it, run `bash integrations/macos/icon.sh uninstall`."
@@ -256,7 +293,7 @@ example suites, three scope tests, three boundary tests, all ten standalone prog
 and a native CPU decoder workload. It compares source IDs, values and steps.
 To test local compilation too, install {build} and run
 `{local_check}`.
-This optional check needs PowerShell and a writable temporary directory.
+{local_check_note}
 
 To make a new binary, install {build} and run the following command in a writable
 folder with an unused destination name.
@@ -283,6 +320,91 @@ language icons. Uninstall the extension to remove it. For custom themes, the
 """
 
 
+def build_single_kit(directory, built, target, report):
+    files = report[target]["files"]
+    source = built / target
+    suffix = ".exe" if target == INTEL else ""
+    for name, digest in files.items():
+        require(Path(name).name == name and "\\" not in name, "unexpected file name")
+        path = source / name
+        require(
+            path.is_file() and not path.is_symlink() and sha(path.read_bytes()) == digest, name
+        )
+        if not name.endswith((".bin", ".pep")):
+            image(path, target)
+    compiler = "pepola" + suffix
+    require(files["scopes.pep"] == sha((HERE / "scopes.pep").read_bytes()), "rerun scope checks")
+    members = {
+        compiler: compiler,
+        "checks/decoder" + suffix: "decoder2" + suffix,
+        "checks/frames.bin": "frames.bin",
+        "checks/scopes.pep": "scopes.pep",
+        "checks/scopes" + suffix: "scopes2" + suffix,
+    }
+    for example in EXAMPLES:
+        name = Path(example).name + ".pep"
+        require(
+            files[name] == sha((ROOT / "examples" / (example + ".pep")).read_bytes()),
+            f"rerun chip verification for {example}",
+        )
+        members["examples/" + example + ".pep"] = name
+        if example != "scene/motion":
+            label = "scene" if example == "scene/main" else example
+            members["bin/" + label + suffix] = example.replace("/", "_") + "2" + suffix
+    with tempfile.TemporaryDirectory(dir=directory) as tmp:
+        stage = Path(tmp) / "kit"
+        stage.mkdir()
+        for name, original in members.items():
+            dest = stage / name
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(source / original, dest)
+            require(
+                sha(dest.read_bytes()) == files[original]
+                and dest.stat().st_size == report[target]["file_bytes"][original],
+                name,
+            )
+            dest.chmod(0o644 if name.endswith((".pep", ".bin")) else 0o755)
+        if target not in LINUX_TARGETS:
+            shutil.copy2(HERE / "verify.ps1", stage / "verify.ps1")
+        shutil.copy2(HERE / "kit-suites.jsonl", stage / "checks/suites.jsonl")
+        shutil.copy2(HERE / "boundaries.pep", stage / "checks/boundaries.pep")
+        if target != INTEL:
+            shutil.copy2(HERE / "verify.sh", stage / "verify.sh")
+            (stage / "verify.sh").chmod(0o755)
+        copy_resources(stage, KIT_RESOURCES[target])
+        (stage / "START.md").write_text(
+            quickstart(target, report[target]["executed"]), encoding="utf-8"
+        )
+        names = [p.relative_to(stage).as_posix() for p in stage.rglob("*") if p.is_file()]
+        manifest = catalog(stage, names)
+        (stage / "SHA256SUMS").write_bytes(manifest)
+        names.append("SHA256SUMS")
+        frozen = catalog(stage, names)
+        require(
+            catalog(stage, set(names) - {"SHA256SUMS"}) == manifest
+            and all(sha((stage / n).read_bytes()) == files[k] for n, k in members.items()),
+            "kit changed after copying",
+        )
+        if target != INTEL:
+            run(stage / "verify.sh", cwd=stage)
+        write_zip(stage, names, directory / f"PePoLa-{VERSION}-{target}.zip", frozen=frozen)
+        stage.rename(directory / target)
+
+
+def linux_kit(directory, built, target, report_path):
+    require(target in LINUX_TARGETS, "linux-kit requires linux-arm64 or linux-x86_64")
+    report = strict_json(report_path.read_bytes())
+    version = run(ROOT / "pepola", "--version").decode().strip()
+    require(
+        report["compiler"] == version
+        and report["tool_version"] == VERSION
+        and report[target]["executed"] is True
+        and report[target]["files"]["pepola"] == sha(TOOL.read_bytes()),
+        "rerun Linux chip verification for this compiler",
+    )
+    build_single_kit(directory, built, target, report)
+
+
 def kits(directory, built):
     from pc_suite import plan, compare
 
@@ -306,98 +428,47 @@ def kits(directory, built):
         "rerun chip verification for this compiler",
     )
     for target in (ARM, INTEL):
-        files = report[target]["files"]
-        source = built / target
-        suffix = ".exe" if target == INTEL else ""
-        for name, digest in files.items():
-            require(Path(name).name == name and "\\" not in name, "unexpected file name")
-            path = source / name
-            require(
-                path.is_file() and not path.is_symlink() and sha(path.read_bytes()) == digest, name
-            )
-            if not name.endswith((".bin", ".pep")):
-                image(path, target)
-        compiler = "pepola" + suffix
-        require(
-            files["scopes.pep"] == sha((HERE / "scopes.pep").read_bytes()), "rerun scope checks"
-        )
-        members = {
-            compiler: compiler,
-            "checks/decoder" + suffix: "decoder2" + suffix,
-            "checks/frames.bin": "frames.bin",
-            "checks/scopes.pep": "scopes.pep",
-            "checks/scopes" + suffix: "scopes2" + suffix,
-        }
-        for example in EXAMPLES:
-            name = Path(example).name + ".pep"
-            require(
-                files[name] == sha((ROOT / "examples" / (example + ".pep")).read_bytes()),
-                f"rerun chip verification for {example}",
-            )
-            members["examples/" + example + ".pep"] = name
-            if example != "scene/motion":
-                label = "scene" if example == "scene/main" else example
-                members["bin/" + label + suffix] = example.replace("/", "_") + "2" + suffix
-        with tempfile.TemporaryDirectory(dir=directory) as tmp:
-            stage = Path(tmp) / "kit"
-            stage.mkdir()
-            for name, original in members.items():
-                dest = stage / name
-                dest.parent.mkdir(parents=True, exist_ok=True)
-                shutil.copyfile(source / original, dest)
-                require(
-                    sha(dest.read_bytes()) == files[original]
-                    and dest.stat().st_size == report[target]["file_bytes"][original],
-                    name,
-                )
-                dest.chmod(0o644 if name.endswith((".pep", ".bin")) else 0o755)
-            shutil.copy2(HERE / "verify.ps1", stage / "verify.ps1")
-            shutil.copy2(HERE / "kit-suites.jsonl", stage / "checks/suites.jsonl")
-            shutil.copy2(HERE / "boundaries.pep", stage / "checks/boundaries.pep")
-            if target == ARM:
-                shutil.copy2(HERE / "verify.sh", stage / "verify.sh")
-            copy_resources(stage, KIT_RESOURCES[target])
-            (stage / "START.md").write_text(
-                quickstart(target, report[target]["executed"]), encoding="utf-8"
-            )
-            names = [p.relative_to(stage).as_posix() for p in stage.rglob("*") if p.is_file()]
-            manifest = catalog(stage, names)
-            (stage / "SHA256SUMS").write_bytes(manifest)
-            names.append("SHA256SUMS")
-            frozen = catalog(stage, names)
-            require(
-                catalog(stage, set(names) - {"SHA256SUMS"}) == manifest
-                and all(sha((stage / n).read_bytes()) == files[k] for n, k in members.items()),
-                "kit changed after copying",
-            )
-            if target == ARM:
-                run(stage / "verify.sh", cwd=stage)
-            write_zip(stage, names, directory / f"PePoLa-{VERSION}-{target}.zip", frozen=frozen)
-            stage.rename(directory / target)
+        build_single_kit(directory, built, target, report)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=("source", "kits"))
+    parser.add_argument("action", choices=("source", "kits", "linux-kit"))
     parser.add_argument("--output", type=Path, required=True, help="parent folder for new outputs")
     parser.add_argument("--built", type=Path, help="directory created with chips.py --keep")
+    parser.add_argument("--target", choices=LINUX_TARGETS, help="Linux target for linux-kit")
+    parser.add_argument("--report", type=Path, help="chips.py JSON report for linux-kit")
     parser.add_argument(
         "--refresh-manifest", action="store_true", help="regenerate the reviewed source hashes"
     )
     args = parser.parse_args()
     if args.action == "kits" and (not args.built or args.refresh_manifest):
         parser.error("kits requires --built and does not update source hashes")
-    if args.action == "source" and args.built:
-        parser.error("--built applies to kits")
+    if args.action == "linux-kit" and (
+        not args.built or not args.target or not args.report or args.refresh_manifest
+    ):
+        parser.error("linux-kit requires --built, --target and --report")
+    if args.action == "source" and (args.built or args.target or args.report):
+        parser.error("--built/--target/--report apply to kits")
     destination = args.output.resolve()
     destination.mkdir(exist_ok=True, parents=True)
-    labels = ("source",) if args.action == "source" else (ARM, INTEL)
+    labels = (
+        ("source",)
+        if args.action == "source"
+        else (args.target,)
+        if args.action == "linux-kit"
+        else (ARM, INTEL)
+    )
     outputs = [destination / f"PePoLa-{VERSION}-{label}.zip" for label in labels]
     if args.action == "kits":
         outputs.extend([destination / ARM, destination / INTEL])
+    elif args.action == "linux-kit":
+        outputs.append(destination / args.target)
     require(not any(p.exists() or p.is_symlink() for p in outputs), "choose a new output directory")
     if args.action == "kits":
         kits(destination, args.built.resolve())
+    elif args.action == "linux-kit":
+        linux_kit(destination, args.built.resolve(), args.target, args.report.resolve())
     else:
         sources(destination, args.refresh_manifest)
 

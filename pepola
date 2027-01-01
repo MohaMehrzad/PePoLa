@@ -72,6 +72,8 @@ pepola_image() {
         /usr/bin/lockf -t 120 9
     elif command -v flock >/dev/null 2>&1; then
         flock -w 120 9
+    elif [ -x /usr/bin/flock ]; then
+        /usr/bin/flock -w 120 9
     else
         echo "A cold source build requires lockf or flock." >&2
         exit 5

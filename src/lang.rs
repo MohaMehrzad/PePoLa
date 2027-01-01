@@ -20,6 +20,69 @@ pub struct Site {
     pub path: Vec<u16>,
 }
 
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+pub struct Effects {
+    pub alloc: bool,
+    pub cancel: bool,
+    pub io: bool,
+}
+
+impl Effects {
+    pub fn is_empty(self) -> bool {
+        !self.alloc && !self.cancel && !self.io
+    }
+
+    pub fn contains(self, required: Self) -> bool {
+        (!required.alloc || self.alloc)
+            && (!required.cancel || self.cancel)
+            && (!required.io || self.io)
+    }
+
+    pub fn missing(self, required: Self) -> Vec<&'static str> {
+        let mut out = Vec::new();
+        if required.alloc && !self.alloc {
+            out.push("alloc");
+        }
+        if required.cancel && !self.cancel {
+            out.push("cancel");
+        }
+        if required.io && !self.io {
+            out.push("io");
+        }
+        out
+    }
+
+    pub fn names(self) -> Vec<&'static str> {
+        let mut out = Vec::new();
+        if self.alloc {
+            out.push("alloc");
+        }
+        if self.cancel {
+            out.push("cancel");
+        }
+        if self.io {
+            out.push("io");
+        }
+        out
+    }
+
+    pub fn json_array(self) -> String {
+        let items = self
+            .names()
+            .into_iter()
+            .map(|n| format!(r#""{n}""#))
+            .collect::<Vec<_>>()
+            .join(",");
+        format!("[{items}]")
+    }
+}
+
+impl fmt::Display for Effects {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(&self.names().join(","))
+    }
+}
+
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub enum Type {
     U8,
@@ -27,6 +90,10 @@ pub enum Type {
     I32,
     F32,
     Text,
+    ByteBuf,
+    File,
+    IoError,
+    IoFailure,
     Named(Rc<str>),
     List(Rc<Type>, u16),
     Bool,
@@ -55,6 +122,10 @@ impl fmt::Display for Type {
             Self::I32 => f.write_str("i32"),
             Self::F32 => f.write_str("f32"),
             Self::Text => f.write_str("text"),
+            Self::ByteBuf => f.write_str("byte_buf"),
+            Self::File => f.write_str("file"),
+            Self::IoError => f.write_str("io_error"),
+            Self::IoFailure => f.write_str("io_failure"),
             Self::Named(name) => f.write_str(name),
             Self::List(t, n) => write!(f, "list({t},{n})"),
             Self::Bool => f.write_str("bool"),
@@ -77,6 +148,7 @@ pub struct Signature {
     pub name: Ident,
     pub params: Vec<(Ident, Type)>,
     pub result: Type,
+    pub effects: Effects,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -130,10 +202,10 @@ pub enum Op {
     Ok,
     Err,
     If,
-    Let(usize),
-    Opt(usize),
-    Res(usize, usize),
-    Fold(usize, usize),
+    Let(usize, bool),
+    Opt(usize, bool),
+    Res(usize, bool, usize, bool),
+    Fold(usize, usize, bool),
 }
 
 #[derive(Clone, Debug)]
@@ -164,6 +236,7 @@ pub struct Function {
     pub slots: Vec<String>,
     pub slot_types: Vec<Type>,
     pub literals: Vec<Rc<str>>,
+    pub exit_releases: Vec<usize>,
 }
 
 #[derive(Clone, Debug)]

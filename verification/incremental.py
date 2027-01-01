@@ -11,7 +11,7 @@ import subprocess
 import tempfile
 import time
 
-from chips import ARM, ROOT, TOOL, image, require, run, sha
+from chips import ROOT, TOOL, host_target, image, require, run, sha
 from iteration import graph, label, summary
 
 ENTRY = """module app
@@ -157,11 +157,13 @@ def edits(folder):
             require(refused["exit"] == 2 and refused["code"] == "usage", refused)
         compare("recovery after protocol errors", "test", tests=2)
 
+        target = host_target()
+
         def build(name, expected, hit=False, opt="2"):
             dest = folder / ("output " + name)
-            reply = send("build", "--target", ARM, "--opt", opt, "-o", dest)
+            reply = send("build", "--target", target, "--opt", opt, "-o", dest)
             require(reply["exit"] == 0 and reply["reused"]["binary"] == hit, reply)
-            image(dest, ARM)
+            image(dest, target)
             got = json.loads(run(dest, "--json"))
             require(
                 got == json.loads(run(TOOL, "run", folder, "--json")) and got["value"] == expected,
@@ -174,7 +176,7 @@ def edits(folder):
         mode = original.stat().st_mode & 0o777
         digest = sha(original.read_bytes())
         original.write_bytes(b"tampered")
-        protected = send("build", "--target", ARM, "--opt", "2", "-o", original)
+        protected = send("build", "--target", target, "--opt", "2", "-o", original)
         require(
             protected["exit"] == 5
             and protected["code"] == "H001"

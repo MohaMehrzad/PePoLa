@@ -378,13 +378,40 @@ fn broken_stdout_is_a_host_error_in_both_execution_paths() {
     ] {
         work.source(source);
         let bin = work.build("2", name);
-        for mut cli in [work.command(&["run", "test.pep"]), Command::new(&bin)] {
-            let (reader, writer) = std::io::pipe().unwrap();
-            drop(reader);
-            let status = cli.arg("--json").stdout(writer).status().unwrap();
-            assert_eq!(status.code(), Some(5), "{name} {status}");
+        work.compare(&bin, &[], 0);
+        for (route, mut cli) in execution_paths(&work, &bin) {
+            let status = cli.arg("--json").stdout(closed_pipe()).status().unwrap();
+            assert_eq!(status.code(), Some(5), "{name} {route} stdout: {status}");
         }
     }
+}
+
+#[cfg(unix)]
+fn execution_paths(work: &Scratch, bin: &Path) -> [(&'static str, Command); 2] {
+    [
+        ("interpreter", work.command(&["run", "test.pep"])),
+        ("native", Command::new(bin)),
+    ]
+}
+
+#[cfg(unix)]
+fn closed_pipe() -> std::io::PipeWriter {
+    use std::io::{self, ErrorKind, Write};
+
+    // On macOS a parallel spawn can inherit the reader between pipe() and
+    // close-on-exec setup. Prove the fixture is broken before launching the
+    // program. Only discard writable fixtures, never retry a child result.
+    const MAX_SETUP_ATTEMPTS: usize = 16;
+    for _ in 0..MAX_SETUP_ATTEMPTS {
+        let (reader, mut writer) = io::pipe().unwrap();
+        drop(reader);
+        match writer.write_all(b"x") {
+            Err(e) if e.kind() == ErrorKind::BrokenPipe => return writer,
+            Err(e) => panic!("unexpected pipe setup error: {e}"),
+            Ok(()) => continue,
+        }
+    }
+    panic!("pipe still had a reader after {MAX_SETUP_ATTEMPTS} setup attempts")
 }
 
 #[test]
@@ -476,18 +503,14 @@ fn separate_modules_keep_types_and_tests_distinct_in_native_code() {
 #[test]
 fn closed_diagnostic_pipes_return_host_errors() {
     let work = Scratch::new();
-    let closed = || {
-        let (reader, writer) = std::io::pipe().unwrap();
-        drop(reader);
-        writer
-    };
     assert_eq!(
         work.command(&["session", "-"])
-            .stdout(closed())
+            .stdout(closed_pipe())
             .status()
             .unwrap()
             .code(),
-        Some(5)
+        Some(5),
+        "session stdout"
     );
     for (name, source) in [
         ("k", "fn main()->u32!{}=div(1,0)"),
@@ -495,8 +518,9 @@ fn closed_diagnostic_pipes_return_host_errors() {
     ] {
         work.source(source);
         let bin = work.build("2", name);
-        for mut cli in [work.command(&["run", "test.pep"]), Command::new(&bin)] {
-            assert_eq!(cli.stderr(closed()).status().unwrap().code(), Some(5));
+        for (route, mut cli) in execution_paths(&work, &bin) {
+            let status = cli.stderr(closed_pipe()).status().unwrap();
+            assert_eq!(status.code(), Some(5), "{name} {route} stderr: {status}");
         }
     }
 }

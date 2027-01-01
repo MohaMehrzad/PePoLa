@@ -59,6 +59,8 @@ pub enum Target {
     #[default]
     Host,
     MacArm64,
+    LinuxArm64,
+    LinuxX64,
     WindowsX64,
     CortexM4,
     Rv32imac,
@@ -69,6 +71,8 @@ impl Target {
         match self {
             Self::Host => "host",
             Self::MacArm64 => "mac-arm64",
+            Self::LinuxArm64 => "linux-arm64",
+            Self::LinuxX64 => "linux-x86_64",
             Self::WindowsX64 => "windows-x86_64",
             Self::CortexM4 => "cortex-m4",
             Self::Rv32imac => "rv32imac",
@@ -76,16 +80,46 @@ impl Target {
     }
 
     pub fn hosted(self) -> bool {
-        matches!(self, Self::Host | Self::MacArm64 | Self::WindowsX64)
+        matches!(
+            self,
+            Self::Host | Self::MacArm64 | Self::LinuxArm64 | Self::LinuxX64 | Self::WindowsX64
+        )
     }
 
-    fn compiler(self) -> Command {
+    fn compiler(self) -> Outcome<Command> {
         match self {
-            Self::Host => Command::new("cc"),
+            Self::Host => Ok(Command::new("cc")),
             Self::MacArm64 => {
+                if !cfg!(target_os = "macos") {
+                    return Err(issue(
+                        "H001",
+                        "build",
+                        "target mac-arm64 requires Apple Clang on macOS",
+                    ));
+                }
                 let mut cc = Command::new("clang");
                 cc.args(["-arch", "arm64"]);
-                cc
+                Ok(cc)
+            }
+            Self::LinuxArm64 => {
+                if !cfg!(all(target_os = "linux", target_arch = "aarch64")) {
+                    return Err(issue(
+                        "H001",
+                        "build",
+                        "target linux-arm64 requires a matching Linux arm64 C toolchain",
+                    ));
+                }
+                Ok(Command::new("cc"))
+            }
+            Self::LinuxX64 => {
+                if !cfg!(all(target_os = "linux", target_arch = "x86_64")) {
+                    return Err(issue(
+                        "H001",
+                        "build",
+                        "target linux-x86_64 requires a matching Linux x86_64 C toolchain",
+                    ));
+                }
+                Ok(Command::new("cc"))
             }
             Self::WindowsX64 => {
                 let mut cc = Command::new(
@@ -103,7 +137,7 @@ impl Target {
                     "-s",
                     "-fsanitize-undefined-strip-path-components=-1",
                 ]);
-                cc
+                Ok(cc)
             }
             Self::CortexM4 => {
                 let mut cc = Command::new("clang");
@@ -114,7 +148,7 @@ impl Target {
                     "-mthumb",
                     "-mfloat-abi=soft",
                 ]);
-                cc
+                Ok(cc)
             }
             Self::Rv32imac => {
                 let mut cc = Command::new(
@@ -129,7 +163,7 @@ impl Target {
                     "-mcpu=generic_rv32+m+a+c",
                     "-fno-sanitize=all",
                 ]);
-                cc
+                Ok(cc)
             }
         }
     }
@@ -145,7 +179,10 @@ impl Target {
                 "compiler produced no regular output",
             ));
         }
-        if matches!(self, Self::Host | Self::MacArm64) {
+        if matches!(
+            self,
+            Self::Host | Self::MacArm64 | Self::LinuxArm64 | Self::LinuxX64
+        ) {
             #[cfg(unix)]
             {
                 use std::os::unix::fs::PermissionsExt;
@@ -159,6 +196,13 @@ impl Target {
                 Self::Host if cfg!(all(target_os = "macos", target_arch = "aarch64")) => {
                     Self::MacArm64
                 }
+                Self::Host if cfg!(all(target_os = "linux", target_arch = "aarch64")) => {
+                    Self::LinuxArm64
+                }
+                Self::Host if cfg!(all(target_os = "linux", target_arch = "x86_64")) => {
+                    Self::LinuxX64
+                }
+                Self::Host if cfg!(all(windows, target_arch = "x86_64")) => Self::WindowsX64,
                 Self::Host => return Ok(()),
                 target => target,
             };
@@ -213,8 +257,16 @@ pub fn publish(
     optimized: Option<bool>,
     cache: Option<&mut Artifact>,
 ) -> Outcome<bool> {
-    let target = if cfg!(all(windows, target_arch = "x86_64")) && target == Target::Host {
-        Target::WindowsX64
+    let target = if target == Target::Host {
+        if cfg!(all(windows, target_arch = "x86_64")) {
+            Target::WindowsX64
+        } else if cfg!(all(target_os = "linux", target_arch = "aarch64")) {
+            Target::LinuxArm64
+        } else if cfg!(all(target_os = "linux", target_arch = "x86_64")) {
+            Target::LinuxX64
+        } else {
+            target
+        }
     } else {
         target
     };
@@ -306,7 +358,7 @@ fn compile(
     File::create_new(input)
         .and_then(|mut f| f.write_all(source.as_bytes()))
         .map_err(io_error)?;
-    let mut cc = target.compiler();
+    let mut cc = target.compiler()?;
     if !target.hosted() {
         cc.args([
             "-c",
@@ -326,6 +378,7 @@ fn compile(
     let compiler = cc.get_program().to_string_lossy().into_owned();
     let args: &[&str] = match target {
         Target::WindowsX64 => &["-lshell32"],
+        Target::LinuxArm64 | Target::LinuxX64 => &["-lm"],
         Target::Host if cfg!(windows) => &["-lshell32"],
         Target::Host if cfg!(all(unix, not(target_vendor = "apple"))) => &["-lm"],
         _ => &[],

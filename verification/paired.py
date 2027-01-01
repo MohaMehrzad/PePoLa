@@ -11,7 +11,7 @@ import tempfile
 from time import perf_counter_ns
 from zipfile import ZipFile
 
-from chips import ARM, ROOT, image, require, run, sha
+from chips import ARM, LINUX_TARGETS, ROOT, host_target, image, linux_os_label, require, run, sha
 from evidence import read_regular
 from incremental import change, session
 from iteration import BASELINE, CONDITIONS, graph, label, summary, trial
@@ -52,6 +52,7 @@ def prepare(folder, archive):
     for name in ("Cargo.toml", "Cargo.lock", "pepola"):
         shutil.copy2(ROOT / name, current / name)
 
+    target = host_target()
     tools = {}
     for version in (baseline, VERSION):
         root = folder / version
@@ -59,7 +60,7 @@ def prepare(folder, archive):
         binary = root / "target/release/pepola"
         version_line = run(launcher, "--version").decode().strip()
         require(version_line == f"pepola {version} (K + modules)", version_line)
-        image(binary, ARM)
+        image(binary, target)
         tools[version] = {"launcher": launcher, "direct_check": binary}
     return tools, digest
 
@@ -136,12 +137,18 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("baseline", type=Path, help="pinned 0.2.0, 0.2.1 or 0.2.2 source archive")
     args = parser.parse_args()
-    require(
-        platform.system() == "Darwin"
-        and platform.machine() == "arm64"
-        and run("sysctl", "-n", "sysctl.proc_translated").strip() == b"0",
-        "native Apple silicon required",
-    )
+    host = host_target()
+    if host == ARM:
+        require(
+            platform.system() == "Darwin"
+            and platform.machine() == "arm64"
+            and run("sysctl", "-n", "sysctl.proc_translated").strip() == b"0",
+            "native Apple silicon required",
+        )
+        host_label = run("sysctl", "-n", "machdep.cpu.brand_string").decode().strip()
+    else:
+        require(host in LINUX_TARGETS, "macOS ARM64 or Linux ARM64/x86_64 required")
+        host_label = f"{linux_os_label()} ({platform.machine()})"
     require(sha(graph(0)) == BASELINE, "fixture changed")
     with tempfile.TemporaryDirectory(prefix="pepola paired ") as tmp:
         folder = Path(tmp)
@@ -171,7 +178,7 @@ def main():
         print(
             json.dumps(
                 {
-                    "host": run("sysctl", "-n", "machdep.cpu.brand_string").decode().strip(),
+                    "host": host_label,
                     "tool_version": VERSION,
                     "compiler_sha256": hashes[VERSION]["direct_check"],
                     "baseline_source_sha256": digest,

@@ -10,7 +10,21 @@ import statistics
 import subprocess
 import tempfile
 
-from chips import ARM, INTEL, ROOT, TOOL, image, require, run, sha, zig
+from chips import (
+    ARM,
+    INTEL,
+    LINUX_ARM64,
+    LINUX_TARGETS,
+    ROOT,
+    TOOL,
+    host_target,
+    image,
+    linux_os_label,
+    require,
+    run,
+    sha,
+    zig,
+)
 from incremental import session
 from package import VERSION
 from values import Programs
@@ -39,15 +53,27 @@ def choices():
     return "module app\nfn main()->u32!{}=0\nfn test_goal()->bool!{}=eq(main(),42)\n" + rows()
 
 
+def time_prefix(measure):
+    if platform.system() == "Linux":
+        return ["/usr/bin/time", "-v", "-o", measure]
+    return ["/usr/bin/time", "-l", "-o", measure]
+
+
 def rss(measure):
-    reading = re.findall(r"^\s*(\d+)\s+maximum resident set size\s*$", measure.read_text(), re.M)
+    text = measure.read_text(encoding="utf-8", errors="replace")
+    if platform.system() == "Linux":
+        # GNU time -v reports maximum resident set size in KiB; normalize to bytes.
+        reading = re.findall(r"Maximum resident set size \(kbytes\):\s*(\d+)\s*$", text, re.M)
+        require(len(reading) == 1, "missing GNU time maximum resident set size")
+        return int(reading[0]) * 1024
+    reading = re.findall(r"^\s*(\d+)\s+maximum resident set size\s*$", text, re.M)
     require(len(reading) == 1, "missing macOS maximum resident set size")
     return int(reading[0])
 
 
 def sample(tool, arguments, expected, measure):
     result = subprocess.run(
-        ["/usr/bin/time", "-l", "-o", measure, tool, *arguments],
+        [*time_prefix(measure), tool, *arguments],
         env=dict(os.environ, LC_ALL="C"),
         capture_output=True,
         timeout=60,
@@ -76,7 +102,7 @@ def rotating_imports(folder, tools, samples):
     ids = {}
     for sample_number in range(samples):
         for version, tool in tools[:: 1 if sample_number % 2 == 0 else -1]:
-            with session(path, tool, ["/usr/bin/time", "-l", "-o", measure]) as send:
+            with session(path, tool, time_prefix(measure)) as send:
                 for index, i in enumerate(sequence):
                     path.write_text(f"module main\nuse data{i}\nfn main()->u32!{{}}=selected()\n")
                     row = send("run")
@@ -357,9 +383,10 @@ def diagnostics(folder, tools):
     return results
 
 
-def publication(folder, tools):
+def publication(folder, tools, *, include_windows=False):
     # A compiler reporting success is insufficient. Feed it truncated copies of
     # real artifacts. No test here executes any damaged or foreign file.
+    host = host_target()
     source = folder / "main.pep"
     source.write_text("module smoke\nfn main()->u32!{}=42\n")
     payload = folder / "sample"
@@ -375,37 +402,80 @@ def publication(folder, tools):
         ZIG=str(shim),
         SAMPLE=str(payload),
     )
-    images = {}
-    for target in (ARM, INTEL):
-        path = folder / target
-        run(ROOT / "pepola", "build", source, "--target", target, "-o", path)
-        image(path, target)
-        images[target] = path.read_bytes()
-    require(json.loads(run(folder / ARM, "--json"))["value"] == "42", "valid executable")
-    mac, pc = images[ARM], images[INTEL]
-    pe = int.from_bytes(pc[60:64], "little")
-    pos = 32
-    entry = None
-    for _ in range(int.from_bytes(mac[16:20], "little")):
-        if int.from_bytes(mac[pos : pos + 4], "little") == 0x80000028:
-            entry = pos + 8
-        pos += int.from_bytes(mac[pos + 4 : pos + 8], "little")
-    require(entry is not None, "Mac entry")
-    cases = [
-        ("host text", "host", b"truncated output\n"),
-        ("Mac header", ARM, mac[:64]),
-        ("Windows header", INTEL, pc[: pe + 44]),
-        ("Mac truncated segment", ARM, mac[:-1]),
-        ("Windows truncated section", INTEL, pc[:-1]),
-        ("Mac no entry", ARM, mac[:entry] + bytes(8) + mac[entry + 8 :]),
-        (
-            "Windows entry in headers",
-            INTEL,
-            pc[: pe + 40] + (1).to_bytes(4, "little") + pc[pe + 44 :],
-        ),
-        ("Mac wrong architecture", ARM, pc),
-        ("Windows wrong architecture", INTEL, mac),
-    ]
+    if host in LINUX_TARGETS:
+        real_path = folder / host
+        run(ROOT / "pepola", "build", source, "--target", host, "-o", real_path)
+        image(real_path, host)
+        require(json.loads(run(real_path, "--json"))["value"] == "42", "valid ELF64 executable")
+        elf = real_path.read_bytes()
+        # Produce genuine shared library and relocatable object to prove ELF64 validator rejects them.
+        stub_c = folder / "stub.c"
+        stub_c.write_text("int f(void){return 42;}\n")
+        shared_so = folder / "libstub.so"
+        reloc_o = folder / "stub.o"
+        run("cc", "-std=c11", "-shared", "-fPIC", stub_c, "-o", shared_so)
+        run("cc", "-std=c11", "-c", stub_c, "-o", reloc_o)
+        other_machine = (62 if host == LINUX_ARM64 else 183).to_bytes(2, "little")
+        wrong_arch = elf[:18] + other_machine + elf[20:]
+        bad_entry = elf[:24] + (0xFFFFFFFFFFFF0000).to_bytes(8, "little") + elf[32:]
+        e_phoff = int.from_bytes(elf[32:40], "little")
+        e_phnum = int.from_bytes(elf[56:58], "little")
+        load_end = 0
+        for idx in range(e_phnum):
+            ph = e_phoff + idx * 56
+            if int.from_bytes(elf[ph : ph + 4], "little") == 1:
+                off = int.from_bytes(elf[ph + 8 : ph + 16], "little")
+                fsz = int.from_bytes(elf[ph + 32 : ph + 40], "little")
+                load_end = max(load_end, off + fsz)
+        require(load_end > 64, "missing ELF64 PT_LOAD extent")
+        cases = [
+            ("host text", "host", b"truncated output\n"),
+            ("ELF header", host, elf[:32]),
+            ("ELF truncated section table", host, elf[:-1]),
+            ("ELF truncated segment", host, elf[: load_end - 1]),
+            ("ELF entry outside segment", host, bad_entry),
+            ("ELF shared library", host, shared_so.read_bytes()),
+            ("ELF relocatable object", host, reloc_o.read_bytes()),
+            ("ELF wrong architecture", host, wrong_arch),
+            ("ELF empty output", host, b""),
+        ]
+    else:
+        images = {}
+        targets = (ARM, INTEL) if include_windows else (ARM,)
+        for target in targets:
+            path = folder / target
+            run(ROOT / "pepola", "build", source, "--target", target, "-o", path)
+            image(path, target)
+            images[target] = path.read_bytes()
+        require(json.loads(run(folder / ARM, "--json"))["value"] == "42", "valid executable")
+        mac = images[ARM]
+        pos = 32
+        entry = None
+        for _ in range(int.from_bytes(mac[16:20], "little")):
+            if int.from_bytes(mac[pos : pos + 4], "little") == 0x80000028:
+                entry = pos + 8
+            pos += int.from_bytes(mac[pos + 4 : pos + 8], "little")
+        require(entry is not None, "Mac entry")
+        cases = [
+            ("host text", "host", b"truncated output\n"),
+            ("Mac header", ARM, mac[:64]),
+            ("Mac truncated segment", ARM, mac[:-1]),
+            ("Mac no entry", ARM, mac[:entry] + bytes(8) + mac[entry + 8 :]),
+        ]
+        if include_windows:
+            pc = images[INTEL]
+            pe = int.from_bytes(pc[60:64], "little")
+            cases += [
+                ("Windows header", INTEL, pc[: pe + 44]),
+                ("Windows truncated section", INTEL, pc[:-1]),
+                (
+                    "Windows entry in headers",
+                    INTEL,
+                    pc[: pe + 40] + (1).to_bytes(4, "little") + pc[pe + 44 :],
+                ),
+                ("Mac wrong architecture", ARM, pc),
+                ("Windows wrong architecture", INTEL, mac),
+            ]
     observations = {}
     for label, target, data in cases:
         payload.write_bytes(data)
@@ -413,7 +483,7 @@ def publication(folder, tools):
         for candidate in (data, data[:3]):
             payload.write_bytes(candidate)
             try:
-                image(payload, ARM if target == "host" else target)
+                image(payload, host if target == "host" else target)
             except ValueError:
                 pass
             else:
@@ -432,11 +502,14 @@ def publication(folder, tools):
             published = output.exists()
             require(not p.stderr and not list(folder.glob(".pepola-*")), label)
             if version == VERSION:
+                expected_msg = (
+                    "compiler produced no regular output" if not data else "expected a complete"
+                )
                 require(
                     p.returncode == 5
                     and reply.get("code") == "H001"
                     and not published
-                    and "expected a complete" in reply.get("message", ""),
+                    and expected_msg in reply.get("message", ""),
                     (label, reply),
                 )
             else:
@@ -455,14 +528,28 @@ def main():
         "--baseline", type=Path, help="verified Mac 0.2.0 kit executable for comparison"
     )
     parser.add_argument("--samples", type=int, default=7, choices=range(1, 32, 2))
-    args = parser.parse_args()
-    require(
-        platform.system() == "Darwin"
-        and platform.machine() == "arm64"
-        and run("sysctl", "-n", "sysctl.proc_translated").strip() == b"0",
-        "native Apple silicon required",
+    parser.add_argument(
+        "--windows", action="store_true", help="also test Windows PE32+ image tampering (macOS)"
     )
-    require(Path(zig()).is_file(), "Zig is required for the Windows image checks")
+    args = parser.parse_args()
+    host = host_target()
+    if host == ARM:
+        require(
+            platform.system() == "Darwin"
+            and platform.machine() == "arm64"
+            and run("sysctl", "-n", "sysctl.proc_translated").strip() == b"0",
+            "native Apple silicon required",
+        )
+        if args.windows:
+            require(Path(zig()).is_file(), "Zig is required for the Windows image checks")
+        host_label = run("sysctl", "-n", "machdep.cpu.brand_string").decode().strip()
+        measure_label = "macOS /usr/bin/time -l, one fresh process per result, alternating order"
+    else:
+        require(host in LINUX_TARGETS and not args.windows and not args.baseline, "Linux host")
+        host_label = f"{linux_os_label()} ({platform.machine()})"
+        measure_label = (
+            "Linux GNU /usr/bin/time -v (KiB normalized to bytes), one fresh process per result"
+        )
     version = run(ROOT / "pepola", "--version").decode().strip()
     require(version == f"pepola {VERSION} (K + modules)", version)
     tools = [(VERSION, TOOL)]
@@ -471,20 +558,21 @@ def main():
         require(sha(baseline.read_bytes()) == BASELINE_SHA, "expected original 0.2.0 Mac kit")
         tools.insert(0, ("0.2.0", baseline))
     for _, path in tools:
-        image(path, ARM)
+        image(path, host)
     with tempfile.TemporaryDirectory(prefix="pepola-round-") as t:
         folder = Path(t)
         report = {
             "tool_version": VERSION,
-            "host": run("sysctl", "-n", "machdep.cpu.brand_string").decode().strip(),
+            "target": host,
+            "host": host_label,
             "compiler_sha256": {v: sha(p.read_bytes()) for v, p in tools},
             "samples_per_case": args.samples,
-            "measurement": "macOS /usr/bin/time -l, one fresh process per result, alternating order",
+            "measurement": measure_label,
             "memory": measurements(folder, tools, args.samples),
             "session": path_changes(folder, tools),
             "diagnostics": diagnostics(folder, tools),
             "native": scope_codegen(folder, tools),
-            "publication": publication(folder, tools),
+            "publication": publication(folder, tools, include_windows=args.windows),
         }
         print(json.dumps(report, indent=2))
 

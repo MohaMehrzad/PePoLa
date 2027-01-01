@@ -1,5 +1,8 @@
 /* Link this file separately from the emitted PePoLa translation unit.
  * All cases, budgets and expected results come from the independent Python oracle. */
+#if defined(__linux__) && !defined(_POSIX_C_SOURCE)
+#define _POSIX_C_SOURCE 200809L
+#endif
 #include "pepola.h"
 #include <stdio.h>
 #include <string.h>
@@ -49,8 +52,28 @@ static double now(void) {
     if (clock_gettime(CLOCK_MONOTONIC_RAW, &t)) return -1;
     return t.tv_sec + t.tv_nsec * 1e-9;
 }
+#elif defined(__linux__) && (defined(__aarch64__) || defined(__x86_64__))
+#include <sys/resource.h>
+#include <time.h>
+static const char *machine(void) {
+#if defined(__aarch64__)
+    return "Linux-arm64";
 #else
-#error This test requires Apple silicon macOS or Intel x64 Windows.
+    return "Linux-x86_64";
+#endif
+}
+static uint64_t peak(void) {
+    struct rusage p;
+    /* Linux getrusage reports ru_maxrss in KiB. Normalize to bytes. */
+    return getrusage(RUSAGE_SELF, &p) == 0 ? (uint64_t)p.ru_maxrss * 1024u : 0;
+}
+static double now(void) {
+    struct timespec t;
+    if (clock_gettime(CLOCK_MONOTONIC, &t)) return -1;
+    return t.tv_sec + t.tv_nsec * 1e-9;
+}
+#else
+#error This test requires Apple silicon macOS, Linux (arm64/x86_64), or Intel x64 Windows.
 #endif
 
 /* little-endian u32 length, u32 budget, byte result, 34 initialized bytes */

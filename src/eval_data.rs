@@ -135,6 +135,7 @@ pub fn apply(
     node: &Expr,
     values: &mut Vec<Value>,
     locals: &mut [Value],
+    rt: &mut crate::resources::ResourceRuntime,
 ) -> ResultValue {
     let mut take = || values.pop().expect("checked data arguments");
     Ok(match op {
@@ -175,7 +176,68 @@ pub fn apply(
             locals[slot] = take();
             Value::Unit
         }
-        Data::Freeze(slot) => std::mem::replace(&mut locals[slot], Value::Unit),
+        Data::IoErrVariant(index) => crate::resources::io_error_value(index),
+        Data::IoFailureVal => {
+            let items = values.split_off(values.len() - 3);
+            Value::Group("io_failure".into(), items.into())
+        }
+        Data::Freeze(slot) | Data::Take(slot) => std::mem::replace(&mut locals[slot], Value::Unit),
+        Data::BufNew => {
+            let cap = take().number();
+            match rt.buf_new(cap) {
+                Ok(slot) => Value::Ok(Value::ByteBuf(u64::from(slot)).into()),
+                Err(err) => Value::Err(crate::resources::io_error_value(err).into()),
+            }
+        }
+        Data::BufLen(owner) => {
+            let Value::ByteBuf(slot) = locals[owner] else {
+                unreachable!("checked byte_buf owner")
+            };
+            Value::Word(rt.buf_len(slot as u32))
+        }
+        Data::BufCap(owner) => {
+            let Value::ByteBuf(slot) = locals[owner] else {
+                unreachable!("checked byte_buf owner")
+            };
+            Value::Word(rt.buf_cap(slot as u32))
+        }
+        Data::BufAt(owner) => {
+            let index = take().number();
+            let Value::ByteBuf(slot) = locals[owner] else {
+                unreachable!("checked byte_buf owner")
+            };
+            rt.buf_at(slot as u32, index)
+                .map_or(Value::None, |b| Value::Some(Value::Byte(b).into()))
+        }
+        Data::BufPush(owner) => {
+            let byte = take().number() as u8;
+            let Value::ByteBuf(slot) = locals[owner] else {
+                unreachable!("checked byte_buf owner")
+            };
+            Value::Bool(rt.buf_push(slot as u32, byte))
+        }
+        Data::BufSet(owner) => {
+            let byte = take().number() as u8;
+            let index = take().number();
+            let Value::ByteBuf(slot) = locals[owner] else {
+                unreachable!("checked byte_buf owner")
+            };
+            Value::Bool(rt.buf_set(slot as u32, index, byte))
+        }
+        Data::FileRead(file_slot, buf_owner) => {
+            let max_bytes = take().number();
+            let Value::File(fslot) = locals[file_slot] else {
+                unreachable!("checked scoped file")
+            };
+            let Value::ByteBuf(bslot) = locals[buf_owner] else {
+                unreachable!("checked byte_buf owner")
+            };
+            match rt.file_read(fslot as u32, bslot as u32, max_bytes) {
+                Ok(n) => Value::Ok(Value::Word(n).into()),
+                Err(err) => Value::Err(crate::resources::io_error_value(err).into()),
+            }
+        }
+        Data::Cancelled => Value::Bool(rt.is_cancelled()),
         Data::Write(slot) => {
             let new = take();
             Value::Bool(update(&mut locals[slot], take().number(), new))

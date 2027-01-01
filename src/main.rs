@@ -14,6 +14,7 @@ mod package;
 mod repair;
 mod report;
 mod resolve;
+mod resources;
 mod syntax;
 mod value;
 

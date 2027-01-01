@@ -640,7 +640,7 @@ def candidate(tool, directory, req, local, original, expr):
     protocol.ensure(type(response.get("ok")) is bool, "missing preview status")
     if not response["ok"]:
         protocol.ensure(text(response.get("code")), "missing preview error")
-        if response["code"] in {"N001", "P001", "R001", "S001", "T001"}:
+        if response["code"] in {"E001", "E002", "N001", "P001", "R001", "S001", "T001"}:
             protocol.ensure(
                 protocol.revision(response.get("source_id"))
                 and response.get("base") == local["source_id"]
@@ -913,7 +913,7 @@ def compare(tool, directory, files, req, local, contexts, native, discovery):
         if error is not None:
             reports[key] = {
                 "status": "invalid"
-                if error["code"] in {"N001", "P001", "R001", "S001", "T001"}
+                if error["code"] in {"E001", "E002", "N001", "P001", "R001", "S001", "T001"}
                 else "inconclusive",
                 "error": error,
             }

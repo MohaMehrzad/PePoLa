@@ -8,10 +8,11 @@ from pathlib import Path
 import subprocess
 import tempfile
 
-from chips import ARM, HERE, ROOT, TOOL, image, require, run
+from chips import ARM, HERE, LINUX_TARGETS, ROOT, TOOL, host_target, image, require, run
 
 
 def main():
+    target = host_target()
     run(ROOT / "pepola", "--version")
     with tempfile.TemporaryDirectory(prefix="pepola allocations ") as tmp:
         path = Path(tmp)
@@ -22,10 +23,11 @@ fn main(s:text,i:u32)->u32!{}=own(xs,list(len(s),1),let(w,edit(xs,v,write(v,1,i)
         (path / "program.c").write_bytes(program)
         (path / "allocations.c").write_bytes((HERE / "allocations.c").read_bytes())
         exe = path / "meter"
+        arch_flags = ["-arch", "arm64"] if target == ARM else []
+        libs = ["-lm"] if target in LINUX_TARGETS else []
         run(
             "clang",
-            "-arch",
-            "arm64",
+            *arch_flags,
             "-std=c11",
             "-O1",
             "-g0",
@@ -38,11 +40,12 @@ fn main(s:text,i:u32)->u32!{}=own(xs,list(len(s),1),let(w,edit(xs,v,write(v,1,i)
             "-fsanitize=address,undefined",
             "-fno-sanitize-recover=all",
             "allocations.c",
+            *libs,
             "-o",
             exe.name,
             cwd=path,
         )
-        image(exe, ARM)
+        image(exe, target)
         rows = []
 
         def probe(case, data, status, expected, fail=0, fuel=100):

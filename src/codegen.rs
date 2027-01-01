@@ -246,14 +246,14 @@ impl Emitter {
         let cond = self.expr(&e.children[0]);
         let test = match e.op {
             Op::If => format!("{cond}.n"),
-            Op::Opt(_) => format!("!({cond}.tags & 1u)"),
-            Op::Res(_, _) => format!("{cond}.tags & 1u"),
+            Op::Opt(..) => format!("!({cond}.tags & 1u)"),
+            Op::Res(..) => format!("{cond}.tags & 1u"),
             _ => unreachable!(),
         };
         self.line(format!("pp_value {v};"));
         self.line(format!("if ({test}) {{"));
         self.indent += 1;
-        if let Op::Res(x, _) = e.op {
+        if let Op::Res(x, _, _, _) = e.op {
             self.bind(x, &format!("pp_pop({cond})"));
         }
         let left = self.expr(&e.children[1]);
@@ -261,7 +261,7 @@ impl Emitter {
         self.indent -= 1;
         self.line("} else {");
         self.indent += 1;
-        if let Op::Res(_, b) | Op::Opt(b) = e.op {
+        if let Op::Res(_, _, b, _) | Op::Opt(b, _) = e.op {
             self.bind(b, &format!("pp_pop({cond})"));
         }
         let right = self.expr(&e.children[2]);
@@ -276,16 +276,16 @@ impl Emitter {
         self.line(format!("if (!pp_charge(ctx, {site})) return pp_num(0);"));
         let init = match e.op {
             Op::Data(_) => unreachable!("module expression in K emitter"),
-            Op::Let(slot) => {
+            Op::Let(slot, _) => {
                 let lhs = self.expr(&e.children[0]);
                 self.bind(slot, &lhs);
                 self.expr(&e.children[1])
             }
-            Op::If | Op::Opt(_) | Op::Res(_, _) => {
+            Op::If | Op::Opt(..) | Op::Res(..) => {
                 self.branch(e, &v);
                 return v;
             }
-            Op::Fold(i, a) => {
+            Op::Fold(i, a, _) => {
                 let n = self.expr(&e.children[0]);
                 let seed = self.expr(&e.children[1]);
                 self.line(format!("pp_value {v} = {seed};"));
@@ -377,10 +377,19 @@ finish:
 }
 
 pub fn emit(p: &Program, entry: usize, target: Target) -> Outcome<String> {
-    if p.package.extended() {
-        return crate::module_c::emit(p, entry, &order(p, entry)?);
-    }
     let ids = order(p, entry)?;
+    if matches!(target, Target::Freestanding)
+        && ids.iter().any(|&id| p.functions[id].sig.effects.io)
+    {
+        return Err(issue(
+            "E002",
+            "target",
+            "effect !{io} requires a hosted target and is not supported by freestanding C",
+        ));
+    }
+    if p.package.extended() {
+        return crate::module_c::emit(p, entry, &ids);
+    }
     let mut output = Emitter::default();
     let sig = &p.functions[entry].sig;
     let hosted = matches!(target, Target::Host);
@@ -389,9 +398,14 @@ pub fn emit(p: &Program, entry: usize, target: Target) -> Outcome<String> {
             nodes(&p.functions[id].body)
                 .any(|e| matches!(e.op, Op::Some | Op::Ok | Op::Err | Op::Prim(Prim::At)))
         });
+    let posix = if hosted {
+        "#if !defined(_WIN32) && !defined(__APPLE__) && !defined(_POSIX_C_SOURCE)\n#define _POSIX_C_SOURCE 200809L\n#endif\n"
+    } else {
+        ""
+    };
     writeln!(
         output.c,
-        "/* PePoLa K {} generated C11, entry {}, source {} */\n{ABI}\n#define PP_CONSTRUCT_TAGS {}\n{RUNTIME}",
+        "/* PePoLa K {} generated C11, entry {}, source {} */\n{posix}{ABI}\n#define PP_CONSTRUCT_TAGS {}\n{RUNTIME}",
         env!("CARGO_PKG_VERSION"),
         sig.name.text,
         p.source_id,

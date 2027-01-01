@@ -39,7 +39,7 @@ pub fn reserved(name: &str) -> bool {
 fn binders(name: &str, extended: bool) -> &'static [usize] {
     match name {
         "var" | "own" if extended => &[0],
-        "move" | "borrow" | "edit" if extended => &[1],
+        "move" | "borrow" | "edit" | "using_file" if extended => &[1],
         "let" => &[0],
         "opt" => &[2],
         "res" => &[1, 3],
@@ -48,10 +48,23 @@ fn binders(name: &str, extended: bool) -> &'static [usize] {
     }
 }
 
+fn binding_refs(name: &str, extended: bool) -> &'static [usize] {
+    if !extended {
+        return &[];
+    }
+    match name {
+        "set" | "move" | "borrow" | "edit" | "freeze" | "write" | "move_out" | "buf_len"
+        | "buf_cap" | "buf_at" | "buf_push" | "buf_set" => &[0],
+        "file_read" => &[0, 1],
+        _ => &[],
+    }
+}
+
 fn label(pkg: &Package, name: &str, i: usize) -> bool {
     pkg.extended()
         && match name {
             "field" => i == 1,
+            "io_error" => i == 0,
             "match" => i % 2 == 1,
             n => pkg
                 .types
@@ -154,17 +167,11 @@ fn structure(
         }
         return Ok(());
     }
-    let takes_binding = pkg.extended()
-        && matches!(
-            name,
-            "set" | "move" | "borrow" | "edit" | "freeze" | "write"
-        );
+    let refs = binding_refs(name, pkg.extended());
     for (i, arg) in args.iter().enumerate() {
-        let reference = takes_binding && i == 0;
+        let reference = refs.contains(&i);
         if reference && (reserved(&arg.head) || data::is_builtin(&arg.head)) {
-            return Err(err(format!(
-                "'{name}' requires a binding as its first argument"
-            )));
+            return Err(err(format!("'{name}' requires a binding as argument {i}")));
         }
         if (reference || label(pkg, name, i) || binders(name, pkg.extended()).contains(&i))
             && !arg.is_label()
@@ -174,9 +181,10 @@ fn structure(
             )));
         }
     }
-    // The first binding reference has a scope check but no expression or fuel cost.
-    for (i, arg) in args.iter().enumerate().skip(usize::from(takes_binding)) {
-        if !binders(name, pkg.extended()).contains(&i) && !label(pkg, name, i) {
+    // Binding references have a scope check but no expression or fuel cost.
+    for (i, arg) in args.iter().enumerate() {
+        if !refs.contains(&i) && !binders(name, pkg.extended()).contains(&i) && !label(pkg, name, i)
+        {
             structure(arg, caller, module, names, pkg)?;
         }
     }
@@ -264,7 +272,7 @@ impl<'a> Scope<'a> {
             }
             let in_scope: &[usize] = match (name, i) {
                 ("var" | "own", 2) if self.pkg.extended() => &[0],
-                ("borrow" | "move" | "edit", 2) if self.pkg.extended() => &[1],
+                ("borrow" | "move" | "edit" | "using_file", 2) if self.pkg.extended() => &[1],
                 ("let", 2) => &[0],
                 ("opt", 3) => &[2],
                 ("res", 2) => &[1],

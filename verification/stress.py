@@ -8,7 +8,7 @@ import random
 import struct
 import tempfile
 
-from chips import ARM, HERE, ROOT, TOOL, image, require, run, sha
+from chips import HERE, ROOT, TOOL, host_target, image, require, run, sha
 from evidence import provenance
 from incremental import change, session
 from numeric_oracle import rounded
@@ -19,9 +19,22 @@ SOURCE = HERE / "boundaries.pep"
 
 
 def compile_entry(folder, source, entry, level):
+    target = host_target()
     binary = folder / f"{entry}-O{level}"
-    run(TOOL, "build", source, "--target", ARM, "--entry", entry, "--opt", str(level), "-o", binary)
-    image(binary, ARM)
+    run(
+        TOOL,
+        "build",
+        source,
+        "--target",
+        target,
+        "--entry",
+        entry,
+        "--opt",
+        str(level),
+        "-o",
+        binary,
+    )
+    image(binary, target)
     return binary
 
 
@@ -241,7 +254,7 @@ def main():
         folder = Path(tmp)
         report = {
             **provenance(),
-            "target": ARM,
+            "target": host_target(),
             "modules": modules(folder),
             "numbers": numbers(folder),
         }

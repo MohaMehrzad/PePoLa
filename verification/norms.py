@@ -4,6 +4,7 @@ from collections import Counter
 from pathlib import Path
 import json
 import os
+import platform
 import subprocess
 import tempfile
 
@@ -39,9 +40,9 @@ int main(void) {
 
 def exercise(tool=None):
     windows = os.name == "nt"
+    linux = platform.system() == "Linux"
     if tool is None:
         tool = TOOL.with_suffix(".exe") if windows else TOOL
-    compiler = [zig(), "cc", "-target", "x86_64-windows-gnu", "-g0", "-s"] if windows else ["clang"]
     configurations = ("O0", "O2") if windows else ("O0", "O2", "asan_ubsan")
     fingerprint = provenance(tool)
     sample = list(vectors(COUNT - 16))
@@ -86,11 +87,19 @@ def exercise(tool=None):
         modes = {}
         for mode in configurations:
             binary = folder / (mode + ".exe" if windows else mode)
+            compiler = (
+                [zig(), "cc", "-target", "x86_64-windows-gnu", "-g0", "-s"]
+                if windows
+                else ["clang"]
+                if (mode == "asan_ubsan" or not linux)
+                else ["cc"]
+            )
             flags = (
                 ["-O1", "-fsanitize=address,undefined", "-fno-sanitize-recover=all"]
                 if mode == "asan_ubsan"
                 else ["-" + mode]
             )
+            libs = ["-lshell32"] if windows else (["-lm"] if linux else [])
             run(
                 *compiler,
                 "-std=c11",
@@ -101,7 +110,7 @@ def exercise(tool=None):
                 "-Wno-unused-function",
                 *flags,
                 "batch.c",
-                *(["-lshell32"] if windows else []),
+                *libs,
                 "-o",
                 binary,
                 cwd=folder,

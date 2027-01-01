@@ -131,6 +131,29 @@ impl Cursor<'_> {
                 self.need(")")?;
                 Value::Group("list".into(), items.into())
             }
+            Type::IoError => {
+                self.need("io_error")?;
+                self.need("(")?;
+                let key = self.token();
+                let index = data::IO_ERRORS.iter().position(|&label| label == key)?;
+                self.need(")")?;
+                Value::Variant("io_error".into(), data::IO_ERRORS[index].into(), index)
+            }
+            Type::IoFailure => {
+                self.need("io_failure")?;
+                self.need("(")?;
+                let primary = self.read(types, &Type::IoError)?;
+                self.need(",")?;
+                let secondary = self.read(types, &Type::Option(Type::IoError.into()))?;
+                self.need(",")?;
+                let omitted = self.read(types, &Type::U32)?;
+                self.need(")")?;
+                Value::Group(
+                    "io_failure".into(),
+                    vec![primary, secondary, omitted].into(),
+                )
+            }
+            Type::ByteBuf | Type::File => return None,
             Type::Named(name) => {
                 let def = &types.definitions[types.find(name)?];
                 self.need(crate::lang::spelling(name))?;

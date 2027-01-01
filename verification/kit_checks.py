@@ -12,7 +12,18 @@ import zipfile
 
 from evidence import CURRENT, strict_json, member_bytes, read_regular, provenance, same
 
-from chips import ARM, EXAMPLES, HERE, INTEL, ROOT, image, require, sha, verify_decoder
+from chips import (
+    ARM,
+    EXAMPLES,
+    HERE,
+    INTEL,
+    LINUX_TARGETS,
+    ROOT,
+    image,
+    require,
+    sha,
+    verify_decoder,
+)
 from package import KIT_RESOURCES, VERSION, catalog, quickstart
 
 
@@ -29,13 +40,14 @@ def extract_checked(directory, target, report, scratch):
         "checks/frames.bin": files["frames.bin"],
         "checks/scopes" + suffix: files["scopes2" + suffix],
         "checks/scopes.pep": files["scopes.pep"],
-        "verify.ps1": sha((HERE / "verify.ps1").read_bytes()),
         "checks/boundaries.pep": sha((HERE / "boundaries.pep").read_bytes()),
         "checks/suites.jsonl": sha((HERE / "kit-suites.jsonl").read_bytes()),
         "START.md": sha(quickstart(target, report[target]["executed"]).encode()),
         **{name: sha((ROOT / name).read_bytes()) for name in KIT_RESOURCES[target]},
     }
-    if target == ARM:
+    if target not in LINUX_TARGETS:
+        expected["verify.ps1"] = sha((HERE / "verify.ps1").read_bytes())
+    if target != INTEL:
         expected["verify.sh"] = sha((HERE / "verify.sh").read_bytes())
     for example in EXAMPLES:
         expected["examples/" + example + ".pep"] = files[Path(example).name + ".pep"]
@@ -286,15 +298,167 @@ def build_results(data, target, report):
     return results
 
 
+def test_linux(base, target):
+    manifest = base / "SHA256SUMS"
+    original = manifest.read_bytes()
+    lines = original.splitlines(keepends=True)
+    index = next(i for i, line in enumerate(lines) if line.endswith(b"  bin/ticks\n"))
+    binary = base / "bin/ticks"
+    intact = binary.read_bytes()
+    artwork = base / "brand/PePoLa/Editor/pep.svg"
+    art = artwork.read_bytes()
+    inventory = base / "checks/suites.jsonl"
+    suites = inventory.read_bytes()
+    wrong_suite = suites.replace(b'"test_cap"', b'"test_wrap"', 1)
+    require(wrong_suite != suites, "missing suite fixture")
+    relabeled = original.replace(sha(suites).encode(), sha(wrong_suite).encode())
+    art_line = next(line for line in lines if line.endswith(b"  brand/PePoLa/Editor/pep.svg\n"))
+    results = {}
+    for case, contents, program, icon in [
+        ("intact", original, intact, art),
+        ("missing_file_and_line", b"".join(lines[:index] + lines[index + 1 :]), None, art),
+        ("repeated_member", original + lines[index], intact, art),
+        ("reordered_members", b"".join(lines[::-1]), intact, art),
+        ("damaged_file", original, intact[:-1], art),
+        ("missing_art_and_line", original.replace(art_line, b""), intact, None),
+        ("damaged_art", original, intact, art[:-1]),
+        ("wrong_test_same_total", relabeled, intact, art),
+        ("restored", original, intact, art),
+    ]:
+        manifest.write_bytes(contents)
+        inventory.write_bytes(wrong_suite if case == "wrong_test_same_total" else suites)
+        if program is not None:
+            binary.write_bytes(program)
+            binary.chmod(0o755)
+        else:
+            binary.unlink()
+        if icon is None:
+            artwork.unlink()
+        else:
+            artwork.write_bytes(icon)
+        p = subprocess.run([base / "verify.sh"], cwd=base, capture_output=True, timeout=120)
+        ok = case in ("intact", "restored")
+        require((p.returncode == 0) == ok, (case, p.returncode, p.stderr[:300]))
+        if not ok:
+            reason = {
+                "damaged_file": b"bin/ticks: FAILED",
+                "damaged_art": b"brand/PePoLa/Editor/pep.svg: FAILED",
+                "wrong_test_same_total": b"Unexpected test inventory or result",
+            }.get(case, b"Kit manifest must list every expected file exactly once in order")
+            require(
+                p.returncode == 1 and reason in p.stdout + p.stderr,
+                (case, p.returncode, p.stdout[:200], p.stderr[:200]),
+            )
+        else:
+            require(f"Verified the {target} kit".encode() in p.stdout, "Linux shell verification")
+        results[case] = {"shell": p.returncode}
+    return results
+
+
+def linux_local_builds(base, target, report):
+    p = subprocess.run([base / "verify.sh", "--build"], cwd=base, capture_output=True, timeout=300)
+    require(p.returncode == 0, ("Linux kit local builds", p.stderr[:500]))
+    # verify.sh prints sha256sum lines before JSON; extract the final JSON object.
+    text = p.stdout.decode("utf-8")
+    start = text.index("\n{\n") + 1
+    data = strict_json(text[start:].encode("utf-8"))
+    verify_decoder(data["frames"], target)
+    suites = (HERE / "kit-suites.jsonl").read_bytes()
+    ids = [strict_json(line)["source_id"] for line in suites.splitlines()]
+    require(
+        data["tool_version"] == VERSION
+        and data["target"] == target
+        and data["compiler_sha256"] == report[target]["compiler_sha256"]
+        and data["suite_sha256"] == sha(suites)
+        and same(
+            [data["tests"], data["scopeTests"], data["boundaryTests"], data["binaries"]],
+            [31, 3, 3, 10],
+        )
+        and data["scene"]["value"] == "vec3(5.0,2.0,1.0)"
+        and data["scene"]["steps"] == 245,
+        "Linux kit run differs from chip record",
+    )
+    batch = data["local_build"]
+    require(
+        batch["invalidPathsRejected"] == 2
+        and batch["extraValues"] == 24
+        and batch["spacedPath"] is True
+        and batch["lfStdoutAndStderr"] is True
+        and batch["cleaned"] is True
+        and len(batch["builds"]) == 16,
+        "incomplete Linux kit local build run",
+    )
+    expected = {
+        "core": (ids[0], "42", 16),
+        "scene": (ids[7], "vec3(5.0,2.0,1.0)", 245),
+        "packet": (
+            ids[9],
+            "packet(u8(0),[2,3,4],some(u8(3)),9,0,255.0,-1.0,4.2949673e9,true,true,unit)",
+            28,
+        ),
+        "blend": (ids[9], "0.0", 55),
+        "magnitude": (ids[9], "1.00000002e20", 9),
+        "norm": (ids[9], "some(vec3(1.0,0.0,0.0))", 92),
+        "snapshot": (ids[9], "some(10)", 12),
+        "tie": (ids[6], "1.00195312", 1),
+    }
+    seen = {}
+    for row in batch["builds"]:
+        key = (row["program"], row["optimization"])
+        require(
+            type(row["optimization"]) is int
+            and row["program"] in expected
+            and key not in seen
+            and re.fullmatch("[0-9a-f]{64}", row["sha256"]),
+            "Linux build identity",
+        )
+        seen[key] = (row["source_id"], row["value"], row["steps"])
+        require(same(seen[key], expected[row["program"]]), "unexpected Linux kit build result")
+    require(set(seen) == {(n, opt) for n in expected for opt in (0, 2)}, "missing Linux build")
+    return data, seen
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)
-    parser.add_argument("--pwsh", required=True, type=Path)
-    parser.add_argument("--build", action="store_true", help="compile inside a fresh Mac kit")
+    parser.add_argument("--pwsh", type=Path)
+    parser.add_argument("--target", choices=LINUX_TARGETS, help="verify a single Linux kit")
+    parser.add_argument("--report", type=Path, help="chips.py JSON report for --target")
+    parser.add_argument("--build", action="store_true", help="compile inside a fresh kit")
     parser.add_argument(
         "--windows-report", type=Path, help="also compare an actual Windows -Build receipt"
     )
     args = parser.parse_args()
+    if args.target:
+        if not args.report:
+            parser.error("--target requires --report")
+        report = strict_json(args.report.read_bytes())
+        with tempfile.TemporaryDirectory(prefix="pepola linux kit ") as tmp:
+            base, info = extract_checked(args.directory, args.target, report, Path(tmp))
+            local = {}
+            if args.build:
+                first_data, first_seen = linux_local_builds(base, args.target, report)
+                with tempfile.TemporaryDirectory(prefix="pepola linux kit repeat ") as tmp2:
+                    base2, _ = extract_checked(args.directory, args.target, report, Path(tmp2))
+                    second_data, second_seen = linux_local_builds(base2, args.target, report)
+                require(first_seen == second_seen, "non-deterministic Linux kit repeat")
+                local["linux_native_build"] = first_data
+                local["linux_native_build_repeat"] = second_data
+            verifiers = test_linux(base, args.target)
+            print(
+                json.dumps(
+                    {
+                        **provenance(base / "pepola"),
+                        args.target: info,
+                        "linux_verifiers": verifiers,
+                        **local,
+                    },
+                    indent=2,
+                )
+            )
+        return
+    if not args.pwsh:
+        parser.error("--pwsh is required unless verifying a Linux kit with --target")
     if args.windows_report and not args.build:
         parser.error("--windows-report requires --build")
     report = strict_json((CURRENT / "chips.json").read_bytes())

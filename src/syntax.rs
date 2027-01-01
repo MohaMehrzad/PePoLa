@@ -256,6 +256,10 @@ impl<'a> Parser<'a> {
             "i32" if self.extended => Type::I32,
             "f32" if self.extended => Type::F32,
             "text" if self.extended => Type::Text,
+            "byte_buf" if self.extended => Type::ByteBuf,
+            "file" if self.extended => Type::File,
+            "io_error" if self.extended => Type::IoError,
+            "io_failure" if self.extended => Type::IoFailure,
             "list" if self.extended => {
                 self.take();
                 self.need("(")?;
@@ -469,9 +473,42 @@ impl<'a> Parser<'a> {
         }
         self.need("->")?;
         let result = self.ty(1)?;
-        for token in ["!", "{", "}", "="] {
-            self.need(token)?;
+        self.need("!")?;
+        let before_effects = self.canonical.len();
+        self.need("{")?;
+        let mut effects = crate::lang::Effects::default();
+        if !self.accept("}") {
+            if !self.extended {
+                return Err(syntax(self.peek().span, "expected '}'"));
+            }
+            loop {
+                let eff = self.ident()?;
+                let slot = match eff.text.as_str() {
+                    "alloc" => &mut effects.alloc,
+                    "cancel" => &mut effects.cancel,
+                    "io" => &mut effects.io,
+                    other => {
+                        return Err(syntax(
+                            eff.span,
+                            format!("unknown effect '{other}'. Expected alloc, cancel or io"),
+                        ));
+                    }
+                };
+                if *slot {
+                    return Err(syntax(eff.span, format!("duplicate effect '{}'", eff.text)));
+                }
+                *slot = true;
+                if self.accept("}") {
+                    break;
+                }
+                self.need(",")?;
+            }
         }
+        self.canonical.truncate(before_effects);
+        self.canonical.push('{');
+        self.canonical.push_str(&effects.to_string());
+        self.canonical.push('}');
+        self.need("=")?;
         let body = self.expression(&mut Vec::new())?;
         self.canonical.push('\n');
         if self.canonical.len() > MAX_BYTES {
@@ -482,6 +519,7 @@ impl<'a> Parser<'a> {
                 name,
                 params,
                 result,
+                effects,
             },
             body.into(),
         ))

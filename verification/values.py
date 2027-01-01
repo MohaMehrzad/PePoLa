@@ -9,7 +9,7 @@ import random
 import subprocess
 import tempfile
 
-from chips import ARM, HERE, ROOT, TOOL, image, require, run
+from chips import ARM, HERE, LINUX_TARGETS, ROOT, TOOL, host_target, image, require, run
 from evidence import provenance
 from numeric_oracle import canonical, grid, magnitude as exact_length, rounded, vectors
 
@@ -43,14 +43,16 @@ class Programs:
         self.entries[path] = ["--entry", entry]
         generated = run(TOOL, "emit-c", path, *self.entries[path])
         (self.root / f"{label}.c").write_bytes(generated)
+        target = host_target()
         for mode in MODES:
             dest = self.root / f"{label}-{mode}"
             if mode == "asan_ubsan":
+                arch_flags = ["-arch", "arm64"] if target == ARM else []
+                libs = ["-lm"] if target in LINUX_TARGETS else []
                 run(
                     "clang",
                     "-std=c11",
-                    "-arch",
-                    "arm64",
+                    *arch_flags,
                     "-O1",
                     "-g0",
                     "-fsanitize-undefined-strip-path-components=-1",
@@ -62,6 +64,7 @@ class Programs:
                     "-Werror",
                     "-Wno-unused-function",
                     f"{label}.c",
+                    *libs,
                     "-o",
                     dest.name,
                     cwd=self.root,
@@ -72,14 +75,14 @@ class Programs:
                     "build",
                     path,
                     "--target",
-                    ARM,
+                    target,
                     "--opt",
                     mode[-1],
                     "-o",
                     dest,
                     *self.entries[path],
                 )
-            image(dest, ARM)
+            image(dest, target)
             self.binaries += 1
         return path
 
@@ -153,6 +156,39 @@ class Programs:
 
     def leaks(self, path, stdin, expected_status=0):
         # Keep the complete local tool output private. Record only status and visibility limits.
+        status, ref = call([TOOL, "run", path, "--json", "--stdin"], stdin)
+        if host_target() in LINUX_TARGETS:
+            binary = self.root / f"{path.stem}-asan_ubsan"
+            result = subprocess.run(
+                [binary, "--json", "--stdin"],
+                input=stdin,
+                capture_output=True,
+                timeout=40,
+            )
+            require(
+                status == expected_status
+                and result.returncode == expected_status
+                and not result.stderr,
+                (path.name, status, result.returncode, result.stderr[:300]),
+            )
+            row = json.loads(result.stdout)
+            require(
+                all(
+                    ref.get(k) == row.get(k)
+                    for k in ("source_id", "ok", "code", "stage", "value", "steps")
+                ),
+                "wrong program under asan_ubsan leak check",
+            )
+            self.leak_runs.append(
+                {
+                    "program": path.stem,
+                    "expected_program_exit": expected_status,
+                    "tool": "clang-asan-ubsan",
+                    "observed_leaks": 0,
+                    "restricted": False,
+                }
+            )
+            return
         binary = self.root / f"{path.stem}-O2"
         result = subprocess.run(
             ["leaks", "-quiet", "-atExit", "--", binary, "--json", "--stdin"],
@@ -161,7 +197,6 @@ class Programs:
             timeout=40,
         )
         output = result.stderr + result.stdout
-        status, ref = call([TOOL, "run", path, "--json", "--stdin"], stdin)
         require(
             status == expected_status and result.returncode == 0,
             (path.name, status, result.returncode),
