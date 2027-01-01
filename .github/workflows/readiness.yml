@@ -93,13 +93,13 @@ jobs:
           print("FROZEN=" + str(dest))
           print("FROZEN_PIN=" + pinned["sha256"])
           PY
-      - name: Frozen R2
+      - name: R4 sizing
         working-directory: tools
-        run: python -B verification/r2_reader.py --compiler "${{ env.FROZEN }}" --expected-compiler-sha256 "${{ env.FROZEN_PIN }}" --evidence-dir ../r2
-      - name: Frozen R3
+        run: python -B verification/r4_sizing.py --compiler "${{ env.FROZEN }}" --expected-compiler-sha256 "${{ env.FROZEN_PIN }}" --evidence-dir ../sizing
+      - name: R4 program budgets
         if: ${{ !cancelled() && env.FROZEN != '' }}
         working-directory: tools
-        run: python -B verification/r3_harness.py --compiler "${{ env.FROZEN }}" --expected-compiler-sha256 "${{ env.FROZEN_PIN }}" --evidence-dir ../r3
+        run: python -B verification/r4_budget.py --compiler "${{ env.FROZEN }}" --expected-compiler-sha256 "${{ env.FROZEN_PIN }}" --evidence-dir ../budgets
       - name: Preserve measured results
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
@@ -107,6 +107,6 @@ jobs:
           name: stage0-${{ matrix.role }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
             evidence/
-            r2/
-            r3/
+            sizing/
+            budgets/
           if-no-files-found: warn
