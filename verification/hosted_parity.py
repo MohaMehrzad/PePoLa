@@ -2068,7 +2068,7 @@ def verify_mac_cmd(args):
         unpacked_kit = extract_dir / f"PePoLa-{VERSION}-{ARM}"
         clean_env = {"PATH": str(clean_bin), "HOME": td, "LC_ALL": "C"}
         no_cc = checked_cmd(["./verify.sh"], cwd=unpacked_kit, env=clean_env, timeout=180)
-        require(b"Verified the mac-arm64 kit" in no_cc.stdout, no_cc.stdout)
+        require(b"Verified the Apple silicon kit" in no_cc.stdout, no_cc.stdout)
     pwsh_path = args.pwsh
     if pwsh_path is None:
         found_pwsh = shutil.which("pwsh")
