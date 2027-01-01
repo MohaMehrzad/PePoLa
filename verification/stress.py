@@ -1,6 +1,7 @@
 """Stress module identity at the file limit and compare seeded binary32 cases across host targets."""
 
 from collections import Counter
+import hashlib
 import json
 import math
 from pathlib import Path
@@ -59,9 +60,11 @@ def root_source(order):
 def modules(folder):
     # Keep a 32nd sibling on disk. Only the reachable files count.
     for i in range(32):
-        (folder / f"m{i}.pep").write_text(module_source(i, i + 10))
+        (folder / f"m{i}.pep").write_text(
+            module_source(i, i + 10), encoding="utf-8", newline="\n"
+        )
     root = folder / "main.pep"
-    root.write_text(root_source(range(31)))
+    root.write_text(root_source(range(31)), encoding="utf-8", newline="\n")
 
     def cold(verb, *args, status=0):
         return json.loads(run(TOOL, verb, folder, "--json", *args, expected=status))
@@ -224,13 +227,22 @@ def numbers(folder):
     counts = Counter()
     endpoints = zeros = 0
     worst = 0.0
-    for (entry, values), args, raw in zip(samples, arguments, replies, strict=True):
+    results_hash = hashlib.sha256()
+    for idx, ((entry, values), args, raw) in enumerate(
+        zip(samples, arguments, replies, strict=True)
+    ):
         ref = json.loads(raw)
         require(ref.pop("exit") == 0 and ref["ok"] and ref["symbol"] == entry, (args, ref))
         del ref["reused"]
         worst = max(worst, check_number(entry, values, ref["value"]))
         status, native = call([binaries[entry], "--json", "--", *args])
         require(status == 0 and ref == native, (entry, args, ref, native))
+        results_hash.update(
+            json.dumps([idx, entry, args, ref], sort_keys=True, separators=(",", ":")).encode(
+                "utf-8"
+            )
+            + b"\n"
+        )
         counts[entry] += 1
         if entry == "blend" and values[-1] in (0.0, 1.0):
             endpoints += 1
@@ -241,6 +253,7 @@ def numbers(folder):
     return {
         "seed": SEED,
         "session_input_sha256": sha(data),
+        "results_sha256": results_hash.hexdigest(),
         "optimized_matches": counts.total(),
         "entries": dict(counts),
         "endpoints": endpoints,

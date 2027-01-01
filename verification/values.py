@@ -1,6 +1,7 @@
 """Differential testing of the v0.2 module evaluator and emitted C across host targets."""
 
 from collections import Counter
+import hashlib
 from pathlib import Path
 import json
 import math
@@ -38,10 +39,15 @@ class Programs:
         self.entries = {}
         self.programs = Counter()
         self.leak_runs = []
+        self._case_hash = hashlib.sha256()
+        self.cases_hashed = 0
+
+    def cases_sha256(self):
+        return self._case_hash.hexdigest()
 
     def build(self, label, source, entry="main"):
         path = self.root / f"{label}.pep"
-        path.write_text(source)
+        path.write_text(source, encoding="utf-8", newline="\n")
         self.entries[path] = ["--entry", entry]
         generated = run(TOOL, "emit-c", path, *self.entries[path])
         (self.root / f"{label}.c").write_bytes(generated)
@@ -147,6 +153,45 @@ class Programs:
                     (path.name, mode, arguments, ref, native),
                 )
             self.counts[mode] += 1
+        logical_input = (
+            stdin
+            if stdin is not None
+            else (("\n".join(arguments) + "\n").encode("utf-8") if arguments else b"")
+        )
+        if code == 0:
+            norm_ref = ref
+        elif code == 2:
+            norm_ref = {k: v for k, v in ref.items() if k != "file"}
+        else:
+            norm_ref = {
+                k: ref.get(k)
+                for k in (
+                    "code",
+                    "stage",
+                    "symbol",
+                    "path",
+                    "source_span",
+                    "span",
+                    "steps",
+                    "source_id",
+                    "tool_version",
+                )
+            }
+        case_record = json.dumps(
+            [
+                self.cases_hashed,
+                path.stem,
+                self.entries[path],
+                fuel,
+                hashlib.sha256(logical_input).hexdigest(),
+                code,
+                norm_ref,
+            ],
+            sort_keys=True,
+            separators=(",", ":"),
+        ).encode("utf-8")
+        self._case_hash.update(case_record + b"\n")
+        self.cases_hashed += 1
         if self.observe is not None:
             self.observe(path, self.entries[path], options, data, code, native)
         if all_budgets:
@@ -591,6 +636,8 @@ def main():
                     **provenance(),
                     "numeric_checks": results,
                     "reference_cases": suite.programs,
+                    "cases_hashed": suite.cases_hashed,
+                    "cases_sha256": suite.cases_sha256(),
                     "executables": suite.binaries,
                     "native_comparisons": suite.counts,
                     "reference_verdicts": suite.codes,

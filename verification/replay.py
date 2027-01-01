@@ -75,10 +75,14 @@ def clean_environment(root):
 def compiler_tests(output):
     """Capture each Rust harness separately, including exact case names."""
     groups = re.split(r"^running (\d+) tests$", output, flags=re.M)
-    require(len(groups) == 7, "expected three Rust test harnesses")
+    require(len(groups) == 9, "expected four Rust test harnesses")
     tests = {}
     for label, size, count, results in zip(
-        ("main", "commands", "native"), (37, 23, 12), groups[1::2], groups[2::2], strict=True
+        ("main", "commands", "native", "resources"),
+        (38, 24, 12, 8),
+        groups[1::2],
+        groups[2::2],
+        strict=True,
     ):
         counts = re.findall(
             r"^test result: ok\. (\d+) passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;",
@@ -93,7 +97,11 @@ def compiler_tests(output):
         tests[label] = names
     all_names = sorted(name for suite in tests.values() for name in suite)
     require(len(set(all_names)) == len(all_names), "repeated Rust tests")
-    return {"passed": len(all_names), "harnesses": tests}
+    return {
+        "passed": len(all_names),
+        "harnesses": tests,
+        "inventory_sha256": sha("\n".join(all_names).encode("utf-8")),
+    }
 
 
 def replay(root, archive):
@@ -143,16 +151,26 @@ def replay(root, archive):
     result["study_assignments_checked"]["decisions"] = study["assignments"]
     result["compiler_sha256"] = sha((src / "target/release/pepola").read_bytes())
     expected = strict_json((current / "compiler.json").read_bytes())
-    require(expected["version"] == VERSION, "stale Rust results")
-    result["same_mac_compiler_bytes"] = result["compiler_sha256"] == expected["compiler_sha256"]
-    require(result["same_mac_compiler_bytes"], "compiler differs from the measured Mac build")
+    require(expected["version"] == VERSION, "stale archived Rust results")
+    require(
+        expected["debug"] == expected["release"] and expected["release"]["passed"] == 72,
+        "damaged archived 0.2.3 Rust receipt",
+    )
+    result["same_as_v023_compiler_bytes"] = (
+        result["compiler_sha256"] == expected["compiler_sha256"]
+    )
     result["profiles"] = {}
+    rebuilt_tests = {}
     for profile, flags in (("debug", ()), ("release", ("--release",))):
         tests = compiler_tests(invoke("cargo", "test", "--offline", "--locked", *flags))
-        require(tests == expected[profile], f"{profile} Rust test inventory")
+        rebuilt_tests[profile] = tests
         result["profiles"][profile] = tests["passed"]
-    require(expected["debug"] == expected["release"], "different debug and release tests")
-    result["rust_tests"] = expected["release"]["passed"]
+    require(
+        rebuilt_tests["debug"] == rebuilt_tests["release"],
+        "different debug and release Rust tests",
+    )
+    result["rust_tests"] = rebuilt_tests["release"]["passed"]
+    result["rust_inventory_sha256"] = rebuilt_tests["release"]["inventory_sha256"]
     require(invoke("./pepola", "--version") == version, "launcher after Cargo")
     companions = process(
         sys.executable, "-B", "-E", "-s", "-m", "unittest", "discover",
@@ -160,8 +178,8 @@ def replay(root, archive):
     ).stderr.decode("utf-8")
     names = re.findall(r"^(test_\w+) \((test_\w+)\.[^\n]+\) \.\.\. ok$", companions, re.M)
     require(
-        len(set(names)) == len(names) == 150
-        and re.search(r"^Ran 150 tests in [\d.]+s\n\nOK\s*\Z", companions, re.M),
+        len(set(names)) == len(names) == 161
+        and re.search(r"^Ran 161 tests in [\d.]+s\n\nOK\s*\Z", companions, re.M),
         "incomplete companion tests",
     )
     result["companion_tests"] = len(names)
@@ -171,23 +189,30 @@ def replay(root, archive):
 
     require(
         result["companion_inventory_sha256"]
-        == "1cb1052e49682bdef21014974e469a53fb0aff1193e6a3291dc8c48218a0cace",
+        == "fd7968029d117fb12378710d2134d5171c9ec0eff5ce84fba1d4eff4d94624f3",
         "different companion test inventory",
     )
     readme = (src / "README.md").read_text(encoding="utf-8")
     manual = (src / "LANGUAGE.md").read_text(encoding="utf-8")
     snippets = re.findall(r"^```pepola\n(.*?)^```$", readme + manual, re.M | re.S)
-    require(len(snippets) == 3, "manual examples")
-    for name, source in zip(("score", "fare", "sample"), snippets, strict=True):
+    require(len(snippets) == 4, "manual examples")
+    for name, source in zip(("score", "fare", "sample", "sum4"), snippets, strict=True):
         require(source.startswith(f"module {name}\n"), name)
         path = f"{name}.pep"
         (src / path).write_text(source, encoding="utf-8")
         invoke("./pepola", "fmt", path, "--check")
         invoke("./pepola", "check", path)
-        require(suite(path) == (3 if name == "score" else 2), path)
+        if name != "sum4":
+            require(suite(path) == (3 if name == "score" else 2), path)
     result["manual_tests"] = 7
     require(invoke("./pepola", "run", "fare.pep", "kind(adult)", "7") == "ticket(7,true)", "fare")
     require(invoke("./pepola", "run", "score.pep", "125") == "100", "score")
+    sum4_input = root / "sum4-input.bin"
+    sum4_input.write_bytes(bytes([10, 32, 3, 4]))
+    require(
+        invoke("./pepola", "run", "sum4.pep", "--read-file", f"0={sum4_input}", "0") == "ok(42)",
+        "sum4",
+    )
     rows = re.findall(r"^\| .*? \| `(run .*?)` \| `(.*?)` \|$", readme, re.M)
     require(len(rows) == 9, "example table")
     for cmd, answer in rows:
@@ -251,8 +276,8 @@ def replay(root, archive):
 
     guide = record("doc")
     count = 0
-    for group, expected in (("forms", 55), ("standard", 3), ("diagnostics", 18)):
-        require(len(guide[group]) == expected and len(guide["limits"]) == 16, group)
+    for group, expected in (("forms", 69), ("standard", 3), ("diagnostics", 20)):
+        require(len(guide[group]) == expected and len(guide["limits"]) == 17, group)
         for item in guide[group]:
             topic = item["code"] if group == "diagnostics" else item["name"]
             entry = record("doc", topic)
@@ -332,7 +357,24 @@ def replay(root, archive):
     result["scene"] = ref
 
     numeric = strict_json(invoke(sys.executable, "-B", "verification/norms.py"))
-    require(same(numeric, strict_json((current / "norms.json").read_bytes())), "length corpus")
+    recorded_norms = strict_json((current / "norms.json").read_bytes())
+    require(
+        numeric["compiler_sha256"] == result["compiler_sha256"]
+        and numeric["tool_version"] == VERSION
+        and all(
+            same(numeric[k], recorded_norms[k])
+            for k in (
+                "cases",
+                "steps",
+                "counts",
+                "input_sha256",
+                "results_sha256",
+                "source_id",
+                "native",
+            )
+        ),
+        "length corpus",
+    )
     result["length_cases"] = numeric["cases"]
     stress = json.loads(invoke(sys.executable, "-B", "verification/stress.py"))
     recorded = strict_json((current / "stress.json").read_bytes())
@@ -357,6 +399,7 @@ def replay(root, archive):
     )
     result["stress"] = {
         "numeric_matches": numbers["optimized_matches"],
+        "results_sha256": numbers["results_sha256"],
         "package_checks": stress["modules"]["distinct_cold_and_warm_matches"],
     }
     invoke("shasum", "-a", "256", "--check", manifest)

@@ -99,7 +99,7 @@ def verify(folder, observe=None, *, include_windows=False):
             )
 
     over = folder / "over.pep"
-    over.write_text(source.replace("main(", "main(extra:u32,", 1))
+    over.write_text(source.replace("main(", "main(extra:u32,", 1), encoding="utf-8", newline="\n")
     run(TOOL, "check", over)
     rejected = {}
     targets = (target, INTEL) if include_windows else (target,)
@@ -121,6 +121,8 @@ def verify(folder, observe=None, *, include_windows=False):
         "exact": {**exact, "steps": steps, "budgets": steps + 2},
         "extra_word_rejected": rejected,
         "large_argv_sent_via_stdin": stdin_conversions,
+        "cases_hashed": suite.cases_hashed,
+        "cases_sha256": suite.cases_sha256(),
         key: suite.counts,
         "reference_verdicts": suite.codes,
         "windows_cross_checked": include_windows,
