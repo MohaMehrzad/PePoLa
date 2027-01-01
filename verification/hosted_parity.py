@@ -901,8 +901,8 @@ def check_phase5_live_and_session(tool: Path, target: str):
                         count += 1
                 return count
 
-            # Warm-up (2 full cycles = 20 requests covering all 10 shapes)
-            warmup_reqs = run_cycles(2)
+            # Warm-up (3 full cycles = 30 requests covering all 10 shapes, warming OS allocator / Win32 LFH)
+            warmup_reqs = run_cycles(3)
             snap_warmup = measure_live_snapshot()
 
             # Wave 1 (3 full cycles = 30 requests, 6 x 64 KiB = 393,216 B of Phase 5 buffers)
@@ -2058,7 +2058,7 @@ def verify_mac_cmd(args):
     with tempfile.TemporaryDirectory(prefix="pepola-mac-clean-path-") as td:
         clean_bin = Path(td) / "bin"
         clean_bin.mkdir()
-        for util in ("sh", "uname", "sed", "awk", "sort", "wc", "find", "shasum", "python3", "cat", "rm", "mktemp", "dirname"):
+        for util in ("sh", "uname", "sysctl", "sed", "awk", "sort", "wc", "find", "shasum", "python3", "cat", "rm", "mktemp", "dirname"):
             found = shutil.which(util)
             if found:
                 (clean_bin / util).symlink_to(found)
