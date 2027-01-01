@@ -336,11 +336,17 @@ def check_phase5_live_and_session(tool: Path, target: str):
         def measure_handles():
             if os.name == "nt":
                 kernel32 = ctypes.windll.kernel32
+                kernel32.OpenProcess.argtypes = [ctypes.c_uint32, ctypes.c_int, ctypes.c_uint32]
+                kernel32.OpenProcess.restype = ctypes.c_void_p
+                kernel32.GetProcessHandleCount.argtypes = [ctypes.c_void_p, ctypes.POINTER(ctypes.c_uint32)]
+                kernel32.GetProcessHandleCount.restype = ctypes.c_int
+                kernel32.CloseHandle.argtypes = [ctypes.c_void_p]
+                kernel32.CloseHandle.restype = ctypes.c_int
                 PROCESS_QUERY_LIMITED_INFORMATION = 0x1000
-                h = kernel32.OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, False, proc.pid)
+                h = kernel32.OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, 0, proc.pid)
                 require(bool(h), "OpenProcess failed")
                 try:
-                    count = ctypes.c_ulong(0)
+                    count = ctypes.c_uint32(0)
                     ok = kernel32.GetProcessHandleCount(h, ctypes.byref(count))
                     require(bool(ok), "GetProcessHandleCount failed")
                     return int(count.value)
@@ -438,7 +444,7 @@ def collect_test_counts(tool: Path):
         capture_output=True,
         timeout=300,
     )
-    out = p.stderr.decode("utf-8", errors="replace")
+    out = p.stderr.decode("utf-8", errors="replace").replace("\r\n", "\n")
     require(p.returncode == 0, f"python tests failed:\n{out[-1200:]}")
     names = sorted(re.findall(r"^(test_\w+) \((test_\w+)\.[^\n]+\) \.\.\. ok$", out, re.M))
     require(len(names) == len(set(names)) and len(names) >= 161, f"unexpected python test count: {len(names)}")
@@ -453,7 +459,7 @@ def collect_rust_test_inventory():
     out = {}
     for profile, flags in (("debug", []), ("release", ["--release"])):
         p = checked_cmd(["cargo", "test", "--locked", "--offline", *flags], timeout=600)
-        text = p.stdout.decode("utf-8", errors="replace")
+        text = p.stdout.decode("utf-8", errors="replace").replace("\r\n", "\n")
         # Parse each test binary output
         names = sorted(re.findall(r"^test (\S+) \.\.\. ok$", text, re.M))
         totals = [int(m) for m in re.findall(r"^test result: ok\. (\d+) passed; 0 failed; 0 ignored;", text, re.M)]

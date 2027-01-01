@@ -25,6 +25,7 @@ TOOL = (
 )
 MAX = 2**32 - 1
 OPS = ["add", "sub", "mul", "div", "rem", "wrap_add", "lt", "eq"]
+LOADED_DLLS = []
 
 
 class Value(ct.Structure):
@@ -95,10 +96,23 @@ def compile_object(directory: Path, source: bytes, label: str, opt: int):
             library,
             src=generated,
         )
-    call = ct.CDLL(str(library)).pepola_run
+    lib = ct.CDLL(str(library))
+    if os.name == "nt":
+        LOADED_DLLS.append(lib)
+    call = lib.pepola_run
     call.argtypes = [ct.POINTER(Value), ct.c_uint32, ct.c_uint32, ct.POINTER(Result)]
     call.restype = ct.c_uint32
     return call
+
+
+def unload_dlls():
+    if os.name == "nt":
+        kernel32 = ct.windll.kernel32
+        kernel32.FreeLibrary.argtypes = [ct.c_void_p]
+        kernel32.FreeLibrary.restype = ct.c_int
+        while LOADED_DLLS:
+            lib = LOADED_DLLS.pop()
+            kernel32.FreeLibrary(ct.c_void_p(lib._handle))
 
 
 def callee_site(directory: Path, opt: int) -> dict:
@@ -383,15 +397,18 @@ def main():
     with tempfile.TemporaryDirectory(prefix="pepola-host-") as temp:
         directory = Path(temp)
         results = {}
-        for opt in (0, 2):
-            results[opt] = {
-                "byte_cases": arithmetic(directory, 8, opt),
-                "word_cases": arithmetic(directory, 32, opt),
-                "frame": frames(directory, opt),
-                "callee": callee_site(directory, opt),
-                "hosted_comparisons": hosted(directory, opt),
-            }
-        assert results[0] == results[2]
+        try:
+            for opt in (0, 2):
+                results[opt] = {
+                    "byte_cases": arithmetic(directory, 8, opt),
+                    "word_cases": arithmetic(directory, 32, opt),
+                    "frame": frames(directory, opt),
+                    "callee": callee_site(directory, opt),
+                    "hosted_comparisons": hosted(directory, opt),
+                }
+            assert results[0] == results[2]
+        finally:
+            unload_dlls()
     print(json.dumps({**identity, **results}, indent=2))
 
 
