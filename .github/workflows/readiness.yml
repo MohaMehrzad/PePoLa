@@ -100,14 +100,6 @@ jobs:
         if: ${{ !cancelled() && env.FROZEN != '' }}
         working-directory: tools
         run: python -B verification/r6_rehearsal.py --compiler "${{ env.FROZEN }}" --expected-compiler-sha256 "${{ env.FROZEN_PIN }}" --evidence-dir ../installed
-      - name: Regression tests for Stage 0
-        if: ${{ !cancelled() && env.FROZEN != '' }}
-        working-directory: tools
-        env:
-          PEPOLA_R4_COMPILER: ${{ env.FROZEN }}
-          PEPOLA_R6_EVIDENCE: ../installed
-          PEPOLA_R6_COMPILER: ${{ env.FROZEN }}
-        run: python -B -m unittest discover -s verification -p "test_r[456]*.py" -v
       - name: R4 sizing
         if: ${{ !cancelled() && env.FROZEN != '' }}
         working-directory: tools
@@ -129,3 +121,22 @@ jobs:
             installed/
             installed.ticket.json
           if-no-files-found: warn
+      - name: Check the working Rust compiler and native programs
+        working-directory: tools
+        run: |
+          cargo build --locked --offline --release
+          cargo test --locked --offline --release
+      - name: Full regression suite with frozen Stage 0 workers
+        if: ${{ !cancelled() && env.FROZEN != '' }}
+        working-directory: tools
+        env:
+          PEPOLA_R2_COMPILER: ${{ env.FROZEN }}
+          PEPOLA_R2_EXPECTED_SHA256: ${{ env.FROZEN_PIN }}
+          PEPOLA_R3_COMPILER: ${{ env.FROZEN }}
+          PEPOLA_R4_COMPILER: ${{ env.FROZEN }}
+          PEPOLA_R6_EVIDENCE: ../installed
+          PEPOLA_R6_COMPILER: ${{ env.FROZEN }}
+        run: python -B -m unittest discover -s verification -p "test_*.py" -v
+      - name: Compare vector lengths to exact arithmetic
+        working-directory: tools
+        run: python -B verification/norms.py
